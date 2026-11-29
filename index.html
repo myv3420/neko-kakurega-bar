@@ -8218,6 +8218,46 @@
       return chatMeasurer.offsetWidth;
     }
     var chatSegmenter = null, chatSegmenterTried = false;
+    /* 文節の後処理：単独で文節になってしまった接頭辞・接尾辞・助詞を、
+       くっつくべき隣の文節と結合する。Intl.Segmenter は「お嬢様」を
+       「お／嬢様」に割ることがあり、そのままだと改行位置の候補に
+       「お」の直後が入り、吹き出しが「お／嬢様って〜」のように
+       単語の途中で割れてしまう。文節の段階で結合してしまえば、
+       <br> 位置の選定でも <wbr> フォールバックでも、そこで割れる
+       ことはなくなる。同様に「コテツ／さん」のような敬称・肩書きの
+       直前、「私／は」のような助詞の直前でも割れないようにする */
+    var CHAT_PREFIX_SEGS = ['お','ご','御'];
+    var CHAT_SUFFIX_SEGS = ['さん','様','さま','ちゃん','くん','君','達','たち','船長',
+                            'は','が','を','に','へ','と','も','の','か'];
+    function mergeChatSegments(segs){
+      var out = [];
+      function isHira(s){ return /^[ぁ-ん]+$/.test(s); }
+      function isKata(s){ return /^[ァ-ヶー]+$/.test(s); }
+      for (var i=0;i<segs.length;i++){
+        var s = segs[i];
+        var prev = out.length ? out[out.length-1] : '';
+        if (prev && CHAT_SUFFIX_SEGS.indexOf(s) !== -1){
+          out[out.length-1] += s; /* 接尾辞・助詞は前の文節へ */
+        } else if (prev && s.charAt(0) === 'ん'){
+          /* 「選／んでくれた」のような動詞の続きは前の文節へ */
+          out[out.length-1] += s;
+        } else if (prev && isKata(s) && isKata(prev.charAt(prev.length-1))){
+          /* カタカナの語は途中で割らない（「セ／シルさん」のような
+             名前の割れや、外来語の分割を防ぐ） */
+          out[out.length-1] += s;
+        } else if (prev && isHira(s) && isHira(prev) && prev.length + s.length <= 5 &&
+                   (s.length <= 2 || prev.length <= 2)){
+          /* ひらがなだけの短い文節同士も途中で割らない
+             （来店名「し／お」や「ああ／いう」などの分割を防ぐ） */
+          out[out.length-1] += s;
+        } else if (CHAT_PREFIX_SEGS.indexOf(s) !== -1 && i < segs.length-1){
+          segs[i+1] = s + segs[i+1]; /* 接頭辞は次の文節へ */
+        } else {
+          out.push(s);
+        }
+      }
+      return out.length ? out : segs;
+    }
     function segmentChatText(text){
       if (!chatSegmenterTried){
         chatSegmenterTried = true;
@@ -8230,7 +8270,7 @@
         var out = [];
         var segArr = Array.from(chatSegmenter.segment(text));
         for (var j=0;j<segArr.length;j++) out.push(segArr[j].segment);
-        if (out.length) return out;
+        if (out.length) return mergeChatSegments(out);
       }
       /* フォールバック：読点・句点・感嘆符などの直後で区切る */
       var res = [], cur = '';
@@ -8242,7 +8282,7 @@
       return res.length ? res : [text];
     }
     /* 行頭に来てはいけない文字（禁則）と、行末に置けない開き括弧 */
-    var CHAT_NO_LINE_START = '、。，．！？：；・ーぁぃぅぇぉっゃゅょァィゥェォッャュョ）」』】〉';
+    var CHAT_NO_LINE_START = '、。，．！？：；・…ーぁぃぅぇぉっゃゅょァィゥェォッャュョ）」』】〉';
     var CHAT_NO_LINE_END = '（「『【〈';
     function escChatHtml(s){
       return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -8481,6 +8521,26 @@
       else if (state.theme === 'star' && themeRoll < 0.45) scriptPool = STAR_CHAT_SCRIPTS;
       else if (state.theme === 'jazz' && themeRoll < 0.45) scriptPool = JAZZ_CHAT_SCRIPTS;
       else if (state.theme === 'quiet' && themeRoll < 0.6) scriptPool = QUIET_CHAT_SCRIPTS;
+      /* 本人への本人話題の禁止：台本プールには VIP猫についての目撃談・
+         噂話（「セシルさん、グラスの持ち方も上品だね」等、固定名を含む
+         台本）が混ざっている。会話の当事者（話し手・聞き手のどちらか）
+         本人がその話題の対象になっている台本は選ばない。セシル本人が
+         セシルの話題を振るのも、通常猫が隣にいるセシル本人に向けて
+         セシルの噂話をするのも防ぐ。通常猫は固定名を持たないので
+         対象にならず、台本側の固有名も VIP猫のものだけである */
+      var selfNames = [];
+      [chat.a, chat.b].forEach(function(o){
+        var c = o ? catById(o.catId) : null;
+        if (c && c.fixedName) selfNames.push(c.fixedName);
+      });
+      if (selfNames.length){
+        var filteredPool = scriptPool.filter(function(sc){
+          var txt = '';
+          for (var li = 0; li < sc.length; li++) txt += sc[li][1];
+          return !selfNames.some(function(nm){ return txt.indexOf(nm) !== -1; });
+        });
+        if (filteredPool.length) scriptPool = filteredPool;
+      }
       chat.script = scriptPool[Math.floor(Math.random()*scriptPool.length)];
       chat.step = 0;
       faceChatPartners(); /* 会話中はペア同士が向かい合う */
