@@ -659,6 +659,138 @@
         box-shadow:0 3px 8px rgba(0,0,0,.35);
       }
       .lg-book-close:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+      /* 伝説カクテル図鑑のタブ（伝説／思い出の一杯）：図鑑の上に並ぶ */
+      #lgBookOverlay{ flex-direction:column; }
+      .lg-book-tabs{ display:flex; gap:8px; margin-bottom:10px; z-index:4; }
+      .lg-book-tab{
+        cursor:pointer; font-family:inherit; font-size:13.5px; font-weight:800;
+        padding:8px 16px; border-radius:999px; line-height:1.2;
+        background:rgba(255,248,231,.92); color:#6B4E2E; border:2.5px solid #A9742F;
+        box-shadow:0 3px 8px rgba(0,0,0,.35);
+      }
+      .lg-book-tab.on{ background:linear-gradient(180deg,#FFE9B0,#F5C96B); color:#4A2C10; border-color:#6E4B2A; }
+      .lg-book-tab:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+      .lg-page-cocktail-svg{
+        position:absolute; left:49.8%; top:16.2%; width:37%;
+        transform:translate(-50%,-50%);
+        filter:drop-shadow(0 3px 6px rgba(90,55,15,.35));
+        pointer-events:none; text-align:center;
+      }
+      .lg-page-cocktail-svg.silhouette{ filter:brightness(0) opacity(.5); }
+      /* ---------- 思い出の調合（シェイカーのポップアップ） ----------
+         背景イラスト（assets/memory-shaker-bg.png：周囲の白を透過抜き
+         した羊皮紙ボード）の上に、ヘッダー名札・3つの円形スロット・
+         メッセージ・下部ボタンを％配置で重ねる。円の中心は
+         左＝(24.9%, 54.7%)・中央＝(50%, 60.8%)・右＝(75%, 54.7%)、
+         直径はボード幅の約21.9%。文字サイズはボード幅連動の cqw */
+      #memoryOverlay{
+        position:absolute; inset:0; z-index:80;
+        background:rgba(26,16,8,.68);
+        display:none; align-items:center; justify-content:center; padding:10px;
+      }
+      #memoryOverlay.open{ display:flex; }
+      .mem-board-wrap{
+        width:min(94vw, 44dvh, 400px);
+        container-type:inline-size;
+        animation:lgDoneIn .3s cubic-bezier(.34,1.3,.64,1) both;
+      }
+      @media (prefers-reduced-motion: reduce){ .mem-board-wrap{ animation:none; } }
+      .mem-board{ position:relative; width:100%; aspect-ratio:1143/2048; }
+      .mem-board-bg{
+        position:absolute; inset:0; width:100%; height:100%; display:block;
+        filter:drop-shadow(0 10px 22px rgba(0,0,0,.55));
+        pointer-events:none;
+      }
+      .mem-title{
+        position:absolute; left:50%; top:8.6%; transform:translateX(-50%);
+        width:52%; text-align:center;
+        font-size:6.4cqw; font-weight:800; color:#4A2C10; letter-spacing:.06em; line-height:1.25;
+      }
+      .mem-shaker-cut{
+        position:absolute; left:39.37%; top:16.11%; width:21.43%;
+        pointer-events:none; opacity:0;
+      }
+      .mem-shaker-cut.shaking{ opacity:1; animation:lgShakeAnim .16s ease-in-out infinite alternate; }
+      @media (prefers-reduced-motion: reduce){ .mem-shaker-cut.shaking{ animation-duration:.55s; } }
+      .mem-slot{
+        position:absolute; width:21.9%; aspect-ratio:1; border-radius:50%;
+        transform:translate(-50%,-50%);
+        background:none; border:none; padding:1.5cqw; cursor:pointer;
+        font-family:inherit; -webkit-tap-highlight-color:transparent;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4cqw;
+        text-align:center; color:#4A2C10;
+      }
+      .mem-slot:focus-visible{ outline:3px solid var(--accent); outline-offset:1px; }
+      .mem-slot-star{ left:24.9%; top:54.7%; cursor:default; }
+      .mem-slot-1{ left:50%; top:60.8%; }
+      .mem-slot-2{ left:75%; top:54.7%; }
+      .mem-slot-star .mem-star-need{ font-size:6.2cqw; font-weight:800; color:#7A4A16; line-height:1.15; }
+      .mem-slot-star .mem-star-own{ font-size:3.4cqw; font-weight:800; color:#6B4E2E; line-height:1.3; }
+      .mem-slot-star .mem-star-own.ng{ color:#B3541E; }
+      .mem-slot .mem-mat-ico{ font-size:8.5cqw; line-height:1.1; }
+      .mem-slot .mem-mat-name{ font-size:3.5cqw; font-weight:800; line-height:1.3; color:#4A2C10; word-break:break-all; }
+      .mem-slot .mem-mat-plus{ font-size:9cqw; font-weight:800; color:#A9742F; line-height:1; }
+      .mem-slot .mem-mat-hint{ font-size:3.2cqw; font-weight:700; color:#8A6A34; line-height:1.3; }
+      .mem-msg{
+        position:absolute; left:14%; right:14%; top:70.5%;
+        text-align:center; font-size:4.3cqw; font-weight:800; color:#5A3410; line-height:1.5;
+        min-height:6.5cqw;
+      }
+      .mem-msg.ng{ color:#B3541E; }
+      .mem-msg.ok{ color:#2E7D32; }
+      .mem-brew-btn{
+        position:absolute; left:23.6%; top:75.9%; width:53%; height:9.5%;
+        background:none; border:none; cursor:pointer; font-family:inherit;
+        font-size:6cqw; font-weight:800; color:#FFF6DC; letter-spacing:.08em;
+        text-shadow:0 1px 3px rgba(90,40,0,.45);
+        display:flex; align-items:center; justify-content:center;
+        -webkit-tap-highlight-color:transparent; border-radius:4cqw;
+      }
+      .mem-brew-btn:disabled{ cursor:default; color:rgba(255,246,220,.55); text-shadow:none; }
+      .mem-brew-btn:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+      .mem-close{
+        position:absolute; left:84.5%; top:7.3%; width:12.5%; height:8.2%;
+        background:none; border:none; cursor:pointer; border-radius:50%;
+        -webkit-tap-highlight-color:transparent;
+      }
+      .mem-close:focus-visible{ outline:3px solid var(--accent); outline-offset:1px; }
+      .mem-note{
+        margin-top:10px; text-align:center; color:#FFE9B8;
+        font-size:12px; font-weight:700; text-shadow:0 1px 3px rgba(0,0,0,.6); line-height:1.6;
+      }
+      /* 素材ピッカー（下から出るシート）：所持している思い出素材だけを並べる */
+      #memPicker{
+        position:absolute; left:0; right:0; bottom:0; z-index:5;
+        background:#FFFBF0; border-top:3px solid #A9742F; border-radius:18px 18px 0 0;
+        box-shadow:0 -6px 22px rgba(0,0,0,.4);
+        padding:12px 14px calc(14px + env(safe-area-inset-bottom));
+        display:none; max-height:62%; overflow-y:auto;
+      }
+      #memPicker.open{ display:block; }
+      .mem-picker-title{ font-size:14.5px; font-weight:800; color:#5A3410; margin-bottom:4px; }
+      .mem-picker-note{ font-size:11.5px; font-weight:700; color:#8A6A34; line-height:1.55; margin-bottom:9px; }
+      .mem-picker-grid{ display:flex; flex-wrap:wrap; gap:8px; }
+      .mem-picker-item{
+        flex:1 1 44%; cursor:pointer; font-family:inherit; text-align:left;
+        background:#FFF8E7; border:2px solid #D8B978; border-radius:12px; padding:9px 10px;
+        font-size:13px; font-weight:800; color:#5A3410; line-height:1.45;
+      }
+      .mem-picker-item small{ display:block; font-size:11px; font-weight:700; color:#8A6A34; margin-top:2px; }
+      .mem-picker-item.on{ border-color:#B8860B; background:#FFF3D0; box-shadow:0 2px 6px rgba(138,90,30,.25); }
+      .mem-picker-item:active{ transform:scale(.97); }
+      .mem-picker-clear{
+        width:100%; margin-top:9px; cursor:pointer; font-family:inherit;
+        background:none; border:2px dashed #C9B992; border-radius:12px; padding:8px;
+        font-size:12.5px; font-weight:800; color:#8A6A34;
+      }
+      .mem-picker-empty{ font-size:12.5px; font-weight:700; color:#8A6A34; line-height:1.7; padding:6px 2px; }
+      /* 思い出カクテル完成ポップ（伝説の開発成功ポップと同デザイン） */
+      #memDoneOverlay{
+        position:absolute; inset:0; z-index:98;
+        background:rgba(30,19,10,.62);
+        display:none; align-items:center; justify-content:center; padding:18px 14px;
+      }
+      #memDoneOverlay.open{ display:flex; }
       /* レシピ開発室（全画面シーン）：通常のBAR画面でカウンター左端の
          シェイカーをタップすると開く。奥のカウンター全体を描いた
          イラスト（assets/lab-room.jpg）の上に、カウンター左端の本
@@ -702,6 +834,16 @@
       }
       .lab-room-glow-book{ left:0%; top:58.35%; width:28%; height:10.74%; }
       .lab-room-glow-memo{ left:30.62%; top:62.5%; width:15.75%; height:5.37%; }
+      /* シェイカー一式の光（思い出の調合）：本・メモ帳と同じ方式。
+         イラストからグラス・ジガー・シェイカー一式の形だけを切り抜いた
+         透過PNG（assets/lab-shaker-set-cutout.png、画像座標で
+         x 630〜915px／y 1240〜1385px ＝ 55.12%・60.55%・幅24.93%・
+         高さ7.08%）を元の位置に重ね、シルエットに沿って淡く光らせる。
+         この切り抜きの絵柄や寸法を変える時は、必ず新しいファイル名に
+         すること（旧キャッシュの引き伸ばし事故対策。#shakerGlow 参照）。
+         img は幅だけ指定し、縦横比は画像本来の比率（285:145）に任せる */
+      .lab-room-glow-shaker{ left:55.12%; top:60.55%; width:24.93%; height:auto; }
+      .lab-room-glow-shaker img{ height:auto; }
       @media (prefers-reduced-motion: reduce){ .lab-room-glow{ animation:none; opacity:.55; } }
       .lab-room-hot{
         position:absolute; z-index:2; background:none; border:none; padding:0;
@@ -710,6 +852,7 @@
       .lab-room-hot:focus-visible{ outline:3px solid var(--accent); outline-offset:1px; }
       #labRoomBook{ left:0%; top:57.8%; width:27%; height:11.6%; }
       #labRoomMemo{ left:27.2%; top:60.3%; width:17.6%; height:10.6%; }
+      #labRoomShaker{ left:53%; top:59.3%; width:29%; height:9.6%; }
       .lab-room-tag{
         position:absolute; z-index:2; pointer-events:none;
         background:rgba(30,19,10,.78); color:#FFE9B8;
@@ -719,6 +862,7 @@
       }
       .lab-room-tag-book{ left:1.5%; top:54.6%; }
       .lab-room-tag-memo{ left:26.5%; top:57.2%; }
+      .lab-room-tag-shaker{ left:57.5%; top:56.9%; }
       .lab-room-top{
         position:absolute; left:0; right:0; top:0; z-index:3;
         display:flex; align-items:center; gap:10px;
@@ -2378,6 +2522,10 @@
       </div>
 
       <div id="lgBookOverlay">
+        <div class="lg-book-tabs" role="tablist" aria-label="図鑑の切り替え">
+          <button type="button" class="lg-book-tab on" id="lgTabLegend">👑 伝説</button>
+          <button type="button" class="lg-book-tab" id="lgTabMemory">💌 思い出の一杯</button>
+        </div>
         <div class="lg-book-wrap">
           <div class="lg-book" role="dialog" aria-modal="true" aria-label="伝説カクテル図鑑">
             <img class="lg-book-bg" src="assets/legend-page.png" alt="" />
@@ -2390,6 +2538,50 @@
         <button type="button" class="lg-book-close" id="lgBookClose" aria-label="図鑑を閉じる">✕</button>
       </div>
 
+      <!-- 思い出の調合（シェイカーポップアップ）：レシピ開発室の右側
+           カウンターのシェイカー一式をタップすると開く。羊皮紙ボードの
+           イラスト（白抜き済み）の上に、左＝星コスト／中央・右＝思い出
+           素材スロットと「調合する」ボタンを重ねる。素材は消費されず、
+           星だけを消費して「思い出カクテル」を開発する -->
+      <div id="memoryOverlay">
+        <div class="mem-board-wrap">
+          <div class="mem-board" role="dialog" aria-modal="true" aria-label="思い出の調合">
+            <img class="mem-board-bg" src="assets/memory-shaker-bg.png" alt="" />
+            <div class="mem-title">思い出の調合</div>
+            <img class="mem-shaker-cut" id="memShakerCut" src="assets/memory-shaker-cutout.png" alt="" aria-hidden="true" />
+            <div class="mem-slot mem-slot-star" aria-label="星のコスト">
+              <div class="mem-star-need" id="memStarNeed">★ ―</div>
+              <div class="mem-star-own" id="memStarOwn">所持 ★0</div>
+            </div>
+            <button type="button" class="mem-slot mem-slot-1" id="memSlot1" aria-label="思い出素材1を選ぶ"></button>
+            <button type="button" class="mem-slot mem-slot-2" id="memSlot2" aria-label="思い出素材2を選ぶ"></button>
+            <div class="mem-msg" id="memMsg" role="status"></div>
+            <button type="button" class="mem-brew-btn" id="memBrewBtn" disabled>調合する</button>
+            <button type="button" class="mem-close" id="memClose" aria-label="閉じる"></button>
+            <div id="memPicker" aria-label="思い出素材を選ぶ"></div>
+          </div>
+          <p class="mem-note">思い出素材は調合してもなくなりません。消費するのは星（★）だけです</p>
+        </div>
+      </div>
+
+      <!-- 思い出カクテル完成ポップ（伝説の開発成功ポップと同等のデザイン） -->
+      <div id="memDoneOverlay">
+        <div class="lg-done-card" role="dialog" aria-modal="true" aria-label="思い出カクテル完成">
+          <button class="lg-done-close" id="memDoneClose" aria-label="閉じる">✕</button>
+          <div class="lg-done-plaque">💌 思い出カクテル 完成！</div>
+          <div class="lg-done-congrats">✦ 調合完了・おめでとう！ ✦</div>
+          <div class="lg-done-visual" id="memDoneVisual"></div>
+          <div class="lg-done-name" id="memDoneName"></div>
+          <div class="lg-done-sub" id="memDoneMats"></div>
+          <div class="lg-done-points">
+            ⭐ 伝説カクテル図鑑「思い出の一杯」に記録されました！<br>
+            ⭐ 営業中のメニューに追加され、注文時の報酬が2倍！<br>
+            ⭐ 使った思い出素材は、そのまま手元に残ります
+          </div>
+          <button class="lg-done-btn" id="memDoneBtn" type="button">やったあ！</button>
+        </div>
+      </div>
+
       <!-- レシピ開発室（全画面シーン）：通常のBAR画面でカウンター左端の
            シェイカーをタップすると開く（第100夜で解放）。奥のカウンター
            のイラストの中で、カウンター左端の本＝伝説カクテル図鑑、
@@ -2400,10 +2592,13 @@
           <img class="lab-room-img" src="assets/lab-room.jpg" alt="レシピ開発室" />
           <div class="lab-room-glow lab-room-glow-book" aria-hidden="true"><img src="assets/lab-book-cutout.png" alt="" /></div>
           <div class="lab-room-glow lab-room-glow-memo" aria-hidden="true"><img src="assets/lab-memo-cutout.png" alt="" /></div>
+          <div class="lab-room-glow lab-room-glow-shaker" aria-hidden="true"><img src="assets/lab-shaker-set-cutout.png" alt="" /></div>
           <span class="lab-room-tag lab-room-tag-book">📖 伝説カクテル図鑑</span>
           <span class="lab-room-tag lab-room-tag-memo">📝 秘伝レシピ開発</span>
+          <span class="lab-room-tag lab-room-tag-shaker">🍸 思い出の調合</span>
           <button type="button" class="lab-room-hot" id="labRoomBook" aria-label="伝説カクテル図鑑を開く" title="伝説カクテル図鑑"></button>
           <button type="button" class="lab-room-hot" id="labRoomMemo" aria-label="秘伝レシピ開発ノートを開く" title="秘伝レシピ開発ノート"></button>
+          <button type="button" class="lab-room-hot" id="labRoomShaker" aria-label="思い出の調合を開く" title="思い出の調合"></button>
         </div>
         <div class="lab-room-top">
           <button type="button" id="labRoomBack">← BARに戻る</button>
@@ -2658,7 +2853,7 @@
       { id:'sp11', name:'マタタビ・レモン・ロワイヤル', base:'matatabi', mixer:'lemon',  snack:'mint',      price:510, stars:200, desc:'レモンのきらめきとミントの清涼感で仕上げた、マタタビの王様仕様。' },
       { id:'sp12', name:'星屑ハニー・グラン・ロワイヤル', base:'hoshikuzu', mixer:'honey', snack:'starsugar', price:560, stars:230, desc:'星屑とはちみつの甘さが幾重にも重なる、隠れ家BARの到達点。' }
     ];
-    function allRecipes(){ return RECIPES.concat(SPECIAL_RECIPES, LEGENDARY_RECIPES); }
+    function allRecipes(){ return RECIPES.concat(SPECIAL_RECIPES, LEGENDARY_RECIPES, MEMORY_RECIPES); }
     function isSpecial(id){
       for (var i=0;i<SPECIAL_RECIPES.length;i++) if (SPECIAL_RECIPES[i].id===id) return true;
       return false;
@@ -2667,6 +2862,7 @@
        ときだけ、特別レシピはショップで解放済みのときだけ有効 */
     function recipeAvailable(r){
       if (!r) return false;
+      if (isMemory(r.id)) return memoryDeveloped(r.id);
       if (isLegendary(r.id)) return legendaryDeveloped(r.id);
       if (isSpecial(r.id)) return state.specialOwned.indexOf(r.id) !== -1;
       return ingAvailable('base', r.base) && ingAvailable('mixer', r.mixer) && ingAvailable('snack', r.snack);
@@ -2847,12 +3043,14 @@
     $('lgDoneClose').addEventListener('click', closeLegendaryDone);
     /* ---------- 伝説カクテル図鑑（カウンター左端の本） ---------- */
     var lgBookIdx = 0;
+    var lgBookMode = 'legend'; /* 図鑑のタブ：'legend'＝伝説／'memory'＝思い出の一杯 */
     var LG_BOOK_HINTS = {
       star:'3匹の特別回（全4組）を読了すると、本棚の奥から見つかります',
       memo:'ショップ「レシピ」最下段『古びた伝説の調香メモ』を購入で獲得',
       royal:'試練ミッション（大成功30回＋お急ぎ依頼20回）達成で、常連たちから贈られます'
     };
     function openLegendaryBook(){
+      lgBookMode = 'legend';
       lgBookIdx = 0;
       renderLgBook();
       var ov = $('lgBookOverlay');
@@ -2879,6 +3077,13 @@
     }
     function renderLgBook(){
       legendaryCheckBooks(false);
+      var tabL = $('lgTabLegend'), tabM = $('lgTabMemory');
+      if (tabL) tabL.classList.toggle('on', lgBookMode === 'legend');
+      if (tabM) tabM.classList.toggle('on', lgBookMode === 'memory');
+      if (lgBookMode === 'memory'){
+        renderMemoryBookPage();
+        return;
+      }
       var L = legendaryState();
       var def = LEGENDARY_RECIPES[lgBookIdx];
       var dev = L.developed.indexOf(def.id) >= 0;
@@ -2922,11 +3127,70 @@
       if (pageEl) pageEl.innerHTML = html;
       if (cap) cap.textContent = '👑 伝説カクテル図鑑 ' + (lgBookIdx + 1) + ' / ' + LEGENDARY_RECIPES.length + '（開発済み ' + L.developed.length + ' / ' + LEGENDARY_RECIPES.length + '）― 右下のめくれた部分タップで次のページへ';
     }
+    /* 図鑑「思い出の一杯」タブのページ：調合済みは素材とフレーバー
+       テキストを記録し、未調合はシルエット＋素材のヒントを出す */
+    function renderMemoryBookPage(){
+      var M = memoryState();
+      if (lgBookIdx >= MEMORY_RECIPES.length) lgBookIdx = 0;
+      var def = MEMORY_RECIPES[lgBookIdx];
+      var dev = M.developed.indexOf(def.id) >= 0;
+      var kindOf = function(id){ return id.indexOf('feel:') === 0 ? 'feel' : 'badge'; };
+      var cost = (kindOf(def.mats[0]) === 'feel' && kindOf(def.mats[1]) === 'feel') ? MEMORY_COSTS.feel
+        : (kindOf(def.mats[0]) === 'badge' && kindOf(def.mats[1]) === 'badge') ? MEMORY_COSTS.badge : MEMORY_COSTS.mixed;
+      var matsRows = def.mats.map(function(id){
+        var mm = memoryMaterialById(id);
+        return '・' + (mm ? mm.name : (kindOf(id) === 'feel' ? '〇〇の気持ち' : '思い出バッジ')) + '（' + (mm ? '所持' : '未所持') + '）<br>';
+      }).join('');
+      var html;
+      if (dev){
+        html = '<div class="lg-page-cocktail-svg">' + drinkSVG(def, 140) + '</div>'
+          + '<div class="lg-page-body">'
+          + '<div class="lg-page-name">' + def.name + '</div>'
+          + '<div class="lg-page-en">（' + def.en + '）</div>'
+          + '<div class="lg-page-status"><div class="lg-page-status-main">💌 調合済み！メニューに登録済</div>'
+          + '<div class="lg-page-status-sub">（営業中に注文されると、報酬が通常の2倍になります）</div></div>'
+          + '<div class="lg-page-sec">【使った思い出素材 / Memories】</div>'
+          + '<div class="lg-page-rows">' + matsRows
+          + '・レシピ：<b>' + ingName('base', def.base) + ' × ' + ingName('mixer', def.mixer) + ' × ' + ingName('snack', def.snack) + '</b><br>'
+          + '・提供価格：<b>' + def.price + 'コイン</b>（コイン・⭐は通常の2倍）'
+          + '</div>'
+          + '<div class="lg-page-sec">【フレーバーテキスト / Story】</div>'
+          + '<p class="lg-page-flavor">' + def.desc + '</p>'
+          + '</div>';
+      } else {
+        html = '<div class="lg-page-cocktail-svg silhouette">' + drinkSVG(def, 140) + '</div>'
+          + '<div class="lg-page-body">'
+          + '<div class="lg-page-name lg-page-name-locked">？？？</div>'
+          + '<div class="lg-page-status"><div class="lg-page-status-main">🔒 未調合</div>'
+          + '<div class="lg-page-status-sub">まだ生まれていない思い出の一杯です</div></div>'
+          + '<div class="lg-page-sec">【必要な思い出素材 / Memories】</div>'
+          + '<div class="lg-page-rows">' + matsRows
+          + '・調合コスト：<b>⭐' + cost + '</b>（素材は消費されません）<br>'
+          + '<span class="lg-page-note">開発室のシェイカー（思い出の調合）で作れます</span>'
+          + '</div>'
+          + '<div class="lg-page-sec">【フレーバーテキスト / Story】</div>'
+          + '<p class="lg-page-flavor">まだ調合していない一杯です。完成すると、このページに名前と物語が記録されます。</p>'
+          + '</div>';
+      }
+      var pageEl = $('lgBookPage'), cap = $('lgBookCap');
+      if (pageEl) pageEl.innerHTML = html;
+      if (cap) cap.textContent = '💌 思い出の一杯 ' + (lgBookIdx + 1) + ' / ' + MEMORY_RECIPES.length + '（調合済み ' + M.developed.length + ' / ' + MEMORY_RECIPES.length + '）― 右下のめくれた部分タップで次のページへ';
+    }
     function lgBookTurn(d){
-      lgBookIdx = (lgBookIdx + d + LEGENDARY_RECIPES.length) % LEGENDARY_RECIPES.length;
+      var len = lgBookMode === 'memory' ? MEMORY_RECIPES.length : LEGENDARY_RECIPES.length;
+      lgBookIdx = (lgBookIdx + d + len) % len;
       renderLgBook();
       lgPageSound(d > 0);
     }
+    function lgBookSetMode(mode){
+      if (lgBookMode === mode) return;
+      lgBookMode = mode;
+      lgBookIdx = 0;
+      renderLgBook();
+      lgPageSound(true);
+    }
+    $('lgTabLegend').addEventListener('click', function(){ lgBookSetMode('legend'); });
+    $('lgTabMemory').addEventListener('click', function(){ lgBookSetMode('memory'); });
     $('lgBookNext').addEventListener('click', function(){ lgBookTurn(1); });
     $('lgBookPrev').addEventListener('click', function(){ lgBookTurn(-1); });
     $('lgBookClose').addEventListener('click', closeLegendaryBook);
@@ -3057,6 +3321,265 @@
       if (lProp) lProp.style.display = canClean ? '' : 'none';
       if (lGlow) lGlow.style.display = canClean ? '' : 'none';
     }
+
+    /* =========================================================
+       思い出の調合（レシピ開発室のシェイカーで開く新機能）
+       ■ 思い出素材はすべて「非消費」：調合に使っても手元から
+         減らない。消費するのは星（★）だけ。
+         ・VIP猫の思い出バッジ：連続相談を完結させるともらえる
+           バッジ（state.stories[catId].badges）をそのまま使う。
+           素材IDは 'badge:<catId>:<endingKey>'。
+         ・通常常連猫の「〇〇の気持ち」：常連メモ（全3話）の
+           3話目を解決したとき、第100夜以降・低確率（30%）で
+           入手する（boardCheckMemoSolve のドロップ処理）。
+           素材IDは 'feel:<catId>'、所持は state.memory.feelings。
+       ■ コストは素材2つの種別で決まる（MEMORY_COSTS）：
+         気持ち×2＝★300／バッジ×2＝★500／混在＝★400。
+         どの組み合わせが何になるかは MEMORY_RECIPES のデータ側で
+         管理する（mats は素材ID2つの配列。順不同で一致）。
+       ■ 開発した思い出カクテルは allRecipes に加わり、営業中の
+         メニュー（「💌 思い出の一杯」枠）と通常注文の候補に入る。
+         提供時の報酬は通常の2倍。図鑑は伝説カクテル図鑑の
+         「思い出の一杯」タブに記録される。
+       ■ 進行は state.memory に保存する。既存セーブにも移行処理で
+         初期値が入る（互換維持）。
+       ========================================================= */
+    var MEMORY_COSTS = { feel: 300, badge: 500, mixed: 400 };
+    var MEMORY_FEELING_RATE = 0.3; /* 常連メモ3話目クリア時の「気持ち」入手確率 */
+    var MEMORY_RECIPES = [
+      /* サンプル1：通常常連猫ペア（きじ×ココアの気持ち） */
+      { id:'mm1', name:'夕映えのココア畑', en:'Cocoa Field at Dusk', base:'coffee', mixer:'berry', snack:'cheese', price:120,
+        mats:['feel:kiji_s', 'feel:siam_s'],
+        desc:'畑の当番を終えた夕暮れと、おしゃれ研究の甘い余韻をシェイクした一杯。ほろ苦いコーヒーにベリーが溶けて、夕焼け色に染まっていく。' },
+      /* サンプル2：VIP猫ペア（オリバーの星降る地図×ルカの雨音の楽譜） */
+      { id:'mm2', name:'旅路と雨音のハーモニー', en:'Harmony of Journey and Rain', base:'hoshikuzu', mixer:'honey', snack:'mint', price:160,
+        mats:['badge:scot_s:great', 'badge:russ_s:great'],
+        desc:'星降る地図を広げる旅のわくわくと、雨音の楽譜の静かな旋律が出会った一杯。星屑のきらめきに、はちみつの甘さとミントの余韻が重なる。' }
+    ];
+    function isMemory(id){
+      for (var i=0;i<MEMORY_RECIPES.length;i++) if (MEMORY_RECIPES[i].id===id) return true;
+      return false;
+    }
+    function memoryDef(id){
+      for (var i=0;i<MEMORY_RECIPES.length;i++) if (MEMORY_RECIPES[i].id===id) return MEMORY_RECIPES[i];
+      return null;
+    }
+    function defaultMemory(){ return { feelings: [], developed: [] }; }
+    function memoryState(){
+      if (!state) return defaultMemory();
+      var M = state.memory;
+      if (!M || typeof M !== 'object'){
+        M = defaultMemory();
+        state.memory = M;
+      }
+      if (!Array.isArray(M.feelings)) M.feelings = [];
+      if (!Array.isArray(M.developed)) M.developed = [];
+      return M;
+    }
+    function memoryDeveloped(id){
+      return memoryState().developed.indexOf(id) !== -1;
+    }
+    /* 所持している思い出素材の一覧を作る。
+       { id, kind:'badge'|'feel', icon, name, sub } の配列 */
+    function memoryMaterials(){
+      var list = [];
+      var M = memoryState();
+      /* VIP猫の思い出バッジ：獲得済みバッジ（結末キーと対応づく） */
+      CAT_MASTER.filter(function(c){ return c.vip; }).forEach(function(cat){
+        var sd = (typeof STORIES !== 'undefined') ? STORIES[cat.id] : null;
+        if (!sd || !sd.endings) return;
+        var st = (state.stories && state.stories[cat.id]) || null;
+        var badges = (st && st.badges) || [];
+        ['great','cozy','calm'].forEach(function(key){
+          var ed = sd.endings[key];
+          if (ed && badges.indexOf(ed.badge) !== -1){
+            list.push({ id:'badge:' + cat.id + ':' + key, kind:'badge', icon:'🏅',
+              name: ed.badge, sub: (cat.fixedName || cat.name) + 'の思い出バッジ' });
+          }
+        });
+      });
+      /* 通常常連猫の「〇〇の気持ち」 */
+      M.feelings.forEach(function(catId){
+        var lab = memoCatLabel(catId);
+        list.push({ id:'feel:' + catId, kind:'feel', icon:'💌',
+          name: lab.name + 'の気持ち', sub: '常連メモの思い出' });
+      });
+      return list;
+    }
+    function memoryMaterialById(id){
+      var list = memoryMaterials();
+      for (var i=0;i<list.length;i++) if (list[i].id===id) return list[i];
+      return null;
+    }
+    /* 2つの素材IDの組み合わせに対応するレシピ（順不同）。無ければ null */
+    function memoryFindRecipe(idA, idB){
+      if (!idA || !idB || idA === idB) return null;
+      for (var i=0;i<MEMORY_RECIPES.length;i++){
+        var m = MEMORY_RECIPES[i].mats;
+        if ((m[0] === idA && m[1] === idB) || (m[0] === idB && m[1] === idA)) return MEMORY_RECIPES[i];
+      }
+      return null;
+    }
+    /* 素材2つの種別から星コストを決める */
+    function memoryCostFor(matA, matB){
+      if (!matA || !matB) return null;
+      if (matA.kind === 'feel' && matB.kind === 'feel') return MEMORY_COSTS.feel;
+      if (matA.kind === 'badge' && matB.kind === 'badge') return MEMORY_COSTS.badge;
+      return MEMORY_COSTS.mixed;
+    }
+    /* ---------- 思い出の調合ポップアップ ---------- */
+    var memSel = [null, null];   /* 選択中の素材ID（スロット1・2） */
+    var memPickTarget = 0;       /* ピッカーで選んでいるスロット番号 */
+    function openMemoryMix(){
+      memSel = [null, null];
+      closeMemPicker();
+      renderMemoryMix();
+      var ov = $('memoryOverlay');
+      if (ov) ov.classList.add('open');
+      try { playGlassSound(); } catch(e){}
+    }
+    function closeMemoryMix(){
+      var ov = $('memoryOverlay');
+      if (ov) ov.classList.remove('open');
+      closeMemPicker();
+    }
+    /* 現在の選択から判定状態を返す：
+       { state:'need'|'norecipe'|'done'|'nostar'|'ready', cost, recipe, matA, matB } */
+    function memoryJudge(){
+      var matA = memSel[0] ? memoryMaterialById(memSel[0]) : null;
+      var matB = memSel[1] ? memoryMaterialById(memSel[1]) : null;
+      if (!matA || !matB) return { state:'need', cost: null, matA:matA, matB:matB };
+      var cost = memoryCostFor(matA, matB);
+      var recipe = memoryFindRecipe(matA.id, matB.id);
+      if (!recipe) return { state:'norecipe', cost:cost, matA:matA, matB:matB };
+      if (memoryDeveloped(recipe.id)) return { state:'done', cost:cost, recipe:recipe, matA:matA, matB:matB };
+      if ((state.stars || 0) < cost) return { state:'nostar', cost:cost, recipe:recipe, matA:matA, matB:matB };
+      return { state:'ready', cost:cost, recipe:recipe, matA:matA, matB:matB };
+    }
+    function memSlotHtml(mat, idx){
+      if (!mat) return '<span class="mem-mat-plus">＋</span><span class="mem-mat-hint">素材' + (idx + 1) + '<br>タップで選ぶ</span>';
+      return '<span class="mem-mat-ico">' + mat.icon + '</span><span class="mem-mat-name">' + mat.name + '</span>';
+    }
+    function renderMemoryMix(){
+      var j = memoryJudge();
+      /* 左スロット：星の必要数と所持数 */
+      var need = $('memStarNeed'), own = $('memStarOwn');
+      if (need) need.textContent = j.cost ? ('★ ' + j.cost) : '★ ―';
+      if (own){
+        own.textContent = '所持 ★' + (state.stars || 0);
+        own.classList.toggle('ng', !!(j.cost && (state.stars || 0) < j.cost));
+      }
+      var s1 = $('memSlot1'), s2 = $('memSlot2');
+      if (s1) s1.innerHTML = memSlotHtml(j.matA, 0);
+      if (s2) s2.innerHTML = memSlotHtml(j.matB, 1);
+      /* メッセージと「調合する」ボタン */
+      var msg = $('memMsg'), btn = $('memBrewBtn');
+      var text = '', cls = '';
+      if (j.state === 'need') text = '思い出素材を2つ選んでね';
+      else if (j.state === 'norecipe'){ text = 'まだ思いつかない…'; cls = 'ng'; }
+      else if (j.state === 'done'){ text = '調合済み ―「' + j.recipe.name + '」は図鑑に記録済みです'; cls = 'ok'; }
+      else if (j.state === 'nostar'){ text = '星が足りません'; cls = 'ng'; }
+      else if (j.state === 'ready'){ text = '「' + j.recipe.name + '」が作れそう！'; cls = 'ok'; }
+      if (msg){ msg.textContent = text; msg.className = 'mem-msg' + (cls ? ' ' + cls : ''); }
+      if (btn){
+        btn.disabled = j.state !== 'ready';
+        btn.textContent = j.state === 'done' ? '調合済み' : '調合する';
+      }
+    }
+    /* 素材ピッカー：所持している素材だけを並べる（未所持は出さない）。
+       もう一方のスロットで選択中の素材は選べない（同じ素材は2つ使えない） */
+    function openMemPicker(target){
+      memPickTarget = target;
+      var pk = $('memPicker');
+      if (!pk) return;
+      var list = memoryMaterials();
+      var other = memSel[1 - target];
+      var html = '<div class="mem-picker-title">' + (target === 0 ? '素材①' : '素材②') + 'を選ぶ</div>' +
+        '<div class="mem-picker-note">思い出バッジは「思い出の本棚」、〇〇の気持ちは常連メモ3話目のクリアで手に入ります。素材は調合してもなくなりません。</div>';
+      if (!list.length){
+        html += '<div class="mem-picker-empty">まだ思い出素材を持っていません。<br>VIP猫の連続相談を完結させてバッジをもらうか、第100夜以降に常連メモの3話目をクリアすると「〇〇の気持ち」が手に入ることがあります。</div>';
+      } else {
+        html += '<div class="mem-picker-grid">';
+        list.forEach(function(m){
+          if (m.id === other) return; /* もう一方で選択中 */
+          html += '<button type="button" class="mem-picker-item' + (memSel[target] === m.id ? ' on' : '') + '" data-mempick="' + m.id + '">' +
+            m.icon + ' ' + m.name + '<small>' + m.sub + '</small></button>';
+        });
+        html += '</div>';
+        if (memSel[target]) html += '<button type="button" class="mem-picker-clear" data-memclear="1">このスロットを空にする</button>';
+      }
+      pk.innerHTML = html;
+      pk.classList.add('open');
+      pk.querySelectorAll('[data-mempick]').forEach(function(b){
+        b.addEventListener('click', function(){
+          memSel[memPickTarget] = b.getAttribute('data-mempick');
+          closeMemPicker();
+          renderMemoryMix();
+          try { playGlassSound(); } catch(e){}
+        });
+      });
+      var clr = pk.querySelector('[data-memclear]');
+      if (clr) clr.addEventListener('click', function(){
+        memSel[memPickTarget] = null;
+        closeMemPicker();
+        renderMemoryMix();
+      });
+    }
+    function closeMemPicker(){
+      var pk = $('memPicker');
+      if (pk) pk.classList.remove('open');
+    }
+    /* 「調合する」：シェイカーが揺れる演出のあと、星だけを消費して完成 */
+    function startMemoryBrew(){
+      var j = memoryJudge();
+      if (j.state !== 'ready' || !j.recipe) return;
+      closeMemPicker();
+      var cut = $('memShakerCut');
+      if (cut) cut.classList.add('shaking');
+      try { playShakeSound(); } catch(e){}
+      var recipeId = j.recipe.id, cost = j.cost;
+      setTimeout(function(){
+        if (cut) cut.classList.remove('shaking');
+        finishMemoryBrew(recipeId, cost);
+      }, 1750);
+    }
+    function finishMemoryBrew(recipeId, cost){
+      var def = memoryDef(recipeId);
+      if (!def || memoryDeveloped(recipeId)) return;
+      if ((state.stars || 0) < cost) { renderMemoryMix(); return; }
+      state.stars -= cost; /* 消費するのは星だけ（素材は非消費） */
+      var M = memoryState();
+      M.developed.push(recipeId);
+      if (state.discovered.indexOf(recipeId) === -1) state.discovered.push(recipeId);
+      save(); renderStatus();
+      /* 完成ポップ（伝説の開発成功ポップと同等のデザイン） */
+      var vis = $('memDoneVisual');
+      if (vis) vis.innerHTML = drinkSVG(def, 150);
+      var nm = $('memDoneName');
+      if (nm) nm.textContent = def.name;
+      var mats = $('memDoneMats');
+      if (mats){
+        var names = def.mats.map(function(id){
+          var m = memoryMaterialById(id);
+          return m ? m.name : id;
+        });
+        mats.textContent = '素材：' + names.join(' × ') + '（星 ★' + cost + ' で調合）';
+      }
+      closeMemoryMix();
+      var ov = $('memDoneOverlay');
+      if (ov) ov.classList.add('open');
+    }
+    function closeMemoryDone(){
+      var ov = $('memDoneOverlay');
+      if (ov) ov.classList.remove('open');
+    }
+    $('memSlot1').addEventListener('click', function(){ openMemPicker(0); });
+    $('memSlot2').addEventListener('click', function(){ openMemPicker(1); });
+    $('memBrewBtn').addEventListener('click', startMemoryBrew);
+    $('memClose').addEventListener('click', closeMemoryMix);
+    $('memoryOverlay').addEventListener('click', function(e){ if (e.target === this) closeMemoryMix(); });
+    $('memDoneBtn').addEventListener('click', closeMemoryDone);
+    $('memDoneClose').addEventListener('click', closeMemoryDone);
     function recipeByCombo(key){
       var list = allRecipes();
       for (var i=0;i<list.length;i++) if (comboKey(list[i])===key) return list[i];
@@ -3563,7 +4086,8 @@
         trioStories: {},          // VIP3匹特別ストーリー { trioId: {owned, read, session} }（購入状態・読書進行）
         board: null,              // お店の掲示板 { requests, memos, storyNext, tweetsUsed, thanks, rot, postCount }（移行処理で初期化）
         helpSeen: false,          // 遊び方モーダルを見たか（初回起動時の自動表示は1回だけ。閉じたときに true を保存する）
-        legendary: null           // 伝説の秘伝レシピ開発（第100夜で解放）の進行（移行処理で初期化）
+        legendary: null,          // 伝説の秘伝レシピ開発（第100夜で解放）の進行（移行処理で初期化）
+        memory: null              // 思い出の調合 { feelings:[catId], developed:[recipeId] }（移行処理で初期化）
       };
     }
     function loadState(){
@@ -3654,6 +4178,9 @@
          詳細は legendaryState() が初回アクセス時に整える */
       if (!state.legendary || typeof state.legendary !== 'object') state.legendary = null;
       legendaryState();
+      /* 思い出の調合の移行：無いセーブには空の記録を与える（既存の
+         進捗はそのまま引き継ぐ） */
+      memoryState();
       /* 今夜のテーマの移行：テーマが無い／不正な既存セーブには、その夜の
          テーマを抽選して割り当てる（互換維持。夜の途中では変わらない） */
       if (!themeById(state.theme)){ state.theme = drawTheme(); themeFreshDrawn = true; }
@@ -4993,6 +5520,22 @@
           md.after ? { label: (md.seriesTitle || '') + ' 第' + m.ep + '話', text: md.after } : null);
         addCoins(30);
         addStars(1);
+        /* 思い出の調合：常連メモの3話目（最終話）をクリアしたとき、
+           第100夜以降なら低確率で「〇〇の気持ち」が手に入る。
+           すでに持っている子の気持ちは重複しない */
+        if (m.type === 'story' && stDef && m.ep >= stDef.eps.length && (state.night || 1) >= 100){
+          var feelCatId = MEMO_STORIES[m.key] && MEMO_STORIES[m.key].catId;
+          var Mfeel = memoryState();
+          if (feelCatId && Mfeel.feelings.indexOf(feelCatId) === -1 && Math.random() < MEMORY_FEELING_RATE){
+            Mfeel.feelings.push(feelCatId);
+            save();
+            (function(nm2){
+              setTimeout(function(){
+                toast('💌 特別な思い出を手に入れた！', '『' + nm2 + 'の気持ち』を獲得しました（レシピ開発室のシェイカーで調合できます）');
+              }, 2400);
+            })(md.catName);
+          }
+        }
         (function(nm){
           setTimeout(function(){ toast('📌 掲示板のメモが解決！', nm + 'からお礼の張り紙が届きました（コイン +30／⭐ +1）'); }, 1000);
         })(md.catName);
@@ -9508,6 +10051,11 @@
             gain *= 3;
             starGain *= 3;
           }
+          /* 思い出カクテルは、提供時の獲得コイン・★が通常の2倍 */
+          if (drink.recipe && isMemory(drink.recipe.id)){
+            gain *= 2;
+            starGain *= 2;
+          }
           occ.el.classList.add('happy');
           if (bigSuccess){
             bigSuccessFx();
@@ -9530,6 +10078,8 @@
           var gain2 = Math.floor(drink.recipe.price / 2);
           /* 伝説の秘伝カクテルは、提供時の獲得コインが通常の3倍 */
           if (drink.recipe && isLegendary(drink.recipe.id)) gain2 *= 3;
+          /* 思い出カクテルは、提供時の獲得コインが通常の2倍 */
+          if (drink.recipe && isMemory(drink.recipe.id)) gain2 *= 2;
           /* きまぐれ／こだわりで合わなかったときは、ゆるい一言で通常支払い。
              お悩み相談で合わなかったときも失敗扱いにはせず、その悩み専用の
              ほっこりセリフで通常支払い（ペナルティなし） */
@@ -12328,6 +12878,8 @@
        カウンター左端の本＝伝説カクテル図鑑、「← BARに戻る」で帰る */
     $('labRoomMemo').addEventListener('click', function(){ openModal('lab'); });
     $('labRoomBook').addEventListener('click', function(){ openLegendaryBook(); });
+    /* レシピ開発室：右側カウンターのシェイカー一式＝思い出の調合 */
+    $('labRoomShaker').addEventListener('click', function(){ openMemoryMix(); });
     $('labRoomBack').addEventListener('click', closeLabRoom);
     /* 左上のランタン：磨ける間（3夜に1回）だけ表示され、タップでお手入れ */
     $('lanternProp').addEventListener('click', cleanLantern);
@@ -12489,6 +13041,19 @@
                 '<div class="r-icon"><img src="' + r.img + '" alt="" style="width:42px;height:62px;object-fit:cover;border-radius:7px;border:1.5px solid #B98A2F"></div>' +
                 '<div><div class="r-name">👑 ' + r.name + '</div>' +
                 '<div class="r-ing">' + ingName('base', r.base) + ' ＋ ' + ingName('mixer', r.mixer) + ' ＋ ' + ingName('snack', r.snack) + '<br>提供時の報酬は通常の3倍</div></div>' +
+                '<div class="r-price">コイン ' + r.price + '<br><span class="r-make">タップで作る</span></div></div>';
+            });
+          }
+          /* 開発済みの思い出カクテルは「💌 思い出の一杯」枠に並ぶ
+             （提供時の獲得コイン・★は通常の2倍） */
+          var memDevList = MEMORY_RECIPES.filter(function(r){ return memoryDeveloped(r.id); });
+          if (memDevList.length){
+            html += '<div class="invite-sec-title">💌 思い出の一杯</div>';
+            memDevList.forEach(function(r){
+              html += '<div class="recipe-row tappable" data-recipe="' + r.id + '" role="button" tabindex="0">' +
+                '<div class="r-icon">' + drinkSVG(r, 40) + '</div>' +
+                '<div><div class="r-name">💌 ' + r.name + '</div>' +
+                '<div class="r-ing">' + ingName('base', r.base) + ' ＋ ' + ingName('mixer', r.mixer) + ' ＋ ' + ingName('snack', r.snack) + '<br>提供時の報酬は通常の2倍</div></div>' +
                 '<div class="r-price">コイン ' + r.price + '<br><span class="r-make">タップで作る</span></div></div>';
             });
           }
