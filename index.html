@@ -3193,7 +3193,7 @@
       }).join('');
       var html;
       if (dev){
-        html = '<div class="lg-page-cocktail-svg">' + drinkSVG(def, 140) + '</div>'
+        html = '<img class="lg-page-cocktail" src="' + def.imgA + '" alt="">'
           + '<div class="lg-page-body">'
           + '<div class="lg-page-name">' + def.name + '</div>'
           + '<div class="lg-page-en">（' + def.en + '）</div>'
@@ -3208,7 +3208,7 @@
           + '<p class="lg-page-flavor">' + def.desc + '</p>'
           + '</div>';
       } else {
-        html = '<div class="lg-page-cocktail-svg silhouette">' + drinkSVG(def, 140) + '</div>'
+        html = '<img class="lg-page-cocktail silhouette" src="' + def.imgA + '" alt="">'
           + '<div class="lg-page-body">'
           + '<div class="lg-page-name lg-page-name-locked">？？？</div>'
           + '<div class="lg-page-status"><div class="lg-page-status-main">🔒 未調合</div>'
@@ -3458,10 +3458,12 @@
     var MEMORY_RECIPES = [
       /* サンプル1：通常常連猫ペア（きじ×ココアの気持ち） */
       { id:'mm1', name:'夕映えのココア畑', en:'Cocoa Field at Dusk', base:'coffee', mixer:'berry', snack:'cheese', price:120,
+        imgA:'assets/memory-cocoa-a.png',
         mats:['feel:kiji_s', 'feel:siam_s'],
         desc:'畑の当番を終えた夕暮れと、おしゃれ研究の甘い余韻をシェイクした一杯。ほろ苦いコーヒーにベリーが溶けて、夕焼け色に染まっていく。' },
       /* サンプル2：VIP猫ペア（オリバーの星降る地図×ルカの雨音の楽譜） */
       { id:'mm2', name:'旅路と雨音のハーモニー', en:'Harmony of Journey and Rain', base:'hoshikuzu', mixer:'honey', snack:'mint', price:160,
+        imgA:'assets/memory-harmony-a.png',
         mats:['badge:scot_s:great', 'badge:russ_s:great'],
         desc:'星降る地図を広げる旅のわくわくと、雨音の楽譜の静かな旋律が出会った一杯。星屑のきらめきに、はちみつの甘さとミントの余韻が重なる。' }
     ];
@@ -3663,7 +3665,7 @@
       save(); renderStatus();
       /* 完成ポップ（伝説の開発成功ポップと同等のデザイン） */
       var vis = $('memDoneVisual');
-      if (vis) vis.innerHTML = drinkSVG(def, 150);
+      if (vis) vis.innerHTML = '<img src="' + def.imgA + '" alt="">';
       var nm = $('memDoneName');
       if (nm) nm.textContent = def.name;
       var mats = $('memDoneMats');
@@ -13206,7 +13208,7 @@
             html += '<div class="invite-sec-title">💌 思い出の一杯</div>';
             memDevList.forEach(function(r){
               html += '<div class="recipe-row tappable" data-recipe="' + r.id + '" role="button" tabindex="0">' +
-                '<div class="r-icon">' + drinkSVG(r, 40) + '</div>' +
+                '<div class="r-icon"><img src="' + r.imgA + '" alt="" style="width:40px;height:54px;object-fit:contain"></div>' +
                 '<div><div class="r-name">💌 ' + r.name + '</div>' +
                 '<div class="r-ing">' + ingName('base', r.base) + ' ＋ ' + ingName('mixer', r.mixer) + ' ＋ ' + ingName('snack', r.snack) + '<br>提供時の報酬は通常の2倍</div></div>' +
                 '<div class="r-price">コイン ' + r.price + '<br><span class="r-make">タップで作る</span></div></div>';
