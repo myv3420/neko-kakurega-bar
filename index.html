@@ -1686,6 +1686,25 @@
       }
       #shelfVipHelp:active{ transform:scale(.94); }
       #shelfVipHelp:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+      /* メニュー（レシピ帳）専用の「特別レシピ」切替ボタン：✕の左に置き、
+         メニューを開いている時だけ表示する（表示切替は renderModalBody 側）。
+         特別ページ表示中は文言が「📖 メニュー」に変わり、通常メニューへ戻る */
+      #menuSpecialBtn{
+        cursor:pointer; height:40px; border-radius:999px; padding:0 13px;
+        border:2.5px solid var(--ink); background:#FFE9BC; color:var(--ink);
+        font-size:13px; font-weight:800; font-family:inherit; line-height:1;
+        white-space:nowrap; -webkit-tap-highlight-color:transparent;
+      }
+      #menuSpecialBtn:active{ transform:scale(.96); }
+      #menuSpecialBtn:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+      /* 特別レシピページの未開発行：図鑑と同じシルエット表現で
+         「まだ提供できない」ことを示す */
+      .recipe-row .r-icon img.sp-silhouette{ filter:brightness(0) opacity(.5); }
+      .recipe-row .r-locked-tag{
+        display:inline-block; margin-top:3px;
+        background:#E9DFC8; border:1.5px solid #B8A888; border-radius:999px;
+        color:#7A6A4E; font-size:9.5px; font-weight:800; padding:1px 7px; line-height:1.5;
+      }
       .modal-note{ font-size:11.5px; font-weight:700; color:var(--wood-dark); line-height:1.5; margin:0 0 10px; }
       /* 遊び方（ヘルプ）モーダル：見出し＋短い文のセクション */
       .help-sec{ margin:0 0 11px; }
@@ -2498,6 +2517,10 @@
           <div id="modalHead">
             <div id="modalTitle"></div>
             <div class="modal-head-btns">
+              <!-- メニュー（レシピ帳）専用：特別レシピページへの切替ボタン。
+                   メニューを開いている時だけ表示され（✕の左）、特別ページ
+                   表示中は「📖 メニュー」に変わって通常メニューへ戻れる -->
+              <button id="menuSpecialBtn" type="button" aria-label="特別レシピのページに切り替える" style="display:none">⭐ 特別レシピ</button>
               <!-- 本棚「VIP猫」タブ専用のヘルプ：VIP猫タブの時だけ表示され、
                    タップでバッジの「入手条件」と「結末の決まり方」の説明
                    ポップ（バッジヒントポップと共用）を開く -->
@@ -2945,8 +2968,9 @@
          （約5%）、黄金のハニー滴＝きまぐれ／こだわり／お悩み相談の
          大成功（約3%）。
        ■ 開発コストは1種あたり 特別素材3個＋30,000コイン＋⭐250。
-         開発した伝説カクテルはメニュー最上段「👑 伝説の秘伝」に
-         加わり、通常注文の候補にも入る（提供報酬は通常の3倍）。
+         開発した伝説カクテルはメニュー内の特別レシピページ
+         「👑 伝説の秘伝」に加わり（材料なしで作って提供できる）、
+         通常注文の候補にも入る（提供報酬は通常の3倍）。
        ■ 進行は state.legendary に保存する。既存セーブにも移行処理で
          初期値が入り、第100夜未満のプレイヤーには影響しない。
        ========================================================= */
@@ -3456,8 +3480,9 @@
          気持ち×2＝★300／バッジ×2＝★500／混在＝★400。
          どの組み合わせが何になるかは MEMORY_RECIPES のデータ側で
          管理する（mats は素材ID2つの配列。順不同で一致）。
-       ■ 開発した思い出カクテルは allRecipes に加わり、営業中の
-         メニュー（「💌 思い出の一杯」枠）に並ぶ。注文については、
+       ■ 開発した思い出カクテルは allRecipes に加わり、メニュー内の
+         特別レシピページ（「💌 思い出の一杯」枠）に並ぶ（材料なしで
+         作って提供できる）。注文については、
          そのレシピの素材の持ち主である2匹だけが低確率
          （MEMORY_ORDER_RATE）で注文し、他の猫は一切注文しない
          （pickOrder で一般候補から必ず除外する）。提供時の報酬は
@@ -8828,7 +8853,11 @@
         $('makeBtn').textContent = '作る！';
       } else {
         t.classList.add('filled');
-        $('trayIcon').innerHTML = drinkSVG(tray.combo, 33);
+        /* 特別レシピ（伝説／思い出）は、伝説カクテル図鑑で使っている
+           専用イラストをそのままグラスとしてトレイに載せる */
+        $('trayIcon').innerHTML = isSpecialGlassRecipe(tray.recipe)
+          ? '<img src="' + tray.recipe.imgA + '" alt="" style="height:40px;width:auto;max-width:36px;object-fit:contain;display:block">'
+          : drinkSVG(tray.combo, 33);
         $('trayName').textContent = tray.recipe ? tray.recipe.name : 'なぞの実験カクテル';
         $('trayHint').textContent = ingName('base', tray.combo.base) + '＋' + ingName('mixer', tray.combo.mixer) + '＋' + ingName('snack', tray.combo.snack) + ' ／ 猫をタップで提供';
         $('makeBtn').disabled = true;
@@ -10564,10 +10593,14 @@
       /* きまぐれ／こだわりの支払い基準：出したレシピの価格（実験カクテルなら40） */
       var priceBase = drink.recipe ? drink.recipe.price : 40;
 
-      /* グラスと湯気／キラキラの演出 */
+      /* グラスと湯気／キラキラの演出。
+         特別レシピ（伝説／思い出）は、伝説カクテル図鑑で使っている
+         専用イラストをグラスとして出す */
       var glass = document.createElement('div');
       glass.className = 'cat-glass';
-      glass.innerHTML = drinkSVG(drink.combo, 54);
+      glass.innerHTML = isSpecialGlassRecipe(drink.recipe)
+        ? '<img src="' + drink.recipe.imgA + '" alt="" style="display:block;width:72%;height:auto;margin:0 auto">'
+        : drinkSVG(drink.combo, 54);
       occ.el.appendChild(glass);
       var extraNodes = [];
       if (drink.combo.base === 'milk'){
@@ -13696,9 +13729,12 @@
     var ZUKAN_SCALE = { russ_s:1.28, main_l:1.06, lion_s:1.26, tora_s:1.26, beng_s:1.24 };
     /* レシピ帳の表示状態：null＝ベース選択画面、ベースID＝そのベースのレシピ一覧 */
     var menuBase = null;
+    /* メニュー内の特別レシピページ表示中か（伝説カクテル＆思い出の一杯専用）。
+       見出し帯の「⭐ 特別レシピ」ボタンで通常メニューと切り替える */
+    var menuSpecial = false;
     function openModal(kind){
       currentModal = kind;
-      if (kind === 'menu') menuBase = null; /* メニューを開いたら必ずベース選択から */
+      if (kind === 'menu'){ menuBase = null; menuSpecial = false; } /* メニューを開いたら必ずベース選択から */
       var titles = { menu:'メニュー（レシピ帳）', zukan:'ずかん（猫図鑑）', restock:'補充（材料の仕入れ）', shop:'ショップ', shelf:'思い出の本棚', settings:'設定', help:'遊び方', settle:'今夜の営業お疲れさま精算', board:'お店の掲示板', lab:'秘伝レシピ開発ノート', pick:'' };
       $('modalTitle').textContent = kind === 'pick' ? (CAT_LABEL[pickKind] + 'を選ぶ') : titles[kind];
       /* 精算モーダルは「次の夜へ」でだけ閉じられるよう、✕ボタンを隠す */
@@ -13715,6 +13751,16 @@
       closeZukanPop(); closeBadgeHint(); $('modalOverlay').classList.remove('open'); $('modalOverlay').classList.remove('lab-top'); currentModal = null; inviteConfirm = null; pairConfirm = null; trioConfirm = null; callConfirm = null; labConfirm = null; lgMemoConfirm = false;
     }
     $('modalClose').addEventListener('click', closeModal);
+    /* 見出し帯の特別レシピ切替ボタン：通常メニュー⇔特別レシピページを
+       切り替える。特別ページから戻る時はベース選択画面に戻す */
+    $('menuSpecialBtn').addEventListener('click', function(){
+      if (currentModal !== 'menu') return;
+      menuSpecial = !menuSpecial;
+      if (!menuSpecial) menuBase = null;
+      renderModalBody();
+      $('modal').scrollTop = 0;
+      try { playGlassSound(); } catch(e){}
+    });
     /* カウンター右端の掲示板小物タップで掲示板モーダルを開く */
     $('boardProp').addEventListener('click', function(){ openModal('board'); });
     /* 壁の飾り棚（思い出の本棚）タップで、VIPペア特別ストーリーのモーダルを開く */
@@ -13826,6 +13872,27 @@
       if (hadTray) toast('トレイのドリンクを作り替えました', '「' + recipe.name + '」完成！ 飲みたい猫をタップしてね');
       else toast('「' + recipe.name + '」を作りました！', '飲みたい猫をタップしてね');
     }
+    /* 特別レシピ（伝説カクテル／思い出の一杯）を特別レシピページから作る。
+       通常のレシピと違い、材料の在庫チェックも消費も一切しない。
+       トレイにはそのまま完成状態で載せ、猫をタップすれば渡せる */
+    function makeSpecialRecipe(recipe){
+      if (!recipe) return;
+      var hadTray = !!tray;
+      sel.base = recipe.base; sel.mixer = recipe.mixer; sel.snack = recipe.snack;
+      buildCatButtons();
+      tray = { combo: { base: recipe.base, mixer: recipe.mixer, snack: recipe.snack }, recipe: recipe };
+      renderTray();
+      save();
+      closeModal();
+      if (hadTray) toast('トレイのドリンクを作り替えました', '「' + recipe.name + '」完成！ 飲みたい猫をタップしてね');
+      else toast('「' + recipe.name + '」を作りました！', '材料は消費していません。飲みたい猫をタップしてね');
+    }
+    /* 特別レシピ（伝説カクテル／思い出の一杯）かどうか。
+       提供時のグラスは、伝説カクテル図鑑で使っている各カクテル専用の
+       イラスト（imgA）で出すため、トレイ表示と提供演出で共通に使う */
+    function isSpecialGlassRecipe(recipe){
+      return !!(recipe && recipe.imgA && (isLegendary(recipe.id) || isMemory(recipe.id)));
+    }
     /* お悩み相談ヒント（案1）用の適合味：店内にいる相談中の猫
        （orderType==='consult'）の consultTaste を集める。判定は既存の
        提供判定・猫のグロー判定と同一で、consultTaste は相談データの
@@ -13859,6 +13926,13 @@
       /* 本棚見出しの🔔ヘルプボタンは「VIP猫」タブを開いている時だけ出す。
          他のタブ・他のモーダルでは必ず隠す（タブ切替もこの関数経由） */
       $('shelfVipHelp').style.display = (currentModal === 'shelf' && shelfTab === 'vip') ? '' : 'none';
+      /* 特別レシピ切替ボタンはメニュー（レシピ帳）を開いている時だけ出す。
+         特別ページ表示中は文言を「📖 メニュー」に変え、通常メニューへ
+         戻るボタンとして働かせる */
+      var msBtn = $('menuSpecialBtn');
+      msBtn.style.display = (currentModal === 'menu') ? '' : 'none';
+      msBtn.textContent = menuSpecial ? '📖 メニュー' : '⭐ 特別レシピ';
+      msBtn.setAttribute('aria-label', menuSpecial ? '通常のメニューに戻る' : '特別レシピのページに切り替える');
       var body = $('modalBody');
       if (currentModal === 'pick'){
         var pk = pickKind || 'base';
@@ -13914,40 +13988,56 @@
             });
           });
         }
-        if (!menuBase){
+        if (menuSpecial){
+          /* 特別レシピページ：伝説カクテルと思い出の一杯を全て並べる。
+             開発済みはタップで材料を使わずに作ってトレイに載せられ、
+             未開発は図鑑と同じシルエット＋「まだ提供できません」の表示で
+             選べない。グラスの絵は伝説カクテル図鑑の専用イラスト（imgA） */
+          $('modalTitle').textContent = '⭐ 特別レシピ';
+          function specialRowHtml(r, kind){
+            var dev = kind === 'legend' ? legendaryDeveloped(r.id) : memoryDeveloped(r.id);
+            var mult = kind === 'legend' ? 3 : 2;
+            var mark = kind === 'legend' ? '👑 ' : '💌 ';
+            if (dev){
+              return '<div class="recipe-row tappable" data-special="' + r.id + '" role="button" tabindex="0">' +
+                '<div class="r-icon"><img src="' + r.imgA + '" alt="" style="width:40px;height:58px;object-fit:contain"></div>' +
+                '<div><div class="r-name">' + mark + r.name + '</div>' +
+                '<div class="r-ing">' + ingName('base', r.base) + ' ＋ ' + ingName('mixer', r.mixer) + ' ＋ ' + ingName('snack', r.snack) + '<br>提供時の報酬は通常の' + mult + '倍 ／ 材料は消費しません</div></div>' +
+                '<div class="r-price">コイン ' + r.price + '<br><span class="r-make">タップで作る</span></div></div>';
+            }
+            return '<div class="recipe-row locked">' +
+              '<div class="r-icon"><img class="sp-silhouette" src="' + r.imgA + '" alt="" style="width:40px;height:58px;object-fit:contain"></div>' +
+              '<div><div class="r-name">？？？</div>' +
+              '<div class="r-ing">' + (kind === 'legend'
+                ? '伝説の秘伝カクテル。開発室のメモ帳（秘伝レシピ開発ノート）で開発すると、ここから提供できるようになります'
+                : '思い出の一杯。開発室のシェイカー（思い出の調合）で調合すると、ここから提供できるようになります') + '</div>' +
+              '<span class="r-locked-tag">🔒 ' + (kind === 'legend' ? '未開発' : '未調合') + '（まだ提供できません）</span></div></div>';
+          }
+          var lgDevCount = LEGENDARY_RECIPES.filter(function(r){ return legendaryDeveloped(r.id); }).length;
+          var memDevCount = MEMORY_RECIPES.filter(function(r){ return memoryDeveloped(r.id); }).length;
+          var shtml = '<p class="modal-note">とっておきの特別レシピのページです。開発済みのものはタップすると、材料を使わずにそのまま作ってトレイに載せられます（飲みたい猫をタップすれば提供できます）。まだ開発していないものは提供できません。</p>';
+          shtml += '<div class="invite-sec-title">👑 伝説の秘伝（開発済み ' + lgDevCount + ' / ' + LEGENDARY_RECIPES.length + '）</div>';
+          LEGENDARY_RECIPES.forEach(function(r){ shtml += specialRowHtml(r, 'legend'); });
+          shtml += '<div class="invite-sec-title">💌 思い出の一杯（調合済み ' + memDevCount + ' / ' + MEMORY_RECIPES.length + '）</div>';
+          MEMORY_RECIPES.forEach(function(r){ shtml += specialRowHtml(r, 'memory'); });
+          body.innerHTML = shtml;
+          body.querySelectorAll('.recipe-row[data-special]').forEach(function(row){
+            function go(){ makeSpecialRecipe(recipeById(row.getAttribute('data-special'))); }
+            row.addEventListener('click', go);
+            row.addEventListener('keydown', function(e){
+              if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); }
+            });
+          });
+        } else if (!menuBase){
           /* ベース選択画面：材料ピッカーと同じグリッドでベースを並べ、
              各ボタンにそのベースのレシピ発見数（例：3/4）を出す。
-             未解放のベースは出さない */
+             未解放のベースは出さない。
+             伝説カクテルと思い出の一杯は特別レシピページ専用にしたため、
+             ここの発見数とベース別一覧には含めない */
           $('modalTitle').textContent = 'メニュー（レシピ帳）';
-          var listable = listableRecipes();
+          var listable = listableRecipes().filter(function(r){ return !isLegendary(r.id) && !isMemory(r.id); });
           var foundTotal = listable.filter(function(r){ return state.discovered.indexOf(r.id) !== -1; }).length;
           var html = '<p class="modal-note">発見したレシピは ' + foundTotal + ' / ' + listable.length + ' 種類。ベースを選ぶと、そのベースのレシピだけが見られます。発見済みのレシピはタップすると、その組み合わせをそのまま作れます。未発見のレシピは、材料の組み合わせを試して見つけよう。猫のヒントも聞いてみてね。</p>';
-          /* 開発済みの伝説カクテルは、メニューの最上段に「👑 伝説の秘伝」
-             として並ぶ（提供時の獲得コイン・★は通常の3倍） */
-          var lgDevList = LEGENDARY_RECIPES.filter(function(r){ return legendaryDeveloped(r.id); });
-          if (lgDevList.length){
-            html += '<div class="invite-sec-title">👑 伝説の秘伝</div>';
-            lgDevList.forEach(function(r){
-              html += '<div class="recipe-row tappable" data-recipe="' + r.id + '" role="button" tabindex="0">' +
-                '<div class="r-icon"><img src="' + r.img + '" alt="" style="width:42px;height:62px;object-fit:cover;border-radius:7px;border:1.5px solid #B98A2F"></div>' +
-                '<div><div class="r-name">👑 ' + r.name + '</div>' +
-                '<div class="r-ing">' + ingName('base', r.base) + ' ＋ ' + ingName('mixer', r.mixer) + ' ＋ ' + ingName('snack', r.snack) + '<br>提供時の報酬は通常の3倍</div></div>' +
-                '<div class="r-price">コイン ' + r.price + '<br><span class="r-make">タップで作る</span></div></div>';
-            });
-          }
-          /* 開発済みの思い出カクテルは「💌 思い出の一杯」枠に並ぶ
-             （提供時の獲得コイン・★は通常の2倍） */
-          var memDevList = MEMORY_RECIPES.filter(function(r){ return memoryDeveloped(r.id); });
-          if (memDevList.length){
-            html += '<div class="invite-sec-title">💌 思い出の一杯</div>';
-            memDevList.forEach(function(r){
-              html += '<div class="recipe-row tappable" data-recipe="' + r.id + '" role="button" tabindex="0">' +
-                '<div class="r-icon"><img src="' + r.imgA + '" alt="" style="width:40px;height:54px;object-fit:contain"></div>' +
-                '<div><div class="r-name">💌 ' + r.name + '</div>' +
-                '<div class="r-ing">' + ingName('base', r.base) + ' ＋ ' + ingName('mixer', r.mixer) + ' ＋ ' + ingName('snack', r.snack) + '<br>提供時の報酬は通常の2倍</div></div>' +
-                '<div class="r-price">コイン ' + r.price + '<br><span class="r-make">タップで作る</span></div></div>';
-            });
-          }
           html += '<div class="pick-grid">';
           availableIng('base').forEach(function(item){
             var blist = listable.filter(function(r){ return r.base === item.id; });
@@ -13969,19 +14059,12 @@
               $('modal').scrollTop = 0;
             });
           });
-          /* 伝説の秘伝の行：発見済みレシピと同じくタップでそのまま作る */
-          body.querySelectorAll('.recipe-row[data-recipe]').forEach(function(row){
-            function go(){ makeFromRecipe(recipeById(row.getAttribute('data-recipe'))); }
-            row.addEventListener('click', go);
-            row.addEventListener('keydown', function(e){
-              if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); }
-            });
-          });
         } else {
-          /* 絞り込み一覧：選んだベースのレシピだけを表示。戻るボタンでベース選択へ */
+          /* 絞り込み一覧：選んだベースのレシピだけを表示。戻るボタンでベース選択へ。
+             伝説カクテルと思い出の一杯は特別レシピページ専用のため含めない */
           var bname = ingName('base', menuBase);
           $('modalTitle').textContent = 'メニュー：' + bname;
-          var blist2 = listableRecipes().filter(function(r){ return r.base === menuBase; });
+          var blist2 = listableRecipes().filter(function(r){ return r.base === menuBase && !isLegendary(r.id) && !isMemory(r.id); });
           var bfound2 = blist2.filter(function(r){ return state.discovered.indexOf(r.id) !== -1; }).length;
           var html2 = '<button class="menu-back" id="menuBack" type="button">← ベースを選ぶ</button>';
           html2 += '<p class="modal-note">' + bname + ' のレシピは ' + bfound2 + ' / ' + blist2.length + ' 種類 発見済み。発見済みのレシピはタップすると、その組み合わせをそのまま作れます。</p>';
@@ -14546,7 +14629,7 @@
           '<div class="lg-page lg-page-top">' + topHtml + '</div>' +
           '<div class="lg-page lg-page-btm">' + btmHtml + '</div>' +
           '</div>';
-        htmlL += '<p class="modal-note">特別素材の集め方：🕯️ ランプ粉＝左上のランタンのお手入れ（3夜に1回）で稀に ／ 🌿 朝露ハーブ＝掲示板のお急ぎ依頼⏱️の達成で稀に ／ 🍯 ハニー滴＝きまぐれ🫧・こだわり🌟・お悩み相談💬の大成功で稀に手に入ります。開発したカクテルはメニュー最上段「👑 伝説の秘伝」に加わり、注文されるようになります（提供時の報酬は通常の3倍）。</p>';
+        htmlL += '<p class="modal-note">特別素材の集め方：🕯️ ランプ粉＝左上のランタンのお手入れ（3夜に1回）で稀に ／ 🌿 朝露ハーブ＝掲示板のお急ぎ依頼⏱️の達成で稀に ／ 🍯 ハニー滴＝きまぐれ🫧・こだわり🌟・お悩み相談💬の大成功で稀に手に入ります。開発したカクテルはメニューの「⭐ 特別レシピ」ページ（👑 伝説の秘伝）に加わり、材料を使わずに作って提供できるようになります。また注文されるようにもなります（提供時の報酬は通常の3倍）。</p>';
         if (L.developed.length >= LEGENDARY_RECIPES.length) htmlL += LEGEND_ENDING_HTML;
         body.innerHTML = htmlL;
         body.querySelectorAll('[data-lgsel]').forEach(function(b){
