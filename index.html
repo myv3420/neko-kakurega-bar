@@ -1487,6 +1487,18 @@
         border:2.5px solid var(--ink); background:#fff; color:var(--ink);
         font-size:17px; font-weight:800; font-family:inherit; line-height:1;
       }
+      /* 見出し帯右端のボタン群（✕と、その左の🔔ヘルプ） */
+      .modal-head-btns{ display:flex; align-items:center; gap:8px; flex:0 0 auto; }
+      /* 本棚「VIP猫」タブ専用の🔔ヘルプボタン：VIP猫タブを開いている時だけ
+         表示する（表示切替は renderModalBody 側）。✕と同じ丸ボタンの形 */
+      #shelfVipHelp{
+        cursor:pointer; width:40px; height:40px; border-radius:50%;
+        border:2.5px solid var(--ink); background:#FFF3DC; color:var(--ink);
+        font-size:18px; font-family:inherit; line-height:1;
+        -webkit-tap-highlight-color:transparent;
+      }
+      #shelfVipHelp:active{ transform:scale(.94); }
+      #shelfVipHelp:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
       .modal-note{ font-size:11.5px; font-weight:700; color:var(--wood-dark); line-height:1.5; margin:0 0 10px; }
       /* 遊び方（ヘルプ）モーダル：見出し＋短い文のセクション */
       .help-sec{ margin:0 0 11px; }
@@ -2289,7 +2301,13 @@
         <div id="modal" role="dialog" aria-modal="true">
           <div id="modalHead">
             <div id="modalTitle"></div>
-            <button id="modalClose" aria-label="閉じる">✕</button>
+            <div class="modal-head-btns">
+              <!-- 本棚「VIP猫」タブ専用のヘルプ：VIP猫タブの時だけ表示され、
+                   タップでバッジの「入手条件」と「結末の決まり方」の説明
+                   ポップ（バッジヒントポップと共用）を開く -->
+              <button id="shelfVipHelp" type="button" aria-label="バッジの入手条件と結末の決まり方の説明を見る" style="display:none">🔔</button>
+              <button id="modalClose" aria-label="閉じる">✕</button>
+            </div>
           </div>
           <div id="modalBody"></div>
         </div>
@@ -2303,10 +2321,12 @@
         </div>
       </div>
 
-      <!-- 未入手バッジの入手ヒントポップアップ（思い出の本棚モーダルの上に
-           重ねて中央表示）：本棚「VIP猫」タブの未入手バッジチップ
-           （🔒 ？？？）をタップすると開く。バッジ名は明かさず、入手条件と
-           結末への近づき方の傾向だけを示す。枠外タップ or ✕ で閉じる -->
+      <!-- バッジ関連ポップアップ（思い出の本棚モーダルの上に重ねて中央表示）：
+           2つの開き方がある。①本棚「VIP猫」タブの未入手バッジチップ
+           （🔒 ？？？）タップ → そのバッジへの「近づき方」だけを示す
+           ヒント。②本棚見出しの🔔（VIP猫タブの時だけ表示）タップ →
+           バッジ全体の「入手条件」と「結末の決まり方」の説明。
+           枠外タップ or ✕ で閉じる -->
       <div id="badgeHintOverlay">
         <div id="badgeHintPop" role="dialog" aria-modal="true" aria-label="バッジ入手のヒント">
           <button id="badgeHintClose" aria-label="閉じる">✕</button>
@@ -9000,35 +9020,25 @@
         });
       });
     }
-    /* ---------- 未入手バッジの入手ヒント ----------
-       思い出の本棚「VIP猫」タブで未入手バッジ（🔒 ？？？）をタップすると、
-       そのバッジの入手ヒントをポップアップで出す。バッジ名そのものは
-       明かさず、①そのVIPの連続相談（全5話）を完結させることが条件で
-       あること、②結末は相談中の2択の選択と、提供したドリンクの味の
-       傾向で決まる「温かさポイント」（storyPoints／storyEndingKey と
-       同じ判定：2択5回＋ドリンク5回＝最大10点、7点以上＝great、
-       4〜6点＝cozy、3点以下＝calm）で変わること、③タップしたバッジに
-       対応する結末へ近づくための傾向のヒント、を示す。
-       ドリンクの味は、相談中にも「合いそうな味」として表示される
-       各話の希望系統（'d' ステップの系統キー）を TASTE_LABELS で
-       言葉にして並べる */
+    /* ---------- バッジの説明ポップ（2種類） ----------
+       ポップの器（#badgeHintOverlay）は共用し、中身だけが違う。
+       ①未入手バッジの入手ヒント：思い出の本棚「VIP猫」タブで未入手
+       バッジ（🔒 ？？？）をタップすると開く。バッジ名そのものは
+       明かさず、タップしたバッジに対応する結末へ近づくための傾向の
+       ヒント（💡このバッジへの近づき方）だけを示す。
+       ②バッジ全体の説明：本棚見出しの🔔（VIP猫タブの時だけ表示）を
+       タップすると開く。「入手条件」と「結末の決まり方」を示す。
+       結末は相談中の2択の選択と、提供したドリンクの味の傾向で決まる
+       「温かさポイント」（storyPoints／storyEndingKey と同じ判定：
+       2択5回＋ドリンク5回＝最大10点、7点以上＝great、4〜6点＝cozy、
+       3点以下＝calm）で変わる */
     var BADGE_HINT_ENDINGS = {
       great: 'このバッジは「一番華やかな結末」に対応しています。目安は温かさポイント7以上。2択では、相手に寄り添って背中を押す、温かい方の返事を選び続けましょう。ドリンクは、各話で求められる味の系統をできるだけ外さないことが大切です。',
       cozy: 'このバッジは「ほっこり温かい結末」に対応しています。目安は温かさポイント4〜6。温かい返事ばかりに寄せすぎず、時にはそっと見守る返事も混ぜて、ドリンクも半分くらい合わせるバランスが近道です。',
       calm: 'このバッジは「静かでゆったりした結末」に対応しています。目安は温かさポイント3以下。背中を押しすぎず、相手のペースに任せる穏やかな返事を多めに選び、ドリンクも毎回ぴったり合わせきらない、静かな寄り添い方が近道です。'
     };
-    /* そのVIPの物語で、各話に喜ばれるドリンクの味の系統キー（話順） */
-    function storyDrinkTastes(catId){
-      var def = (typeof STORIES !== 'undefined') ? STORIES[catId] : null;
-      if (!def || !def.eps) return [];
-      var out = [];
-      def.eps.forEach(function(epSteps){
-        var t = null;
-        (epSteps || []).forEach(function(step){ if (step[0] === 'd') t = step[1]; });
-        out.push(t);
-      });
-      return out;
-    }
+    /* ①未入手バッジのヒント：💡このバッジへの近づき方 だけを表示する
+       （入手条件・結末の決まり方は🔔の説明ポップ側に集約した） */
     function openBadgeHint(catId, key, hidden){
       var def = (typeof STORIES !== 'undefined') ? STORIES[catId] : null;
       if (!def || !def.endings || !def.endings[key]) return;
@@ -9038,28 +9048,23 @@
         '<div class="bh-sub">' + (hidden || !cat
           ? 'まだ出会っていないVIPの思い出バッジ'
           : '👑 ' + cat.fixedName + '（' + cat.breed + '）／連続相談「' + def.title + '」の思い出バッジ') + '</div>' +
-        '<div class="bh-sec"><div class="bh-sec-t">🎁 入手条件</div><p>' +
-          (hidden
-            ? 'このVIPの連続相談（全5話）を最後まで完結させると、そのときの結末に応じたバッジがもらえます。'
-            : '連続相談「' + def.title + '」（全5話）を最後まで完結させると、そのときの結末に応じたバッジがもらえます。完結したあとも第1話から遊び直せるので、別の結末のバッジも目指せます（集めたバッジは消えません）。') +
-        '</p></div>' +
-        '<div class="bh-sec"><div class="bh-sec-t">🌡 結末の決まり方</div><p>結末は「温かさポイント」で変わります。各話の相談中の2択で選んだ返事と、提供したドリンクの味の傾向が、その話で相手が求める系統に合っていたかで決まり、5話ぶんで最大10ポイント。ポイントが多いほど華やかな結末に、少ないほど静かで穏やかな結末に近づきます。</p></div>' +
         '<div class="bh-sec"><div class="bh-sec-t">💡 このバッジへの近づき方</div><p>' + (BADGE_HINT_ENDINGS[key] || '') + '</p></div>';
-      if (!hidden){
-        var tastes = storyDrinkTastes(catId);
-        if (tastes.length){
-          html += '<div class="bh-sec"><div class="bh-sec-t">🍸 ドリンクの味の傾向</div><p>' +
-            (cat ? cat.fixedName : 'この子') + 'の物語で、各話に喜ばれる味の系統です：' +
-            tastes.map(function(t, i){ return '第' + (i + 1) + '話「' + (TASTE_LABELS[t] || '？') + '」'; }).join('・') +
-            '。相談中にも「合いそうな味」として表示されます。</p></div>';
-        }
-      }
+      $('badgeHintBody').innerHTML = html;
+      $('badgeHintOverlay').classList.add('open');
+    }
+    /* ②バッジ全体の説明：本棚見出しの🔔（VIP猫タブの時だけ表示）から開く。
+       「入手条件」と「結末の決まり方」の2セクションだけを示す */
+    function openVipBadgeHelp(){
+      var html = '<div class="bh-title">思い出バッジについて</div>' +
+        '<div class="bh-sec"><div class="bh-sec-t">🎁 入手条件</div><p>各VIP猫の物語を最後まで完結させると、そのときの結末に応じたバッジがもらえます。完結したあとも第1話から遊び直せるので、別の結末のバッジも目指せます（集めたバッジは消えません）。</p></div>' +
+        '<div class="bh-sec"><div class="bh-sec-t">🌡 結末の決まり方</div><p>結末は「温かさポイント」で変わります。各話の相談中の2択で選んだ返事と、提供したドリンクの味の傾向が、その話で相手が求める系統に合っていたかで決まり、5話ぶんで最大10ポイント。ポイントが多いほど華やかな結末に、少ないほど静かで穏やかな結末に近づきます。</p></div>';
       $('badgeHintBody').innerHTML = html;
       $('badgeHintOverlay').classList.add('open');
     }
     function closeBadgeHint(){ $('badgeHintOverlay').classList.remove('open'); }
     $('badgeHintClose').addEventListener('click', closeBadgeHint);
     $('badgeHintOverlay').addEventListener('click', function(e){ if (e.target === this) closeBadgeHint(); });
+    $('shelfVipHelp').addEventListener('click', openVipBadgeHelp);
     /* 本棚「VIP猫」タブの未入手バッジチップの配線（属性は「猫ID:結末キー[:伏せフラグ]」） */
     function wireBadgeHintButtons(root){
       root.querySelectorAll('[data-badge-hint]').forEach(function(b){
@@ -12408,6 +12413,9 @@
       /* レシピ書の獲得チェック（3匹ストーリー読了／試練達成の反映）。
          第100夜未満・未解放では legendaryCheckBooks 側で何も起きない */
       legendaryCheckBooks(true);
+      /* 本棚見出しの🔔ヘルプボタンは「VIP猫」タブを開いている時だけ出す。
+         他のタブ・他のモーダルでは必ず隠す（タブ切替もこの関数経由） */
+      $('shelfVipHelp').style.display = (currentModal === 'shelf' && shelfTab === 'vip') ? '' : 'none';
       var body = $('modalBody');
       if (currentModal === 'pick'){
         var pk = pickKind || 'base';
