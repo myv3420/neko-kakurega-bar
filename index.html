@@ -1371,6 +1371,15 @@
         padding:8px 14px calc(16px + env(safe-area-inset-bottom));
         animation:modalUp .28s cubic-bezier(.34,1.3,.64,1) both;
       }
+      /* 秘伝レシピ開発ノート（lab）だけは画面上部までガッツリ大きく：
+         ポップの上端を画面の上の方まで引き上げ、背後の「レシピ開発室」
+         見出しが隠れる高さにする。他のモーダルは従来どおり82%のまま。
+         中身のレイアウト・スクロール構造は変えない（#modal が
+         スクロールコンテナのまま、高さの上限だけを広げる） */
+      #modalOverlay.lab-top #modal{
+        max-height:99%;
+        height:99%;
+      }
       @keyframes modalUp{ from{ transform:translateY(40px); opacity:.4;} }
       /* 見出し（タイトル＋✕）はスクロールに追従させる：#modal 自体が
          スクロールコンテナなので、見出しを sticky で上端に固定し、
@@ -11761,6 +11770,7 @@
       /* 精算モーダルは「次の夜へ」でだけ閉じられるよう、✕ボタンを隠す */
       $('modalClose').style.display = (kind === 'settle') ? 'none' : '';
       renderModalBody();
+      $('modalOverlay').classList.toggle('lab-top', kind === 'lab');
       $('modalOverlay').classList.add('open');
     }
     function closeModal(){
@@ -11768,7 +11778,7 @@
          初回起動時の自動表示は1回だけになり、次回以降は開かない。
          🔔からの手動表示はいつでも可能（この処理は表示自体には影響しない） */
       if (currentModal === 'help' && state && !state.helpSeen){ state.helpSeen = true; saveNow(); }
-      closeZukanPop(); $('modalOverlay').classList.remove('open'); currentModal = null; inviteConfirm = null; pairConfirm = null; trioConfirm = null; callConfirm = null; labConfirm = null; lgMemoConfirm = false;
+      closeZukanPop(); $('modalOverlay').classList.remove('open'); $('modalOverlay').classList.remove('lab-top'); currentModal = null; inviteConfirm = null; pairConfirm = null; trioConfirm = null; callConfirm = null; labConfirm = null; lgMemoConfirm = false;
     }
     $('modalClose').addEventListener('click', closeModal);
     /* カウンター右端の掲示板小物タップで掲示板モーダルを開く */
