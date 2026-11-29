@@ -10196,13 +10196,24 @@
     }
     /* ---------- 音量（設定モーダルのスライダーと連動） ---------- */
     /* スライダー60を「従来の聞こえ方」と同水準（ゲイン1.0）とする。
-       0で無音、100で約1.67倍まで上げられる。値は state に保存される。 */
+       値は state に保存される。volToGain は雨音（57%固定）用の従来マッピング。 */
     var VOL_DEFAULT = 60;
     function volToGain(v){
       var n = Number(v);
       if (!isFinite(n)) n = VOL_DEFAULT;
       n = Math.max(0, Math.min(100, n));
       return n / VOL_DEFAULT;
+    }
+    /* BGM専用マッピング：60までは従来どおり（60＝ゲイン1.0）、
+       60を超えたら傾きを大きくし、100で約2.8倍まで上げられるようにする
+       （従来の100は約1.67倍）。雨音・効果音には使わない。 */
+    var BGM_GAIN_MAX = 2.8;
+    function bgmVolToGain(v){
+      var n = Number(v);
+      if (!isFinite(n)) n = VOL_DEFAULT;
+      n = Math.max(0, Math.min(100, n));
+      if (n <= VOL_DEFAULT) return n / VOL_DEFAULT;
+      return 1 + (n - VOL_DEFAULT) * (BGM_GAIN_MAX - 1) / (100 - VOL_DEFAULT);
     }
     /* 雨音の目標ゲイン：雨音が流れるのは「🌧️ 雨の夜」の夜だけ。
        その夜の音量はテーマ側の決めで57%固定。それ以外の夜は無音 */
@@ -10214,7 +10225,7 @@
       if (!AC) return null;
       if (!bgmGainNode){
         bgmGainNode = AC.createGain();
-        bgmGainNode.gain.value = volToGain(state.volBgm);
+        bgmGainNode.gain.value = bgmVolToGain(state.volBgm);
         bgmGainNode.connect(AC.destination);
       }
       return bgmGainNode;
@@ -10225,7 +10236,7 @@
       var t = AC.currentTime;
       if (bgmGainNode){
         bgmGainNode.gain.cancelScheduledValues(t);
-        bgmGainNode.gain.setTargetAtTime(volToGain(state.volBgm), t, 0.04);
+        bgmGainNode.gain.setTargetAtTime(bgmVolToGain(state.volBgm), t, 0.04);
       }
       if (rainNodes && rainNodes.gain){
         rainNodes.gain.gain.cancelScheduledValues(t);
@@ -10665,7 +10676,7 @@
     function startBgm(){
       if (!ensureAC() || bgmTimer) return;
       bgmDest();
-      if (bgmGainNode) bgmGainNode.gain.setTargetAtTime(volToGain(state.volBgm), AC.currentTime, 0.03);
+      if (bgmGainNode) bgmGainNode.gain.setTargetAtTime(bgmVolToGain(state.volBgm), AC.currentTime, 0.03);
       bgmStep = 0;
       bgmNextTime = AC.currentTime + 0.08;
       bgmTick();
