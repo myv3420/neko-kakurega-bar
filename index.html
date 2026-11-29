@@ -33,6 +33,70 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <!-- Google Analytics 4（gtag.js）測定ID: G-DDPWHF1H3P
+         ・二重読み込み防止ガード付き（__nekobarGaLoaded）
+         ・gtag 本体がブロック・未読込でも dataLayer への記録だけで例外は出ず、
+           ゲーム本体は通常どおり動作する -->
+    <script>
+      (function(){
+        if (window.__nekobarGaLoaded) return; /* 二重読み込み防止 */
+        window.__nekobarGaLoaded = true;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
+        var gaScript = document.createElement('script');
+        gaScript.async = true;
+        gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-DDPWHF1H3P';
+        document.head.appendChild(gaScript);
+        window.gtag('js', new Date());
+        window.gtag('config', 'G-DDPWHF1H3P'); /* 初回アクセス（page_view）を自動計測 */
+      })();
+    </script>
+    <script>
+      /* ゲーム内イベント送信用ヘルパー（GA4）
+         trackEvent(name, params) … 任意のカスタムイベントを安全に送信する
+         trackPlayStart(extra)    … play_start をセッション内で1回だけ送信する
+         離脱時は play_end（プレイ時間つき）を beacon 送信し、重複送信を防ぐ。
+         計測に失敗してもゲーム本体へは一切影響しない */
+      (function(){
+        var playStarted = false;
+        var segStart = null;   /* 現在の可視セグメントの開始時刻 */
+        var accumulatedMs = 0; /* 過去セグメント分の累計プレイ時間 */
+        var endSent = false;   /* play_end の重複送信防止フラグ */
+        window.trackEvent = function(name, params){
+          try {
+            if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+          } catch (e) { /* 計測失敗でゲームを止めない */ }
+        };
+        window.trackPlayStart = function(extra){
+          if (playStarted) return; /* セッション内で1回だけ */
+          playStarted = true;
+          segStart = Date.now();
+          var p = {};
+          if (extra) { for (var k in extra) p[k] = extra[k]; }
+          window.trackEvent('play_start', p);
+        };
+        function sendPlayEnd(reason){
+          if (!playStarted || endSent) return;
+          endSent = true;
+          if (segStart) { accumulatedMs += Date.now() - segStart; segStart = null; }
+          window.trackEvent('play_end', {
+            play_duration_sec: Math.round(accumulatedMs / 1000),
+            end_reason: reason,
+            transport_type: 'beacon' /* 離脱時でも届くよう beacon 送信を指定 */
+          });
+        }
+        document.addEventListener('visibilitychange', function(){
+          if (document.visibilityState === 'hidden'){
+            sendPlayEnd('hidden');
+          } else if (document.visibilityState === 'visible' && playStarted){
+            /* 画面に戻ってきたら、次の離脱で改めて計測できるようリセット */
+            endSent = false;
+            if (!segStart) segStart = Date.now();
+          }
+        });
+        window.addEventListener('pagehide', function(){ sendPlayEnd('pagehide'); });
+      })();
+    </script>
     <link rel="icon" href="data:," />
     <title>ねこ隠れ家BAR</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -9022,6 +9086,8 @@
     }
 
     $('makeBtn').addEventListener('click', function(){
+      /* GA4: 初めて「作る！」を押した操作をゲーム開始（play_start）として計測 */
+      if (typeof trackPlayStart === 'function') trackPlayStart({ night: state.night });
       if (tray) return;
       var combo0 = { base: sel.base, mixer: sel.mixer, snack: sel.snack };
       if (!comboInStock(combo0)){
@@ -10693,6 +10759,8 @@
     }
 
     function serveDrink(seatIdx){
+      /* GA4: 提供操作が先に来た場合もゲーム開始（play_start）として計測 */
+      if (typeof trackPlayStart === 'function') trackPlayStart({ night: state.night });
       var occ = occupants[seatIdx];
       var cat = catById(occ.catId);
       var order = recipeById(occ.orderId);
@@ -11510,6 +11578,8 @@
     }
     function startNextNight(){
       state.night++;
+      /* GA4: 新しい夜の開始を計測 */
+      if (typeof trackEvent === 'function') trackEvent('night_start', { night: state.night });
       state.theme = drawTheme(); /* 新しい夜のテーマを抽選する */
       state.mood = 0;
       state.pendingSettle = false;
@@ -13865,6 +13935,8 @@
        見出し帯の「⭐ 特別レシピ」ボタンで通常メニューと切り替える */
     var menuSpecial = false;
     function openModal(kind){
+      /* GA4: 画面（モーダル）切り替えを計測 */
+      if (typeof trackEvent === 'function') trackEvent('screen_view', { screen_name: kind });
       currentModal = kind;
       if (kind === 'menu'){ menuBase = null; menuSpecial = false; } /* メニューを開いたら必ずベース選択から */
       var titles = { menu:'メニュー（レシピ帳）', zukan:'ずかん（猫図鑑）', restock:'補充（材料の仕入れ）', shop:'ショップ', shelf:'思い出の本棚', settings:'設定', help:'遊び方', settle:'今夜の営業お疲れさま精算', board:'お店の掲示板', lab:'秘伝レシピ開発ノート', pick:'' };
