@@ -618,7 +618,15 @@
       @keyframes lgDoneIn{ from{ opacity:0; transform:scale(.94) translateY(10px); } to{ opacity:1; transform:scale(1) translateY(0); } }
       .lg-book{
         position:relative; width:100%; aspect-ratio:1002/1873;
+        touch-action:pan-y; cursor:grab;
       }
+      .lg-book.swiping{ cursor:grabbing; }
+      #lgBookPage{ will-change:transform,opacity; }
+      #lgBookPage.swipe-next{ animation:lgSwipeNext .24s ease both; }
+      #lgBookPage.swipe-prev{ animation:lgSwipePrev .24s ease both; }
+      @keyframes lgSwipeNext{ from{ opacity:.35; transform:translateX(26px); } to{ opacity:1; transform:translateX(0); } }
+      @keyframes lgSwipePrev{ from{ opacity:.35; transform:translateX(-26px); } to{ opacity:1; transform:translateX(0); } }
+      @media (prefers-reduced-motion: reduce){ #lgBookPage.swipe-next, #lgBookPage.swipe-prev{ animation:none; } }
       .lg-book-bg{
         position:absolute; inset:0; width:100%; height:100%; display:block;
         filter:drop-shadow(0 10px 22px rgba(0,0,0,.55));
@@ -2561,7 +2569,7 @@
           <button type="button" class="lg-book-tab" id="lgTabMemory">💌 思い出の一杯</button>
         </div>
         <div class="lg-book-wrap">
-          <div class="lg-book" role="dialog" aria-modal="true" aria-label="伝説カクテル図鑑">
+          <div class="lg-book" id="lgBook" role="dialog" aria-modal="true" aria-label="伝説カクテル図鑑">
             <img class="lg-book-bg" src="assets/legend-page.png" alt="" />
             <div id="lgBookPage"></div>
             <button type="button" class="lg-book-corner lg-book-prev" id="lgBookPrev" aria-label="前のページ">◀</button>
@@ -3167,7 +3175,7 @@
       }
       var pageEl = $('lgBookPage'), cap = $('lgBookCap');
       if (pageEl) pageEl.innerHTML = html;
-      if (cap) cap.textContent = '👑 伝説カクテル図鑑 ' + (lgBookIdx + 1) + ' / ' + LEGENDARY_RECIPES.length + '（開発済み ' + L.developed.length + ' / ' + LEGENDARY_RECIPES.length + '）― 右下のめくれた部分タップで次のページへ';
+      if (cap) cap.textContent = '👑 伝説カクテル図鑑 ' + (lgBookIdx + 1) + ' / ' + LEGENDARY_RECIPES.length + '（開発済み ' + L.developed.length + ' / ' + LEGENDARY_RECIPES.length + '）― 横スワイプ／右下のめくれた部分タップでページめくり';
     }
     /* 図鑑「思い出の一杯」タブのページ：調合済みは素材とフレーバー
        テキストを記録し、未調合はシルエット＋素材のヒントを出す */
@@ -3216,12 +3224,19 @@
       }
       var pageEl = $('lgBookPage'), cap = $('lgBookCap');
       if (pageEl) pageEl.innerHTML = html;
-      if (cap) cap.textContent = '💌 思い出の一杯 ' + (lgBookIdx + 1) + ' / ' + MEMORY_RECIPES.length + '（調合済み ' + M.developed.length + ' / ' + MEMORY_RECIPES.length + '）― 右下のめくれた部分タップで次のページへ';
+      if (cap) cap.textContent = '💌 思い出の一杯 ' + (lgBookIdx + 1) + ' / ' + MEMORY_RECIPES.length + '（調合済み ' + M.developed.length + ' / ' + MEMORY_RECIPES.length + '）― 横スワイプ／右下のめくれた部分タップでページめくり';
     }
     function lgBookTurn(d){
       var len = lgBookMode === 'memory' ? MEMORY_RECIPES.length : LEGENDARY_RECIPES.length;
       lgBookIdx = (lgBookIdx + d + len) % len;
       renderLgBook();
+      var pageEl = $('lgBookPage');
+      if (pageEl){
+        pageEl.classList.remove('swipe-next', 'swipe-prev');
+        /* リフローを挟んでアニメーションを毎回再生する */
+        void pageEl.offsetWidth;
+        pageEl.classList.add(d > 0 ? 'swipe-next' : 'swipe-prev');
+      }
       lgPageSound(d > 0);
     }
     function lgBookSetMode(mode){
@@ -3237,6 +3252,54 @@
     $('lgBookPrev').addEventListener('click', function(){ lgBookTurn(-1); });
     $('lgBookClose').addEventListener('click', closeLegendaryBook);
     $('lgBookOverlay').addEventListener('click', function(e){ if (e.target === this) closeLegendaryBook(); });
+    /* 図鑑の横スワイプでページめくり（伝説／思い出の一杯の両タブ共通）：
+       左スワイプ＝次のページ、右スワイプ＝前のページ。縦方向の動きが
+       大きい場合はスワイプとみなさない。右下のめくれタップ（従来ボタン）
+       の上から始まったスワイプでは、直後の click で二重にめくれないよう
+       一度だけ click を打ち消す */
+    (function(){
+      var book = $('lgBook');
+      if (!book) return;
+      var startX = 0, startY = 0, tracking = false, suppressUntil = 0;
+      var THRESH = 44; /* これ未満の横移動はタップとして扱う */
+      function begin(x, y){
+        startX = x; startY = y; tracking = true;
+        book.classList.add('swiping');
+      }
+      function finish(x, y){
+        if (!tracking) return;
+        tracking = false;
+        book.classList.remove('swiping');
+        var dx = x - startX, dy = y - startY;
+        if (Math.abs(dx) < THRESH) return;
+        if (Math.abs(dx) < Math.abs(dy) * 1.2) return; /* 縦移動が主なら無視 */
+        suppressUntil = Date.now() + 350;
+        lgBookTurn(dx < 0 ? 1 : -1);
+      }
+      function cancel(){ tracking = false; book.classList.remove('swiping'); }
+      if (window.PointerEvent){
+        book.addEventListener('pointerdown', function(e){ begin(e.clientX, e.clientY); });
+        book.addEventListener('pointerup', function(e){ finish(e.clientX, e.clientY); });
+        book.addEventListener('pointercancel', cancel);
+      } else {
+        book.addEventListener('touchstart', function(e){
+          if (e.touches.length === 1) begin(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive:true });
+        book.addEventListener('touchend', function(e){
+          if (e.changedTouches.length === 1) finish(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        });
+        book.addEventListener('touchcancel', cancel);
+        book.addEventListener('mousedown', function(e){ begin(e.clientX, e.clientY); });
+        book.addEventListener('mouseup', function(e){ finish(e.clientX, e.clientY); });
+        book.addEventListener('mouseleave', cancel);
+      }
+      book.addEventListener('click', function(e){
+        if (Date.now() < suppressUntil){
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+    })();
     /* 試作室ノート上ページの「レシピ書」条件表示：入手済みならその旨、
        未入手なら入手ヒントと進捗バーを出す */
     function labCondHtml(def){
