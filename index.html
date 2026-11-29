@@ -2969,8 +2969,8 @@
          大成功（約3%）。
        ■ 開発コストは1種あたり 特別素材3個＋30,000コイン＋⭐250。
          開発した伝説カクテルはメニュー内の特別レシピページ
-         「👑 伝説の秘伝」に加わり（材料なしで作って提供できる）、
-         通常注文の候補にも入る（提供報酬は通常の3倍）。
+         「👑 伝説の秘伝」に加わり（注文された時だけ、材料を消費して
+         作って提供できる）、通常注文の候補にも入る（提供報酬は通常の3倍）。
        ■ 進行は state.legendary に保存する。既存セーブにも移行処理で
          初期値が入り、第100夜未満のプレイヤーには影響しない。
        ========================================================= */
@@ -3481,8 +3481,8 @@
          どの組み合わせが何になるかは MEMORY_RECIPES のデータ側で
          管理する（mats は素材ID2つの配列。順不同で一致）。
        ■ 開発した思い出カクテルは allRecipes に加わり、メニュー内の
-         特別レシピページ（「💌 思い出の一杯」枠）に並ぶ（材料なしで
-         作って提供できる）。注文については、
+         特別レシピページ（「💌 思い出の一杯」枠）に並ぶ（注文された
+         時だけ、材料を消費して作って提供できる）。注文については、
          そのレシピの素材の持ち主である2匹だけが低確率
          （MEMORY_ORDER_RATE）で注文し、他の猫は一切注文しない
          （pickOrder で一般候補から必ず除外する）。提供時の報酬は
@@ -13879,20 +13879,43 @@
       if (hadTray) toast('トレイのドリンクを作り替えました', '「' + recipe.name + '」完成！ 飲みたい猫をタップしてね');
       else toast('「' + recipe.name + '」を作りました！', '飲みたい猫をタップしてね');
     }
+    /* 店内の猫がそのレシピを通常注文しているか（orderType==='normal'
+       かつ orderId が一致）。特別レシピ（伝説カクテル／思い出の一杯）は
+       pickOrder 経由で通常注文としてだけ注文されるため、この判定が
+       「注文されているか」の唯一の基準になる。提供時のグロー判定
+       （updateOrderGlow）も同じ orderId 一致で判定している */
+    function specialRecipeOrdered(recipeId){
+      if (!recipeId || typeof occupants === 'undefined') return false;
+      return occupants.some(function(o){
+        return !!o && o.orderType === 'normal' && o.orderId === recipeId;
+      });
+    }
     /* 特別レシピ（伝説カクテル／思い出の一杯）を特別レシピページから作る。
-       通常のレシピと違い、材料の在庫チェックも消費も一切しない。
-       トレイにはそのまま完成状態で載せ、猫をタップすれば渡せる */
+       材料の組み合わせが決まっているため、通常レシピと同じ扱いにする：
+       作成時に材料3種の在庫を各1消費し、在庫が足りない場合は通常レシピと
+       同じ在庫不足の案内を出して作れない。さらに、店内の猫がそのレシピを
+       注文している時しか作れない（注文がない場合は作らずに案内する）。
+       トレイには完成状態で載せ、猫をタップすれば渡せる */
     function makeSpecialRecipe(recipe){
       if (!recipe) return;
+      if (!specialRecipeOrdered(recipe.id)){
+        toast('「' + recipe.name + '」は注文されたときだけ作れます', '店内の猫が注文している時だけ作れます');
+        return;
+      }
+      if (!comboInStock(recipe)){
+        showStockAlert(missingStockNames(recipe));
+        return;
+      }
       var hadTray = !!tray;
       sel.base = recipe.base; sel.mixer = recipe.mixer; sel.snack = recipe.snack;
+      consumeStock(recipe); /* 通常レシピと同じく材料3種の在庫が各1減る */
       buildCatButtons();
       tray = { combo: { base: recipe.base, mixer: recipe.mixer, snack: recipe.snack }, recipe: recipe };
       renderTray();
       save();
       closeModal();
       if (hadTray) toast('トレイのドリンクを作り替えました', '「' + recipe.name + '」完成！ 飲みたい猫をタップしてね');
-      else toast('「' + recipe.name + '」を作りました！', '材料は消費していません。飲みたい猫をタップしてね');
+      else toast('「' + recipe.name + '」を作りました！', '飲みたい猫をタップしてね');
     }
     /* 特別レシピ（伝説カクテル／思い出の一杯）かどうか。
        提供時のグラスは、伝説カクテル図鑑で使っている各カクテル専用の
@@ -13999,20 +14022,32 @@
         }
         if (menuSpecial){
           /* 特別レシピページ：伝説カクテルと思い出の一杯を全て並べる。
-             開発済みはタップで材料を使わずに作ってトレイに載せられ、
-             未開発は図鑑と同じシルエット＋「まだ提供できません」の表示で
-             選べない。グラスの絵は伝説カクテル図鑑の専用イラスト（imgA） */
+             開発済みでも、店内の猫がそのレシピを注文している時だけ
+             「タップで作る」が有効になる（作成時は通常レシピと同じく
+             材料を消費し、在庫不足なら通常と同じ案内が出る）。注文が
+             ない時はタップできない行にし、「注文されたときだけ作れます」
+             と表示する。未開発は図鑑と同じシルエット＋「まだ提供でき
+             ません」の表示で選べない。グラスの絵は伝説カクテル図鑑の
+             専用イラスト（imgA） */
           $('modalTitle').textContent = '⭐ 特別レシピ';
           function specialRowHtml(r, kind){
             var dev = kind === 'legend' ? legendaryDeveloped(r.id) : memoryDeveloped(r.id);
             var mult = kind === 'legend' ? 3 : 2;
             var mark = kind === 'legend' ? '👑 ' : '💌 ';
-            if (dev){
+            if (dev && specialRecipeOrdered(r.id)){
               return '<div class="recipe-row tappable" data-special="' + r.id + '" role="button" tabindex="0">' +
                 '<div class="r-icon"><img src="' + r.imgA + '" alt="" style="width:40px;height:58px;object-fit:contain"></div>' +
                 '<div><div class="r-name">' + mark + r.name + '</div>' +
-                '<div class="r-ing">' + ingName('base', r.base) + ' ＋ ' + ingName('mixer', r.mixer) + ' ＋ ' + ingName('snack', r.snack) + '<br>提供時の報酬は通常の' + mult + '倍 ／ 材料は消費しません</div></div>' +
+                '<div class="r-ing">' + ingName('base', r.base) + ' ＋ ' + ingName('mixer', r.mixer) + ' ＋ ' + ingName('snack', r.snack) + '<br>提供時の報酬は通常の' + mult + '倍 ／ 作成時に材料を消費します</div></div>' +
                 '<div class="r-price">コイン ' + r.price + '<br><span class="r-make">タップで作る</span></div></div>';
+            }
+            if (dev){
+              return '<div class="recipe-row locked">' +
+                '<div class="r-icon"><img src="' + r.imgA + '" alt="" style="width:40px;height:58px;object-fit:contain"></div>' +
+                '<div><div class="r-name">' + mark + r.name + '</div>' +
+                '<div class="r-ing">' + ingName('base', r.base) + ' ＋ ' + ingName('mixer', r.mixer) + ' ＋ ' + ingName('snack', r.snack) + '<br>提供時の報酬は通常の' + mult + '倍 ／ 作成時に材料を消費します</div>' +
+                '<span class="r-locked-tag">注文されたときだけ作れます</span></div>' +
+                '<div class="r-price">コイン ' + r.price + '</div></div>';
             }
             return '<div class="recipe-row locked">' +
               '<div class="r-icon"><img class="sp-silhouette" src="' + r.imgA + '" alt="" style="width:40px;height:58px;object-fit:contain"></div>' +
@@ -14024,7 +14059,7 @@
           }
           var lgDevCount = LEGENDARY_RECIPES.filter(function(r){ return legendaryDeveloped(r.id); }).length;
           var memDevCount = MEMORY_RECIPES.filter(function(r){ return memoryDeveloped(r.id); }).length;
-          var shtml = '<p class="modal-note">とっておきの特別レシピのページです。開発済みのものはタップすると、材料を使わずにそのまま作ってトレイに載せられます（飲みたい猫をタップすれば提供できます）。まだ開発していないものは提供できません。</p>';
+          var shtml = '<p class="modal-note">とっておきの特別レシピのページです。開発済みのものは、店内の猫がそのレシピを注文している時だけ作れます。作成時は通常のレシピと同じく材料を消費し、在庫が足りない時は作れません（作るとトレイに載り、注文した猫をタップすれば提供できます）。まだ開発していないものは提供できません。</p>';
           shtml += '<div class="invite-sec-title">👑 伝説の秘伝（開発済み ' + lgDevCount + ' / ' + LEGENDARY_RECIPES.length + '）</div>';
           LEGENDARY_RECIPES.forEach(function(r){ shtml += specialRowHtml(r, 'legend'); });
           shtml += '<div class="invite-sec-title">💌 思い出の一杯（調合済み ' + memDevCount + ' / ' + MEMORY_RECIPES.length + '）</div>';
@@ -14638,7 +14673,7 @@
           '<div class="lg-page lg-page-top">' + topHtml + '</div>' +
           '<div class="lg-page lg-page-btm">' + btmHtml + '</div>' +
           '</div>';
-        htmlL += '<p class="modal-note">特別素材の集め方：🕯️ ランプ粉＝左上のランタンのお手入れ（3夜に1回）で稀に ／ 🌿 朝露ハーブ＝掲示板のお急ぎ依頼⏱️の達成で稀に ／ 🍯 ハニー滴＝きまぐれ🫧・こだわり🌟・お悩み相談💬の大成功で稀に手に入ります。開発したカクテルはメニューの「⭐ 特別レシピ」ページ（👑 伝説の秘伝）に加わり、材料を使わずに作って提供できるようになります。また注文されるようにもなります（提供時の報酬は通常の3倍）。</p>';
+        htmlL += '<p class="modal-note">特別素材の集め方：🕯️ ランプ粉＝左上のランタンのお手入れ（3夜に1回）で稀に ／ 🌿 朝露ハーブ＝掲示板のお急ぎ依頼⏱️の達成で稀に ／ 🍯 ハニー滴＝きまぐれ🫧・こだわり🌟・お悩み相談💬の大成功で稀に手に入ります。開発したカクテルはメニューの「⭐ 特別レシピ」ページ（👑 伝説の秘伝）に加わります。店内の猫が注文した時に、通常のレシピと同じく材料を消費して作って提供できます（提供時の報酬は通常の3倍）。</p>';
         if (L.developed.length >= LEGENDARY_RECIPES.length) htmlL += LEGEND_ENDING_HTML;
         body.innerHTML = htmlL;
         body.querySelectorAll('[data-lgsel]').forEach(function(b){
