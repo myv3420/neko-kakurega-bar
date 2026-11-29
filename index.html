@@ -511,6 +511,25 @@
         animation:shelfGlow 2.6s ease-in-out infinite;
       }
       @media (prefers-reduced-motion: reduce){ #lanternGlow{ animation:none; opacity:.55; } }
+      /* お掃除できる間だけランタンの右下に出る小さな🧹バッジ。
+         「磨けるよ」の合図専用で、タップ判定は下の #lanternProp が
+         持つため pointer-events:none。表示の切り替えは光と一緒に
+         updateLegendaryProps() が担当し、お掃除すると消える */
+      #lanternBroom{
+        position:absolute; left:16.9%; top:22.9%; z-index:9;
+        width:24px; height:24px; pointer-events:none;
+        display:flex; align-items:center; justify-content:center;
+        font-size:14px; line-height:1;
+        background:rgba(255,248,231,.92);
+        border:1.5px solid rgba(185,138,47,.85); border-radius:50%;
+        box-shadow:0 1px 5px rgba(40,20,0,.45);
+        animation:lanternBroomBob 1.8s ease-in-out infinite;
+      }
+      @keyframes lanternBroomBob{
+        0%,100%{ transform:translateY(0) rotate(-6deg); }
+        50%{ transform:translateY(-2.5px) rotate(6deg); }
+      }
+      @media (prefers-reduced-motion: reduce){ #lanternBroom{ animation:none; } }
       /* 試作室モーダル（秘伝レシピ開発） */
       .lg-bg{
         width:100%; height:168px; object-fit:cover; object-position:50% 64%;
@@ -2393,6 +2412,10 @@
                磨ける間だけ光とタップ判定を出す（updateLegendaryProps） -->
           <div id="lanternGlow" aria-hidden="true" style="display:none"></div>
           <button id="lanternProp" type="button" aria-label="ランタンをお手入れする" title="ランタンのお手入れ" style="display:none"></button>
+          <!-- お掃除できる間だけ出る小さな🧹バッジ（合図専用・
+               タップ判定は持たない）。光と一緒に updateLegendaryProps
+               が表示を切り替え、お掃除すると消える -->
+          <div id="lanternBroom" aria-hidden="true" style="display:none">🧹</div>
           <!-- メモ帳・本のプロップは通常のBAR画面には置かない：開発
                ノートと伝説カクテル図鑑への導線は「シェイカー →
                レシピ開発室 → メモ帳／本」に一本化した（開発室の
@@ -3331,6 +3354,10 @@
       var lProp = $('lanternProp'), lGlow = $('lanternGlow');
       if (lProp) lProp.style.display = canClean ? '' : 'none';
       if (lGlow) lGlow.style.display = canClean ? '' : 'none';
+      /* 🧹バッジもお掃除できる間だけ（お掃除後は cleanLantern 経由で
+         ここが再実行され消える。次のお掃除可能タイミングで再表示） */
+      var lBroom = $('lanternBroom');
+      if (lBroom) lBroom.style.display = canClean ? '' : 'none';
     }
 
     /* =========================================================
