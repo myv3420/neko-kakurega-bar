@@ -1710,6 +1710,42 @@
         background:#FFE9BC; border:1.5px solid var(--accent-deep); color:var(--wood-dark); line-height:1.5;
       }
       .badge-chip.locked{ background:#EFE9DC; border-color:#CBBFA5; color:#A5936F; }
+      /* 未入手バッジのチップはボタンにしてタップ可能にする（見た目は従来どおり） */
+      button.badge-chip{ font-family:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+      button.badge-chip.locked:active{ transform:scale(.96); }
+      button.badge-chip:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+      /* 未入手バッジの入手ヒントポップアップ：思い出の本棚モーダルの上に
+         中央表示し、枠外タップ or ✕ で閉じる（ずかん詳細ポップと同形式） */
+      #badgeHintOverlay{
+        position:absolute; inset:0; z-index:68;
+        background:rgba(30,19,10,.62);
+        display:none; align-items:center; justify-content:center;
+        padding:20px 16px;
+      }
+      #badgeHintOverlay.open{ display:flex; }
+      #badgeHintPop{
+        position:relative; width:100%; max-width:360px; max-height:86%;
+        display:flex; flex-direction:column; overflow:hidden;
+        background:var(--cream);
+        border:3px solid var(--ink); border-radius:18px;
+        padding:16px 16px 18px;
+        box-shadow:0 10px 30px rgba(0,0,0,.45);
+        animation:zukanPopIn .24s cubic-bezier(.34,1.3,.64,1) both;
+      }
+      #badgeHintBody{ flex:1 1 auto; min-height:0; overflow-y:auto; }
+      #badgeHintClose{
+        position:absolute; top:8px; right:8px; z-index:1;
+        cursor:pointer; width:36px; height:36px; border-radius:50%;
+        border:2.5px solid var(--ink); background:#fff; color:var(--ink);
+        font-size:15px; font-weight:800; font-family:inherit; line-height:1;
+      }
+      .bh-badge{ text-align:center; margin-top:2px; }
+      .bh-badge .badge-chip{ font-size:14px; padding:6px 16px; }
+      .bh-title{ font-size:17px; font-weight:800; text-align:center; margin-top:9px; }
+      .bh-sub{ font-size:12px; font-weight:800; color:var(--wood-dark); text-align:center; margin-top:4px; line-height:1.55; }
+      .bh-sec{ margin-top:13px; text-align:left; }
+      .bh-sec-t{ font-size:13px; font-weight:800; color:var(--wood-dark); }
+      .bh-sec p{ font-size:12.5px; font-weight:700; line-height:1.75; color:#5A4230; margin:3px 0 0; }
       .badge-ending{ font-size:11px; font-weight:700; color:var(--wood-dark); margin-top:6px; line-height:1.6; }
       /* 本棚タブが4つになったので折り返し可にし、未読印も出せるように */
       .zukan-tabs.wrap{ flex-wrap:wrap; }
@@ -2264,6 +2300,17 @@
         <div id="zukanPop" role="dialog" aria-modal="true" aria-label="猫の詳細">
           <button id="zukanPopClose" aria-label="閉じる">✕</button>
           <div id="zukanPopBody"></div>
+        </div>
+      </div>
+
+      <!-- 未入手バッジの入手ヒントポップアップ（思い出の本棚モーダルの上に
+           重ねて中央表示）：本棚「VIP猫」タブの未入手バッジチップ
+           （🔒 ？？？）をタップすると開く。バッジ名は明かさず、入手条件と
+           結末への近づき方の傾向だけを示す。枠外タップ or ✕ で閉じる -->
+      <div id="badgeHintOverlay">
+        <div id="badgeHintPop" role="dialog" aria-modal="true" aria-label="バッジ入手のヒント">
+          <button id="badgeHintClose" aria-label="閉じる">✕</button>
+          <div id="badgeHintBody"></div>
         </div>
       </div>
 
@@ -8953,6 +9000,75 @@
         });
       });
     }
+    /* ---------- 未入手バッジの入手ヒント ----------
+       思い出の本棚「VIP猫」タブで未入手バッジ（🔒 ？？？）をタップすると、
+       そのバッジの入手ヒントをポップアップで出す。バッジ名そのものは
+       明かさず、①そのVIPの連続相談（全5話）を完結させることが条件で
+       あること、②結末は相談中の2択の選択と、提供したドリンクの味の
+       傾向で決まる「温かさポイント」（storyPoints／storyEndingKey と
+       同じ判定：2択5回＋ドリンク5回＝最大10点、7点以上＝great、
+       4〜6点＝cozy、3点以下＝calm）で変わること、③タップしたバッジに
+       対応する結末へ近づくための傾向のヒント、を示す。
+       ドリンクの味は、相談中にも「合いそうな味」として表示される
+       各話の希望系統（'d' ステップの系統キー）を TASTE_LABELS で
+       言葉にして並べる */
+    var BADGE_HINT_ENDINGS = {
+      great: 'このバッジは「一番華やかな結末」に対応しています。目安は温かさポイント7以上。2択では、相手に寄り添って背中を押す、温かい方の返事を選び続けましょう。ドリンクは、各話で求められる味の系統をできるだけ外さないことが大切です。',
+      cozy: 'このバッジは「ほっこり温かい結末」に対応しています。目安は温かさポイント4〜6。温かい返事ばかりに寄せすぎず、時にはそっと見守る返事も混ぜて、ドリンクも半分くらい合わせるバランスが近道です。',
+      calm: 'このバッジは「静かでゆったりした結末」に対応しています。目安は温かさポイント3以下。背中を押しすぎず、相手のペースに任せる穏やかな返事を多めに選び、ドリンクも毎回ぴったり合わせきらない、静かな寄り添い方が近道です。'
+    };
+    /* そのVIPの物語で、各話に喜ばれるドリンクの味の系統キー（話順） */
+    function storyDrinkTastes(catId){
+      var def = (typeof STORIES !== 'undefined') ? STORIES[catId] : null;
+      if (!def || !def.eps) return [];
+      var out = [];
+      def.eps.forEach(function(epSteps){
+        var t = null;
+        (epSteps || []).forEach(function(step){ if (step[0] === 'd') t = step[1]; });
+        out.push(t);
+      });
+      return out;
+    }
+    function openBadgeHint(catId, key, hidden){
+      var def = (typeof STORIES !== 'undefined') ? STORIES[catId] : null;
+      if (!def || !def.endings || !def.endings[key]) return;
+      var cat = catById(catId);
+      var html = '<div class="bh-badge"><span class="badge-chip locked">🔒 ？？？</span></div>' +
+        '<div class="bh-title">バッジ入手のヒント</div>' +
+        '<div class="bh-sub">' + (hidden || !cat
+          ? 'まだ出会っていないVIPの思い出バッジ'
+          : '👑 ' + cat.fixedName + '（' + cat.breed + '）／連続相談「' + def.title + '」の思い出バッジ') + '</div>' +
+        '<div class="bh-sec"><div class="bh-sec-t">🎁 入手条件</div><p>' +
+          (hidden
+            ? 'このVIPの連続相談（全5話）を最後まで完結させると、そのときの結末に応じたバッジがもらえます。'
+            : '連続相談「' + def.title + '」（全5話）を最後まで完結させると、そのときの結末に応じたバッジがもらえます。完結したあとも第1話から遊び直せるので、別の結末のバッジも目指せます（集めたバッジは消えません）。') +
+        '</p></div>' +
+        '<div class="bh-sec"><div class="bh-sec-t">🌡 結末の決まり方</div><p>結末は「温かさポイント」で変わります。各話の相談中の2択で選んだ返事と、提供したドリンクの味の傾向が、その話で相手が求める系統に合っていたかで決まり、5話ぶんで最大10ポイント。ポイントが多いほど華やかな結末に、少ないほど静かで穏やかな結末に近づきます。</p></div>' +
+        '<div class="bh-sec"><div class="bh-sec-t">💡 このバッジへの近づき方</div><p>' + (BADGE_HINT_ENDINGS[key] || '') + '</p></div>';
+      if (!hidden){
+        var tastes = storyDrinkTastes(catId);
+        if (tastes.length){
+          html += '<div class="bh-sec"><div class="bh-sec-t">🍸 ドリンクの味の傾向</div><p>' +
+            (cat ? cat.fixedName : 'この子') + 'の物語で、各話に喜ばれる味の系統です：' +
+            tastes.map(function(t, i){ return '第' + (i + 1) + '話「' + (TASTE_LABELS[t] || '？') + '」'; }).join('・') +
+            '。相談中にも「合いそうな味」として表示されます。</p></div>';
+        }
+      }
+      $('badgeHintBody').innerHTML = html;
+      $('badgeHintOverlay').classList.add('open');
+    }
+    function closeBadgeHint(){ $('badgeHintOverlay').classList.remove('open'); }
+    $('badgeHintClose').addEventListener('click', closeBadgeHint);
+    $('badgeHintOverlay').addEventListener('click', function(e){ if (e.target === this) closeBadgeHint(); });
+    /* 本棚「VIP猫」タブの未入手バッジチップの配線（属性は「猫ID:結末キー[:伏せフラグ]」） */
+    function wireBadgeHintButtons(root){
+      root.querySelectorAll('[data-badge-hint]').forEach(function(b){
+        b.addEventListener('click', function(){
+          var parts = b.getAttribute('data-badge-hint').split(':');
+          openBadgeHint(parts[0], parts[1], parts[2] === '1');
+        });
+      });
+    }
     /* ---------- 常連メモ（通常猫の連載）の後日談の読み返し ----------
        解決済み話数は掲示板の次話マップ（第1シリーズ＝storyNext、
        第2シリーズ＝storyNext2）から復元する。完走済みシリーズは
@@ -12150,7 +12266,7 @@
          初回起動時の自動表示は1回だけになり、次回以降は開かない。
          🔔からの手動表示はいつでも可能（この処理は表示自体には影響しない） */
       if (currentModal === 'help' && state && !state.helpSeen){ state.helpSeen = true; saveNow(); }
-      closeZukanPop(); $('modalOverlay').classList.remove('open'); $('modalOverlay').classList.remove('lab-top'); currentModal = null; inviteConfirm = null; pairConfirm = null; trioConfirm = null; callConfirm = null; labConfirm = null; lgMemoConfirm = false;
+      closeZukanPop(); closeBadgeHint(); $('modalOverlay').classList.remove('open'); $('modalOverlay').classList.remove('lab-top'); currentModal = null; inviteConfirm = null; pairConfirm = null; trioConfirm = null; callConfirm = null; labConfirm = null; lgMemoConfirm = false;
     }
     $('modalClose').addEventListener('click', closeModal);
     /* カウンター右端の掲示板小物タップで掲示板モーダルを開く */
@@ -12617,7 +12733,7 @@
             var stb = (state.stories && state.stories[c.id]) || null;
             if (stb && stb.badges) ownedBadges += stb.badges.length;
           });
-          htmlBk += '<p class="modal-note">集めた思い出バッジ ' + ownedBadges + ' / ' + totalBadges + ' 個。VIP猫の連続相談を完結すると、その結末のバッジがもらえます。到達した話は「読み返し」でいつでも読み直せます。</p>';
+          htmlBk += '<p class="modal-note">集めた思い出バッジ ' + ownedBadges + ' / ' + totalBadges + ' 個。VIP猫の連続相談を完結すると、その結末のバッジがもらえます。未入手のバッジ（🔒 ？？？）をタップすると、入手のヒントが見られます。到達した話は「読み返し」でいつでも読み直せます。</p>';
           badgeCats.forEach(function(c){
             var stb = (state.stories && state.stories[c.id]) || { ep:1, done:false, badges:[], endings:[] };
             var uninvited = c.inviteOnly && state.invited.indexOf(c.id) === -1;
@@ -12633,7 +12749,10 @@
                 var ed = STORIES[c.id].endings[k];
                 if (!ed) return '';
                 var owned = stb.badges && stb.badges.indexOf(ed.badge) !== -1;
-                return '<span class="badge-chip' + (owned ? '' : ' locked') + '">' + (owned ? ed.badge : '🔒 ？？？') + '</span>';
+                if (owned) return '<span class="badge-chip">' + ed.badge + '</span>';
+                /* 未入手はボタンにして、タップで入手ヒントのポップアップを開く。
+                   バッジ名は出さず「🔒 ？？？」のままにする */
+                return '<button class="badge-chip locked" type="button" data-badge-hint="' + c.id + ':' + k + (vipHidden ? ':1' : '') + '" aria-label="未入手バッジの入手ヒントを見る">🔒 ？？？</button>';
               }).join('') + '</div>' +
               ((stb.endings && stb.endings.length) ? '<div class="badge-ending">到達した結末：' + stb.endings.map(function(k){ return STORIES[c.id].endings[k] ? STORIES[c.id].endings[k].name : k; }).join('／') + '</div>' : '') +
               '<div class="reread-row">' + [1,2,3,4,5].map(function(ep){
@@ -12692,7 +12811,7 @@
           });
         });
         if (shelfTab === 'regular') wireMemoRereadButtons(body);
-        if (shelfTab === 'vip') wireRereadButtons(body);
+        if (shelfTab === 'vip'){ wireRereadButtons(body); wireBadgeHintButtons(body); }
         if (shelfTab === 'pair'){ wirePairCards(body); wireTrioCards(body); }
         if (shelfTab === 'neighbor') wireShopStoryButtons(body);
       }
