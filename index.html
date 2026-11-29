@@ -577,43 +577,77 @@
       /* メモ帳・本のプロップは通常のBAR画面には置かない：開発ノートと
          図鑑は「レシピ開発室」のシーンの中でタップして開く
          （下の #labRoomOverlay のスタイルを参照） */
-      /* 伝説カクテル図鑑（開いた本） */
+      /* 伝説カクテル図鑑（羊皮紙の1ページ）：
+         羊皮紙イラストの周囲の白を透過抜きした assets/legend-page.png
+         （1002×1873）をページ背景にし、上部の円形の飾り枠（中心＝
+         ページの左49.8%・上16.2%、直径＝ページ幅の39.4%）にカクテル
+         画像を重ね、その下にカクテル名・開発状況・必要な特別素材・
+         フレーバーテキストを並べる。文字サイズはページ幅連動の cqw
+         （ラッパーをコンテナにする）で、ページと一緒に拡縮する。
+         右下のめくれた部分が「次のページ」ボタン（従来仕様を維持） */
       #lgBookOverlay{
         position:absolute; inset:0; z-index:79;
         background:rgba(26,16,8,.68);
-        display:none; align-items:center; justify-content:center; padding:14px;
+        display:none; align-items:center; justify-content:center; padding:10px;
       }
       #lgBookOverlay.open{ display:flex; }
-      .lg-book-wrap{ width:min(97%,580px); animation:lgDoneIn .3s cubic-bezier(.34,1.3,.64,1) both; }
+      .lg-book-wrap{
+        width:min(94vw, 44dvh, 400px);
+        container-type:inline-size;
+        animation:lgDoneIn .3s cubic-bezier(.34,1.3,.64,1) both;
+      }
+      @keyframes lgDoneIn{ from{ opacity:0; transform:scale(.94) translateY(10px); } to{ opacity:1; transform:scale(1) translateY(0); } }
       .lg-book{
-        position:relative; width:100%; aspect-ratio:980/690;
-        background:url("assets/legend-book.jpg") center / contain no-repeat;
-        filter:drop-shadow(0 14px 28px rgba(0,0,0,.5));
+        position:relative; width:100%; aspect-ratio:1002/1873;
       }
-      .lg-book-page{
-        position:absolute; top:9%; height:79%; overflow:hidden;
-        display:flex; flex-direction:column; align-items:center; text-align:center;
-        padding:1.5% 2.5%;
+      .lg-book-bg{
+        position:absolute; inset:0; width:100%; height:100%; display:block;
+        filter:drop-shadow(0 10px 22px rgba(0,0,0,.55));
+        pointer-events:none;
       }
-      .lg-book-page-l{ left:10.5%; width:37.5%; }
-      .lg-book-page-r{ left:52.5%; width:39.5%; justify-content:flex-start; gap:3%; padding-top:3%; }
-      .lg-book-img{ height:40%; max-width:92%; object-fit:contain; filter:drop-shadow(0 4px 7px rgba(90,55,15,.35)); }
-      .lg-book-img.silhouette{ filter:brightness(0) opacity(.5); }
-      .lg-book-name{ margin-top:4%; font-size:clamp(12px,3.6vw,17px); font-weight:800; color:var(--wood-dark); line-height:1.35; }
-      .lg-book-name-locked{ color:#8d7a5c; letter-spacing:.3em; }
-      .lg-book-flavor{ margin-top:3%; font-size:clamp(9.5px,2.7vw,12px); font-weight:600; color:#6d5136; line-height:1.55; }
-      .lg-book-r-title{ font-size:clamp(12px,3.4vw,16px); font-weight:800; color:var(--wood-dark); }
-      .lg-book-r-row{ font-size:clamp(9.5px,2.7vw,12px); font-weight:600; color:#6d5136; line-height:1.5; }
-      .lg-book-r-row b{ color:var(--wood-dark); }
+      #lgBookPage{ position:absolute; inset:0; }
+      .lg-page-cocktail{
+        position:absolute; left:49.8%; top:16.2%; height:26.7%;
+        transform:translate(-50%,-46%);
+        filter:drop-shadow(0 3px 6px rgba(90,55,15,.35));
+        pointer-events:none;
+      }
+      .lg-page-cocktail.silhouette{ filter:brightness(0) opacity(.5); }
+      .lg-page-body{
+        position:absolute; left:11.5%; right:11.5%; top:30.6%; bottom:8.5%;
+        display:flex; flex-direction:column; align-items:stretch;
+        overflow:hidden; text-align:center;
+      }
+      .lg-page-name{ font-size:7cqw; font-weight:800; color:#4A2C10; line-height:1.3; }
+      .lg-page-en{ font-size:3.9cqw; font-weight:700; color:#6B4E2E; margin-top:.6cqw; }
+      .lg-page-name-locked{ color:#8d7a5c; letter-spacing:.3em; }
+      .lg-page-status{
+        margin-top:3.4cqw; padding:2.4cqw 3cqw 2.6cqw;
+        background:rgba(255,247,224,.88);
+        border:2px solid #A9742F; border-radius:3cqw;
+        box-shadow:0 2px 5px rgba(90,52,16,.18);
+      }
+      .lg-page-status-main{ font-size:4.7cqw; font-weight:800; color:#5A3410; line-height:1.4; }
+      .lg-page-status-sub{ font-size:3.3cqw; font-weight:700; color:#6B4E2E; line-height:1.5; margin-top:.8cqw; }
+      .lg-page-sec{
+        margin-top:3.1cqw; text-align:left;
+        font-size:4.1cqw; font-weight:800; color:#4A2C10; line-height:1.45;
+      }
+      .lg-page-rows{ margin-top:1cqw; text-align:left; font-size:3.85cqw; font-weight:700; color:#54381A; line-height:1.65; }
+      .lg-page-rows b{ color:#4A2C10; }
+      .lg-page-flavor{ margin-top:1cqw; text-align:left; font-size:3.85cqw; font-weight:600; color:#54381A; line-height:1.75; padding-right:4cqw; }
+      .lg-page-note{ font-size:3.3cqw; font-weight:700; color:#7A5A34; line-height:1.55; }
       .lg-book-corner{
-        position:absolute; bottom:2.5%; width:16%; height:23%; z-index:3;
+        position:absolute; bottom:0; z-index:3;
         background:none; border:none; cursor:pointer; padding:0;
-        display:flex; align-items:flex-end; color:rgba(122,84,40,.65);
-        font-size:clamp(13px,3.4vw,18px); font-family:inherit;
-        animation:lgGlowPulse 2.2s ease-in-out infinite; border-radius:10px;
+        display:flex; align-items:flex-end; color:rgba(122,84,40,.7);
+        font-family:inherit;
+        animation:lgGlowPulse 2.2s ease-in-out infinite;
       }
-      .lg-book-next{ right:1.5%; justify-content:flex-end; padding:0 4% 3% 0; }
-      .lg-book-prev{ left:1.5%; justify-content:flex-start; padding:0 0 3% 4%; }
+      @keyframes lgGlowPulse{ 0%,100%{ opacity:.45; } 50%{ opacity:1; } }
+      @media (prefers-reduced-motion: reduce){ .lg-book-corner{ animation:none; } .lg-book-wrap{ animation:none; } }
+      .lg-book-next{ right:0; width:27%; height:13.5%; justify-content:flex-end; padding:0 5% 4.5% 0; font-size:5cqw; border-radius:0 0 0 30px; }
+      .lg-book-prev{ left:0; width:16%; height:10%; justify-content:flex-start; padding:0 0 3.5% 5%; font-size:4.2cqw; }
       .lg-book-corner:focus-visible{ outline:3px solid var(--accent); outline-offset:1px; }
       .lg-book-cap{ margin-top:10px; text-align:center; color:#FFE9B8; font-size:12px; font-weight:700; text-shadow:0 1px 3px rgba(0,0,0,.6); line-height:1.5; }
       .lg-book-close{
@@ -2271,10 +2305,10 @@
       <div id="lgBookOverlay">
         <div class="lg-book-wrap">
           <div class="lg-book" role="dialog" aria-modal="true" aria-label="伝説カクテル図鑑">
-            <div class="lg-book-page lg-book-page-l" id="lgBookL"></div>
-            <div class="lg-book-page lg-book-page-r" id="lgBookR"></div>
+            <img class="lg-book-bg" src="assets/legend-page.png" alt="" />
+            <div id="lgBookPage"></div>
             <button type="button" class="lg-book-corner lg-book-prev" id="lgBookPrev" aria-label="前のページ">◀</button>
-            <button type="button" class="lg-book-corner lg-book-next" id="lgBookNext" aria-label="次のページ（ページをめくる）">▶</button>
+            <button type="button" class="lg-book-corner lg-book-next" id="lgBookNext" aria-label="次のページ（めくれたページ端）">▶</button>
           </div>
           <div class="lg-book-cap" id="lgBookCap"></div>
         </div>
@@ -2586,13 +2620,13 @@
          初期値が入り、第100夜未満のプレイヤーには影響しない。
        ========================================================= */
     var LEGENDARY_RECIPES = [
-      { id:'lg1', name:'星屑のミッドナイトミルク', base:'milk',     mixer:'yogurt', snack:'starsugar', price:190,
+      { id:'lg1', name:'星屑のミッドナイトミルク', en:'Hoshikuzu no Midnight Milk', base:'milk',     mixer:'yogurt', snack:'starsugar', price:190,
         img:'assets/legend-milk.jpg', imgA:'assets/legend-milk-a.png', book:'star',  bookName:'星詠みの古文書', mat:'lamp',  matName:'星屑のランプ粉', matIcon:'🕯️',
         desc:'星屑のきらめきを閉じ込めた、真夜中のミルク。飲むと流れ星が見える…らしい、伝説の一杯。' },
-      { id:'lg2', name:'夜風のハーバル・ジュレップ', base:'matatabi', mixer:'ginger', snack:'mint',      price:200,
+      { id:'lg2', name:'夜風のハーバル・ジュレップ', en:'Yokaze no Herbal Julep', base:'matatabi', mixer:'ginger', snack:'mint',      price:200,
         img:'assets/legend-herb.jpg', imgA:'assets/legend-herb-a.png', book:'memo',  bookName:'森の調香メモ',   mat:'herb',  matName:'森の朝露ハーブ', matIcon:'🌿',
         desc:'森の朝露をまとったハーブの香り。夜風のように爽やかで、どこか懐かしい伝説の一杯。' },
-      { id:'lg3', name:'琥珀のロイヤル・ネクター', base:'plum',     mixer:'honey',  snack:'starsugar', price:210,
+      { id:'lg3', name:'琥珀のロイヤル・ネクター', en:'Kohaku no Royal Nectar', base:'plum',     mixer:'honey',  snack:'starsugar', price:210,
         img:'assets/legend-honey.jpg', imgA:'assets/legend-honey-a.png', book:'royal', bookName:'王家の黄金レシピ', mat:'honey', matName:'黄金のハニー滴', matIcon:'🍯',
         desc:'王家に伝わる黄金の蜜のカクテル。琥珀色の輝きは、まさに飲む宝石と呼ばれる伝説の一杯。' }
     ];
@@ -2773,31 +2807,45 @@
       var L = legendaryState();
       var def = LEGENDARY_RECIPES[lgBookIdx];
       var dev = L.developed.indexOf(def.id) >= 0;
-      var lHtml, rHtml;
+      var html;
       if (dev){
-        lHtml = '<img class="lg-book-img" src="' + def.imgA + '" alt="">'
-          + '<div class="lg-book-name">' + def.name + '</div>'
-          + '<p class="lg-book-flavor">' + def.desc + '</p>';
-        rHtml = '<div class="lg-book-r-title">👑 開発済み</div>'
-          + '<div class="lg-book-r-row">レシピ<br><b>' + ingName('base', def.base) + ' × ' + ingName('mixer', def.mixer) + ' × ' + ingName('snack', def.snack) + '</b></div>'
-          + '<div class="lg-book-r-row">提供価格：<b>' + def.price + 'コイン</b></div>'
-          + '<div class="lg-book-r-row">提供時のコイン・⭐は<br><b>通常の3倍</b>もらえます</div>'
-          + '<div class="lg-book-r-row">レシピ書：『' + def.bookName + '』</div>';
+        html = '<img class="lg-page-cocktail" src="' + def.imgA + '" alt="">'
+          + '<div class="lg-page-body">'
+          + '<div class="lg-page-name">' + def.name + '</div>'
+          + '<div class="lg-page-en">（' + def.en + '）</div>'
+          + '<div class="lg-page-status"><div class="lg-page-status-main">⭐ 開発成功！メニューに登録済</div>'
+          + '<div class="lg-page-status-sub">（営業中、ごく稀に特別なお客さまから注文されます）</div></div>'
+          + '<div class="lg-page-sec">【必要な特別素材 / Ingredients】</div>'
+          + '<div class="lg-page-rows">'
+          + '・' + def.bookName + ' 📖（入手済）<br>'
+          + '・' + def.matName + ' ' + def.matIcon + '（' + LEGEND_DEV_MAT + '個使用）<br>'
+          + '・レシピ：<b>' + ingName('base', def.base) + ' × ' + ingName('mixer', def.mixer) + ' × ' + ingName('snack', def.snack) + '</b><br>'
+          + '・提供価格：<b>' + def.price + 'コイン</b>（コイン・⭐は通常の3倍）'
+          + '</div>'
+          + '<div class="lg-page-sec">【フレーバーテキスト / Story】</div>'
+          + '<p class="lg-page-flavor">' + def.desc + '</p>'
+          + '</div>';
       } else {
-        lHtml = '<img class="lg-book-img silhouette" src="' + def.imgA + '" alt="">'
-          + '<div class="lg-book-name lg-book-name-locked">？？？</div>'
-          + '<p class="lg-book-flavor">まだ作成していないカクテルです。<br>完成すると、このページに絵と名前が記録されます。</p>';
-        rHtml = '<div class="lg-book-r-title">🔒 未開発</div>'
-          + '<div class="lg-book-r-row">レシピ書『' + def.bookName + '』：<b>' + (L.books[def.book] ? '入手済み ✓' : '未入手') + '</b></div>'
-          + '<div class="lg-book-r-row">' + def.matIcon + '『' + def.matName + '』：<b>' + Math.min(L.mat[def.mat] || 0, LEGEND_DEV_MAT) + ' / ' + LEGEND_DEV_MAT + ' 個</b></div>'
-          + '<div class="lg-book-r-row">開発コスト：<b>コイン' + LEGEND_DEV_COINS.toLocaleString() + ' ＋ ⭐' + LEGEND_DEV_STARS + '</b></div>'
-          + (L.books[def.book] ? '' : '<div class="lg-book-r-row">📜 ' + LG_BOOK_HINTS[def.book] + '</div>')
-          + '<div class="lg-book-r-row">開発は開発室の<b>メモ帳</b>からできます</div>';
+        html = '<img class="lg-page-cocktail silhouette" src="' + def.imgA + '" alt="">'
+          + '<div class="lg-page-body">'
+          + '<div class="lg-page-name lg-page-name-locked">？？？</div>'
+          + '<div class="lg-page-status"><div class="lg-page-status-main">🔒 未完成</div>'
+          + '<div class="lg-page-status-sub">まだ作成していないカクテルです</div></div>'
+          + '<div class="lg-page-sec">【必要な特別素材 / Ingredients】</div>'
+          + '<div class="lg-page-rows">'
+          + '・' + def.bookName + ' 📖（' + (L.books[def.book] ? '入手済' : '未入手') + '）<br>'
+          + '・' + def.matName + ' ' + def.matIcon + '（' + Math.min(L.mat[def.mat] || 0, LEGEND_DEV_MAT) + ' / ' + LEGEND_DEV_MAT + ' 個）<br>'
+          + '・開発コスト：<b>コイン' + LEGEND_DEV_COINS.toLocaleString() + ' ＋ ⭐' + LEGEND_DEV_STARS + '</b>'
+          + (L.books[def.book] ? '' : '<br><span class="lg-page-note">📜 ' + LG_BOOK_HINTS[def.book] + '</span>')
+          + '<br><span class="lg-page-note">開発は開発室のメモ帳からできます</span>'
+          + '</div>'
+          + '<div class="lg-page-sec">【フレーバーテキスト / Story】</div>'
+          + '<p class="lg-page-flavor">まだ作成していないカクテルです。完成すると、このページに絵と名前が記録されます。</p>'
+          + '</div>';
       }
-      var lEl = $('lgBookL'), rEl = $('lgBookR'), cap = $('lgBookCap');
-      if (lEl) lEl.innerHTML = lHtml;
-      if (rEl) rEl.innerHTML = rHtml;
-      if (cap) cap.textContent = '👑 伝説カクテル図鑑 ' + (lgBookIdx + 1) + ' / ' + LEGENDARY_RECIPES.length + '（開発済み ' + L.developed.length + ' / ' + LEGENDARY_RECIPES.length + '）― 右下のページ端タップで次のページへ';
+      var pageEl = $('lgBookPage'), cap = $('lgBookCap');
+      if (pageEl) pageEl.innerHTML = html;
+      if (cap) cap.textContent = '👑 伝説カクテル図鑑 ' + (lgBookIdx + 1) + ' / ' + LEGENDARY_RECIPES.length + '（開発済み ' + L.developed.length + ' / ' + LEGENDARY_RECIPES.length + '）― 右下のめくれた部分タップで次のページへ';
     }
     function lgBookTurn(d){
       lgBookIdx = (lgBookIdx + d + LEGENDARY_RECIPES.length) % LEGENDARY_RECIPES.length;
