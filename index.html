@@ -2885,7 +2885,15 @@
       { id:'sp9', name:'月夜のゆずトニック',         base:'yuzu',      mixer:'tonic',  snack:'starsugar', price:420, stars:150, desc:'ゆずの香りとトニックの泡に星屑が瞬く、月夜の散歩みたいな一杯。' },
       { id:'sp10', name:'真夜中ベリー・モカ',        base:'coffee',    mixer:'berry',  snack:'starsugar', price:460, stars:175, desc:'ほろ苦いコーヒーにベリーの甘酸っぱさが溶ける、真夜中の秘密の一杯。' },
       { id:'sp11', name:'マタタビ・レモン・ロワイヤル', base:'matatabi', mixer:'lemon',  snack:'mint',      price:510, stars:200, desc:'レモンのきらめきとミントの清涼感で仕上げた、マタタビの王様仕様。' },
-      { id:'sp12', name:'星屑ハニー・グラン・ロワイヤル', base:'hoshikuzu', mixer:'honey', snack:'starsugar', price:560, stars:230, desc:'星屑とはちみつの甘さが幾重にも重なる、隠れ家BARの到達点。' }
+      { id:'sp12', name:'星屑ハニー・グラン・ロワイヤル', base:'hoshikuzu', mixer:'honey', snack:'starsugar', price:560, stars:230, desc:'星屑とはちみつの甘さが幾重にも重なる、隠れ家BARの到達点。' },
+      /* 追加の特別レシピ（sp13〜sp16）：価格は sp12（⭐230）の続きとして
+         段階的に設定。材料の組み合わせは通常・特別・伝説・思い出の
+         既存レシピと重複しないものだけを選定。解放素材（ゆず酒／
+         トニック）を使うものは、従来どおり素材の解放が前提になる */
+      { id:'sp13', name:'夜桜トニック・ロワイヤル', base:'sakura', mixer:'tonic',  snack:'mint',      price:620, stars:260, desc:'さくらの香りをトニックの泡で引き立て、ミントで凛と仕上げた、夜桜の女王様仕様。' },
+      { id:'sp14', name:'ゆずジンジャー・グラン・フィズ', base:'yuzu', mixer:'ginger', snack:'starsugar', price:680, stars:290, desc:'ゆずの香りにジンジャーの刺激と星屑のきらめきが重なる、晴れやかな祝杯。' },
+      { id:'sp15', name:'真夜中トニック・プレステージ', base:'coffee', mixer:'tonic',  snack:'starsugar', price:750, stars:320, desc:'ほろ苦いコーヒーとトニックの二重奏に星屑が瞬く、真夜中の特等席の一杯。' },
+      { id:'sp16', name:'プラム・スパークル・グランデ', base:'plum',   mixer:'soda',   snack:'starsugar', price:830, stars:360, desc:'完熟プラムをソーダで弾けさせ、星屑シュガーで飾った、隠れ家BARの新たな到達点。' }
     ];
     function allRecipes(){ return RECIPES.concat(SPECIAL_RECIPES, LEGENDARY_RECIPES, MEMORY_RECIPES); }
     function isSpecial(id){
