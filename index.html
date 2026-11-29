@@ -706,11 +706,21 @@
       }
       .lg-page-cocktail-svg.silhouette{ filter:brightness(0) opacity(.5); }
       /* ---------- 思い出の調合（シェイカーのポップアップ） ----------
-         背景イラスト（assets/memory-shaker-bg.png：周囲の白を透過抜き
-         した羊皮紙ボード）の上に、ヘッダー名札・3つの円形スロット・
-         メッセージ・下部ボタンを％配置で重ねる。円の中心は
+         背景イラスト（assets/memory-shaker-bg-plain.png：シェイカーが
+         描かれていない素の羊皮紙ボード。周囲の白は透過抜き済み）の
+         上に、ヘッダー名札・3つの円形スロット・メッセージ・下部
+         ボタンを％配置で重ねる。円の中心は
          左＝(24.9%, 54.7%)・中央＝(50%, 60.8%)・右＝(75%, 54.7%)、
-         直径はボード幅の約21.9%。文字サイズはボード幅連動の cqw */
+         直径はボード幅の約21.9%。文字サイズはボード幅連動の cqw。
+         【二重シェイカー対策】以前の背景（memory-shaker-bg.png）に
+         はシェイカーが描き込まれており、「調合する」を押して
+         .mem-shaker-cut が揺れ始めると、背景のシェイカーが後ろに
+         残って二重に見えた。そのため背景をシェイカー無しの素の
+         ボードに差し替え、シェイカーは単体の切り抜き
+         （.mem-shaker-cut）だけを魔法陣の上に置く形にした。
+         背景・切り抜きとも絵柄変更に合わせて新しいファイル名に
+         してある（旧キャッシュの引き伸ばし・混在事故対策。
+         #shakerGlow のコメント参照） */
       #memoryOverlay{
         position:absolute; inset:0; z-index:80;
         background:rgba(26,16,8,.68);
@@ -736,11 +746,20 @@
         width:50%; text-align:center;
         font-size:6.4cqw; font-weight:800; color:#4A2C10; letter-spacing:.06em; line-height:1.25;
       }
+      /* シェイカー単体（assets/memory-shaker-single.png）：
+         伝説レシピ開発のシェイク演出で使っているシェイカー単体の
+         イラスト（assets/lab-shaker.jpg）から、シェイカー本体だけを
+         透過切り抜きしたもの。背景ボードにシェイカーが描かれて
+         いないため、常時この位置（魔法陣の中央）に表示しておき、
+         「調合する」を押した時だけ .shaking で揺らす。背景側に
+         シェイカーが無いので、揺れている間も二重にはならない。
+         位置はボード実寸で 左40.77%・上16.7%・幅18.37%
+         （シェイカー下端の影が魔法陣の中心付近に乗る配置） */
       .mem-shaker-cut{
-        position:absolute; left:39.37%; top:16.11%; width:21.43%;
-        pointer-events:none; opacity:0;
+        position:absolute; left:40.77%; top:16.7%; width:18.37%;
+        pointer-events:none;
       }
-      .mem-shaker-cut.shaking{ opacity:1; animation:lgShakeAnim .16s ease-in-out infinite alternate; }
+      .mem-shaker-cut.shaking{ animation:lgShakeAnim .16s ease-in-out infinite alternate; }
       @media (prefers-reduced-motion: reduce){ .mem-shaker-cut.shaking{ animation-duration:.55s; } }
       .mem-slot{
         position:absolute; width:21.9%; aspect-ratio:1; border-radius:50%;
@@ -2621,9 +2640,9 @@
       <div id="memoryOverlay">
         <div class="mem-board-wrap">
           <div class="mem-board" role="dialog" aria-modal="true" aria-label="思い出の調合">
-            <img class="mem-board-bg" src="assets/memory-shaker-bg.png" alt="" />
+            <img class="mem-board-bg" src="assets/memory-shaker-bg-plain.png" alt="" />
             <div class="mem-title">思い出の調合</div>
-            <img class="mem-shaker-cut" id="memShakerCut" src="assets/memory-shaker-cutout.png" alt="" aria-hidden="true" />
+            <img class="mem-shaker-cut" id="memShakerCut" src="assets/memory-shaker-single.png" alt="" aria-hidden="true" />
             <div class="mem-slot mem-slot-star" aria-label="星のコスト">
               <div class="mem-star-need" id="memStarNeed">★ ―</div>
               <div class="mem-star-own" id="memStarOwn">所持 ★0</div>
