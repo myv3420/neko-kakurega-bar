@@ -3457,8 +3457,11 @@
          どの組み合わせが何になるかは MEMORY_RECIPES のデータ側で
          管理する（mats は素材ID2つの配列。順不同で一致）。
        ■ 開発した思い出カクテルは allRecipes に加わり、営業中の
-         メニュー（「💌 思い出の一杯」枠）と通常注文の候補に入る。
-         提供時の報酬は通常の2倍。図鑑は伝説カクテル図鑑の
+         メニュー（「💌 思い出の一杯」枠）に並ぶ。注文については、
+         そのレシピの素材の持ち主である2匹だけが低確率
+         （MEMORY_ORDER_RATE）で注文し、他の猫は一切注文しない
+         （pickOrder で一般候補から必ず除外する）。提供時の報酬は
+         通常の2倍。図鑑は伝説カクテル図鑑の
          「思い出の一杯」タブに記録される。
        ■ 進行は state.memory に保存する。既存セーブにも移行処理で
          初期値が入る（互換維持）。
@@ -3500,6 +3503,27 @@
     function memoryDeveloped(id){
       return memoryState().developed.indexOf(id) !== -1;
     }
+    /* 思い出レシピの素材の持ち主（猫ID）2つを返す。
+       素材IDの形式：'badge:<catId>:<結末キー>'（VIP猫の思い出バッジ）／
+       'feel:<catId>'（通常常連猫の気持ち）。どちらの形式でも2番目の
+       要素が持ち主の猫IDになる */
+    function memoryOwnerIds(def){
+      if (!def || !def.mats) return [];
+      var owners = [];
+      def.mats.forEach(function(m){
+        var p = String(m).split(':');
+        if (p.length >= 2 && p[1] && owners.indexOf(p[1]) === -1) owners.push(p[1]);
+      });
+      return owners;
+    }
+    /* その猫がこの思い出レシピの素材の持ち主かどうか */
+    function memoryOwnedBy(recipeId, catId){
+      if (!catId) return false;
+      var def = memoryDef(recipeId);
+      return !!def && memoryOwnerIds(def).indexOf(catId) !== -1;
+    }
+    /* 持ち主が自分の思い出の一杯を注文する確率（低確率に抑える） */
+    var MEMORY_ORDER_RATE = 0.1;
     /* 所持している思い出素材の一覧を作る。
        { id, kind:'badge'|'feel', icon, name, sub } の配列 */
     function memoryMaterials(){
@@ -6778,6 +6802,19 @@
       var makeable = pool.filter(function(r){ return comboInStock(r); });
       var list = makeable.length ? makeable : pool;
       if (!list.length) list = RECIPES;
+      /* 思い出の一杯は、そのレシピの素材の持ち主である2匹だけが
+         注文できる特別な一杯：持ち主本人には低確率
+         （MEMORY_ORDER_RATE）で候補に入れるが、それ以外の猫の
+         一般候補からは必ず除外し、味の偏り・テーマ等の後段の
+         抽選でも絶対に選ばれないようにする */
+      var myMemory = (cat && cat.id)
+        ? list.filter(function(r){ return isMemory(r.id) && memoryOwnedBy(r.id, cat.id); })
+        : [];
+      list = list.filter(function(r){ return !isMemory(r.id); });
+      if (!list.length) list = RECIPES;
+      if (myMemory.length && Math.random() < MEMORY_ORDER_RATE){
+        return myMemory[Math.floor(Math.random()*myMemory.length)];
+      }
       /* VIP猫の好みの傾向（通常注文）：味の偏りがある猫は、その系統を
          含むレシピが出やすくする。特別レシピ好きの猫（ペルシャ）は、
          解放済みの特別レシピが候補にあればそちらが出やすくする。
@@ -6823,8 +6860,10 @@
        返し、呼び出し側は通常の注文抽選にフォールバックする */
     function pickMemoRecipe(md){
       if (!md || !md.taste) return null;
+      /* 思い出の一杯は素材の持ち主だけの特別注文（pickOrder 側で
+         低確率抽選）なので、メモ連動の候補からは除外する */
       var all = listableRecipes().filter(function(r){
-        return drinkTasteKeys(r).indexOf(md.taste) !== -1;
+        return !isMemory(r.id) && drinkTasteKeys(r).indexOf(md.taste) !== -1;
       });
       if (!all.length) return null;
       var used = {};
