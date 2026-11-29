@@ -1908,6 +1908,14 @@
       .shop-row .s-name{ font-size:14px; font-weight:800; }
       .shop-row .s-desc{ font-size:11px; font-weight:700; color:var(--wood-dark); line-height:1.4; }
       .shop-row .s-act{ margin-left:auto; flex:0 0 auto; }
+      /* ショップ「チケット」「招待」タブ専用：上段に名前・説明を横幅いっぱい、
+         下段にボタンを横幅いっぱいで表示する縦積みカード */
+      .shop-row.card-stack{ flex-direction:column; align-items:stretch; gap:8px; }
+      .shop-row.card-stack .cs-top{ display:flex; gap:10px; align-items:flex-start; }
+      .shop-row.card-stack .cs-text{ flex:1 1 auto; min-width:0; }
+      .shop-row.card-stack .s-act{ margin-left:0; width:100%; }
+      .shop-row.card-stack .s-act .buy-btn{ width:100%; }
+      .shop-row.card-stack .s-act .owned-tag{ display:block; text-align:center; padding:6px 0; }
       /* 特別招待（ショップ）：立ち絵サムネ＋シルエット、確認ステップの枠 */
       .invite-sec-title{ font-size:14px; font-weight:800; margin:14px 0 6px; }
       .invite-img{ width:44px; height:52px; flex:0 0 auto; object-fit:contain; object-position:50% 100%; }
@@ -12475,8 +12483,8 @@
           else if (firstPend) act = '<button class="buy-btn" disabled>初回訪問の予約中です</button>';
           else if (shortBalance) act = '<button class="buy-btn" disabled>🎫 チケットを買う <span class="price">' + costLabel + '</span><br>' + (wild ? '⭐が足りません' : 'コインが足りません') + '</button>';
           else act = '<button class="buy-btn" data-call="' + c.id + '">🎫 チケットを買う <span class="price">' + costLabel + '</span></button>';
-          html4 += '<div class="shop-row"><img class="invite-img' + (unlockedCall ? '' : ' locked') + '" src="' + c.poses.stand + '" alt="">' +
-            '<div><div class="s-name">👑 ' + (unlockedCall || wild ? c.fixedName : '？？？') + '（' + c.breed + '）</div><div class="s-desc">' + desc + '</div></div>' +
+          html4 += '<div class="shop-row card-stack"><div class="cs-top"><img class="invite-img' + (unlockedCall ? '' : ' locked') + '" src="' + c.poses.stand + '" alt="">' +
+            '<div class="cs-text"><div class="s-name">👑 ' + (unlockedCall || wild ? c.fixedName : '？？？') + '（' + c.breed + '）</div><div class="s-desc">' + desc + '</div></div></div>' +
             '<div class="s-act">' + act + '</div></div>';
           if (callConfirm === c.id && unlockedCall && !reservedThis && !reservedOther && !inStore && !firstPend && !shortBalance){
             html4 += '<div class="invite-confirm">' + c.fixedName + '（' + c.breed + '）へチケットを届けますか？<br>' +
@@ -12498,12 +12506,12 @@
           var locked = !!def.needs && state.invited.indexOf(def.needs) === -1;
           var needCat = def.needs ? catById(def.needs) : null;
           var firstPending = state.inviteFirst.indexOf(def.id) !== -1;
-          html4 += '<div class="shop-row"><img class="invite-img' + (invited ? '' : ' locked') + '" src="' + c.poses.stand + '" alt="">' +
-            '<div><div class="s-name">👑 ' + c.fixedName + '（' + c.breed + '）</div><div class="s-desc">' +
+          html4 += '<div class="shop-row card-stack"><div class="cs-top"><img class="invite-img' + (invited ? '' : ' locked') + '" src="' + c.poses.stand + '" alt="">' +
+            '<div class="cs-text"><div class="s-name">👑 ' + c.fixedName + '（' + c.breed + '）</div><div class="s-desc">' +
             (INVITE_BLURB[def.id] || '') +
             '<br>招待コスト：' + def.cost + 'コイン' +
             (locked ? '<br>※ ' + (needCat ? needCat.fixedName : '') + 'を招待すると送れるようになります' : '') +
-            '</div></div>' +
+            '</div></div></div>' +
             '<div class="s-act">' + (invited
               ? '<span class="owned-tag">招待済み' + (firstPending ? '（初回訪問の予約中）' : '') + '</span>'
               : locked
