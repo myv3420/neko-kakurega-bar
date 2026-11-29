@@ -702,8 +702,10 @@
         pointer-events:none;
       }
       .mem-title{
-        position:absolute; left:50%; top:8.6%; transform:translateX(-50%);
-        width:52%; text-align:center;
+        /* 名札（クリーム色のプレート）の実寸中心＝(50%, 11.25%) に
+           文字の中心を一致させ、ヘッダー枠の真ん中に表示する */
+        position:absolute; left:50%; top:11.25%; transform:translate(-50%,-50%);
+        width:50%; text-align:center;
         font-size:6.4cqw; font-weight:800; color:#4A2C10; letter-spacing:.06em; line-height:1.25;
       }
       .mem-shaker-cut{
@@ -725,7 +727,14 @@
       .mem-slot-1{ left:50%; top:60.8%; }
       .mem-slot-2{ left:75%; top:54.7%; }
       .mem-slot-star .mem-star-need{ font-size:6.2cqw; font-weight:800; color:#7A4A16; line-height:1.15; }
-      .mem-slot-star .mem-star-own{ font-size:3.4cqw; font-weight:800; color:#6B4E2E; line-height:1.3; }
+      /* 所持数は円枠の下端に被って読みづらいため、円枠のすぐ下
+         （羊皮紙の地の上）に吊り下げて表示する */
+      .mem-slot-star .mem-star-own{
+        position:absolute; left:50%; top:calc(100% + .8cqw); transform:translateX(-50%);
+        white-space:nowrap;
+        font-size:3.4cqw; font-weight:800; color:#6B4E2E; line-height:1.3;
+        text-shadow:0 0 4px rgba(255,246,220,.95), 0 1px 2px rgba(255,246,220,.9);
+      }
       .mem-slot-star .mem-star-own.ng{ color:#B3541E; }
       .mem-slot .mem-mat-ico{ font-size:8.5cqw; line-height:1.1; }
       .mem-slot .mem-mat-name{ font-size:3.5cqw; font-weight:800; line-height:1.3; color:#4A2C10; word-break:break-all; }
@@ -739,7 +748,9 @@
       .mem-msg.ng{ color:#B3541E; }
       .mem-msg.ok{ color:#2E7D32; }
       .mem-brew-btn{
-        position:absolute; left:23.6%; top:75.9%; width:53%; height:9.5%;
+        /* イラストの橙色ボタン面の実寸＝左24.6%・右75.5%・上75.9%・
+           下82.6% に枠を一致させ、文字が面の中央（50%, 79.25%）に来るようにする */
+        position:absolute; left:24.5%; top:75.8%; width:51%; height:6.9%;
         background:none; border:none; cursor:pointer; font-family:inherit;
         font-size:6cqw; font-weight:800; color:#FFF6DC; letter-spacing:.08em;
         text-shadow:0 1px 3px rgba(90,40,0,.45);
