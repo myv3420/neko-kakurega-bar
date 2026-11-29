@@ -453,18 +453,29 @@
          額縁（#frameGlow）と同じ方式。カウンター左端のシェイカー一式
          （マドラー／ストローの入れ物・シェイカー本体・小さな道具・
          ジガー・土台のトレーまで）全体の形を切り抜いた
-         assets/shaker-cutout.png（画像座標で x 0〜312px／y 844〜1064px
+         assets/shaker-set-cutout.png（画像座標で x 0〜312px／y 844〜1064px
          ＝ ステージの 0%・65.12%・幅25.72%・高さ16.98%）を元の位置に
          寸分違わず重ね、明るさと drop-shadow のハローでシルエットの
          輪郭に沿ってぼんやり光らせる。タップ判定は重なる #shakerProp が
-         持ち、こちらは pointer-events:none で邪魔しない */
+         持ち、こちらは pointer-events:none で邪魔しない。
+         【事故対策】以前この切り抜きは shaker-cutout.png という名前で、
+         かつて「シェイカー単体・縦長（114×213）」だった画像を同じ
+         ファイル名のまま「一式・横長（312×220）」へ差し替えていた。
+         端末に旧画像のキャッシュが残ると、新しい横長の表示枠に縦長の
+         旧シェイカーが引き伸ばされて重なり、「シェイカーの上部分が
+         拡大されて重なっている」ように見える事故になった。そのため
+         ①ファイル名を shaker-set-cutout.png に変えて旧キャッシュと
+         切り離し、②img の height:100% による引き伸ばしをやめ、
+         幅だけを指定して縦横比は画像本来の比率（312:220＝表示枠の
+         25.72%×16.98% と一致）に任せる。以後この切り抜きの絵柄や
+         寸法を変える時は、必ず新しいファイル名にすること */
       #shakerGlow{
-        position:absolute; left:0%; top:65.12%; width:25.72%; height:16.98%;
+        position:absolute; left:0%; top:65.12%; width:25.72%;
         z-index:1; pointer-events:none;
         animation:shelfGlow 2.6s ease-in-out infinite;
       }
       #shakerGlow img{
-        width:100%; height:100%; display:block;
+        width:100%; height:auto; display:block;
         filter:brightness(1.3) saturate(1.12)
           drop-shadow(0 0 5px rgba(255,216,140,.8))
           drop-shadow(0 0 14px rgba(255,196,105,.45));
@@ -2111,7 +2122,7 @@
                シェイカーが唯一の入口）。
                第100夜未満は光・タップ判定とも display:none で一切現れない。
                表示の切り替えは updateLegendaryProps() が担当する -->
-          <div id="shakerGlow" aria-hidden="true" style="display:none"><img src="assets/shaker-cutout.png" alt="" /></div>
+          <div id="shakerGlow" aria-hidden="true" style="display:none"><img src="assets/shaker-set-cutout.png" alt="" /></div>
           <button id="shakerProp" type="button" aria-label="レシピ開発室を開く" title="レシピ開発室" style="display:none"></button>
           <!-- 左上のランタン（お手入れ）：第100夜以降、3夜に1回だけ淡く
                光り、タップでお掃除できる。お掃除のたびにコインや通常素材が
