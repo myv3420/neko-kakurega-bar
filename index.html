@@ -2680,6 +2680,9 @@
     }
     /* VIP猫の連続相談の進行記録を取得する（無ければ初期値で作る）。
        ep＝次に進む話数（1〜5）、done＝全5話完結済みか、
+       everDone＝一度でも完結したことがあるか（再走で done が false に
+       戻っても消えない。モネの絵画のように「一度完結したら解放され
+       続ける」要素の判定に使う）、
        choices＝選んだ2択（{t:文言, w:温かさポイント}）、
        trends＝各話で出したドリンクが合っていたか（true/false）、
        endings／badges＝到達した結末キーと獲得した思い出バッジ（再走しても保持）、
@@ -2688,7 +2691,7 @@
       if (!state.stories || typeof state.stories !== 'object') state.stories = {};
       var st = state.stories[catId];
       if (!st || typeof st !== 'object'){
-        st = { ep:1, done:false, choices:[], trends:[], endings:[], badges:[], session:null };
+        st = { ep:1, done:false, everDone:false, choices:[], trends:[], endings:[], badges:[], session:null };
         state.stories[catId] = st;
       }
       if (typeof st.ep !== 'number' || st.ep < 1) st.ep = 1;
@@ -2698,6 +2701,13 @@
       if (!Array.isArray(st.endings)) st.endings = [];
       if (!Array.isArray(st.badges)) st.badges = [];
       if (st.session === undefined) st.session = null;
+      /* everDone の移行：everDone を持たない既存セーブでも、完結済み
+         （done）か、到達した結末・獲得したバッジが残っていれば、一度
+         完結したものとして復元する。再走開始で done が false に戻り
+         第1話からやり直している最中のセーブも、結末・バッジは保持
+         されているため、ここで正しく「完結済み」と判定できる */
+      if (typeof st.everDone !== 'boolean') st.everDone = false;
+      if (st.done || st.endings.length || st.badges.length) st.everDone = true;
       /* 進行済みの話数（st.ep）より古い話のセッションが残っていたら
          破棄する。古いセッションが優先されると、読み終わったはずの
          話が来店のたびに再生されてしまうため。逆にセッションの
@@ -5722,6 +5732,9 @@
         }
         else if (inviteFirstVisit && !st0.done) storyEp = st0.ep;
         else if (Math.random() < 0.32){
+          /* 再走の開始：進行（done／ep／choices／trends）だけを第1話へ
+             戻す。everDone・endings・badges は保持するので、一度完結で
+             解放された要素（モネの壁の絵など）は再走中も消えない */
           if (st0.done){ st0.done = false; st0.ep = 1; st0.choices = []; st0.trends = []; }
           storyEp = st0.ep;
         }
@@ -7986,6 +7999,7 @@
         if (st.endings.indexOf(endingKey) === -1) st.endings.push(endingKey);
         if (st.badges.indexOf(badgeName) === -1) st.badges.push(badgeName);
         st.done = true;
+        st.everDone = true; /* 一度完結した記録は再走しても消さない */
       } else {
         st.ep = ep + 1;
       }
@@ -10927,12 +10941,18 @@
     $('boardProp').addEventListener('click', function(){ openModal('board'); });
     /* 壁の飾り棚（思い出の本棚）タップで、VIPペア特別ストーリーのモーダルを開く */
     $('shelfProp').addEventListener('click', function(){ openModal('shelf'); });
-    /* 左端の壁の額縁（モネの絵画）：解放判定はモネ（sabi_s）の連続相談が
-       完結済みかどうか（storyState().done、結末は問わない）。既存セーブの
-       記録をそのまま使うため、セーブ形式の変更は不要 */
+    /* 左端の壁の額縁（モネの絵画）：解放判定はモネ（sabi_s）の連続相談を
+       「一度でも完結したことがあるか」（結末は問わない）。
+       現在の進行を表す done は再走開始時に false へ戻るため、それだけを
+       見ると一周して第1話に戻った途端に絵が見れなくなってしまう。
+       再走でも消えない everDone（storyState が結末・バッジからも復元する）
+       を主判定にし、念のため done／endings／badges も併せて見る */
     function monetPaintingUnlocked(){
       if (typeof state === 'undefined' || !state) return false;
-      return !!storyState('sabi_s').done;
+      var st = storyState('sabi_s');
+      return !!(st.everDone || st.done ||
+        (st.endings && st.endings.length) ||
+        (st.badges && st.badges.length));
     }
     /* 額縁タップ：完結後は絵画の鑑賞ポップアップ、完結前は
        「まだ何も飾られていない」旨の案内を同じポップアップで出す */
