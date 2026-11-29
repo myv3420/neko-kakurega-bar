@@ -536,44 +536,9 @@
       }
       .lg-ending-title{ font-size:17px; font-weight:800; text-align:center; line-height:1.5; }
       .lg-ending-body{ font-size:13px; font-weight:700; line-height:1.9; margin-top:9px; }
-      /* カウンターのメモ帳（試作室への入口）：第100夜以降だけカウンター
-         中央あたりに現れる小さなメモ帳。タップで秘伝レシピ開発の
-         ノート（試作室）が開く。光とタップ判定の仕組みはシェイカーと
-         同じで、表示切り替えは updateLegendaryProps() が担当する */
-      #memoProp{
-        position:absolute; left:50.6%; top:74.4%; width:7.4%;
-        z-index:8; background:none; border:none; padding:0; cursor:pointer;
-        -webkit-tap-highlight-color:transparent;
-      }
-      #memoProp svg{
-        width:100%; display:block;
-        filter:drop-shadow(0 3px 3px rgba(20,8,0,.5));
-        transition:transform .15s ease;
-      }
-      #memoProp:active svg{ transform:scale(.94); }
-      #memoGlow{
-        position:absolute; left:49.9%; top:73.6%; width:8.8%; height:10.2%;
-        z-index:1; pointer-events:none; border-radius:12px;
-        background:radial-gradient(ellipse at 50% 50%, rgba(255,232,175,.3), rgba(255,232,175,0) 72%);
-        box-shadow:0 0 0 2px rgba(255,220,150,.5), 0 0 16px 6px rgba(255,205,110,.45);
-        animation:shelfGlow 2.6s ease-in-out infinite;
-      }
-      @media (prefers-reduced-motion: reduce){ #memoGlow{ animation:none; opacity:.55; } }
-      #bookProp{
-        position:absolute; left:.4%; top:70.2%; width:7.6%; z-index:5;
-        background:none; border:none; padding:0; cursor:pointer;
-        filter:drop-shadow(0 2px 3px rgba(20,10,4,.45));
-      }
-      #bookProp svg{ display:block; width:100%; height:auto; }
-      #bookProp:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
-      #bookGlow{
-        position:absolute; left:-.3%; top:68.8%; width:9%; height:9.8%;
-        z-index:1; pointer-events:none; border-radius:12px;
-        background:radial-gradient(ellipse at 50% 50%, rgba(255,232,175,.3), rgba(255,232,175,0) 72%);
-        box-shadow:0 0 0 2px rgba(255,220,150,.5), 0 0 16px 6px rgba(255,205,110,.45);
-        animation:shelfGlow 2.6s ease-in-out infinite;
-      }
-      @media (prefers-reduced-motion: reduce){ #bookGlow{ animation:none; opacity:.55; } }
+      /* メモ帳・本のプロップは通常のBAR画面には置かない：開発ノートと
+         図鑑は「レシピ開発室」のシーンの中でタップして開く
+         （下の #labRoomOverlay のスタイルを参照） */
       /* 伝説カクテル図鑑（開いた本） */
       #lgBookOverlay{
         position:absolute; inset:0; z-index:79;
@@ -622,6 +587,69 @@
         box-shadow:0 3px 8px rgba(0,0,0,.35);
       }
       .lg-book-close:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+      /* レシピ開発室（全画面シーン）：通常のBAR画面でカウンター左端の
+         シェイカーをタップすると開く。奥のカウンター全体を描いた
+         イラスト（assets/lab-room.jpg）の上に、カウンター左端の本
+         （伝説カクテル図鑑）と中央のメモ帳（秘伝レシピ開発ノート）の
+         タップ領域＋淡い光＋小さなラベルを重ねる。イラストとタップ
+         領域の位置がずれないよう、フレームは画像と同じ縦横比で
+         コンテナ内に収まる最大サイズにし、領域は％指定にする。
+         戻る手段は上部の「← BARに戻る」ボタン */
+      #labRoomOverlay{
+        position:absolute; inset:0; z-index:45;
+        background:#17100B;
+        display:none; container-type:size;
+      }
+      #labRoomOverlay.open{ display:block; }
+      .lab-room-frame{
+        position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+        width:100%; width:min(100cqw, 55.81cqh);
+        aspect-ratio:1143/2048;
+      }
+      .lab-room-img{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+      .lab-room-glow{
+        position:absolute; z-index:1; pointer-events:none; border-radius:10px;
+        background:radial-gradient(ellipse at 50% 50%, rgba(255,232,175,.3), rgba(255,232,175,0) 72%);
+        box-shadow:0 0 0 2px rgba(255,220,150,.55), 0 0 16px 6px rgba(255,205,110,.45);
+        animation:shelfGlow 2.6s ease-in-out infinite;
+      }
+      .lab-room-glow-book{ left:.5%; top:58.3%; width:25.5%; height:10.6%; }
+      .lab-room-glow-memo{ left:28.2%; top:61.3%; width:15.6%; height:8.6%; }
+      @media (prefers-reduced-motion: reduce){ .lab-room-glow{ animation:none; opacity:.55; } }
+      .lab-room-hot{
+        position:absolute; z-index:2; background:none; border:none; padding:0;
+        cursor:pointer; -webkit-tap-highlight-color:transparent; border-radius:10px;
+      }
+      .lab-room-hot:focus-visible{ outline:3px solid var(--accent); outline-offset:1px; }
+      #labRoomBook{ left:0%; top:57.8%; width:27%; height:11.6%; }
+      #labRoomMemo{ left:27.2%; top:60.3%; width:17.6%; height:10.6%; }
+      .lab-room-tag{
+        position:absolute; z-index:2; pointer-events:none;
+        background:rgba(30,19,10,.78); color:#FFE9B8;
+        border:1.5px solid rgba(255,220,150,.65); border-radius:999px;
+        font-size:clamp(9px,2.6cqw,12px); font-weight:800; line-height:1;
+        padding:.9cqh 2.4cqw; white-space:nowrap;
+      }
+      .lab-room-tag-book{ left:1.5%; top:54.6%; }
+      .lab-room-tag-memo{ left:26.5%; top:57.2%; }
+      .lab-room-top{
+        position:absolute; left:0; right:0; top:0; z-index:3;
+        display:flex; align-items:center; gap:10px;
+        padding:calc(10px + env(safe-area-inset-top)) 12px 10px;
+        background:linear-gradient(180deg, rgba(23,16,11,.82), rgba(23,16,11,0));
+      }
+      #labRoomBack{
+        flex:0 0 auto; cursor:pointer; font-family:inherit;
+        background:var(--cream); color:var(--ink);
+        border:2.5px solid var(--ink); border-radius:999px;
+        font-size:13.5px; font-weight:800; padding:8px 14px;
+        box-shadow:0 3px 8px rgba(0,0,0,.4);
+      }
+      #labRoomBack:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+      .lab-room-title{
+        color:#FFE9B8; font-size:16px; font-weight:800; letter-spacing:.04em;
+        text-shadow:0 1px 4px rgba(0,0,0,.7);
+      }
       /* 試作室（メモ帳デザイン）：縦長のリングノート画像の上に、
          上ページ＝レシピ選択と素材、下ページ＝完成予想図（未開発は
          シルエット）と「早速作ってみる！」を重ねる */
@@ -2040,34 +2068,23 @@
           <button id="frameProp" type="button" aria-label="壁の額縁を見る" title="壁の額縁"></button>
           <!-- カウンター左端のシェイカー（伝説の秘伝レシピ開発）：第100夜で
                「試作室」に進化し、縁が淡く光ってタップできるようになる。
+               タップすると全画面の「レシピ開発室」シーンへ移る（開発
+               ノートと図鑑は開発室の中で開く。通常のBAR画面からは
+               シェイカーが唯一の入口）。
                第100夜未満は光・タップ判定とも display:none で一切現れない。
                表示の切り替えは updateLegendaryProps() が担当する -->
           <div id="shakerGlow" aria-hidden="true" style="display:none"></div>
-          <button id="shakerProp" type="button" aria-label="試作室（秘伝レシピ開発）を開く" title="試作室" style="display:none"></button>
+          <button id="shakerProp" type="button" aria-label="レシピ開発室を開く" title="レシピ開発室" style="display:none"></button>
           <!-- 左上のランタン（お手入れ）：第100夜以降、3夜に1回だけ淡く
                光り、タップでお掃除できる。お掃除のたびにコインや通常素材が
                手に入り、ごく稀に特別素材「星屑のランプ粉」が出る。
                磨ける間だけ光とタップ判定を出す（updateLegendaryProps） -->
           <div id="lanternGlow" aria-hidden="true" style="display:none"></div>
           <button id="lanternProp" type="button" aria-label="ランタンをお手入れする" title="ランタンのお手入れ" style="display:none"></button>
-          <!-- カウンター中央のメモ帳（秘伝レシピ開発への入口）：第100夜
-               以降だけ現れ、タップでメモ帳デザインの試作室が開く。
-               第100夜未満は display:none で一切現れない -->
-          <div id="memoGlow" aria-hidden="true" style="display:none"></div>
-      <button type="button" id="bookProp" aria-label="伝説カクテル図鑑を開く" style="display:none">
-        <svg viewBox="0 0 120 84" aria-hidden="true" focusable="false">
-          <rect x="4" y="12" width="112" height="66" rx="7" fill="#6B4226" stroke="#4A3525" stroke-width="3.5"/>
-          <path d="M60 18 C 49 10, 28 9, 14 15 L 14 66 C 28 60, 49 61, 60 69 Z" fill="#F7ECD2" stroke="#4A3525" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M60 18 C 71 10, 92 9, 106 15 L 106 66 C 92 60, 71 61, 60 69 Z" fill="#FBF3DE" stroke="#4A3525" stroke-width="3" stroke-linejoin="round"/>
-          <line x1="60" y1="18" x2="60" y2="69" stroke="#B08D57" stroke-width="2.5"/>
-          <path d="M22 28 C 32 24, 44 24, 52 27 M22 39 C 32 35, 44 35, 52 38 M22 50 C 32 46, 44 46, 52 49 M68 27 C 76 24, 88 24, 98 28 M68 38 C 76 35, 88 35, 98 39 M68 49 C 76 46, 88 46, 98 50" stroke="#C9AE7E" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-          <path d="M8 16 L 8 26 M8 16 L 18 16 M112 16 L 112 26 M112 16 L 102 16" stroke="#D9A441" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-        </svg>
-      </button>
-      <div id="bookGlow" aria-hidden="true" style="display:none"></div>
-          <button id="memoProp" type="button" aria-label="カウンターのメモ帳（秘伝レシピ開発）を開く" title="開発メモ" style="display:none">
-            <svg viewBox="0 0 60 48" aria-hidden="true"><rect x="7" y="9" width="42" height="34" rx="4" fill="#F8EDD4" stroke="#6E4B2A" stroke-width="2.4"/><circle cx="14" cy="9" r="2.7" fill="#FFF8E7" stroke="#6E4B2A" stroke-width="1.8"/><circle cx="22" cy="9" r="2.7" fill="#FFF8E7" stroke="#6E4B2A" stroke-width="1.8"/><circle cx="30" cy="9" r="2.7" fill="#FFF8E7" stroke="#6E4B2A" stroke-width="1.8"/><circle cx="38" cy="9" r="2.7" fill="#FFF8E7" stroke="#6E4B2A" stroke-width="1.8"/><path d="M13 20h30M13 27h30M13 34h18" stroke="#B98A5A" stroke-width="2.2" stroke-linecap="round"/><circle cx="41" cy="36.5" r="2.6" fill="#8A5A1E"/><circle cx="36.6" cy="33" r="1.3" fill="#8A5A1E"/><circle cx="40" cy="32" r="1.3" fill="#8A5A1E"/><circle cx="43.6" cy="32.8" r="1.3" fill="#8A5A1E"/><g transform="rotate(24 50 29)"><rect x="47.6" y="17" width="4.8" height="17" rx="2.2" fill="#F59B23" stroke="#6E4B2A" stroke-width="1.6"/></g></svg>
-          </button>
+          <!-- メモ帳・本のプロップは通常のBAR画面には置かない：開発
+               ノートと伝説カクテル図鑑への導線は「シェイカー →
+               レシピ開発室 → メモ帳／本」に一本化した（開発室の
+               シーン側にタップ領域がある） -->
         </div>
         <div id="toast" role="status"></div>
         <div id="bigBanner" aria-hidden="true">大成功！</div>
@@ -2195,6 +2212,27 @@
           <div class="lg-book-cap" id="lgBookCap"></div>
         </div>
         <button type="button" class="lg-book-close" id="lgBookClose" aria-label="図鑑を閉じる">✕</button>
+      </div>
+
+      <!-- レシピ開発室（全画面シーン）：通常のBAR画面でカウンター左端の
+           シェイカーをタップすると開く（第100夜で解放）。奥のカウンター
+           のイラストの中で、カウンター左端の本＝伝説カクテル図鑑、
+           カウンター中央のメモ帳＝秘伝レシピ開発ノートが開く。
+           「← BARに戻る」で通常のBAR画面へ戻る -->
+      <div id="labRoomOverlay">
+        <div class="lab-room-frame">
+          <img class="lab-room-img" src="assets/lab-room.jpg" alt="レシピ開発室" />
+          <div class="lab-room-glow lab-room-glow-book" aria-hidden="true"></div>
+          <div class="lab-room-glow lab-room-glow-memo" aria-hidden="true"></div>
+          <span class="lab-room-tag lab-room-tag-book">📖 伝説カクテル図鑑</span>
+          <span class="lab-room-tag lab-room-tag-memo">📝 秘伝レシピ開発</span>
+          <button type="button" class="lab-room-hot" id="labRoomBook" aria-label="伝説カクテル図鑑を開く" title="伝説カクテル図鑑"></button>
+          <button type="button" class="lab-room-hot" id="labRoomMemo" aria-label="秘伝レシピ開発ノートを開く" title="秘伝レシピ開発ノート"></button>
+        </div>
+        <div class="lab-room-top">
+          <button type="button" id="labRoomBack">← BARに戻る</button>
+          <div class="lab-room-title">🔬 レシピ開発室</div>
+        </div>
       </div>
 
       <div id="stillOverlay">
@@ -2565,13 +2603,13 @@
       if (!L.books.star && trioReadCount() >= TRIO_STORIES.length){
         L.books.star = true; changed = true;
         if (notify) setTimeout(function(){
-          toast('📜 本棚の奥から見つけた！', '『星詠みの古文書』を獲得しました（試作室で確認できます）');
+          toast('📜 本棚の奥から見つけた！', '『星詠みの古文書』を獲得しました（レシピ開発室で確認できます）');
         }, 500);
       }
       if (!L.books.royal && L.mission.great >= LEGEND_MISSION_GREAT && L.mission.urgent >= LEGEND_MISSION_URGENT){
         L.books.royal = true; changed = true;
         if (notify) setTimeout(function(){
-          toast('📜 常連たちからの贈り物！', '『王家の黄金レシピ』を獲得しました（試作室で確認できます）');
+          toast('📜 常連たちからの贈り物！', '『王家の黄金レシピ』を獲得しました（レシピ開発室で確認できます）');
         }, 500);
       }
       if (changed) save();
@@ -2687,7 +2725,7 @@
           + '<div class="lg-book-r-row">' + def.matIcon + '『' + def.matName + '』：<b>' + Math.min(L.mat[def.mat] || 0, LEGEND_DEV_MAT) + ' / ' + LEGEND_DEV_MAT + ' 個</b></div>'
           + '<div class="lg-book-r-row">開発コスト：<b>コイン' + LEGEND_DEV_COINS.toLocaleString() + ' ＋ ⭐' + LEGEND_DEV_STARS + '</b></div>'
           + (L.books[def.book] ? '' : '<div class="lg-book-r-row">📜 ' + LG_BOOK_HINTS[def.book] + '</div>')
-          + '<div class="lg-book-r-row">開発はカウンターの<b>メモ帳</b>からできます</div>';
+          + '<div class="lg-book-r-row">開発は開発室の<b>メモ帳</b>からできます</div>';
       }
       var lEl = $('lgBookL'), rEl = $('lgBookR'), cap = $('lgBookCap');
       if (lEl) lEl.innerHTML = lHtml;
@@ -2769,7 +2807,7 @@
       toast('🕯️ ランタンをお手入れしました', msg);
       if (gotPowder){
         setTimeout(function(){
-          toast('✨ めずらしい素材を手に入れた！', '『星屑のランプ粉』を1つ獲得しました（試作室で確認できます）');
+          toast('✨ めずらしい素材を手に入れた！', '『星屑のランプ粉』を1つ獲得しました（レシピ開発室で確認できます）');
         }, 2800);
       }
     }
@@ -2792,7 +2830,7 @@
         L.mat.honey++;
         save();
         setTimeout(function(){
-          toast('🍯 めずらしい素材を手に入れた！', '『黄金のハニー滴』を1つ獲得しました（試作室で確認できます）');
+          toast('🍯 めずらしい素材を手に入れた！', '『黄金のハニー滴』を1つ獲得しました（レシピ開発室で確認できます）');
         }, 1700);
       } else {
         save();
@@ -2809,7 +2847,7 @@
         L.mat.herb++;
         save();
         setTimeout(function(){
-          toast('🌿 めずらしい素材を手に入れた！', '『森の朝露ハーブ』を1つ獲得しました（試作室で確認できます）');
+          toast('🌿 めずらしい素材を手に入れた！', '『森の朝露ハーブ』を1つ獲得しました（レシピ開発室で確認できます）');
         }, 2900);
       } else {
         save();
@@ -2822,12 +2860,8 @@
       var shaker = $('shakerProp'), sGlow = $('shakerGlow');
       if (shaker) shaker.style.display = L.unlocked ? '' : 'none';
       if (sGlow) sGlow.style.display = L.unlocked ? '' : 'none';
-      var memo = $('memoProp'), mGlow = $('memoGlow');
-      if (memo) memo.style.display = L.unlocked ? '' : 'none';
-      if (mGlow) mGlow.style.display = L.unlocked ? '' : 'none';
-      var book = $('bookProp'), bGlow = $('bookGlow');
-      if (book) book.style.display = L.unlocked ? '' : 'none';
-      if (bGlow) bGlow.style.display = L.unlocked ? '' : 'none';
+      /* メモ帳・本は通常のBAR画面には出さない（開発室の中でのみ
+         タップできる。導線はシェイカー→開発室に一本化） */
       var canClean = lanternCleanable();
       var lProp = $('lanternProp'), lGlow = $('lanternGlow');
       if (lProp) lProp.style.display = canClean ? '' : 'none';
@@ -7461,10 +7495,6 @@
          シェイカー側のタップ判定を切る */
       var shp = $('shakerProp');
       if (shp) shp.style.pointerEvents = tray ? 'none' : '';
-      var mmp = $('memoProp');
-      if (mmp) mmp.style.pointerEvents = tray ? 'none' : '';
-      var bkp = $('bookProp');
-      if (bkp) bkp.style.pointerEvents = tray ? 'none' : '';
       var t = $('tray');
       if (!tray){
         t.classList.remove('filled');
@@ -9685,7 +9715,7 @@
         lgNight.introShown = true;
         save();
         setTimeout(function(){
-          toast('「' + MASTER_MONOLOGUE + '」', 'カウンターのメモ帳とシェイカーが淡く光りはじめた（メモ帳タップで試作室へ）');
+          toast('「' + MASTER_MONOLOGUE + '」', 'カウンター左端のシェイカーが淡く光りはじめた（シェイカーをタップでレシピ開発室へ）');
         }, 3300);
       }
       /* 家猫VIPの段階解放：この夜にちょうど解放されたVIPがいて、
@@ -11726,7 +11756,7 @@
     function openModal(kind){
       currentModal = kind;
       if (kind === 'menu') menuBase = null; /* メニューを開いたら必ずベース選択から */
-      var titles = { menu:'メニュー（レシピ帳）', zukan:'ずかん（猫図鑑）', restock:'補充（材料の仕入れ）', shop:'ショップ', shelf:'思い出の本棚', settings:'設定', help:'遊び方', settle:'今夜の営業お疲れさま精算', board:'お店の掲示板', lab:'秘伝レシピ開発（試作室）', pick:'' };
+      var titles = { menu:'メニュー（レシピ帳）', zukan:'ずかん（猫図鑑）', restock:'補充（材料の仕入れ）', shop:'ショップ', shelf:'思い出の本棚', settings:'設定', help:'遊び方', settle:'今夜の営業お疲れさま精算', board:'お店の掲示板', lab:'秘伝レシピ開発ノート', pick:'' };
       $('modalTitle').textContent = kind === 'pick' ? (CAT_LABEL[pickKind] + 'を選ぶ') : titles[kind];
       /* 精算モーダルは「次の夜へ」でだけ閉じられるよう、✕ボタンを隠す */
       $('modalClose').style.display = (kind === 'settle') ? 'none' : '';
@@ -11778,12 +11808,24 @@
     function closePainting(){ $('paintOverlay').classList.remove('open'); }
     $('frameProp').addEventListener('click', openPainting);
     /* カウンター左端のシェイカー：第100夜で試作室に進化してからだけ
-       表示され、タップで秘伝レシピ開発モーダルを開く */
-    $('shakerProp').addEventListener('click', function(){ openModal('lab'); });
-    /* カウンター中央のメモ帳：秘伝レシピ開発（試作室）への入口。
-       第100夜以降だけ表示され、タップでメモ帳デザインの試作室が開く */
-    $('memoProp').addEventListener('click', function(){ openModal('lab'); });
-    $('bookProp').addEventListener('click', function(){ openLegendaryBook(); });
+       表示され、タップで全画面の「レシピ開発室」シーンへ移る。
+       秘伝レシピ開発ノートと伝説カクテル図鑑は、開発室の中で
+       メモ帳／本をタップして開く（BAR画面からの直接の導線はない） */
+    function openLabRoom(){
+      var ov = $('labRoomOverlay');
+      if (ov) ov.classList.add('open');
+      try { playGlassSound(); } catch(e){}
+    }
+    function closeLabRoom(){
+      var ov = $('labRoomOverlay');
+      if (ov) ov.classList.remove('open');
+    }
+    $('shakerProp').addEventListener('click', openLabRoom);
+    /* レシピ開発室：カウンター中央のメモ帳＝秘伝レシピ開発ノート、
+       カウンター左端の本＝伝説カクテル図鑑、「← BARに戻る」で帰る */
+    $('labRoomMemo').addEventListener('click', function(){ openModal('lab'); });
+    $('labRoomBook').addEventListener('click', function(){ openLegendaryBook(); });
+    $('labRoomBack').addEventListener('click', closeLabRoom);
     /* 左上のランタン：磨ける間（3夜に1回）だけ表示され、タップでお手入れ */
     $('lanternProp').addEventListener('click', cleanLantern);
     $('paintPopClose').addEventListener('click', closePainting);
@@ -12382,7 +12424,7 @@
           var lgM = legendaryState();
           html4 += '<div class="invite-sec-title">📜 伝説の調香メモ</div>';
           html4 += '<div class="shop-row"><div class="s-icon" style="font-size:34px;line-height:1.1">📜</div>' +
-            '<div><div class="s-name">古びた伝説の調香メモ</div><div class="s-desc">試作室で『夜風のハーバル・ジュレップ』を開発するために必要な、伝説のレシピ書『森の調香メモ』です。<br>価格：' + LEGEND_MEMO_COINS.toLocaleString() + 'コイン ＋ ⭐' + LEGEND_MEMO_STARS + '</div></div>' +
+            '<div><div class="s-name">古びた伝説の調香メモ</div><div class="s-desc">レシピ開発室で『夜風のハーバル・ジュレップ』を開発するために必要な、伝説のレシピ書『森の調香メモ』です。<br>価格：' + LEGEND_MEMO_COINS.toLocaleString() + 'コイン ＋ ⭐' + LEGEND_MEMO_STARS + '</div></div>' +
             '<div class="s-act">' + (lgM.books.memo
               ? '<span class="owned-tag">入手済み</span>'
               : (state.coins < LEGEND_MEMO_COINS || state.stars < LEGEND_MEMO_STARS)
@@ -12484,7 +12526,7 @@
             L.books.memo = true;
             lgMemoConfirm = false;
             save(); renderStatus(); renderModalBody();
-            toast('📜 レシピ書『森の調香メモ』を手に入れました！', '試作室で『夜風のハーバル・ジュレップ』の開発に挑めます');
+            toast('📜 レシピ書『森の調香メモ』を手に入れました！', 'レシピ開発室で『夜風のハーバル・ジュレップ』の開発に挑めます');
           });
         });
       }
@@ -13260,7 +13302,7 @@
         lgInit.introShown = true;
         save();
         setTimeout(function(){
-          toast('「' + MASTER_MONOLOGUE + '」', 'カウンターのメモ帳とシェイカーが淡く光りはじめた（メモ帳タップで試作室へ）');
+          toast('「' + MASTER_MONOLOGUE + '」', 'カウンター左端のシェイカーが淡く光りはじめた（シェイカーをタップでレシピ開発室へ）');
         }, 2600);
       }
       /* 最初の1匹がドアから来店 */
