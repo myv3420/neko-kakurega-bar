@@ -7794,6 +7794,10 @@
        着席中の隣同士が、たまに短い掛け合いをする演出。
        注文吹き出しとは別要素（.chat-bubble）で、最前面レイヤーに順番に出す。
        台本の {d0}/{d1} は話者0／話者1の注文ドリンク名、{n0}/{n1} は来店名に置換される。
+       一人称の「私／わたし」は、表示時に話している猫の来店名（通常猫は
+       来店ごとのランダム名、VIP猫は固定名）に置き換える（chatLineText）。
+       置換はこの雑談の表示経路だけに効き、VIP猫のストーリー（連続相談・
+       ペア物語・3匹の特別ストーリー等、別データ・別表示経路）には効かない。
        提供中・退店中（busy、または phase が seated 以外）の猫は参加せず、
        途中で相手が提供・退店に入ったらその場で自然に終了する */
     var CHAT_SCRIPTS = [
@@ -8181,13 +8185,33 @@
       }catch(e){}
       return segmentChatText(text).map(escChatHtml).join('<wbr>');
     }
-    function chatLineText(text, occA, occB){
+    function chatLineText(text, occA, occB, speaker){
       var oA = recipeById(occA.orderId), oB = recipeById(occB.orderId);
-      return text
+      var out = text
         .split('{d0}').join(oA ? oA.name : 'ドリンク')
         .split('{d1}').join(oB ? oB.name : 'ドリンク')
         .split('{n0}').join(occA.name)
         .split('{n1}').join(occB.name);
+      /* 一人称の置換：雑談の中で話している猫が自分を「私／わたし」と
+         言っている部分を、その猫の来店名に置き換えて表示する
+         （例：「私もそう思うよ」→「〇〇もそう思うよ」）。
+         名前は来店ごとに変わるため、台本データは書き換えず表示時に
+         話者（speaker）の名前で置換する。通常猫はランダム名、VIP猫は
+         固定名が occ.name に入っている。
+         「私たち」は先に処理し、「〇〇たち」とする（話者を含む
+         複数を指す言い方として自然に読める形）。この置換が届くのは
+         猫同士の雑談（通常プール＋テーマ別プール）の表示だけ：
+         VIP猫のストーリーは別データ・別表示経路で、ここを通らない */
+      var spName = speaker ? speaker.name : '';
+      if (spName){
+        out = out
+          .split('私たち').join(spName + 'たち')
+          .split('私達').join(spName + 'たち')
+          .split('私').join(spName)
+          .split('わたし').join(spName)
+          .split('ワタシ').join(spName);
+      }
+      return out;
     }
     /* 両者ともまだ着席中で、提供・退店の最中でないか */
     function chatPairValid(){
@@ -8273,7 +8297,8 @@
       var sw = stage.clientWidth, sh = stage.clientHeight;
       /* 幅と改行は文章に合わせて先に決める（layoutChatBubble）。
          その後に実寸（offsetWidth）を測って位置をクランプする */
-      layoutChatBubble(b, chatLineText(line[1], chat.a, chat.b), sw);
+      var lineText = chatLineText(line[1], chat.a, chat.b, speaker);
+      layoutChatBubble(b, lineText, sw);
       /* 位置：話者の頭の真上。横は席の中心に合わせつつ、吹き出し全体が
          ステージ内に収まるようクランプする。しっぽは話者の真下を指す。
          縦は下端を猫の上端のすぐ上（2px上）に置くのが基本。ただし
@@ -8300,7 +8325,7 @@
       b.style.setProperty('--tx', Math.max(14, Math.min(bw - 14, cxPx - left)) + 'px');
       void b.offsetWidth; /* ポップ表示のアニメーションを確実に効かせる */
       b.classList.add('show');
-      var dur = Math.min(2600, Math.max(1600, 1200 + line[1].length * 80));
+      var dur = Math.min(2600, Math.max(1600, 1200 + lineText.length * 80));
       chat.timers.push(setTimeout(function(){
         b.classList.remove('show');
         chat.step++;
