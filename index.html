@@ -13928,9 +13928,11 @@
       $('shelfVipHelp').style.display = (currentModal === 'shelf' && shelfTab === 'vip') ? '' : 'none';
       /* 特別レシピ切替ボタンはメニュー（レシピ帳）を開いている時だけ出す。
          特別ページ表示中は文言を「📖 メニュー」に変え、通常メニューへ
-         戻るボタンとして働かせる */
+         戻るボタンとして働かせる。
+         さらに第100夜に到達するまではボタン自体を表示しない（第100夜以降
+         は今まで通り表示される） */
       var msBtn = $('menuSpecialBtn');
-      msBtn.style.display = (currentModal === 'menu') ? '' : 'none';
+      msBtn.style.display = (currentModal === 'menu' && (state.night || 1) >= 100) ? '' : 'none';
       msBtn.textContent = menuSpecial ? '📖 メニュー' : '⭐ 特別レシピ';
       msBtn.setAttribute('aria-label', menuSpecial ? '通常のメニューに戻る' : '特別レシピのページに切り替える');
       var body = $('modalBody');
