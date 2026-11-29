@@ -450,14 +450,16 @@
         -webkit-tap-highlight-color:transparent;
       }
       /* シェイカーの光：アーチ状の枠ではなく、思い出の本棚（#shelfGlow）・
-         額縁（#frameGlow）と同じ方式。シェイカー本体の形だけを切り抜いた
-         assets/shaker-cutout.png（画像座標で x 98〜212px／y 844〜1057px
-         ＝ ステージの 8.08%・65.12%・幅9.4%・高さ16.44%）を元の位置に
+         額縁（#frameGlow）と同じ方式。カウンター左端のシェイカー一式
+         （マドラー／ストローの入れ物・シェイカー本体・小さな道具・
+         ジガー・土台のトレーまで）全体の形を切り抜いた
+         assets/shaker-cutout.png（画像座標で x 0〜312px／y 844〜1064px
+         ＝ ステージの 0%・65.12%・幅25.72%・高さ16.98%）を元の位置に
          寸分違わず重ね、明るさと drop-shadow のハローでシルエットの
          輪郭に沿ってぼんやり光らせる。タップ判定は重なる #shakerProp が
          持ち、こちらは pointer-events:none で邪魔しない */
       #shakerGlow{
-        position:absolute; left:8.08%; top:65.12%; width:9.4%; height:16.44%;
+        position:absolute; left:0%; top:65.12%; width:25.72%; height:16.98%;
         z-index:1; pointer-events:none;
         animation:shelfGlow 2.6s ease-in-out infinite;
       }
@@ -2100,8 +2102,10 @@
           <div id="frameGlow" aria-hidden="true"><img src="data:image/webp;base64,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" alt="" /></div>
           <button id="frameProp" type="button" aria-label="壁の額縁を見る" title="壁の額縁"></button>
           <!-- カウンター左端のシェイカー（伝説の秘伝レシピ開発）：第100夜で
-               「試作室」に進化し、本体の形に沿ってぼんやり光って（切り抜き
-               画像 #shakerGlow、本棚・額縁と同じ方式）タップできるようになる。
+               「試作室」に進化し、一式（マドラー入れ・シェイカー本体・
+               小さな道具・ジガー・トレー）の形に沿ってぼんやり光って
+               （切り抜き画像 #shakerGlow、本棚・額縁と同じ方式）タップ
+               できるようになる。
                タップすると全画面の「レシピ開発室」シーンへ移る（開発
                ノートと図鑑は開発室の中で開く。通常のBAR画面からは
                シェイカーが唯一の入口）。
