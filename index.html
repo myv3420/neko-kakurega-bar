@@ -10533,7 +10533,9 @@
       var peak = BGM_MEL_PEAK, sustain = BGM_MEL_PEAK * 0.8;
       g.gain.setValueAtTime(0.0001, when);
       g.gain.exponentialRampToValueAtTime(peak, when + 0.09);
-      g.gain.setValueAtTime(sustain, when + Math.max(0.12, dur - 0.18));
+      /* サステインへは段差（setValueAtTime）で落とさず、なめらかに移る。
+         段差があるとプツッというクリックノイズになる */
+      g.gain.exponentialRampToValueAtTime(sustain, when + Math.max(0.14, dur - 0.18));
       g.gain.exponentialRampToValueAtTime(0.0001, when + dur + 0.08);
       f.connect(g); g.connect(bgmDest());
       var o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f0;
@@ -10617,9 +10619,17 @@
         p.start(t2); p.stop(t2 + 0.75);
       }
     }
+    /* 先読み幅：処理が一瞬詰まっても予約が途切れないよう広めに取る
+       （旧 0.28 秒では画像読み込み等の負荷で間に合わずプツプツ鳴った） */
+    var BGM_LOOKAHEAD = 1.0;
     function bgmTick(){
       if (!AC) return;
-      while (bgmNextTime < AC.currentTime + 0.28){
+      /* 大きく遅れていたら、遅れたステップを過去時刻で詰め込んで鳴らさず
+         （重なってプツッと鳴る原因）、現在時刻から立て直す */
+      if (bgmNextTime < AC.currentTime - 0.05){
+        bgmNextTime = AC.currentTime + 0.08;
+      }
+      while (bgmNextTime < AC.currentTime + BGM_LOOKAHEAD){
         /* スウィング：裏拍（奇数ステップ）を少し遅らせる（強さはテーマ連動） */
         var t = bgmNextTime + (bgmStep % 2 === 1 ? (60 / BGM_BPM) * BGM_SWING : 0);
         scheduleJazzStep(bgmStep, t);
