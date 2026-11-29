@@ -1709,7 +1709,10 @@
         color:var(--accent-deep); font-size:9.5px; font-weight:800; padding:1px 7px; line-height:1.5;
       }
       /* ずかん */
-      .zukan-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+      /* 列幅は minmax(0,1fr) で固定し、長い品種名（nowrap）が
+         min-content で列を押し広げてカード幅がバラバラに
+         ならないようにする */
+      .zukan-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
       /* カード内は「VIPラベル／画像／名前／品種／ハート」の段を
          全カード共通の固定高さで積む（flex column）。品種名の長さや
          画像の品種別倍率で段の位置がずれたり、VIP表記が品種行の
@@ -1718,6 +1721,7 @@
         background:#fff; border:2px solid #E4D2AC; border-radius:14px;
         padding:7px 4px 8px; text-align:center; cursor:pointer; font-family:inherit; color:var(--ink);
         display:flex; flex-direction:column; align-items:center;
+        min-width:0; overflow:hidden; box-sizing:border-box;
       }
       /* 画像エリア：高さ固定・底辺揃え。画像は高さ基準（84px）で
          表示し、品種別倍率（transform）はこのエリアの中でだけ
@@ -1739,8 +1743,9 @@
       /* 品種段：常に1行（nowrap）。VIP表記はカード上部の固定
          ラベルに一本化したので、ここには付けない */
       .zukan-cell .z-breed{
-        flex:0 0 auto; min-height:14px; line-height:1.35;
+        flex:0 0 auto; min-height:14px; line-height:1.35; max-width:100%;
         font-size:9.5px; font-weight:700; color:var(--wood); white-space:nowrap;
+        overflow:hidden; text-overflow:ellipsis;
       }
       .zukan-cell .z-hearts{
         flex:0 0 auto; margin-top:auto; padding-top:2px;
@@ -3842,7 +3847,7 @@
         intro:'植物学者・調香師。赤茶の毛並みに、葉の刺繍の緑のベストと白いスカーフタイがお似合い。花の香りと、ハーブのようなすっきりした一杯を静かに楽しむ、香りの研究者。' },
       { id:'beng_s', name:'ひょう', fixedName:'ヴィヴィ', breed:'ベンガル', fur:'short', body:'#D98A3D', stripe:'#7A4A22', pattern:'tora', vip:true, unlockNight:60, tasteBias:['sparkle','floral'],
         intro:'仕立て屋。美しいロゼット模様の毛並みに、メジャーを首にかけ、ハサミと糸巻き入りのエプロンがトレードマーク。ちょっと勝気でトレンドに敏感なお姉さん肌。デザインに行き詰まると、隠れ家BARのカクテルの色彩から着想をもらいにやってくる。キラキラした一杯と、花の香りのする一杯を愛する。' },
-      { id:'norw_l', name:'ゆき', fixedName:'オーロラ', breed:'ノルウェージャンフォレストキャット', fur:'long', body:'#E9E7E1', stripe:'#9AA0A8', pattern:'tora', vip:true, unlockNight:75, tasteBias:['sweet','warm'],
+      { id:'norw_l', name:'ゆき', fixedName:'オーロラ', breed:'ノルウェージャン', fur:'long', body:'#E9E7E1', stripe:'#9AA0A8', pattern:'tora', vip:true, unlockNight:75, tasteBias:['sweet','warm'],
         intro:'北欧の絵本作家・旅する挿絵画家。銀白のふわふわな襟巻き毛と空色の瞳、雪の結晶柄の北欧ニットワンピースに茶色い革のスケッチブックバッグが目印。感受性豊かでロマンチスト。絵本の構想を練るため、静かな夜に隠れ家BARを訪れる。甘い一杯と、心まで温まるまろやかな一杯を静かに愛する。' },
       /* 特別招待VIP（ネコ科）：ショップの「特別招待」で招待状を送るまで
          来店せず、ずかんにもシルエット＋「？？？／未招待」でだけ現れる。
