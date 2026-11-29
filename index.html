@@ -616,14 +616,29 @@
         aspect-ratio:1143/2048;
       }
       .lab-room-img{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+      /* 本・メモ帳の光：四角い枠の光ではなく、思い出の本棚（#shelfGlow）・
+         額縁（#frameGlow）・シェイカー（#shakerGlow）と同じ方式。
+         イラスト（assets/lab-room.jpg）から本（開いた本＋虫眼鏡）と
+         メモ帳（リングノート＋ペン）の形だけを切り抜いた透過PNGを、
+         元の位置に寸分違わず重ね、明るさと drop-shadow のハローで
+         シルエットの輪郭に沿ってぼんやり光らせる。切り抜きの範囲は
+         本＝画像座標 x 0〜320px／y 1195〜1415px（ステージの 0%・
+         58.35%・幅28%・高さ10.74%）、メモ帳＝ x 350〜530px／
+         y 1280〜1390px（30.62%・62.5%・幅15.75%・高さ5.37%）。
+         タップ判定は重なる .lab-room-hot が持ち、こちらは
+         pointer-events:none で邪魔しない */
       .lab-room-glow{
-        position:absolute; z-index:1; pointer-events:none; border-radius:10px;
-        background:radial-gradient(ellipse at 50% 50%, rgba(255,232,175,.3), rgba(255,232,175,0) 72%);
-        box-shadow:0 0 0 2px rgba(255,220,150,.55), 0 0 16px 6px rgba(255,205,110,.45);
+        position:absolute; z-index:1; pointer-events:none;
         animation:shelfGlow 2.6s ease-in-out infinite;
       }
-      .lab-room-glow-book{ left:.5%; top:58.3%; width:25.5%; height:10.6%; }
-      .lab-room-glow-memo{ left:28.2%; top:61.3%; width:15.6%; height:8.6%; }
+      .lab-room-glow img{
+        width:100%; height:100%; display:block;
+        filter:brightness(1.3) saturate(1.12)
+          drop-shadow(0 0 5px rgba(255,216,140,.8))
+          drop-shadow(0 0 14px rgba(255,196,105,.45));
+      }
+      .lab-room-glow-book{ left:0%; top:58.35%; width:28%; height:10.74%; }
+      .lab-room-glow-memo{ left:30.62%; top:62.5%; width:15.75%; height:5.37%; }
       @media (prefers-reduced-motion: reduce){ .lab-room-glow{ animation:none; opacity:.55; } }
       .lab-room-hot{
         position:absolute; z-index:2; background:none; border:none; padding:0;
@@ -2241,8 +2256,8 @@
       <div id="labRoomOverlay">
         <div class="lab-room-frame">
           <img class="lab-room-img" src="assets/lab-room.jpg" alt="レシピ開発室" />
-          <div class="lab-room-glow lab-room-glow-book" aria-hidden="true"></div>
-          <div class="lab-room-glow lab-room-glow-memo" aria-hidden="true"></div>
+          <div class="lab-room-glow lab-room-glow-book" aria-hidden="true"><img src="assets/lab-book-cutout.png" alt="" /></div>
+          <div class="lab-room-glow lab-room-glow-memo" aria-hidden="true"><img src="assets/lab-memo-cutout.png" alt="" /></div>
           <span class="lab-room-tag lab-room-tag-book">📖 伝説カクテル図鑑</span>
           <span class="lab-room-tag lab-room-tag-memo">📝 秘伝レシピ開発</span>
           <button type="button" class="lab-room-hot" id="labRoomBook" aria-label="伝説カクテル図鑑を開く" title="伝説カクテル図鑑"></button>
