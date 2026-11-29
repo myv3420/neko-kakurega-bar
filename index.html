@@ -3650,7 +3650,14 @@
       else if (j.state === 'done'){ text = '調合済み ―「' + j.recipe.name + '」は図鑑に記録済みです'; cls = 'ok'; }
       else if (j.state === 'nostar'){ text = '星が足りません'; cls = 'ng'; }
       else if (j.state === 'ready'){ text = '「' + j.recipe.name + '」が作れそう！'; cls = 'ok'; }
-      if (msg){ msg.textContent = text; msg.className = 'mem-msg' + (cls ? ' ' + cls : ''); }
+      if (msg){
+        if (j.state === 'ready' && j.recipe){
+          msg.innerHTML = '「' + j.recipe.name + '」<br>が作れそう！';
+        } else {
+          msg.textContent = text;
+        }
+        msg.className = 'mem-msg' + (cls ? ' ' + cls : '');
+      }
       if (btn){
         btn.disabled = j.state !== 'ready';
         btn.textContent = j.state === 'done' ? '調合済み' : '調合する';
