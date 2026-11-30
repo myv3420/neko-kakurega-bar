@@ -3632,9 +3632,17 @@
     function renderLgBook(){
       legendaryCheckBooks(false);
       var tabL = $('lgTabLegend'), tabM = $('lgTabMemory'), tabR = $('lgTabRecol');
+      /* 「🍷 追憶の一杯」タブは第100夜に到達するまで出さない
+         （追憶のお話は第100夜を過ぎるまで一切表示しない）。
+         万一モードが 'recol' のまま第100夜未満だったら伝説タブへ戻す */
+      var recolTabVisible = recolNightUnlocked();
+      if (!recolTabVisible && lgBookMode === 'recol') lgBookMode = 'legend';
       if (tabL) tabL.classList.toggle('on', lgBookMode === 'legend');
       if (tabM) tabM.classList.toggle('on', lgBookMode === 'memory');
-      if (tabR) tabR.classList.toggle('on', lgBookMode === 'recol');
+      if (tabR){
+        tabR.style.display = recolTabVisible ? '' : 'none';
+        tabR.classList.toggle('on', lgBookMode === 'recol');
+      }
       if (lgBookMode === 'memory'){
         renderMemoryBookPage();
         return;
@@ -3774,8 +3782,8 @@
           + '<div class="lg-page-status-sub">まだ出会っていない追憶の一杯です</div></div>'
           + '<div class="lg-page-sec">【入手方法 / How to get】</div>'
           + '<div class="lg-page-rows">'
-          + '・🍷 追憶の記憶棚で ' + catName + ' の試練を3つ達成する<br>'
-          + '・過去編『' + def.pastTitle + '』（全' + def.story.length + '話）を読了すると解放されます<br>'
+          + '・🍷 追憶の記憶棚で、まだ見ぬ誰かの試練を3つ達成する<br>'
+          + '・その過去編（全' + def.story.length + '話）を読了すると解放されます<br>'
           + '<span class="lg-page-note">現在の進み具合：試練 ' + recolProgress(def) + '／3 ・ 過去編 ' + rst.read + '／' + def.story.length + '話<br>追憶の記憶棚は、レシピ開発室の棚の瓶（淡く光っています）から開けます</span>'
           + '</div>'
           + '<div class="lg-page-sec">【マスターの覚え書き】</div>'
@@ -3801,6 +3809,7 @@
       lgPageSound(d > 0);
     }
     function lgBookSetMode(mode){
+      if (mode === 'recol' && !recolNightUnlocked()) return; /* 第100夜未満は追憶タブを開かない */
       if (lgBookMode === mode) return;
       lgBookMode = mode;
       lgBookIdx = 0;
@@ -12245,6 +12254,14 @@
       if (typeof rst.done !== 'boolean') rst.done = false;
       return rst;
     }
+    /* 追憶コンテンツ全体の夜数ゲート：第100夜に到達するまでは、
+       追憶のお話（キャラの一覧・内容・限定カクテル）を一切見せない。
+       伝説コンテンツの解放（legendaryState の unlocked）と同じ閾値。
+       思い出の本棚「🍷 追憶の記憶」タブと、伝説カクテル図鑑
+       「🍷 追憶の一杯」タブの表示判定は、すべてこの関数にそろえる */
+    function recolNightUnlocked(){
+      return (state.night || 1) >= 100;
+    }
     /* 試練①「絆の証明」の内訳：連続相談の完結（再走中も消えない
        everDone で判定）／仲良し度ハートMAX／指定ペアストーリーの読了。
        3つそろえば達成（保存はせず、毎回フラグから判定する） */
@@ -12649,14 +12666,25 @@
     $('recolServeOverlay').addEventListener('click', function(e){ if (e.target === this) this.classList.remove('open'); });
     /* ---------- 本棚「🍷 追憶の記憶」タブ ---------- */
     function recolShelfSectionHtml(){
+      /* 第100夜に到達するまでは、追憶のお話を一切出さない。
+         キャラの一覧・名前・過去編の題名も伏せ、解放条件の案内だけを出す
+         （タブ自体も renderModalBody 側で第100夜未満は表示しない） */
+      if (!recolNightUnlocked()){
+        return '<p class="modal-note">🔒 「🍷 追憶の記憶」は、まだ開かれていません。<br>' +
+          '第100夜に到達すると、この本棚に追憶のお話が並ぶようになります。それまでは、誰の物語が眠っているのかも秘密です。</p>';
+      }
       var html = '<p class="modal-note">「🍷 追憶の記憶棚」（レシピ開発室の棚の瓶から開けます）で試練を達成し、過去編を読み終えた物語が並びます。読み終えた物語は、いつでも読み返せます。</p>';
       RECOLLECTIONS.forEach(function(def){
         var cat = catById(def.catId);
         var rst = recolState(def.id);
         var key = 'recol:' + def.id;
         var open = shelfIsOpen(key);
+        /* 過去編を読み終えていないキャラは、顔アイコンをシルエット
+           （.pair-ava.locked）にし、名前・品種・過去編の題名も伏せる。
+           読み終えたキャラだけ、通常表示で物語と限定カクテルを出す */
+        var locked = !rst.done;
         html += '<div class="badge-cat shelf-card' + (open ? ' open' : '') + '" data-shelf-card>' +
-          '<button class="badge-cat-head shelf-acc-head face-head" type="button" data-shelf-acc="' + key + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span class="shelf-acc-head-text with-face"><img class="pair-ava" src="' + cat.frame1 + '" alt=""><span class="face-name">🍷 ' + cat.fixedName + '（' + cat.breed + '）</span></span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
+          '<button class="badge-cat-head shelf-acc-head face-head" type="button" data-shelf-acc="' + key + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span class="shelf-acc-head-text with-face"><img class="pair-ava' + (locked ? ' locked' : '') + '" src="' + cat.frame1 + '" alt=""><span class="face-name">' + (locked ? '🍷 ？？？' : '🍷 ' + cat.fixedName + '（' + cat.breed + '）') + '</span></span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
           '<div class="shelf-acc-body"' + (open ? '' : ' hidden') + '>';
         if (rst.done){
           html += '<div class="badge-cat-sub">📖 過去編『' + def.pastTitle + '』全' + def.story.length + '話 読了</div>' +
@@ -12667,7 +12695,7 @@
             '<div><div class="recol-cocktail-name">🍷 限定カクテル『' + def.cocktail.name + '』</div>' +
             '<div class="recol-cocktail-flavor">' + def.cocktail.flavor + '<br>営業中、' + cat.fixedName + 'がごくまれに特別注文します。</div></div></div>';
         } else {
-          html += '<div class="badge-cat-sub">🔒 過去編『' + def.pastTitle + '』は、まだ解放されていません</div>' +
+          html += '<div class="badge-cat-sub">🔒 過去編は、まだ解放されていません</div>' +
             '<p class="modal-note">試練の達成 ' + recolProgress(def) + '／3 ・ 過去編 ' + rst.read + '／' + def.story.length + '話。レシピ開発室の棚の瓶（淡く光っています）から「🍷 追憶の記憶棚」を開いて、試練に挑戦してください。</p>';
         }
         html += '</div></div>';
@@ -15914,12 +15942,15 @@
            （ショップの「ストーリー」タブとカード・購入・閲覧のデータは
            共通：pairCardHtml／state.pairStories） */
         var shelfNewCount = (boardState().shopStoryNew || []).length;
+        /* 「🍷 追憶の記憶」タブは第100夜に到達するまで出さない
+           （追憶のお話は第100夜を過ぎるまで一切表示しない） */
+        var recolTabVisible = recolNightUnlocked();
         var htmlBk = '<div class="zukan-tabs wrap" role="tablist">' +
           '<button class="zukan-tab' + (shelfTab === 'regular' ? ' on' : '') + '" data-shelftab="regular" type="button">🐱 常連猫</button>' +
           '<button class="zukan-tab' + (shelfTab === 'vip' ? ' on' : '') + '" data-shelftab="vip" type="button">👑 VIP猫</button>' +
           '<button class="zukan-tab' + (shelfTab === 'pair' ? ' on' : '') + '" data-shelftab="pair" type="button">📚 特別なお話</button>' +
           '<button class="zukan-tab' + (shelfTab === 'neighbor' ? ' on' : '') + '" data-shelftab="neighbor" type="button">🏠 ご近所さん' + (shelfNewCount ? '<span class="tab-dot">' + shelfNewCount + '</span>' : '') + '</button>' +
-          '<button class="zukan-tab' + (shelfTab === 'recol' ? ' on' : '') + '" data-shelftab="recol" type="button">🍷 追憶の記憶</button>' +
+          (recolTabVisible ? '<button class="zukan-tab' + (shelfTab === 'recol' ? ' on' : '') + '" data-shelftab="recol" type="button">🍷 追憶の記憶</button>' : '') +
           '</div>';
         if (shelfTab === 'regular'){
           /* 常連猫タブ：常連メモの連載で解決済みの話だけを、猫（シリーズ）
