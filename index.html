@@ -2053,6 +2053,26 @@
       .bh-sec-t{ font-size:13px; font-weight:800; color:var(--wood-dark); }
       .bh-sec p{ font-size:12.5px; font-weight:700; line-height:1.75; color:#5A4230; margin:3px 0 0; }
       .badge-ending{ font-size:11px; font-weight:700; color:var(--wood-dark); margin-top:6px; line-height:1.6; }
+      /* 思い出の本棚：アコーディオン（最初は名前部分のみ表示し、
+         名前をタップするとストーリー部分が開く／もう一度タップで閉じる）。
+         全タブ（常連猫・VIP猫・特別なお話・ご近所さん）共通 */
+      .shelf-acc-head{
+        width:100%; background:none; border:none; padding:0; margin:0;
+        font-family:inherit; color:inherit; text-align:left; cursor:pointer;
+        display:flex; align-items:flex-start; justify-content:space-between; gap:8px;
+        -webkit-tap-highlight-color:transparent;
+      }
+      .shelf-acc-head:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; border-radius:6px; }
+      .shelf-acc-head-text{ flex:1 1 auto; min-width:0; display:block; }
+      .shelf-acc-chevron{
+        flex:0 0 auto; font-size:11px; font-weight:800; color:var(--wood);
+        line-height:1.4; padding-top:2px; transition:transform .18s ease;
+      }
+      .shelf-card.open .shelf-acc-chevron{ transform:rotate(90deg); }
+      .shelf-acc-body[hidden]{ display:none !important; }
+      button.pair-head.shelf-acc-head{ align-items:center; }
+      button.pair-head .shelf-acc-chevron{ padding-top:0; }
+      @media (prefers-reduced-motion: reduce){ .shelf-acc-chevron{ transition:none; } }
       /* 本棚タブが4つになったので折り返し可にし、未読印も出せるように */
       .zukan-tabs.wrap{ flex-wrap:wrap; }
       .zukan-tabs.wrap .zukan-tab{ flex:1 1 40%; position:relative; }
@@ -13088,11 +13108,20 @@
       var ca = catById(def.a), cb = catById(def.b);
       if (!ca || !cb) return '';
       var pst = pairState(def.id);
-      var html = '<div class="pair-card">' +
-        '<div class="pair-head"><img class="pair-ava' + (pairCatLocked(ca) ? ' locked' : '') + '" src="' + ca.frame1 + '" alt=""><img class="pair-ava pair-ava-b' + (pairCatLocked(cb) ? ' locked' : '') + '" src="' + cb.frame1 + '" alt="">' +
+      var inShelf = pairCardInShelf;
+      var accKey = 'pair:' + def.id;
+      var accOpen = inShelf && shelfIsOpen(accKey);
+      var headInner = '<img class="pair-ava' + (pairCatLocked(ca) ? ' locked' : '') + '" src="' + ca.frame1 + '" alt=""><img class="pair-ava pair-ava-b' + (pairCatLocked(cb) ? ' locked' : '') + '" src="' + cb.frame1 + '" alt="">' +
         '<div class="pair-titles"><div class="pair-names">👑 ' + ca.fixedName + ' × ' + cb.fixedName + '</div>' +
-        '<div class="pair-story-title">『' + def.title + '』（全7話）</div></div></div>' +
-        '<p class="pair-blurb">' + def.blurb + '</p>';
+        '<div class="pair-story-title">『' + def.title + '』（全7話）</div></div>';
+      var html = inShelf
+        ? '<div class="pair-card shelf-card' + (accOpen ? ' open' : '') + '" data-shelf-card>' +
+          '<button class="pair-head shelf-acc-head" type="button" data-shelf-acc="' + accKey + '" aria-expanded="' + (accOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text" style="display:flex;align-items:center">' + headInner + '</span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
+          '<div class="shelf-acc-body"' + (accOpen ? '' : ' hidden') + '>' +
+          '<p class="pair-blurb">' + def.blurb + '</p>'
+        : '<div class="pair-card">' +
+          '<div class="pair-head">' + headInner + '</div>' +
+          '<p class="pair-blurb">' + def.blurb + '</p>';
       if (pst.owned){
         html += '<div class="pair-status">' + (pst.read >= 7 ? '📖 全7話 完結！　読み返せます' : '📖 第' + pst.read + '話まで読了') + '</div>' +
           '<div class="reread-row">';
@@ -13126,7 +13155,7 @@
             '</div></div>';
         }
       }
-      html += '</div>';
+      html += (inShelf ? '</div></div>' : '</div>');
       return html;
     }
     function wirePairCards(root){
@@ -13531,13 +13560,22 @@
       if (cats.some(function(c){ return !c; })) return '';
       var tst = trioState(def.id);
       var epTotal = def.eps.length;
-      var html = '<div class="pair-card">' +
-        '<div class="pair-head">' + cats.map(function(c, i){
+      var inShelf = pairCardInShelf;
+      var accKey = 'trio:' + def.id;
+      var accOpen = inShelf && shelfIsOpen(accKey);
+      var headInner = cats.map(function(c, i){
           return '<img class="pair-ava' + (i > 0 ? ' pair-ava-b' : '') + (pairCatLocked(c) ? ' locked' : '') + '" src="' + c.frame1 + '" alt="">';
         }).join('') +
         '<div class="pair-titles"><div class="pair-names">👑 ' + cats.map(function(c){ return c.fixedName; }).join(' × ') + '</div>' +
-        '<div class="pair-story-title">『' + def.title + '』（全' + epTotal + '話）</div></div></div>' +
-        '<p class="pair-blurb">' + def.blurb + '</p>';
+        '<div class="pair-story-title">『' + def.title + '』（全' + epTotal + '話）</div></div>';
+      var html = inShelf
+        ? '<div class="pair-card shelf-card' + (accOpen ? ' open' : '') + '" data-shelf-card>' +
+          '<button class="pair-head shelf-acc-head" type="button" data-shelf-acc="' + accKey + '" aria-expanded="' + (accOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text" style="display:flex;align-items:center">' + headInner + '</span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
+          '<div class="shelf-acc-body"' + (accOpen ? '' : ' hidden') + '>' +
+          '<p class="pair-blurb">' + def.blurb + '</p>'
+        : '<div class="pair-card">' +
+          '<div class="pair-head">' + headInner + '</div>' +
+          '<p class="pair-blurb">' + def.blurb + '</p>';
       if (tst.owned){
         html += '<div class="pair-status">' + (tst.read >= epTotal ? '📖 全' + epTotal + '話 完結！　読み返せます' : '📖 第' + tst.read + '話まで読了') + '</div>' +
           '<div class="reread-row">';
@@ -13576,7 +13614,7 @@
             '</div></div>';
         }
       }
-      html += '</div>';
+      html += (inShelf ? '</div></div>' : '</div>');
       return html;
     }
     /* 本棚／ショップ共通の「3匹の特別回」セクション（見出し＋説明＋全カード） */
@@ -13915,6 +13953,29 @@
        'vip'＝VIP猫（連続相談の記録・読み返し）／'pair'＝特別なお話
        （VIPペア特別ストーリー）。開いた直後は従来どおりペア物語から */
     var shelfTab = 'pair';
+    /* 本棚のアコーディオン開閉状態（メモリ上のみ・セーブには入れない）。
+       キーは 'regular:<id>'／'vip:<id>'／'pair:<id>'／'trio:<id>'／'neighbor:<id>'。
+       初期値は全て閉（名前部分のみ表示） */
+    var shelfOpen = {};
+    /* pairCardHtml／trioCardHtml が本棚向け（アコーディオン）かどうか。
+       ショップのストーリータブでは従来どおり全表示にする */
+    var pairCardInShelf = false;
+    function shelfIsOpen(key){ return !!shelfOpen[key]; }
+    function wireShelfAccordion(root){
+      if (!root) return;
+      root.querySelectorAll('[data-shelf-acc]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var key = btn.getAttribute('data-shelf-acc');
+          var card = btn.closest('[data-shelf-card]');
+          if (!card) return;
+          var open = card.classList.toggle('open');
+          shelfOpen[key] = open;
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          var accBody = card.querySelector(':scope > .shelf-acc-body');
+          if (accBody) accBody.hidden = !open;
+        });
+      });
+    }
     /* 本棚「ご近所さん」タブで展開中のストーリーのキー（'店ID:話index'）。
        null＝何も開いていない */
     var shopStoryOpen = null;
@@ -14508,7 +14569,7 @@
         if (shelfTab === 'regular'){
           /* 常連猫タブ：常連メモの連載で解決済みの話だけを、猫（シリーズ）
              ごとに並べる。未解決の話は出さない */
-          htmlBk += '<p class="modal-note">掲示板の「常連メモ」で解決したお話の後日談が、猫ごとに並びます。「読み返す」を押すと、その夜のやりとりと後日談をトーク画面で読み直せます。</p>';
+          htmlBk += '<p class="modal-note">掲示板の「常連メモ」で解決したお話の後日談が、猫ごとに並びます。名前をタップするとお話が開きます（もう一度タップで閉じます）。「読み返す」を押すと、その夜のやりとりと後日談をトーク画面で読み直せます。</p>';
           var anyMemoStory = false;
           Object.keys(MEMO_STORIES).forEach(function(key){
             var mst = MEMO_STORIES[key];
@@ -14528,9 +14589,11 @@
             });
             if (!blocks) return;
             var lab = memoCatLabel(mst.catId);
-            htmlBk += '<div class="badge-cat">' +
-              '<div class="badge-cat-head">' + lab.name + (lab.breed ? '（' + lab.breed + '）' : '') + '</div>' +
-              blocks +
+            var regKey = 'regular:' + key;
+            var regOpen = shelfIsOpen(regKey);
+            htmlBk += '<div class="badge-cat shelf-card' + (regOpen ? ' open' : '') + '" data-shelf-card>' +
+              '<button class="badge-cat-head shelf-acc-head" type="button" data-shelf-acc="' + regKey + '" aria-expanded="' + (regOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text">' + lab.name + (lab.breed ? '（' + lab.breed + '）' : '') + '</span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
+              '<div class="shelf-acc-body"' + (regOpen ? '' : ' hidden') + '>' + blocks + '</div>' +
               '</div>';
           });
           if (!anyMemoStory){
@@ -14548,7 +14611,7 @@
             var stb = (state.stories && state.stories[c.id]) || null;
             if (stb && stb.badges) ownedBadges += stb.badges.length;
           });
-          htmlBk += '<p class="modal-note">集めた思い出バッジ ' + ownedBadges + ' / ' + totalBadges + ' 個。VIP猫の連続相談を完結すると、その結末のバッジがもらえます。未入手のバッジ（🔒 ？？？）をタップすると、入手のヒントが見られます。到達した話は「読み返し」でいつでも読み直せます。</p>';
+          htmlBk += '<p class="modal-note">集めた思い出バッジ ' + ownedBadges + ' / ' + totalBadges + ' 個。名前をタップすると記録が開きます（もう一度タップで閉じます）。VIP猫の連続相談を完結すると、その結末のバッジがもらえます。未入手のバッジ（🔒 ？？？）をタップすると、入手のヒントが見られます。到達した話は「読み返し」でいつでも読み直せます。</p>';
           badgeCats.forEach(function(c){
             var stb = (state.stories && state.stories[c.id]) || { ep:1, done:false, badges:[], endings:[] };
             var uninvited = c.inviteOnly && state.invited.indexOf(c.id) === -1;
@@ -14557,8 +14620,11 @@
             var nightLocked = !uninvited && !isVipNightUnlocked(c);
             var vipHidden = uninvited || nightLocked;
             var reached = vipHidden ? 0 : storyReachedEp(c.id);
-            htmlBk += '<div class="badge-cat vip">' +
-              '<div class="badge-cat-head">' + (vipHidden ? '？？？' : '👑 ' + c.fixedName + '（' + c.breed + '）') + '</div>' +
+            var vipKey = 'vip:' + c.id;
+            var vipOpen = shelfIsOpen(vipKey);
+            htmlBk += '<div class="badge-cat vip shelf-card' + (vipOpen ? ' open' : '') + '" data-shelf-card>' +
+              '<button class="badge-cat-head shelf-acc-head" type="button" data-shelf-acc="' + vipKey + '" aria-expanded="' + (vipOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text">' + (vipHidden ? '？？？' : '👑 ' + c.fixedName + '（' + c.breed + '）') + '</span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
+              '<div class="shelf-acc-body"' + (vipOpen ? '' : ' hidden') + '>' +
               '<div class="badge-cat-sub">📖 連続相談「' + (vipHidden ? '？？？' : STORIES[c.id].title) + '」' + (uninvited ? '／未招待（ショップの「特別招待」から招待状を送れます）' : (nightLocked ? '／第' + c.unlockNight + '夜で解放されます' : (stb.done ? '／全5話 完結！' : (reached > 0 ? '／第' + reached + '話まで到達' : '／まだ始まっていません')))) + '</div>' +
               '<div class="badge-chips">' + ['great','cozy','calm'].map(function(k){
                 var ed = STORIES[c.id].endings[k];
@@ -14575,23 +14641,25 @@
                   ? '<button class="reread-btn" data-reread="' + c.id + ':' + ep + '" type="button">📖 第' + ep + '話を読み返す</button>'
                   : '<button class="reread-btn" disabled type="button">第' + ep + '話 🔒</button>';
               }).join('') + '</div>' +
-              '</div>';
+              '</div></div>';
           });
         } else if (shelfTab === 'neighbor'){
           /* ご近所さんタブ：おすそわけ依頼先12軒の店主紹介と、お店ごとの
              連続ストーリー（各3話）。配達回数が 2／5／9 回に達する
              ごとに次の話が解放され、解放した話はここで読み返せる。
              未解放の話は解放条件（必要な配達回数）を表示する */
-          htmlBk += '<p class="modal-note">おすそわけでお世話になっている、ご近所のお店と店主さんたちです。そのお店への配達が 2回／5回／9回 になると、お店の物語が1話ずつ解放されます。</p>';
+          htmlBk += '<p class="modal-note">おすそわけでお世話になっている、ご近所のお店と店主さんたちです。お店の名前をタップすると物語が開きます（もう一度タップで閉じます）。そのお店への配達が 2回／5回／9回 になると、お店の物語が1話ずつ解放されます。</p>';
           var nb = boardState();
           BOARD_SHOPS.forEach(function(shop){
             var st = SHOP_STORIES[shop.id];
             if (!st) return;
             var delivered = (nb.deliveries && nb.deliveries[shop.id]) || 0;
             var unlocked = shopUnlockedCount(shop.id);
-            htmlBk += '<div class="badge-cat">' +
-              '<div class="badge-cat-head">' + shop.emoji + ' ' + shop.name + '</div>' +
-              '<div class="badge-cat-sub">店主：' + shop.owner + '（' + shop.breed + '）／' + shop.trait + '</div>' +
+            var nbKey = 'neighbor:' + shop.id;
+            var nbOpen = shelfIsOpen(nbKey);
+            htmlBk += '<div class="badge-cat shelf-card' + (nbOpen ? ' open' : '') + '" data-shelf-card>' +
+              '<button class="badge-cat-head shelf-acc-head" type="button" data-shelf-acc="' + nbKey + '" aria-expanded="' + (nbOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text"><span style="display:block">' + shop.emoji + ' ' + shop.name + '</span><span class="badge-cat-sub" style="display:block">店主：' + shop.owner + '（' + shop.breed + '）／' + shop.trait + '</span></span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
+              '<div class="shelf-acc-body"' + (nbOpen ? '' : ' hidden') + '>' +
               '<div class="shop-deliver-count">🚶 配達 ' + delivered + ' 回 ／ 📖 物語「' + st.title + '」' + unlocked + '／' + st.eps.length + '話 解放' + (unlocked >= st.eps.length ? '・完結！' : '') + '</div>' +
               st.eps.map(function(ep, i){
                 var need = SHOP_STORY_NEED[i];
@@ -14607,13 +14675,15 @@
                 return '<div class="reread-row"><span class="memo-ep-title">第' + (i + 1) + '話「？？？」</span>' +
                   '<button class="reread-btn" disabled type="button">🔒 配達' + need + '回で解放（あと' + (need - delivered) + '回）</button></div>';
               }).join('') +
-              '</div>';
+              '</div></div>';
           });
         } else {
           /* 特別なお話タブ：VIPペア特別ストーリー（従来の本棚の内容） */
-          htmlBk += '<p class="modal-note">コイン： ' + state.coins + ' ／ 星⭐： ' + state.stars + ' ／ VIP猫同士の特別な物語が並ぶ、本棚です。対象の2匹が解放済みで、仲良し度が両方ともハート3つ以上になると、コインと⭐で購入できます。</p>';
+          htmlBk += '<p class="modal-note">コイン： ' + state.coins + ' ／ 星⭐： ' + state.stars + ' ／ VIP猫同士の特別な物語が並ぶ、本棚です。名前をタップすると詳細が開きます（もう一度タップで閉じます）。対象の2匹が解放済みで、仲良し度が両方ともハート3つ以上になると、コインと⭐で購入できます。</p>';
+          pairCardInShelf = true;
           PAIR_STORIES.forEach(function(def){ htmlBk += pairCardHtml(def); });
           htmlBk += trioSectionHtml();
+          pairCardInShelf = false;
         }
         body.innerHTML = htmlBk;
         /* 本棚内タブの切り替え（常連猫／VIP猫／特別なお話） */
@@ -14625,6 +14695,7 @@
             $('modal').scrollTop = 0;
           });
         });
+        wireShelfAccordion(body);
         if (shelfTab === 'regular') wireMemoRereadButtons(body);
         if (shelfTab === 'vip'){ wireRereadButtons(body); wireBadgeHintButtons(body); }
         if (shelfTab === 'pair'){ wirePairCards(body); wireTrioCards(body); }
