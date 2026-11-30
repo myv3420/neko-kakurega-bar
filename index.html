@@ -2233,6 +2233,22 @@
          招待欄の .invite-img.locked と同じフィルタで、片方だけ未解放なら
          その子だけ影絵になる */
       .pair-ava.locked{ filter:brightness(0) opacity(.32); }
+      /* ルカ（ロシアンブルー）だけ顔アイコンが小さく見える問題への対処：
+         russ_f1.png は他の猫より絵の描かれた範囲が縦に小さく（高さ373px中
+         約235px分で、頭上に大きな透明余白がある）、正方形の丸アイコンに
+         contain で入れると猫が約2/3の大きさにしかならない。そこでルカの
+         アイコンだけ object-fit:cover にして横幅基準で拡大し、他の猫と
+         見た目の大きさを揃える。cover で切り取られる範囲は頭上の透明
+         余白の中に収まるため、猫もギターも欠けない。同じ顔アイコンを
+         使う場所すべて（本棚の見出し・ペア／トリオカード・ペア再生画面の
+         ヘッダー・トーク画面のアイコン）に効くよう、src に russ_f1 を
+         含む img を対象にする。ずかんの画像は専用の倍率補正
+         （ZUKAN_SCALE）が別にあるため対象に含めない */
+      .pair-ava[src*="russ_f1"],
+      .pair-avas img[src*="russ_f1"],
+      .tk-ava[src*="russ_f1"],
+      #talkAva[src*="russ_f1"],
+      #rereadAva[src*="russ_f1"]{ object-fit:cover; }
       .pair-titles{ margin-left:8px; min-width:0; }
       .pair-names{ font-size:14px; font-weight:800; line-height:1.35; }
       .pair-story-title{ font-size:12px; font-weight:800; color:#8A6D1F; line-height:1.4; }
