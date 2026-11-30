@@ -770,19 +770,12 @@
            収まらない時は先頭からスクロール表示になるためのもの */
         margin-top:auto; margin-bottom:10px; padding:6px 2px 2px;
       }
-      /* 追憶の一杯タブのカクテル画：限定カクテルのイラストは透過抜きの
-         切り抜きではなく四角い一枚絵（白背景）なので、円形の飾り枠の
-         位置に金の細枠＋角丸の額縁として重ねる。未解放は他のタブと
-         同じく真っ黒なシルエットにする */
-      .lg-page-cocktail-frame{
-        position:absolute; left:49.8%; top:16.2%; width:35%; height:18.7%;
-        transform:translate(-50%,-50%);
-        object-fit:cover; border-radius:3.5cqw;
-        border:2px solid #A9742F;
-        box-shadow:0 3px 8px rgba(90,55,15,.4);
-        pointer-events:none;
-      }
-      .lg-page-cocktail-frame.silhouette{ filter:brightness(0) opacity(.5); box-shadow:none; }
+      /* 追憶の一杯タブのカクテル画：限定カクテルのイラストから
+         グラスだけを切り抜いた透過PNG（imgA）を使い、伝説／思い出の
+         一杯と同じ .lg-page-cocktail で円形の飾り枠の位置に重ねる。
+         周りの絵の具・パレット・クッキー・スケッチブック等の装飾は
+         切り抜きに含めない。未解放は他のタブと同じく真っ黒な
+         シルエットにする */
       .lg-book-tab{
         cursor:pointer; font-family:inherit; font-size:13.5px; font-weight:800;
         padding:8px 16px; border-radius:999px; line-height:1.2;
@@ -1223,7 +1216,7 @@
       .rs-badge{ font-size:11.5px; font-weight:800; color:#7E3A4C; letter-spacing:.06em; }
       .rs-img{
         width:62%; max-height:300px; object-fit:contain; display:block; margin:8px auto 6px;
-        border:2px solid #E4D2AC; border-radius:12px; background:#fff;
+        filter:drop-shadow(0 5px 10px rgba(90,52,16,.35));
       }
       .rs-name{ font-size:17px; font-weight:800; color:var(--ink); line-height:1.35; }
       .rs-flavor{ font-size:13px; font-weight:700; line-height:1.7; color:#5A4632; margin:8px 2px 12px; }
@@ -1235,7 +1228,7 @@
       }
       .recol-cocktail img{
         width:74px; height:96px; object-fit:contain; flex:0 0 auto;
-        background:#fff; border:1.5px solid #E4D2AC; border-radius:9px;
+        filter:drop-shadow(0 3px 5px rgba(90,52,16,.3));
       }
       .recol-cocktail-name{ font-size:13.5px; font-weight:800; color:var(--ink); line-height:1.4; }
       .recol-cocktail-flavor{ font-size:11.5px; font-weight:700; line-height:1.6; color:#5A4632; margin-top:3px; }
@@ -3758,7 +3751,7 @@
       var unlockedCount = RECOLLECTIONS.filter(function(d){ return recolState(d.id).done; }).length;
       var html;
       if (unlocked){
-        html = '<img class="lg-page-cocktail-frame" src="' + def.cocktail.img + '" alt="">'
+        html = '<img class="lg-page-cocktail" src="' + def.cocktail.imgA + '" alt="">'
           + '<div class="lg-page-body">'
           + '<div class="lg-page-name">' + def.cocktail.name + '</div>'
           + '<div class="lg-page-en">（🍷 ' + catLabel + 'の限定カクテル）</div>'
@@ -3773,7 +3766,7 @@
           + '<p class="lg-page-flavor">' + def.cocktail.flavor + '</p>'
           + '</div>';
       } else {
-        html = '<img class="lg-page-cocktail-frame silhouette" src="' + def.cocktail.img + '" alt="">'
+        html = '<img class="lg-page-cocktail silhouette" src="' + def.cocktail.imgA + '" alt="">'
           + '<div class="lg-page-body">'
           + '<div class="lg-page-name lg-page-name-locked">？？？</div>'
           + '<div class="lg-page-status"><div class="lg-page-status-main">🔒 未解放</div>'
@@ -12131,7 +12124,7 @@
          { id, catId, pastTitle, pastEpTitles[7], trial1{pairId, pairTitle},
            quiz[3]{think[], q, choices[3], answer, ok},
            poem, combo{base, mixer, snack},
-           cocktail{name, img, flavor},
+           cocktail{name, img, imgA, flavor},
            story[7]（各話は ['c'|'n'|'m', 文] の配列。
              'c'＝その猫（左吹き出し）／'n'＝ト書き／'m'＝マスター） }
          今後キャラを増やす時は、この配列に1件追加するだけでよい
@@ -12170,7 +12163,7 @@
            はちみつの温かい甘さ（割材）＋チーズのコク（おつまみ）。
            軒先で店主が出してくれた、凍えた手を温めた一杯の再現 */
         combo:{ base:'coffee', mixer:'honey', snack:'cheese' },
-        cocktail:{ name:'雨上がりのアトリエ・ラテ', img:'assets/recollection-latte.jpg',
+        cocktail:{ name:'雨上がりのアトリエ・ラテ', img:'assets/recollection-latte.jpg', imgA:'assets/recollection-latte-a.png',
           flavor:'雨宿りの軒先で、凍える手に受け取ったあの一杯。ほろ苦さと温もりが、今もぼくの筆を走らせるんだ。' },
         story:[
           [ /* 第1話「雨の路地」 */
@@ -12343,7 +12336,7 @@
           '<div class="recol-ep-row">' + def.story.map(function(_, ei){
             return '<button class="reread-btn" type="button" data-recol-ep="' + def.id + ':' + (ei + 1) + '">📖 第' + (ei + 1) + '話</button>';
           }).join('') + '</div>' +
-          '<div class="recol-cocktail"><img src="' + def.cocktail.img + '" alt="' + def.cocktail.name + '">' +
+          '<div class="recol-cocktail"><img src="' + def.cocktail.imgA + '" alt="' + def.cocktail.name + '">' +
           '<div><div class="recol-cocktail-name">🍷 限定カクテル『' + def.cocktail.name + '』解放済み</div>' +
           '<div class="recol-cocktail-flavor">' + def.cocktail.flavor + '<br>営業中、' + cat.fixedName + 'がごくまれに特別注文します（' + ingName('base', def.combo.base) + '＋' + ingName('mixer', def.combo.mixer) + '＋' + ingName('snack', def.combo.snack) + '）。</div></div></div>';
       } else if (allDone){
@@ -12645,7 +12638,7 @@
     }
     /* ---------- 限定カクテルの提供ポップ ---------- */
     function showRecolServePop(def){
-      $('recolServeImg').src = def.cocktail.img;
+      $('recolServeImg').src = def.cocktail.imgA;
       $('recolServeImg').alt = def.cocktail.name;
       $('recolServeName').textContent = '『' + def.cocktail.name + '』';
       $('recolServeFlavor').textContent = def.cocktail.flavor;
@@ -12669,7 +12662,7 @@
             '<div class="reread-row">' + def.story.map(function(_, ei){
               return '<button class="reread-btn" type="button" data-recol-reread="' + def.id + ':' + (ei + 1) + '">📖 第' + (ei + 1) + '話「' + def.pastEpTitles[ei] + '」</button>';
             }).join('') + '</div>' +
-            '<div class="recol-cocktail"><img src="' + def.cocktail.img + '" alt="' + def.cocktail.name + '">' +
+            '<div class="recol-cocktail"><img src="' + def.cocktail.imgA + '" alt="' + def.cocktail.name + '">' +
             '<div><div class="recol-cocktail-name">🍷 限定カクテル『' + def.cocktail.name + '』</div>' +
             '<div class="recol-cocktail-flavor">' + def.cocktail.flavor + '<br>営業中、' + cat.fixedName + 'がごくまれに特別注文します。</div></div></div>';
         } else {
