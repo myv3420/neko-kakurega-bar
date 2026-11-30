@@ -3126,8 +3126,8 @@
        ■ 第100夜に到達するまでは、特別素材のドロップ・レシピ書の
          獲得・試作室の表示は一切発生しない（シェイカー／ランタンの
          光とタップ判定も出ない）。
-       ■ レシピ書は3冊：『星詠みの古文書』＝3匹特別ストーリー全5組を
-         解放＆読了、『森の調香メモ』＝ショップ最下段で購入
+       ■ レシピ書は3冊：『星詠みの古文書』＝3匹特別ストーリー全組の
+         うち4組分を解放＆読了、『森の調香メモ』＝ショップ最下段で購入
          （50,000コイン＋⭐300）、『王家の黄金レシピ』＝試作室解放後
          から数える試練（こだわり注文・お悩み相談の大成功 累計30回
          ＋ お急ぎ依頼 累計20回）の達成で常連たちから贈られる。
@@ -3156,6 +3156,9 @@
     var LEGEND_DEV_COINS = 30000, LEGEND_DEV_STARS = 250, LEGEND_DEV_MAT = 3;
     var LEGEND_MEMO_COINS = 50000, LEGEND_MEMO_STARS = 300;
     var LEGEND_MISSION_GREAT = 30, LEGEND_MISSION_URGENT = 20;
+    /* 『星詠みの古文書』の解放に必要な3匹特別回の読了組数。
+       特別回が今後増えても、この数は4のまま（全組読了は不要） */
+    var TRIO_BOOK_REQUIRED = 4;
     var MASTER_MONOLOGUE = 'お店も100夜目か…よし、ずっと眠っていたあのシェイカーで、伝説のレシピに挑戦してみるか';
     function isLegendary(id){
       for (var i=0;i<LEGENDARY_RECIPES.length;i++) if (LEGENDARY_RECIPES[i].id===id) return true;
@@ -3205,7 +3208,7 @@
       var L = legendaryState();
       return L.developed.indexOf(id) !== -1;
     }
-    /* 3匹特別ストーリー（全5組）のうち、解放＆読了済みの組数。
+    /* 3匹特別ストーリー（全組）のうち、解放＆読了済みの組数。
        『星詠みの古文書』の入手判定と進捗表示に使う */
     function trioReadCount(){
       var n = 0;
@@ -3215,16 +3218,22 @@
       });
       return n;
     }
-    /* レシピ書の獲得チェック：『星詠みの古文書』（3匹ストーリー全組
-       読了）と『王家の黄金レシピ』（試練ミッション達成）は、条件を
-       満たした瞬間にフラグを立て、notify のときだけ獲得トーストを
+    /* 『星詠みの古文書』のヒント文言：全〇組のうち4組分読了で解放。
+       〇は現在の特別回の総組数（TRIO_STORIES.length）から出すので、
+       特別回が増えても文言は自動で合う */
+    function trioBookHintText(){
+      return '3匹の特別回（全' + TRIO_STORIES.length + '組）のうち' + TRIO_BOOK_REQUIRED + '組分を読了すると、本棚の奥から見つかります';
+    }
+    /* レシピ書の獲得チェック：『星詠みの古文書』（3匹ストーリー全組の
+       うち4組分読了）と『王家の黄金レシピ』（試練ミッション達成）は、
+       条件を満たした瞬間にフラグを立て、notify のときだけ獲得トーストを
        出す。モーダルを開くたび・夜のはじめ等に呼んでよい（獲得は
        一度きり） */
     function legendaryCheckBooks(notify){
       var L = legendaryState();
       if (!L.unlocked) return;
       var changed = false;
-      if (!L.books.star && trioReadCount() >= TRIO_STORIES.length){
+      if (!L.books.star && trioReadCount() >= TRIO_BOOK_REQUIRED){
         L.books.star = true; changed = true;
         if (notify) setTimeout(function(){
           toast('📜 本棚の奥から見つけた！', '『星詠みの古文書』を獲得しました（レシピ開発室で確認できます）');
@@ -3297,7 +3306,7 @@
     var lgBookIdx = 0;
     var lgBookMode = 'legend'; /* 図鑑のタブ：'legend'＝伝説／'memory'＝思い出の一杯 */
     var LG_BOOK_HINTS = {
-      star:'3匹の特別回（全5組）を読了すると、本棚の奥から見つかります',
+      star:'3匹の特別回のうち4組分を読了すると、本棚の奥から見つかります',
       memo:'ショップ「レシピ」最下段『古びた伝説の調香メモ』を購入で獲得',
       royal:'試練ミッション（大成功30回＋お急ぎ依頼20回）達成で、常連たちから贈られます'
     };
@@ -3368,7 +3377,7 @@
           + '・' + def.bookName + ' 📖（' + (L.books[def.book] ? '入手済' : '未入手') + '）<br>'
           + '・' + def.matName + ' ' + def.matIcon + '（' + Math.min(L.mat[def.mat] || 0, LEGEND_DEV_MAT) + ' / ' + LEGEND_DEV_MAT + ' 個）<br>'
           + '・開発コスト：<b>コイン' + LEGEND_DEV_COINS.toLocaleString() + ' ＋ ⭐' + LEGEND_DEV_STARS + '</b>'
-          + (L.books[def.book] ? '' : '<br><span class="lg-page-note">📜 ' + LG_BOOK_HINTS[def.book] + '</span>')
+          + (L.books[def.book] ? '' : '<br><span class="lg-page-note">📜 ' + (def.book === 'star' ? trioBookHintText() : LG_BOOK_HINTS[def.book]) + '</span>')
           + '<br><span class="lg-page-note">開発は開発室のメモ帳からできます</span>'
           + '</div>'
           + '<div class="lg-page-sec">【マスターの覚え書き】</div>'
@@ -3512,9 +3521,9 @@
       } else if (def.book === 'star'){
         var tc = trioReadCount();
         html += '📜 レシピ書『' + def.bookName + '』：<span class="ng">未入手</span><br>' +
-          'ヒント：思い出の本棚の【3匹特別ストーリー（全5組）】をすべて解放＆読了すると、本棚の奥から見つかります' +
-          '<div class="lg-bar"><i style="width:' + Math.round(tc / TRIO_STORIES.length * 100) + '%"></i></div>' +
-          '読了した組：' + tc + ' / ' + TRIO_STORIES.length + ' 組';
+          'ヒント：思い出の本棚の【3匹特別ストーリー（全' + TRIO_STORIES.length + '組）】のうち' + TRIO_BOOK_REQUIRED + '組分を解放＆読了すると、本棚の奥から見つかります（全' + TRIO_STORIES.length + '組のうち' + TRIO_BOOK_REQUIRED + '組分読了で解放）' +
+          '<div class="lg-bar"><i style="width:' + Math.round(Math.min(tc, TRIO_BOOK_REQUIRED) / TRIO_BOOK_REQUIRED * 100) + '%"></i></div>' +
+          '読了した組：' + tc + ' / ' + TRIO_BOOK_REQUIRED + ' 組（全' + TRIO_STORIES.length + '組中）';
       } else if (def.book === 'memo'){
         html += '📜 レシピ書『' + def.bookName + '』：<span class="ng">未入手</span><br>' +
           'ヒント：ショップの「レシピ」タブ最下段の『古びた伝説の調香メモ』（' + LEGEND_MEMO_COINS.toLocaleString() + 'コイン ＋ ⭐' + LEGEND_MEMO_STARS + '）を購入すると手に入ります';
