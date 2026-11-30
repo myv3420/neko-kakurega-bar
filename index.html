@@ -2062,6 +2062,12 @@
       }
       .cat.tut-glow{ box-shadow:none !important; animation:none; }
       .cat.tut-glow .cat-img{ filter:drop-shadow(0 0 9px rgba(245,197,66,.95)) drop-shadow(0 0 22px rgba(245,197,66,.6)); }
+      .tut-note .tut-ok-btn{
+        margin-top:7px; cursor:pointer; font-family:inherit;
+        font-size:12.5px; font-weight:800; color:#fff;
+        background:var(--accent-deep); border:none; border-radius:99px;
+        padding:6px 16px; min-height:32px;
+      }
       /* 🎓 モーダル内に出すチュートリアル注記と、タブ初回の一言説明 */
       .tut-note{
         background:#FFF3D6; border:2px solid var(--gold); border-radius:12px;
@@ -8515,11 +8521,12 @@
        席まで歩く → 座りポーズになって注文吹き出しが出る */
     function spawnCat(seatIdx){
       if (occupants[seatIdx]) return;
-      /* 🎓 チュートリアル中（第1夜・未完了）は、最初の1匹に提供し終わる
-         まで他の猫を来店させない。最初の1匹自身の来店だけは通す
-         （tutSpawned が立つ前＝まだチュートリアル猫が出ていない間）。
-         提供で tutFinish が呼ばれて done になれば（スキップ時も）
-         tutActive() が false になり、通常の来店に戻る。
+      /* 🎓 チュートリアル中（第1夜・未完了）は、最初の1匹に提供し終わり、
+         続く補充ステップ（5）が完了するまで他の猫を来店させない。
+         最初の1匹自身の来店だけは通す（tutSpawned が立つ前＝まだ
+         チュートリアル猫が出ていない間）。
+         補充ステップ完了で tutFinish が呼ばれて done になれば
+         （スキップ時も）tutActive() が false になり、通常の来店に戻る。
          来店の入口はこの関数だけなので、初回スポーン／空席チェック／
          退店後の補充のすべてがこのガードで止まる */
       if (tutActive() && (tutSpawned || tutOcc())) return;
@@ -11337,10 +11344,11 @@
       /* GA4: 提供操作が先に来た場合もゲーム開始（play_start）として計測 */
       if (typeof trackPlayStart === 'function') trackPlayStart({ night: state.night });
       var occ = occupants[seatIdx];
-      /* 🎓 チュートリアルの猫へ提供できたら、ひと周り完了。
-         猫の反応が落ち着いた頃に完了処理（お祝い＋ヘルプ表示）を行う */
+      /* 🎓 チュートリアルの猫へ提供できたら、補充ステップ（5）へ進む。
+         猫の反応が落ち着いた頃に案内を切り替える。チュートリアル
+         自体の完了は、補充ステップを終えた時点（tutFinish） */
       if (occ && occ.tutorial && tutActive()){
-        setTimeout(function(){ tutFinish(); }, 1800);
+        setTimeout(function(){ tutServeDone(); }, 1800);
       }
       var cat = catById(occ.catId);
       var order = recipeById(occ.orderId);
@@ -15519,19 +15527,25 @@
        ■ チュートリアルは state.tutorial { step, done, skipped } で管理する。
          既存セーブは loadState／migrateState で done:true になるため
          表示されるのは新規プレイヤーの第1夜だけ。
-       ■ 流れは実際の初回の遊び方に合わせた4ステップ：
+       ■ 流れは実際の初回の遊び方に合わせた5ステップ：
          ① 注文を見る → ② メニュー（レシピ帳）でレシピのヒントを確認する
          → ③ 材料を選んで調合し、レシピを発見（解放）する
-         → ④ 猫をタップして出す。
+         → ④ 猫をタップして出す → ⑤ 補充タブで材料の補充方法を覚える。
          発見前はメニューから直接作れないので、②は「ヒント確認」、
          ③は「材料を選んで作る」ことが主役になる。④の案内で
          「一度発見したレシピは次からメニューで直接作れる」ことも伝える。
+       ■ ⑤補充ステップは、最初の1匹への提供が終わった後に始まる。
+         補充タブを光らせて案内し、タブ内の注記で「材料ごとに+5ずつ
+         買える」「まとめて補充は2割引」も伝える。完了条件は
+         「実際に1回補充する」または「注記の『わかった！』を押す」の
+         どちらかで、コイン不足でも詰まらないようにしてある。
        ■ 最初の客の注文は、初期在庫で必ず作れる簡単な1杯
          （ホットミルク割＝ミルク＋はちみつ＋ミント）に固定する
          （spawnCat 側で occ.tutorial を立てて差し替える）。
        ■ チュートリアル中は他の猫を来店させない：最初の1匹に提供し
-         終わる（＝チュートリアル完了）まで、spawnCat の入口で
-         2匹目以降の来店を止める。完了／スキップ後は通常の来店に戻る。
+         終わり、⑤補充ステップが完了する（＝チュートリアル完了）まで、
+         spawnCat の入口で2匹目以降の来店を止める。完了／スキップ後は
+         通常の来店に戻る。
        ■ 初回ヘルプの自動表示との順序：チュートリアルが有効な間は
          init 側でヘルプ自動表示を止め、完了／スキップした時点で
          （まだ見ていなければ）ヘルプを開く。競合はしない。
@@ -15576,7 +15590,7 @@
       if (occ && occ.orderEl && t.step === 0) setStep(1);            /* 注文の吹き出しが出た */
       if (currentModal === 'menu' && t.step === 1) setStep(2);       /* メニューを開いた */
       if (t.step === 2 && !currentModal) setStep(3);                 /* メニューを閉じた＝ヒント確認済み */
-      if (tray && tray.recipe && tray.recipe.id === TUT_RECIPE_ID && t.step >= 1) setStep(4); /* 注文どおり作れた（メニューを経由せず作れた場合も拾う） */
+      if (t.step < 5 && tray && tray.recipe && tray.recipe.id === TUT_RECIPE_ID && t.step >= 1) setStep(4); /* 注文どおり作れた（メニューを経由せず作れた場合も拾う）。補充ステップ（5）に入ったら戻さない */
       if (t.step === 4 && !tray) setStep(3);                         /* 片付けたら調合ステップへ戻る */
       if (changed) save();
       /* --- モーダル内の注記（バーはモーダルの下に隠れるため） --- */
@@ -15603,26 +15617,45 @@
         note2.textContent = '🎓 『ホットミルク割』の' + CAT_LABEL[pickKind] + 'は「' + ingName(pickKind, rec[pickKind]) + '」だよ。';
         body.insertBefore(note2, body.firstChild);
       }
+      /* 🎓 ステップ5（補充）：補充タブを開いたら、買い方を注記で伝え、
+         「まとめて補充」を光らせる。完了は実際に1回補充するか、
+         注記の「わかった！」を押すか（コイン不足でも詰まらない） */
+      if (body && currentModal === 'restock' && t.step >= 5 && !$('tutRestockNote')){
+        var note3 = document.createElement('div');
+        note3.id = 'tutRestockNote';
+        note3.className = 'tut-note';
+        note3.innerHTML = '🎓 <b>材料の補充はここ！</b> 材料が無くなった時は、ここでコインを払って補充してね。材料ごとに「+5 補充」で買い足せて、上の「まとめて補充」なら全材料+5が<b>2割引</b>でお得だよ。実際に1回補充するか、下のボタンで確認すればチュートリアル完了です。<br><button class="tut-ok-btn" id="tutRestockOk" type="button">わかった！</button>';
+        body.insertBefore(note3, body.firstChild);
+        var okBtn = note3.querySelector('#tutRestockOk');
+        if (okBtn) okBtn.addEventListener('click', function(){
+          if (note3.parentNode) note3.parentNode.removeChild(note3);
+          tutFinish();
+        });
+      }
+      if (body && currentModal === 'restock' && t.step >= 5){
+        var bulkGlow = body.querySelector('#bulkBtn');
+        if (bulkGlow) bulkGlow.classList.add('tut-glow');
+      }
       /* --- 案内バーの文と、光らせる対象 --- */
       var label = '', text = '';
       if (t.step === 0){
         label = '🎓 チュートリアル';
         text = '最初のお客さまが来店します。頭の上に注文の吹き出しが出たらチェック！';
       } else if (t.step === 1){
-        label = '🎓 ステップ 1／4：注文を見る';
+        label = '🎓 ステップ 1／5：注文を見る';
         text = '注文は『ホットミルク割』。下の「メニュー（レシピ帳）」を開いて、レシピのヒントを確認しよう。';
         if (occ && occ.orderEl) occ.orderEl.classList.add('tut-glow');
         var menuBtn = document.querySelector('.tab-btn[data-modal="menu"]');
         if (menuBtn) menuBtn.classList.add('tut-glow');
       } else if (t.step === 2){
-        label = '🎓 ステップ 2／4：ヒントを確認する';
+        label = '🎓 ステップ 2／5：ヒントを確認する';
         text = 'メニューでヒントを確認したら、閉じて材料選びへ進もう。';
       } else if (t.step === 3){
         if (tray){
-          label = '🎓 ステップ 3／4：材料を選んで調合';
+          label = '🎓 ステップ 3／5：材料を選んで調合';
           text = 'トレイの一杯は注文と違うみたい。「片付ける」で空にして、ミルク＋はちみつ＋ミントで作り直そう。';
         } else {
-          label = '🎓 ステップ 3／4：材料を選んで調合';
+          label = '🎓 ステップ 3／5：材料を選んで調合';
           text = 'ベース「ミルク」・割材「はちみつ」・おつまみ「ミント」を選んで「作る！」。注文どおり作ると、レシピを発見（解放）できるよ。';
           var catBtns = $('catBtns');
           if (catBtns && rec){
@@ -15634,10 +15667,15 @@
           var mk = $('makeBtn');
           if (mk) mk.classList.add('tut-glow');
         }
-      } else {
-        label = '🎓 ステップ 4／4：猫をタップして出す';
+      } else if (t.step === 4) {
+        label = '🎓 ステップ 4／5：猫をタップして出す';
         text = 'レシピ発見！『ホットミルク割』がトレイに載ったよ。光っている猫をタップして提供しよう。一度発見したレシピは、次からメニューで選んで直接作れます。';
         if (occ && occ.el) occ.el.classList.add('tut-glow');
+      } else {
+        label = '🎓 ステップ 5／5：材料の補充';
+        text = '材料が無くなった時は、下の「補充」タブでコインを払って買い足せるよ。光っている「補充」タブを開いて、補充の仕方を確認しよう。';
+        var restockBtn = document.querySelector('.tab-btn[data-modal="restock"]');
+        if (restockBtn) restockBtn.classList.add('tut-glow');
       }
       $('tutStepLabel').textContent = label;
       $('tutText').textContent = text;
@@ -15645,19 +15683,43 @@
          （案内はモーダル内の注記が担う） */
       banner.style.display = currentModal ? 'none' : 'flex';
     }
+    /* 🎓 最初の1匹への提供が終わったら、完了ではなく補充ステップ（5）へ。
+       この間も tutActive() は true のままなので、他の猫の来店は
+       spawnCat のガードで引き続き止まる */
+    function tutServeDone(){
+      var t = tutState();
+      if (t.done || t.step >= 5) return;
+      t.step = 5;
+      save();
+      tutRefresh();
+      toast('🎓 1杯目、提供できた！', '最後に、材料の補充の仕方を覚えよう');
+    }
+    /* 🎓 補充タブで実際に1回補充できたら、補充ステップ完了 */
+    function tutOnRestock(){
+      if (!tutActive()) return;
+      var t = tutState();
+      if (t.step >= 5 && !t.done) tutFinish();
+    }
+    /* ヘルプの後追い表示：補充タブを開いたまま完了した場合など、
+       モーダル表示中は開けないので、閉じるまで少し待って再試行する */
+    function tutOpenHelpLater(ms){
+      setTimeout(function(){
+        if (!state || state.helpSeen) return;
+        if (currentModal){ tutOpenHelpLater(1200); return; }
+        openModal('help');
+      }, ms);
+    }
     /* チュートリアル完了：お祝いを出し、まだ見ていなければ
        遊び方（ヘルプ）を続けて開く */
     function tutFinish(){
       var t = tutState();
       if (t.done) return;
       t.done = true;
-      t.step = 4;
+      t.step = 5;
       save();
       tutRefresh();
       toast('🎓 チュートリアル完了！', '基本の流れはバッチリです。このまま夜のお店を楽しんでね');
-      if (!state.helpSeen){
-        setTimeout(function(){ if (!state.helpSeen && !currentModal) openModal('help'); }, 1500);
-      }
+      if (!state.helpSeen) tutOpenHelpLater(1500);
     }
     /* スキップ：いつでも止められる。ヘルプは同じく後から開く */
     function tutSkip(){
@@ -15668,9 +15730,7 @@
       save();
       tutRefresh();
       toast('🎓 チュートリアルをスキップしました', '遊び方は右上の🔔からいつでも見られます');
-      if (!state.helpSeen){
-        setTimeout(function(){ if (!state.helpSeen && !currentModal) openModal('help'); }, 900);
-      }
+      if (!state.helpSeen) tutOpenHelpLater(900);
     }
     var tutSkipBtn = $('tutSkipBtn');
     if (tutSkipBtn) tutSkipBtn.addEventListener('click', tutSkip);
@@ -16219,6 +16279,7 @@
           });
           save(); renderStatus(); buildCatButtons(); renderModalBody();
           toast('まとめて補充しました！', '全材料の在庫が +5 されました');
+          tutOnRestock(); /* 🎓 チュートリアル補充ステップ：実際に補充できたら完了 */
         });
         body.querySelectorAll('[data-restock]').forEach(function(b){
           b.addEventListener('click', function(){
@@ -16229,6 +16290,7 @@
             state.stock[stockKey(parts[0], parts[1])] = stockOf(parts[0], parts[1]) + 5;
             save(); renderStatus(); buildCatButtons(); renderModalBody();
             toast('「' + it.name + '」を補充しました', '在庫が +5 になりました');
+            tutOnRestock(); /* 🎓 チュートリアル補充ステップ：実際に補充できたら完了 */
           });
         });
         body.querySelectorAll('[data-unlock]').forEach(function(b){
