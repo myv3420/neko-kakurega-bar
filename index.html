@@ -752,9 +752,22 @@
         box-shadow:0 3px 8px rgba(0,0,0,.35);
       }
       .lg-book-close:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
-      /* 伝説カクテル図鑑のタブ（伝説／思い出の一杯）：図鑑の上に並ぶ */
+      /* 伝説カクテル図鑑のタブ（伝説／思い出の一杯／追憶の一杯）：図鑑の上に並ぶ */
       #lgBookOverlay{ flex-direction:column; }
-      .lg-book-tabs{ display:flex; gap:8px; margin-bottom:10px; z-index:4; }
+      .lg-book-tabs{ display:flex; gap:8px; margin-bottom:10px; z-index:4; flex-wrap:wrap; justify-content:center; max-width:96vw; }
+      /* 追憶の一杯タブのカクテル画：限定カクテルのイラストは透過抜きの
+         切り抜きではなく四角い一枚絵（白背景）なので、円形の飾り枠の
+         位置に金の細枠＋角丸の額縁として重ねる。未解放は他のタブと
+         同じく真っ黒なシルエットにする */
+      .lg-page-cocktail-frame{
+        position:absolute; left:49.8%; top:16.2%; width:35%; height:18.7%;
+        transform:translate(-50%,-50%);
+        object-fit:cover; border-radius:3.5cqw;
+        border:2px solid #A9742F;
+        box-shadow:0 3px 8px rgba(90,55,15,.4);
+        pointer-events:none;
+      }
+      .lg-page-cocktail-frame.silhouette{ filter:brightness(0) opacity(.5); box-shadow:none; }
       .lg-book-tab{
         cursor:pointer; font-family:inherit; font-size:13.5px; font-weight:800;
         padding:8px 16px; border-radius:999px; line-height:1.2;
@@ -2955,6 +2968,7 @@
         <div class="lg-book-tabs" role="tablist" aria-label="図鑑の切り替え">
           <button type="button" class="lg-book-tab on" id="lgTabLegend">👑 伝説</button>
           <button type="button" class="lg-book-tab" id="lgTabMemory">💌 思い出の一杯</button>
+          <button type="button" class="lg-book-tab" id="lgTabRecol">🍷 追憶の一杯</button>
         </div>
         <div class="lg-book-wrap">
           <div class="lg-book" id="lgBook" role="dialog" aria-modal="true" aria-label="伝説カクテル図鑑">
@@ -3574,7 +3588,7 @@
     $('lgDoneClose').addEventListener('click', closeLegendaryDone);
     /* ---------- 伝説カクテル図鑑（カウンター左端の本） ---------- */
     var lgBookIdx = 0;
-    var lgBookMode = 'legend'; /* 図鑑のタブ：'legend'＝伝説／'memory'＝思い出の一杯 */
+    var lgBookMode = 'legend'; /* 図鑑のタブ：'legend'＝伝説／'memory'＝思い出の一杯／'recol'＝追憶の一杯 */
     var LG_BOOK_HINTS = {
       star:'3匹の特別回のうち4組分を読了すると、本棚の奥から見つかります',
       memo:'ショップ「レシピ」最下段『古びた伝説の調香メモ』を購入で獲得',
@@ -3608,11 +3622,16 @@
     }
     function renderLgBook(){
       legendaryCheckBooks(false);
-      var tabL = $('lgTabLegend'), tabM = $('lgTabMemory');
+      var tabL = $('lgTabLegend'), tabM = $('lgTabMemory'), tabR = $('lgTabRecol');
       if (tabL) tabL.classList.toggle('on', lgBookMode === 'legend');
       if (tabM) tabM.classList.toggle('on', lgBookMode === 'memory');
+      if (tabR) tabR.classList.toggle('on', lgBookMode === 'recol');
       if (lgBookMode === 'memory'){
         renderMemoryBookPage();
+        return;
+      }
+      if (lgBookMode === 'recol'){
+        renderRecolBookPage();
         return;
       }
       var L = legendaryState();
@@ -3707,8 +3726,60 @@
       if (pageEl) pageEl.innerHTML = html;
       if (cap) cap.textContent = '💌 思い出の一杯 ' + (lgBookIdx + 1) + ' / ' + MEMORY_RECIPES.length + '（調合済み ' + M.developed.length + ' / ' + MEMORY_RECIPES.length + '）― 横スワイプ／右下のめくれた部分タップでページめくり';
     }
+    /* 図鑑「追憶の一杯」タブのページ：🍷 追憶の記憶棚の過去編を
+       読み終えたキャラの限定カクテルを記録する。解放済みはイラスト・
+       名前・フレーバーテキスト・入手方法（過去編読了）を出し、
+       未解放はシルエット＋名前は「？？？」＋入手方法の案内だけを出す。
+       データは RECOLLECTIONS（追憶の記憶棚と共通）から引くので、
+       キャラが増えればページも自動で増える */
+    function renderRecolBookPage(){
+      if (lgBookIdx >= RECOLLECTIONS.length) lgBookIdx = 0;
+      var def = RECOLLECTIONS[lgBookIdx];
+      var rst = recolState(def.id);
+      var unlocked = !!rst.done;
+      var cat = catById(def.catId);
+      var catName = cat ? cat.fixedName : '？？？';
+      var catLabel = cat ? (cat.fixedName + '（' + cat.breed + '）') : '';
+      var unlockedCount = RECOLLECTIONS.filter(function(d){ return recolState(d.id).done; }).length;
+      var html;
+      if (unlocked){
+        html = '<img class="lg-page-cocktail-frame" src="' + def.cocktail.img + '" alt="">'
+          + '<div class="lg-page-body">'
+          + '<div class="lg-page-name">' + def.cocktail.name + '</div>'
+          + '<div class="lg-page-en">（🍷 ' + catLabel + 'の限定カクテル）</div>'
+          + '<div class="lg-page-status"><div class="lg-page-status-main">🍷 解放済み！</div>'
+          + '<div class="lg-page-status-sub">（営業中、' + catName + 'だけがごくまれに特別注文します）</div></div>'
+          + '<div class="lg-page-sec">【入手方法 / How to get】</div>'
+          + '<div class="lg-page-rows">'
+          + '・🍷 追憶の記憶棚の過去編『' + def.pastTitle + '』（全' + def.story.length + '話）を読了<br>'
+          + '・過去編は、レシピ開発室の棚の瓶から開く「🍷 追憶の記憶棚」で、' + catName + 'の試練を3つ達成すると読めます'
+          + '</div>'
+          + '<div class="lg-page-sec">【マスターの覚え書き】</div>'
+          + '<p class="lg-page-flavor">' + def.cocktail.flavor + '</p>'
+          + '</div>';
+      } else {
+        html = '<img class="lg-page-cocktail-frame silhouette" src="' + def.cocktail.img + '" alt="">'
+          + '<div class="lg-page-body">'
+          + '<div class="lg-page-name lg-page-name-locked">？？？</div>'
+          + '<div class="lg-page-status"><div class="lg-page-status-main">🔒 未解放</div>'
+          + '<div class="lg-page-status-sub">まだ出会っていない追憶の一杯です</div></div>'
+          + '<div class="lg-page-sec">【入手方法 / How to get】</div>'
+          + '<div class="lg-page-rows">'
+          + '・🍷 追憶の記憶棚で ' + catName + ' の試練を3つ達成する<br>'
+          + '・過去編『' + def.pastTitle + '』（全' + def.story.length + '話）を読了すると解放されます<br>'
+          + '<span class="lg-page-note">現在の進み具合：試練 ' + recolProgress(def) + '／3 ・ 過去編 ' + rst.read + '／' + def.story.length + '話<br>追憶の記憶棚は、レシピ開発室の棚の瓶（淡く光っています）から開けます</span>'
+          + '</div>'
+          + '<div class="lg-page-sec">【マスターの覚え書き】</div>'
+          + '<p class="lg-page-flavor">まだ解放されていない一杯です。過去編を読み終えると、このページに絵と名前が記録されます。</p>'
+          + '</div>';
+      }
+      var pageEl = $('lgBookPage'), cap = $('lgBookCap');
+      if (pageEl) pageEl.innerHTML = html;
+      if (cap) cap.textContent = '🍷 追憶の一杯 ' + (lgBookIdx + 1) + ' / ' + RECOLLECTIONS.length + '（解放済み ' + unlockedCount + ' / ' + RECOLLECTIONS.length + '）― 横スワイプ／右下のめくれた部分タップでページめくり';
+    }
     function lgBookTurn(d){
-      var len = lgBookMode === 'memory' ? MEMORY_RECIPES.length : LEGENDARY_RECIPES.length;
+      var len = lgBookMode === 'memory' ? MEMORY_RECIPES.length
+        : lgBookMode === 'recol' ? RECOLLECTIONS.length : LEGENDARY_RECIPES.length;
       lgBookIdx = (lgBookIdx + d + len) % len;
       renderLgBook();
       var pageEl = $('lgBookPage');
@@ -3729,11 +3800,12 @@
     }
     $('lgTabLegend').addEventListener('click', function(){ lgBookSetMode('legend'); });
     $('lgTabMemory').addEventListener('click', function(){ lgBookSetMode('memory'); });
+    $('lgTabRecol').addEventListener('click', function(){ lgBookSetMode('recol'); });
     $('lgBookNext').addEventListener('click', function(){ lgBookTurn(1); });
     $('lgBookPrev').addEventListener('click', function(){ lgBookTurn(-1); });
     $('lgBookClose').addEventListener('click', closeLegendaryBook);
     $('lgBookOverlay').addEventListener('click', function(e){ if (e.target === this) closeLegendaryBook(); });
-    /* 図鑑の横スワイプでページめくり（伝説／思い出の一杯の両タブ共通）：
+    /* 図鑑の横スワイプでページめくり（伝説／思い出の一杯／追憶の一杯の全タブ共通）：
        左スワイプ＝次のページ、右スワイプ＝前のページ。縦方向の動きが
        大きい場合はスワイプとみなさない。右下のめくれタップ（従来ボタン）
        の上から始まったスワイプでは、直後の click で二重にめくれないよう
