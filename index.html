@@ -10975,7 +10975,8 @@
     }
     /* ---------- 音量（設定モーダルのスライダーと連動） ---------- */
     /* スライダー60を「従来の聞こえ方」と同水準（ゲイン1.0）とする。
-       値は state に保存される。volToGain は雨音（57%固定）用の従来マッピング。 */
+       値は state に保存される。volToGain は線形マッピング（雨音は現在
+       bgmVolToGain 連動のため未使用だが、汎用として残す）。 */
     var VOL_DEFAULT = 60;
     function volToGain(v){
       var n = Number(v);
@@ -10995,9 +10996,15 @@
       return 1 + (n - VOL_DEFAULT) * (BGM_GAIN_MAX - 1) / (100 - VOL_DEFAULT);
     }
     /* 雨音の目標ゲイン：雨音が流れるのは「🌧️ 雨の夜」の夜だけ。
-       その夜の音量はテーマ側の決めで57%固定。それ以外の夜は無音 */
+       以前は57%固定で小さく感じられたため、BGMの音量設定（volBgm）に
+       連動させる。BGMと同じマッピング（bgmVolToGain）を使い、
+       RAIN_BGM_RATIO 倍を掛けることで、BGMと釣り合いつつ
+       従来（57%固定＝ゲイン約0.95）よりはっきり大きく聞こえるようにする。
+       BGMスライダーを動かすと applyVolumes 経由で雨音にも即時反映される。
+       それ以外の夜は無音 */
+    var RAIN_BGM_RATIO = 1.5;
     function rainGainTarget(){
-      return state.theme === 'rain' ? volToGain(57) : 0.0001;
+      return state.theme === 'rain' ? bgmVolToGain(state.volBgm) * RAIN_BGM_RATIO : 0.0001;
     }
     var bgmGainNode = null;
     function bgmDest(){
