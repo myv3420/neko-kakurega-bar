@@ -2072,6 +2072,13 @@
       .shelf-acc-body[hidden]{ display:none !important; }
       button.pair-head.shelf-acc-head{ align-items:center; }
       button.pair-head .shelf-acc-chevron{ padding-top:0; }
+      /* 常連猫／VIP猫タブの見出しにも、特別なお話タブのペアカードと
+         同じ顔アイコン（.pair-ava）を名前の左に並べるため、見出し行は
+         縦中央揃えにし、シェブロンも中央に合わせる */
+      button.shelf-acc-head.face-head{ align-items:center; }
+      button.shelf-acc-head.face-head .shelf-acc-chevron{ padding-top:0; }
+      .shelf-acc-head-text.with-face{ display:flex; align-items:center; gap:8px; }
+      .shelf-acc-head-text.with-face .face-name{ min-width:0; }
       @media (prefers-reduced-motion: reduce){ .shelf-acc-chevron{ transition:none; } }
       /* 本棚タブが4つになったので折り返し可にし、未読印も出せるように */
       .zukan-tabs.wrap{ flex-wrap:wrap; }
@@ -14589,10 +14596,15 @@
             });
             if (!blocks) return;
             var lab = memoCatLabel(mst.catId);
+            /* 特別なお話タブのペアカードと同じ顔アイコンを名前の左に出す。
+               解決済みのメモの猫は登場済みなので通常表示（マスターに
+               無い場合は画像なしで従来どおり名前だけ） */
+            var regCat = catById(mst.catId);
+            var regFace = (regCat && regCat.frame1) ? '<img class="pair-ava" src="' + regCat.frame1 + '" alt="">' : '';
             var regKey = 'regular:' + key;
             var regOpen = shelfIsOpen(regKey);
             htmlBk += '<div class="badge-cat shelf-card' + (regOpen ? ' open' : '') + '" data-shelf-card>' +
-              '<button class="badge-cat-head shelf-acc-head" type="button" data-shelf-acc="' + regKey + '" aria-expanded="' + (regOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text">' + lab.name + (lab.breed ? '（' + lab.breed + '）' : '') + '</span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
+              '<button class="badge-cat-head shelf-acc-head face-head" type="button" data-shelf-acc="' + regKey + '" aria-expanded="' + (regOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text with-face">' + regFace + '<span class="face-name">' + lab.name + (lab.breed ? '（' + lab.breed + '）' : '') + '</span></span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
               '<div class="shelf-acc-body"' + (regOpen ? '' : ' hidden') + '>' + blocks + '</div>' +
               '</div>';
           });
@@ -14622,8 +14634,12 @@
             var reached = vipHidden ? 0 : storyReachedEp(c.id);
             var vipKey = 'vip:' + c.id;
             var vipOpen = shelfIsOpen(vipKey);
+            /* 特別なお話タブのペアカードと同じ顔アイコンを名前の左に
+               出す。未解放（未招待／夜数未達）の猫は、ペアカードと
+               同じシルエット（.pair-ava.locked）表示にする */
+            var vipFace = '<img class="pair-ava' + (vipHidden ? ' locked' : '') + '" src="' + c.frame1 + '" alt="">';
             htmlBk += '<div class="badge-cat vip shelf-card' + (vipOpen ? ' open' : '') + '" data-shelf-card>' +
-              '<button class="badge-cat-head shelf-acc-head" type="button" data-shelf-acc="' + vipKey + '" aria-expanded="' + (vipOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text">' + (vipHidden ? '？？？' : '👑 ' + c.fixedName + '（' + c.breed + '）') + '</span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
+              '<button class="badge-cat-head shelf-acc-head face-head" type="button" data-shelf-acc="' + vipKey + '" aria-expanded="' + (vipOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text with-face">' + vipFace + '<span class="face-name">' + (vipHidden ? '？？？' : '👑 ' + c.fixedName + '（' + c.breed + '）') + '</span></span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
               '<div class="shelf-acc-body"' + (vipOpen ? '' : ' hidden') + '>' +
               '<div class="badge-cat-sub">📖 連続相談「' + (vipHidden ? '？？？' : STORIES[c.id].title) + '」' + (uninvited ? '／未招待（ショップの「特別招待」から招待状を送れます）' : (nightLocked ? '／第' + c.unlockNight + '夜で解放されます' : (stb.done ? '／全5話 完結！' : (reached > 0 ? '／第' + reached + '話まで到達' : '／まだ始まっていません')))) + '</div>' +
               '<div class="badge-chips">' + ['great','cozy','calm'].map(function(k){
