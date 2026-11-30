@@ -2041,6 +2041,16 @@
         border:2px solid var(--gold); border-radius:14px;
         padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.35);
       }
+      /* 🎓 ステップ6（掲示板の案内）専用：カウンター右端の掲示板小物
+         （#boardProp＝左86.5%・幅12.5%）に案内バーが被ってタップしづらく
+         なるため、このステップの間だけバーの右側を削る。左端は通常時と
+         同じ位置（左3%）に固定したまま幅を80.5%にし、バーの右端が
+         83.5%で止まって掲示板との間に約3%の隙間が空くようにする。
+         他のステップではこのクラスは付かず、通常の幅・位置のまま */
+      #tutBanner.tut-step6{
+        left:3%; transform:none;
+        width:80.5%;
+      }
       #tutBanner .tut-main{ flex:1 1 auto; min-width:0; }
       #tutBanner .tut-step{ font-size:11px; font-weight:800; color:#FFD9A0; margin-bottom:1px; }
       #tutBanner .tut-text{ font-size:12.5px; font-weight:700; line-height:1.5; }
@@ -15587,11 +15597,16 @@
       document.querySelectorAll('.tut-glow').forEach(function(el){ el.classList.remove('tut-glow'); });
       if (!tutActive()){
         banner.style.display = 'none';
+        banner.classList.remove('tut-step6');
         document.body.classList.remove('tut-on');
         return;
       }
       document.body.classList.add('tut-on');
       var t = tutState();
+      /* 🎓 ステップ6の間だけ、案内バーの右側を削って掲示板に
+         被らないようにする（CSS: #tutBanner.tut-step6）。
+         それ以外のステップではクラスを外し、通常の幅・位置に戻す */
+      banner.classList.toggle('tut-step6', t.step >= 6);
       var occ = tutOcc();
       var rec = recipeById(TUT_RECIPE_ID);
       /* --- ステップの自動進行（世界の状態から判定する） --- */
@@ -15717,6 +15732,9 @@
         var boardPropEl = $('boardProp');
         if (boardPropEl) boardPropEl.classList.add('tut-glow');
       }
+      /* 🎓 自動進行でステップが変わった場合にも追従させるため、
+         最終的なステップでステップ6専用の幅を付け直す */
+      banner.classList.toggle('tut-step6', t.step >= 6);
       $('tutStepLabel').textContent = label;
       $('tutText').textContent = text;
       /* モーダル表示中はバー自体が覆いの下になるので出さない
