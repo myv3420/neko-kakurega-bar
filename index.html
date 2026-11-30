@@ -12541,7 +12541,18 @@
         renderRecolMix();
         toast('🍸 試練③「原点の一杯」達成！', '記憶の片隅の一杯を、再現できました');
       } else {
-        recolMix.msg = '少し味が違うようだ…ラベルの詩を、もう一度読んでみよう';
+        /* 部分一致ヒント：正解と一致したカテゴリだけを名指しする
+           （材料そのものは明かさない）。表示名は会話で自然な短縮形：
+           ベース／割り材（割材・シロップ）／トッピング（おつまみ・トッピング） */
+        var hitNames = [];
+        if (s.base === def.combo.base) hitNames.push('ベース');
+        if (s.mixer === def.combo.mixer) hitNames.push('割り材');
+        if (s.snack === def.combo.snack) hitNames.push('トッピング');
+        if (hitNames.length === 0){
+          recolMix.msg = 'うーん、どれも少し違うみたい…ラベルの詩を、もう一度読んでみよう';
+        } else {
+          recolMix.msg = hitNames.join('と') + 'はあってるけど…あと少し、味が違うようだ。ラベルの詩を、もう一度読んでみよう';
+        }
         renderRecolMix();
       }
     }
