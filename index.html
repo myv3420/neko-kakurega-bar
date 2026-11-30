@@ -2919,7 +2919,7 @@
     }
     function comboKey(c){ return c.base + '+' + c.mixer + '+' + c.snack; }
 
-    /* ---------- レシピ帳（61種） ---------- */
+    /* ---------- レシピ帳（73種） ---------- */
     var RECIPES = [
       { id:'r1', name:'マタタビジントニック', base:'matatabi',  mixer:'soda',  snack:'mint',   price:46, hint:'ソーダとミントで爽やかにゃ…' },
       { id:'r2', name:'マタタビハイボール',   base:'matatabi',  mixer:'soda',  snack:'fish',   price:44, hint:'シュワッと＋お魚チップスにゃ…' },
@@ -2992,7 +2992,27 @@
       { id:'r58', name:'深夜のハニーコーヒー', base:'coffee',    mixer:'honey',  snack:'olive',     price:58, hint:'はちみつコーヒーの甘さに、オリーブの塩気にゃ…' },
       { id:'r59', name:'月光ゆずソーダ',       base:'yuzu',      mixer:'soda',   snack:'olive',     price:58, hint:'ゆずの香りとシュワッとソーダ、オリーブも添えてにゃ…' },
       { id:'r60', name:'宵闇プラムジンジャー', base:'plum',      mixer:'ginger', snack:'olive',     price:57, hint:'プラムにジンジャーの刺激、オリーブの塩気もにゃ…' },
-      { id:'r61', name:'花月さくらトニック',   base:'sakura',    mixer:'tonic',  snack:'olive',     price:63, hint:'さくら色の一杯をトニックで割って、オリーブを添えてにゃ…' }
+      { id:'r61', name:'花月さくらトニック',   base:'sakura',    mixer:'tonic',  snack:'olive',     price:63, hint:'さくら色の一杯をトニックで割って、オリーブを添えてにゃ…' },
+      /* 追加レシピ第5弾（r62〜r73）：全レシピ（通常・特別・伝説・思い出）
+         を通して使用回数の少ない＝余りがちな素材を中心に配分。
+         おつまみは最少のキャラメルポップコーン（7回）と、お魚チップス／
+         かつお節フレーク（各8回）を軸に、ベースは最少のミルク／ゆず酒
+         （各10回）を含む全種へ散らし（最多の星屑リキュールは今回なし）、
+         割材は使用最多のはちみつ（18回）を使わずレモン／ヨーグルト／
+         トニックなど少なめのものへ寄せた。組み合わせは既存の全レシピと
+         重複なし。トニック／ゆず酒を使うものは、その素材の解放が条件 */
+      { id:'r62', name:'シュワッとミルクポップ', base:'milk',      mixer:'soda',   snack:'popcorn',   price:40, hint:'ミルクをソーダで割って、ポップコーンも添えてにゃ…' },
+      { id:'r63', name:'ミルクトニック割り',     base:'milk',      mixer:'tonic',  snack:'fish',      price:48, hint:'ミルクをトニックで割って、お魚チップスもにゃ…' },
+      { id:'r64', name:'ゆずヨーグルト割り',     base:'yuzu',      mixer:'yogurt', snack:'fish',      price:57, hint:'ゆずとヨーグルトのまろやかさ、お魚チップスもにゃ…' },
+      { id:'r65', name:'かつおゆずスカッシュ',   base:'yuzu',      mixer:'soda',   snack:'katsuo',    price:56, hint:'ゆずの香りとシュワッとソーダ、かつお節の香りもにゃ…' },
+      { id:'r66', name:'マタタビレモンポップ',   base:'matatabi',  mixer:'lemon',  snack:'popcorn',   price:50, hint:'マタタビにレモンの酸味、ポップコーンも添えてにゃ…' },
+      { id:'r67', name:'マタタビヨーグルト割り', base:'matatabi',  mixer:'yogurt', snack:'fish',      price:52, hint:'マタタビとヨーグルトのまろやかさ、お魚チップスもにゃ…' },
+      { id:'r68', name:'プラムトニックかつお添え', base:'plum',    mixer:'tonic',  snack:'katsuo',    price:59, hint:'プラムをトニックで割って、かつお節の香りもにゃ…' },
+      { id:'r69', name:'プラムレモンポップ',     base:'plum',      mixer:'lemon',  snack:'popcorn',   price:49, hint:'プラムとレモンの酸っぱさ、ポップコーンも添えてにゃ…' },
+      { id:'r70', name:'月影コーヒーヨーグルト', base:'coffee',    mixer:'yogurt', snack:'fish',      price:51, hint:'ほろ苦コーヒーとヨーグルトのまろやかさ、お魚チップスもにゃ…' },
+      { id:'r71', name:'ベリーモカポップ',       base:'coffee',    mixer:'berry',  snack:'popcorn',   price:55, hint:'ほろ苦コーヒーにベリーの甘酸っぱさ、ポップコーンも添えてにゃ…' },
+      { id:'r72', name:'さくらジンジャーかつお添え', base:'sakura', mixer:'ginger', snack:'katsuo',    price:55, hint:'さくらの香りにジンジャーの刺激、かつお節の香りもにゃ…' },
+      { id:'r73', name:'夜桜トニックチーズ',     base:'sakura',    mixer:'tonic',  snack:'cheese',    price:61, hint:'さくら色の一杯をトニックで割って、チーズを添えてにゃ…' }
     ];
     /* ---------- 特別レシピ（ショップで星⭐を払って解放） ----------
        高価格帯の特別メニュー。解放するまでメニューにも注文にも出ない。
