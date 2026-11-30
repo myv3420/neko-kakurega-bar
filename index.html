@@ -1008,6 +1008,209 @@
         color:#FFE9B8; font-size:16px; font-weight:800; letter-spacing:.04em;
         text-shadow:0 1px 4px rgba(0,0,0,.7);
       }
+      /* 追憶の記憶棚への入口：棚の中央上段の瓶の並び（画像座標で
+         x 33〜67%／y 39.5〜51.5% あたり）を淡く光らせる。切り抜き画像は
+         使わず、楕円の放射グラデーションを瓶の上に screen 合成で重ね、
+         本・メモ帳と同じ明滅アニメーション（shelfGlow）で呼吸させる */
+      .lab-room-glow-shelf{
+        left:31%; top:38.2%; width:38%; height:14.5%;
+        background:radial-gradient(ellipse 50% 50% at 50% 50%,
+          rgba(255,226,160,.85) 0%, rgba(255,205,120,.45) 45%, rgba(255,196,105,0) 72%);
+        mix-blend-mode:screen; border-radius:50%;
+      }
+      #labRoomShelf{ left:30%; top:37.5%; width:40%; height:15.5%; }
+      .lab-room-tag-shelf{ left:50%; top:33.6%; transform:translateX(-50%); }
+      /* ===== 🍷 追憶の記憶棚（全画面モーダル） =====
+         参考レイアウト：左に猫タブ（顔アイコン＋名前＋進行度）、右に
+         選択中の猫の試練詳細。木枠＋クリーム地は既存モーダルの色調に合わせる */
+      #recolOverlay{
+        position:absolute; inset:0; z-index:58;
+        background:rgba(23,14,7,.72);
+        display:none; align-items:center; justify-content:center; padding:14px 10px;
+      }
+      #recolOverlay.open{ display:flex; }
+      .recol-panel{
+        width:100%; max-width:520px; max-height:94%; display:flex; flex-direction:column;
+        background:#3A2617; border:3px solid #241708; border-radius:18px;
+        box-shadow:0 14px 34px rgba(0,0,0,.55); overflow:hidden;
+        animation:zukanPopIn .24s cubic-bezier(.34,1.3,.64,1) both;
+      }
+      .recol-head{
+        flex:0 0 auto; display:flex; align-items:center; gap:8px;
+        padding:10px 12px 8px;
+      }
+      .recol-title{
+        flex:1 1 auto; text-align:center; color:#FFE9B8;
+        font-size:17px; font-weight:800; letter-spacing:.05em;
+        background:rgba(255,233,184,.08); border:1.5px solid rgba(255,220,150,.4);
+        border-radius:10px; padding:6px 4px;
+      }
+      .recol-close{
+        flex:0 0 auto; cursor:pointer; width:36px; height:36px; border-radius:50%;
+        border:2.5px solid var(--cream); background:transparent; color:var(--cream);
+        font-size:15px; font-weight:800; font-family:inherit; line-height:1;
+      }
+      .recol-body{ flex:1 1 auto; display:flex; min-height:0; }
+      .recol-tabs{
+        flex:0 0 86px; overflow-y:auto; padding:8px 6px;
+        display:flex; flex-direction:column; gap:8px;
+      }
+      .recol-tab{
+        cursor:pointer; font-family:inherit; text-align:center;
+        background:rgba(255,248,231,.07); border:2px solid rgba(255,220,150,.25);
+        border-radius:12px; padding:7px 2px 6px; color:#F3E3C8;
+      }
+      .recol-tab.on{
+        background:rgba(255,233,184,.16); border-color:#F5C542;
+        box-shadow:0 0 0 1px #F5C542, 0 0 12px rgba(245,197,66,.35);
+      }
+      .recol-tab img{
+        width:52px; height:52px; border-radius:50%; display:block; margin:0 auto 3px;
+        background:var(--cream); border:2px solid var(--gold);
+        object-fit:contain; object-position:50% 100%;
+      }
+      .recol-tab-name{ font-size:12.5px; font-weight:800; line-height:1.2; }
+      .recol-tab-prog{ font-size:10.5px; font-weight:800; color:#FFD9A0; line-height:1.3; }
+      .recol-detail{
+        flex:1 1 auto; min-width:0; overflow-y:auto;
+        background:var(--cream); border-radius:12px 0 0 0;
+        padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+      }
+      .recol-past-title{ font-size:15.5px; font-weight:800; color:var(--ink); line-height:1.4; margin-bottom:4px; }
+      .recol-past-sub{ font-size:11.5px; font-weight:700; color:var(--wood); line-height:1.5; margin-bottom:10px; }
+      .recol-trial{
+        display:flex; align-items:center; gap:9px; width:100%;
+        background:#F3E7CB; border:2px solid #D8C39A; border-radius:12px;
+        padding:9px 10px; margin-bottom:8px; text-align:left;
+        font-family:inherit; color:var(--ink);
+      }
+      button.recol-trial{ cursor:pointer; }
+      button.recol-trial:active{ transform:scale(.99); }
+      .recol-trial.done{ background:#EFE6CF; border-color:#B9A05E; }
+      .recol-trial-main{ flex:0 0 auto; min-width:86px; }
+      .recol-trial-name{ font-size:13.5px; font-weight:800; line-height:1.3; }
+      .recol-trial-state{ font-size:11px; font-weight:800; color:#8A6A34; line-height:1.35; }
+      .recol-trial.done .recol-trial-state{ color:#6E7F2E; }
+      .recol-trial-desc{ flex:1 1 auto; font-size:12px; font-weight:700; line-height:1.5; color:#5A4632; }
+      .recol-trial-detail{ font-size:11px; font-weight:700; color:#8A6A34; line-height:1.55; margin:-3px 2px 10px; }
+      .recol-read-btn{
+        width:100%; cursor:pointer; font-family:inherit; font-weight:800; font-size:14.5px;
+        border-radius:12px; padding:11px 10px; min-height:46px; margin-top:2px;
+        border:2.5px solid var(--ink); color:#fff;
+        background:linear-gradient(180deg,#A85B6E,#7E3A4C);
+        text-shadow:0 1px 0 rgba(40,10,16,.4); box-shadow:0 3px 0 var(--ink);
+      }
+      .recol-read-btn:disabled{
+        background:#D8C39A; color:#8A7653; border-color:#B9A678;
+        text-shadow:none; box-shadow:none; cursor:default;
+      }
+      .recol-ep-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+      /* 試練②クイズ／過去編再生：連続相談トーク画面（#talkBox）と
+         同じ見た目の器。吹き出し・ボタンは既存クラス（.tk-row 等）を共用 */
+      #recolTalkOverlay{
+        position:absolute; inset:0; z-index:86;
+        background:rgba(30,19,10,.62);
+        display:none; align-items:center; justify-content:center; padding:14px 12px;
+      }
+      #recolTalkOverlay.open{ display:flex; }
+      .rt-box{
+        width:100%; max-width:430px; height:min(620px,92%);
+        display:flex; flex-direction:column;
+        background:var(--cream); border:3px solid var(--ink); border-radius:18px;
+        overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.45);
+        animation:zukanPopIn .24s cubic-bezier(.34,1.3,.64,1) both;
+      }
+      .rt-head{
+        flex:0 0 auto; display:flex; align-items:center; gap:9px;
+        background:linear-gradient(180deg,#6E3A4C,#4A2531); color:var(--cream);
+        padding:8px 10px;
+      }
+      .rt-ava{
+        width:42px; height:42px; flex:0 0 auto; border-radius:50%;
+        background:var(--cream); border:2px solid var(--gold);
+        object-fit:contain; object-position:50% 100%;
+      }
+      .rt-head-text{ flex:1 1 auto; min-width:0; }
+      .rt-name{ font-size:15px; font-weight:800; line-height:1.25; }
+      .rt-ep{ font-size:11px; font-weight:700; color:#FFD9A0; line-height:1.3; }
+      .rt-close{
+        flex:0 0 auto; cursor:pointer; width:36px; height:36px; border-radius:50%;
+        border:2.5px solid var(--cream); background:transparent; color:var(--cream);
+        font-size:15px; font-weight:800; font-family:inherit; line-height:1;
+      }
+      .rt-log{ flex:1 1 auto; overflow-y:auto; padding:12px 10px 8px; background:#F7ECD2; }
+      .rt-actions{ flex:0 0 auto; padding:8px 10px 4px; display:flex; flex-direction:column; gap:7px; }
+      .rt-actions:empty{ padding:0; }
+      .rt-hint{
+        flex:0 0 auto; text-align:center; font-size:11px; font-weight:800; color:var(--wood);
+        padding:5px 0 calc(8px + env(safe-area-inset-bottom));
+        animation:blinkDot 1.8s ease-in-out infinite;
+      }
+      /* 試練③「原点の一杯」：既存の調合UI（トレイ行＋カテゴリボタン＋
+         材料ピッカー）と同じ部品で組む専用パネル */
+      #recolMixOverlay{
+        position:absolute; inset:0; z-index:86;
+        background:rgba(30,19,10,.62);
+        display:none; align-items:center; justify-content:center; padding:14px 12px;
+      }
+      #recolMixOverlay.open{ display:flex; }
+      .rm-box{
+        width:100%; max-width:430px; max-height:94%; overflow-y:auto;
+        background:var(--cream); border:3px solid var(--ink); border-radius:18px;
+        padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+        box-shadow:0 10px 30px rgba(0,0,0,.45);
+        animation:zukanPopIn .24s cubic-bezier(.34,1.3,.64,1) both;
+      }
+      .rm-head{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+      .rm-title{ flex:1 1 auto; font-size:15.5px; font-weight:800; color:var(--ink); }
+      .rm-poem{
+        background:#FBF3DC; border:2px dashed #B8860B; border-radius:12px;
+        padding:9px 11px; font-size:13px; font-weight:700; line-height:1.65; color:#5A4310;
+        margin-bottom:10px;
+      }
+      .rm-poem-t{ font-size:11px; font-weight:800; color:#8A6D1F; margin-bottom:2px; }
+      .rm-msg{ font-size:12.5px; font-weight:800; text-align:center; line-height:1.6; min-height:20px; margin:8px 0 2px; color:#7E3A4C; }
+      .rm-make{
+        width:100%; cursor:pointer; font-family:inherit; font-weight:800; font-size:16px;
+        border:3px solid var(--ink); border-radius:15px; padding:10px;
+        background:linear-gradient(180deg,#F2B26B,var(--accent-deep)); color:#fff;
+        text-shadow:0 1.5px 0 rgba(74,53,37,.45); box-shadow:0 4px 0 var(--ink);
+      }
+      .rm-make:disabled{ filter:grayscale(.55) opacity(.65); cursor:default; }
+      .rm-pickwrap{ margin:2px 0 8px; }
+      /* 限定カクテルの提供ポップ：専用イラスト枠＋フレーバーテキスト */
+      #recolServeOverlay{
+        position:absolute; inset:0; z-index:97;
+        background:rgba(30,19,10,.66);
+        display:none; align-items:center; justify-content:center; padding:18px 14px;
+      }
+      #recolServeOverlay.open{ display:flex; }
+      .rs-card{
+        width:100%; max-width:360px; text-align:center;
+        background:var(--cream); border:3px solid #7E3A4C; border-radius:18px;
+        padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+        box-shadow:0 0 0 2px #F5C542, 0 14px 34px rgba(0,0,0,.55);
+        animation:zukanPopIn .24s cubic-bezier(.34,1.3,.64,1) both;
+      }
+      .rs-badge{ font-size:11.5px; font-weight:800; color:#7E3A4C; letter-spacing:.06em; }
+      .rs-img{
+        width:62%; max-height:300px; object-fit:contain; display:block; margin:8px auto 6px;
+        border:2px solid #E4D2AC; border-radius:12px; background:#fff;
+      }
+      .rs-name{ font-size:17px; font-weight:800; color:var(--ink); line-height:1.35; }
+      .rs-flavor{ font-size:13px; font-weight:700; line-height:1.7; color:#5A4632; margin:8px 2px 12px; }
+      /* 本棚「🍷 追憶の記憶」タブの限定カクテル表示 */
+      .recol-cocktail{
+        display:flex; gap:10px; align-items:flex-start;
+        background:#FBF3DC; border:2px solid #D8B978; border-radius:12px;
+        padding:9px 10px; margin-top:8px;
+      }
+      .recol-cocktail img{
+        width:74px; height:96px; object-fit:contain; flex:0 0 auto;
+        background:#fff; border:1.5px solid #E4D2AC; border-radius:9px;
+      }
+      .recol-cocktail-name{ font-size:13.5px; font-weight:800; color:var(--ink); line-height:1.4; }
+      .recol-cocktail-flavor{ font-size:11.5px; font-weight:700; line-height:1.6; color:#5A4632; margin-top:3px; }
       /* 試作室（メモ帳デザイン）：縦長のリングノート画像の上に、
          上ページ＝レシピ選択と素材、下ページ＝完成予想図（未開発は
          シルエット）と「早速作ってみる！」を重ねる */
@@ -1391,6 +1594,10 @@
       .order-bubble.story{ background:#FBF3DC; border-color:#B8860B; }
       .order-bubble.story::after{ border-top-color:#B8860B; }
       .order-bubble.story .ob-badge{ background:#8A6D1F; }
+      /* 追憶の限定カクテル注文：ワイン色＋金の二重枠で、他の注文と区別する */
+      .order-bubble.recol{ background:#FBEDF1; border-color:#7E3A4C; box-shadow:0 0 0 1.5px #F5C542, 0 3px 0 rgba(74,53,37,.25); }
+      .order-bubble.recol::after{ border-top-color:#7E3A4C; }
+      .order-bubble.recol .ob-badge{ background:#7E3A4C; }
       @keyframes bubbleFloat{ 50%{ transform:translateX(-50%) translateY(-2px);} }
       /* セリフ吹き出し（提供後の一言・タップ時のヒント共通）。
          横位置は left:50%（猫の中心）を基準に、say() が計算する --dx だけ
@@ -2816,16 +3023,79 @@
           <div class="lab-room-glow lab-room-glow-book" aria-hidden="true"><img src="assets/lab-book-cutout.png" alt="" /></div>
           <div class="lab-room-glow lab-room-glow-memo" aria-hidden="true"><img src="assets/lab-memo-cutout.png" alt="" /></div>
           <div class="lab-room-glow lab-room-glow-shaker" aria-hidden="true"><img src="assets/lab-shaker-set-cutout.png" alt="" /></div>
+          <div class="lab-room-glow lab-room-glow-shelf" aria-hidden="true"></div>
           <span class="lab-room-tag lab-room-tag-book">📖 伝説カクテル図鑑</span>
           <span class="lab-room-tag lab-room-tag-memo">📝 秘伝レシピ開発</span>
           <span class="lab-room-tag lab-room-tag-shaker">🍸 思い出の調合</span>
+          <span class="lab-room-tag lab-room-tag-shelf">🍷 追憶の記憶棚</span>
           <button type="button" class="lab-room-hot" id="labRoomBook" aria-label="伝説カクテル図鑑を開く" title="伝説カクテル図鑑"></button>
           <button type="button" class="lab-room-hot" id="labRoomMemo" aria-label="秘伝レシピ開発ノートを開く" title="秘伝レシピ開発ノート"></button>
           <button type="button" class="lab-room-hot" id="labRoomShaker" aria-label="思い出の調合を開く" title="思い出の調合"></button>
+          <button type="button" class="lab-room-hot" id="labRoomShelf" aria-label="追憶の記憶棚を開く" title="追憶の記憶棚"></button>
         </div>
         <div class="lab-room-top">
           <button type="button" id="labRoomBack">← BARに戻る</button>
           <div class="lab-room-title">🔬 レシピ開発室</div>
+        </div>
+      </div>
+
+      <!-- 🍷 追憶の記憶棚（全画面モーダル）：レシピ開発室の棚の瓶を
+           タップすると開く。左＝猫タブ、右＝試練の詳細。
+           中身は renderRecolShelf() が RECOLLECTIONS から描く -->
+      <div id="recolOverlay">
+        <div class="recol-panel" role="dialog" aria-modal="true" aria-label="追憶の記憶棚">
+          <div class="recol-head">
+            <div class="recol-title">🍷 追憶の記憶棚</div>
+            <button class="recol-close" id="recolClose" type="button" aria-label="閉じる">✕</button>
+          </div>
+          <div class="recol-body">
+            <div class="recol-tabs" id="recolTabs"></div>
+            <div class="recol-detail" id="recolDetail"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 試練②クイズ／過去編ストーリーの再生画面：連続相談トーク画面と
+           同じ見た目（吹き出し・選択肢ボタン）を流用した専用オーバーレイ。
+           中身は renderRecolTalk() が描く -->
+      <div id="recolTalkOverlay">
+        <div class="rt-box" role="dialog" aria-modal="true" aria-label="追憶の物語">
+          <div class="rt-head">
+            <img class="rt-ava" id="recolTalkAva" alt="" />
+            <div class="rt-head-text">
+              <div class="rt-name" id="recolTalkName"></div>
+              <div class="rt-ep" id="recolTalkEp"></div>
+            </div>
+            <button class="rt-close" id="recolTalkClose" type="button" aria-label="閉じる">✕</button>
+          </div>
+          <div class="rt-log" id="recolTalkLog"></div>
+          <div class="rt-actions" id="recolTalkActions"></div>
+          <div class="rt-hint" id="recolTalkHint"></div>
+        </div>
+      </div>
+
+      <!-- 試練③「原点の一杯」：既存の調合UI（カテゴリボタン＋材料ピッカー＋
+           「作る！」）と同じ部品で組む専用パネル。上部にラベルの詩だけを
+           出し、図鑑の正解ヒントは出さない。中身は renderRecolMix() が描く -->
+      <div id="recolMixOverlay">
+        <div class="rm-box" role="dialog" aria-modal="true" aria-label="原点の一杯">
+          <div class="rm-head">
+            <div class="rm-title">🍸 試練③ 原点の一杯</div>
+            <button class="rt-close" id="recolMixClose" type="button" aria-label="閉じる" style="border-color:var(--ink);color:var(--ink)">✕</button>
+          </div>
+          <div id="recolMixBody"></div>
+        </div>
+      </div>
+
+      <!-- 限定カクテルの提供ポップ：追憶の限定注文に正解の一杯を出した
+           ときだけ、専用イラスト枠とフレーバーテキストで表示する -->
+      <div id="recolServeOverlay">
+        <div class="rs-card" role="dialog" aria-modal="true" aria-label="限定カクテル">
+          <div class="rs-badge">🍷 追憶の限定カクテル</div>
+          <img class="rs-img" id="recolServeImg" alt="" />
+          <div class="rs-name" id="recolServeName"></div>
+          <p class="rs-flavor" id="recolServeFlavor"></p>
+          <button class="rm-make" id="recolServeBtn" type="button">🍸 どうぞ、モネ</button>
         </div>
       </div>
 
@@ -4454,7 +4724,8 @@
         board: null,              // お店の掲示板 { requests, memos, storyNext, tweetsUsed, thanks, rot, postCount }（移行処理で初期化）
         helpSeen: false,          // 遊び方モーダルを見たか（初回起動時の自動表示は1回だけ。閉じたときに true を保存する）
         legendary: null,          // 伝説の秘伝レシピ開発（第100夜で解放）の進行（移行処理で初期化）
-        memory: null              // 思い出の調合 { feelings:[catId], developed:[recipeId] }（移行処理で初期化）
+        memory: null,             // 思い出の調合 { feelings:[catId], developed:[recipeId] }（移行処理で初期化）
+        recollection: null        // 🍷 追憶の記憶棚 { defId: {t2, t3, read, done} }（試練①はフラグから自動判定。移行処理で初期化）
       };
     }
     function loadState(){
@@ -4548,6 +4819,10 @@
       /* 思い出の調合の移行：無いセーブには空の記録を与える（既存の
          進捗はそのまま引き継ぐ） */
       memoryState();
+      /* 追憶の記憶棚の移行：無いセーブには空の記録を与える（既存の
+         進捗はそのまま引き継ぐ）。各キャラの詳細は recolState() が
+         初回アクセス時に初期値で作る */
+      if (!state.recollection || typeof state.recollection !== 'object') state.recollection = {};
       /* 今夜のテーマの移行：テーマが無い／不正な既存セーブには、その夜の
          テーマを抽選して割り当てる（互換維持。夜の途中では変わらない） */
       if (!themeById(state.theme)){ state.theme = drawTheme(); themeFreshDrawn = true; }
@@ -7606,6 +7881,12 @@
        メインクーン）のきまぐれは、偏りの系統が作れる範囲にあれば、
        その系統のヒントが出やすい */
     function makeOrderFor(cat){
+      /* 🍷 追憶の限定カクテル：過去編を読了した猫だけが、超低確率（3%）で
+         限定カクテルを特別注文する。通常の注文抽選より先に判定する */
+      if (cat && typeof recolCocktailUnlocked === 'function' && recolCocktailUnlocked(cat.id) && Math.random() < 0.03){
+        var recolDef0 = recolDefByCat(cat.id);
+        if (recolDef0) return { type:'recol', text:'『' + recolDef0.cocktail.name + '』をお願いできるかな' };
+      }
       var whimP = (cat && cat.vipOrderBoost) ? 0.2 : 0.1;
       var specialP = (cat && cat.vipOrderBoost) ? 0.2 : 0.1;
       /* お悩み相談の発生率：寒波の夜（ほっこり系の相談）と静かな夜
@@ -7852,6 +8133,12 @@
            猫をタップするとトーク画面が開く */
         b.className = 'order-bubble story';
         b.innerHTML = '<span class="ob-head">' + vipHtml + memoHtml + '<span class="ob-badge">📖 連続相談</span></span><span class="ob-main">第' + occ.storyEp + '話</span><span class="ob-sub">' + occ.name + 'の物語（タップで開く）</span>';
+      } else if (occ.orderType === 'recol'){
+        /* 追憶の限定カクテル注文：ワイン色＋金の二重枠＋🍷バッジで、
+           限定カクテル名を出す。作り方は試練③で再現した組み合わせ */
+        var recolBubbleDef = (typeof recolDefByCat === 'function') ? recolDefByCat(occ.catId) : null;
+        b.className = 'order-bubble recol';
+        b.innerHTML = '<span class="ob-head">' + vipHtml + memoHtml + '<span class="ob-badge">🍷 限定注文</span></span><span class="ob-main"><span class="ob-nw">' + (recolBubbleDef ? recolBubbleDef.cocktail.name : occ.orderText) + '</span></span><span class="ob-sub">' + occ.name + 'の特別注文</span>';
       } else {
         var order = recipeById(occ.orderId);
         b.className = 'order-bubble';
@@ -9169,6 +9456,9 @@
             match = drinkTasteKeys(tray.combo).indexOf(occ.whimTaste) !== -1;
           } else if (occ.orderType === 'special'){
             match = (occ.specialReqs || []).every(function(r){ return tray.combo[r.kind] === r.id; });
+          } else if (occ.orderType === 'recol'){
+            var recolGlowDef = (typeof recolDefByCat === 'function') ? recolDefByCat(occ.catId) : null;
+            match = !!recolGlowDef && tray.combo.base === recolGlowDef.combo.base && tray.combo.mixer === recolGlowDef.combo.mixer && tray.combo.snack === recolGlowDef.combo.snack;
           } else if (occ.orderType === 'consult'){
             match = drinkTasteKeys(tray.combo).indexOf(occ.consultTaste) !== -1;
           } else {
@@ -10872,6 +11162,11 @@
         matched = drinkTasteKeys(drink.combo).indexOf(occ.whimTaste) !== -1;
       } else if (occ.orderType === 'special'){
         matched = (occ.specialReqs || []).every(function(r){ return drink.combo[r.kind] === r.id; });
+      } else if (occ.orderType === 'recol'){
+        /* 追憶の限定カクテル：試練③で再現した「原点の一杯」の
+           組み合わせと完全一致したら、ぴったり提供になる */
+        var recolServeDef = (typeof recolDefByCat === 'function') ? recolDefByCat(occ.catId) : null;
+        matched = !!recolServeDef && drink.combo.base === recolServeDef.combo.base && drink.combo.mixer === recolServeDef.combo.mixer && drink.combo.snack === recolServeDef.combo.snack;
       } else if (occ.orderType === 'consult'){
         matched = drinkTasteKeys(drink.combo).indexOf(occ.consultTaste) !== -1;
       } else {
@@ -10949,6 +11244,12 @@
             gain += 20;
             starGain += 1;
           }
+          /* 追憶の限定カクテルの特別注文ボーナス：ぴったり提供で
+             コイン+110・星+2 を上乗せする（VIPボーナス等の後に加算） */
+          if (occ.orderType === 'recol'){
+            gain += 110;
+            starGain += 2;
+          }
           /* VIP猫ボーナス：満足させた場合のみ、コイン+30%・星+1。
              大成功の倍率が付いた後にさらに上乗せする */
           if (cat.vip){
@@ -10982,6 +11283,14 @@
           floatFx(seatIdx, ['♥','♪','♥','✦'], ['#E4572E','#E8A15C','#F2A7B8','#F5C542']);
           rewardPop(seatIdx, (bigSuccess ? '大成功！ ' : '') + (occ.orderType === 'consult' ? '💭解決！ ' : '') + (cat.vip ? '👑VIP ' : '') + 'コイン +' + gain + '　★ +' + starGain);
           addCoins(gain); addStars(starGain);
+          /* 追憶の限定カクテルをぴったり提供できたら、専用イラスト枠と
+             フレーバーテキストのポップで特別感を出す */
+          if (occ.orderType === 'recol'){
+            var recolPopDef = (typeof recolDefByCat === 'function') ? recolDefByCat(occ.catId) : null;
+            if (recolPopDef && typeof showRecolServePop === 'function'){
+              setTimeout(function(){ showRecolServePop(recolPopDef); }, 1000);
+            }
+          }
           if (occ.orderType === 'normal' && cat.fav === occ.orderId) setTimeout(function(){ toast(occ.name + 'の大好物でした！', 'ボーナスコイン +10'); }, 700);
         } else if (kind === 'ok'){
           var gain2 = Math.floor(drink.recipe.price / 2);
@@ -11720,6 +12029,561 @@
           toast('👑 新しいVIP猫が来店するようになりました！', '詳しくは「ずかん」のVIP猫タブで確認できます');
         }, 2900);
       }
+    }
+
+    /* =========================================================
+       🍷 追憶の記憶棚（エンドコンテンツ）
+       ■ レシピ開発室の棚の瓶（淡く光る場所）をタップすると開く。
+       ■ キャラごとのデータは RECOLLECTIONS の共通構造で管理する：
+         { id, catId, pastTitle, pastEpTitles[7], trial1{pairId, pairTitle},
+           quiz[3]{think[], q, choices[3], answer, ok},
+           poem, combo{base, mixer, snack},
+           cocktail{name, img, flavor},
+           story[7]（各話は ['c'|'n'|'m', 文] の配列。
+             'c'＝その猫（左吹き出し）／'n'＝ト書き／'m'＝マスター） }
+         今後キャラを増やす時は、この配列に1件追加するだけでよい
+         （試練・過去編・限定カクテル・本棚カテゴリまで自動で並ぶ）。
+       ■ 進行は state.recollection[defId] = { t2, t3, read, done }。
+         試練①は保存せず、既存フラグ（連続相談の完結・仲良し度ハート・
+         指定ペアストーリーの読了）から毎回自動判定する。
+         試練②はLINE風トーク画面の見た目を流用した3択クイズ、
+         試練③は既存の調合UI（カテゴリボタン＋材料ピッカー＋作る！）
+         と同じ部品で組む（試練の調合では材料在庫は減らない）。
+       ■ 過去編を全話読み終えると、本棚に新カテゴリ「🍷 追憶の記憶」が
+         登録され、営業中に対象猫だけがごくまれに限定カクテルを
+         特別注文するようになる（注文タイプ 'recol'）。
+       ========================================================= */
+    var RECOLLECTIONS = [
+      { id:'monet', catId:'sabi_s',
+        pastTitle:'小さな画家の雨宿り',
+        pastEpTitles:['雨の路地','軒先の一杯','古い絵の具箱','自分の色','雨上がりの路地','絵の具箱の約束','原点の一杯'],
+        trial1:{ pairId:'aurora_mone', pairTitle:'雨上がりの路地と雪の絵本' },
+        quiz:[
+          { think:['あの時、モネは何て言ってたっけ…','描けなくなったモネが、最初に手に取ったものは確か…'],
+            q:'モネがスランプの時、最初に始めたことは？',
+            choices:['落書き帳に、意味のない線をたくさん引くこと','大きなキャンバスを何枚も買い直すこと','絵を描くのをやめて、長い旅に出ること'],
+            answer:0, ok:'そうだ。落書き帳の一本の線が、雨上がりの路地に見えたんだ' },
+          { think:['『雨上がりの路地』に命を吹き込むために、モネが描き足したものは…'],
+            q:'絵に「命」を吹き込んだのは、何を描き足したから？',
+            choices:['空にかかる大きな虹','通り過ぎる、誰かの影','路地いっぱいの花畑'],
+            answer:1, ok:'そうだ、誰かの影。路地は、人がいてこそ路地なんだって、モネは言ってた' },
+          { think:['モネが子どもの頃、雨宿りの軒先で出会ったもの…','絵を描くきっかけになったものは確か…'],
+            q:'幼いモネが、雨宿りの軒先で出会ったものは？',
+            choices:['迷子の子猫','古い絵の具箱','銀色の鍵'],
+            answer:1, ok:'そう、古い絵の具箱だ。あれがモネの原点なんだ' }
+        ],
+        poem:'まだ小さな絵描きだったぼくが、雨宿りの軒先で初めて自分の色を見つけた日の、ほろ苦くて温かい記憶',
+        /* 原点の一杯の正解：ほろ苦いコーヒーリキュール（ベース）＋
+           はちみつの温かい甘さ（割材）＋チーズのコク（おつまみ）。
+           軒先で店主が出してくれた、凍えた手を温めた一杯の再現 */
+        combo:{ base:'coffee', mixer:'honey', snack:'cheese' },
+        cocktail:{ name:'雨上がりのアトリエ・ラテ', img:'assets/recollection-latte.jpg',
+          flavor:'雨宿りの軒先で、凍える手に受け取ったあの一杯。ほろ苦さと温もりが、今もぼくの筆を走らせるんだ。' },
+        story:[
+          [ /* 第1話「雨の路地」 */
+            ['n','― ずっと昔。まだ小さな絵描きだった頃の、モネのお話 ―'],
+            ['c','…また、うまく描けなかった'],
+            ['c','みんなみたいに、まっすぐで綺麗な絵が描けない。ぼくの線は、いつも震えてしまう'],
+            ['n','空が急に暗くなり、雨が降り出しました。スケッチブックを抱えて、モネは路地の軒先へ駆け込みます'],
+            ['c','ああ…スケッチブックまで濡れちゃった'],
+            ['c','ぼく、画家になれるのかな。本当は、向いてないんじゃないかな…']
+          ],
+          [ /* 第2話「軒先の一杯」 */
+            ['n','軒先は、小さな喫茶店のものでした。店の奥から、年老いた店主が顔を出します'],
+            ['n','店主「おや、雨宿りかい。…手が冷え切ってるじゃないか。これでも飲みなさい」'],
+            ['c','わあ…ありがとうございます'],
+            ['c','ほろ苦いのに、温かい…。はちみつの甘さと、チーズのコクがする'],
+            ['n','店主「絵描きの卵は、手が命だ。冷えた手じゃ、いい線は引けないよ」'],
+            ['c','（ぼくのこと、絵描きって呼んでくれた…）']
+          ],
+          [ /* 第3話「古い絵の具箱」 */
+            ['n','雨は止みそうにありません。店の片隅で、モネは埃をかぶった木箱を見つけます'],
+            ['c','店主さん、この箱…開けてもいいですか？'],
+            ['n','店主「ああ、それかい。昔、ここに通っていた画家さんの忘れ物だよ。何年も、持ち主は現れない」'],
+            ['c','絵の具箱…！　使い込まれた筆と、色あせたチューブが、ぎっしり…'],
+            ['c','どの色も、最後まで使い切ろうとしてる。…この人、絵が大好きだったんだ']
+          ],
+          [ /* 第4話「自分の色」 */
+            ['c','ぼくも描いてみよう。…雨上がりの、この路地を'],
+            ['c','あれ…？　水たまりの色が、うまく出ない。空の青とも、石畳の灰色とも違う…'],
+            ['n','店主「色はね、探すものじゃないんだ。にじんで、混ざって、勝手に生まれるものさ」'],
+            ['c','にじむ…。上手く塗ろうとしなくて、いいのかな'],
+            ['c','わあ…水たまりの中で、青と橙がにじんでる。これ…ぼくの色だ']
+          ],
+          [ /* 第5話「雨上がりの路地」 */
+            ['n','雨が上がり、路地に夕方の光が差し込みました'],
+            ['c','もう一枚、描きたい。今度は、この光を'],
+            ['c','通り過ぎる人の影、窓辺の灯り、水たまりの空…。路地が、生きてるみたいだ'],
+            ['n','店主「いい絵だ。その絵には、描いた人の心が見える」'],
+            ['c','ぼくの心…。迷って、震えてた、この手のままで、いいんだ']
+          ],
+          [ /* 第6話「絵の具箱の約束」 */
+            ['n','帰り際、店主は古い絵の具箱を、そっとモネに差し出しました'],
+            ['n','店主「持っていきなさい。絵の具は、使われてこそだ。…いつか君の絵を、この店に飾るのが夢だよ」'],
+            ['c','いいんですか…？　ありがとうございます。ぼく、約束します'],
+            ['c','いつか必ず、ぼくの絵をこの店に飾ります。その日まで、この箱で描き続けます'],
+            ['n','モネは絵の具箱を抱えて、雨上がりの路地を歩いて帰りました']
+          ],
+          [ /* 第7話「原点の一杯」 */
+            ['n','― それから何年も経ち、モネは画家になりました ―'],
+            ['m','…モネの原点は、あの雨の日の軒先だったんだね'],
+            ['c','うん。あの一杯の温かさと、あの絵の具箱が、今のぼくを作ったんだ'],
+            ['c','ねえマスター。今日は特別に、あの日の一杯を注文してもいいかな'],
+            ['c','『雨上がりのアトリエ・ラテ』。…ほろ苦さと温もりが、今もぼくの筆を走らせるんだ'],
+            ['m','任せて。原点の一杯、心を込めて作るよ']
+          ]
+        ]
+      }
+    ];
+    function recolDef(id){
+      for (var i = 0; i < RECOLLECTIONS.length; i++) if (RECOLLECTIONS[i].id === id) return RECOLLECTIONS[i];
+      return null;
+    }
+    function recolDefByCat(catId){
+      for (var i = 0; i < RECOLLECTIONS.length; i++) if (RECOLLECTIONS[i].catId === catId) return RECOLLECTIONS[i];
+      return null;
+    }
+    /* 追憶の記憶棚の進行記録を取得する（無ければ初期値で作る）。
+       t2／t3＝試練②③の達成、read＝過去編の読了話数、done＝全話読了 */
+    function recolState(id){
+      if (!state.recollection || typeof state.recollection !== 'object') state.recollection = {};
+      var rst = state.recollection[id];
+      if (!rst || typeof rst !== 'object'){
+        rst = { t2:false, t3:false, read:0, done:false };
+        state.recollection[id] = rst;
+      }
+      if (typeof rst.t2 !== 'boolean') rst.t2 = false;
+      if (typeof rst.t3 !== 'boolean') rst.t3 = false;
+      if (typeof rst.read !== 'number' || rst.read < 0) rst.read = 0;
+      if (typeof rst.done !== 'boolean') rst.done = false;
+      return rst;
+    }
+    /* 試練①「絆の証明」の内訳：連続相談の完結（再走中も消えない
+       everDone で判定）／仲良し度ハートMAX／指定ペアストーリーの読了。
+       3つそろえば達成（保存はせず、毎回フラグから判定する） */
+    function recolTrial1Parts(def){
+      var st = storyState(def.catId);
+      var pairDef0 = pairDef(def.trial1.pairId);
+      var pst = pairState(def.trial1.pairId);
+      return {
+        advice: !!(st.everDone || st.done),
+        hearts: pairFavHearts(def.catId),
+        pair: pst.read >= (pairDef0 ? pairDef0.eps.length : 7),
+        pairTitle: def.trial1.pairTitle
+      };
+    }
+    function recolTrial1Done(def){
+      var p = recolTrial1Parts(def);
+      return p.advice && p.hearts >= 5 && p.pair;
+    }
+    function recolTrialsDone(def){
+      var rst = recolState(def.id);
+      return [recolTrial1Done(def), rst.t2, rst.t3];
+    }
+    function recolProgress(def){
+      return recolTrialsDone(def).filter(Boolean).length;
+    }
+    /* 限定カクテルが解放済みか（過去編を全話読み終えたキャラだけ） */
+    function recolCocktailUnlocked(catId){
+      var def = recolDefByCat(catId);
+      return !!def && recolState(def.id).done;
+    }
+    /* ---------- 追憶の記憶棚モーダル ---------- */
+    var recolSel = 'monet';
+    function openRecolShelf(){
+      if (typeof trackEvent === 'function') trackEvent('screen_view', { screen_name: 'recollection' });
+      if (!recolDef(recolSel)) recolSel = RECOLLECTIONS[0].id;
+      renderRecolShelf();
+      $('recolOverlay').classList.add('open');
+      try { playGlassSound(); } catch(e){}
+    }
+    function closeRecolShelf(){ $('recolOverlay').classList.remove('open'); }
+    $('recolClose').addEventListener('click', closeRecolShelf);
+    $('recolOverlay').addEventListener('click', function(e){ if (e.target === this) closeRecolShelf(); });
+    function renderRecolShelf(){
+      var tabs = $('recolTabs'), detail = $('recolDetail');
+      tabs.innerHTML = RECOLLECTIONS.map(function(def){
+        var cat = catById(def.catId);
+        var rst = recolState(def.id);
+        var prog = rst.done ? '解放済✨' : recolProgress(def) + '/3';
+        return '<button class="recol-tab' + (def.id === recolSel ? ' on' : '') + '" type="button" data-recol-tab="' + def.id + '">' +
+          '<img src="' + cat.frame1 + '" alt="">' +
+          '<div class="recol-tab-name">' + cat.fixedName + '</div>' +
+          '<div class="recol-tab-prog">' + prog + '</div></button>';
+      }).join('');
+      tabs.querySelectorAll('[data-recol-tab]').forEach(function(b){
+        b.addEventListener('click', function(){ recolSel = b.getAttribute('data-recol-tab'); renderRecolShelf(); });
+      });
+      var def = recolDef(recolSel);
+      var cat = catById(def.catId);
+      var rst = recolState(def.id);
+      var done3 = recolTrialsDone(def);
+      var p1 = recolTrial1Parts(def);
+      var trialNames = ['試練① 絆の証明', '試練② 記憶の鍵', '試練③ 原点の一杯'];
+      var trialDescs = [
+        '対象猫との絆を深め、関連する思い出を振り返る',
+        'これまでの対話から、記憶を紐解く言葉を思い出す',
+        '記憶の片隅にある『原点の一杯』を再現する'
+      ];
+      var html = '<div class="recol-past-title">【過去編】' + def.pastTitle + '</div>' +
+        '<div class="recol-past-sub">' + cat.fixedName + '（' + cat.breed + '・' + cat.furLabel + '）の、まだ誰も知らない昔のお話（全' + def.story.length + '話）。3つの試練を達成すると読めるようになります。</div>';
+      for (var i = 0; i < 3; i++){
+        var stateLabel = done3[i] ? '✔ 達成済み' : (i === 0 ? '自動で判定されます' : '挑戦できます');
+        var rowInner = '<span class="recol-trial-main"><span class="recol-trial-name">' + trialNames[i] + '</span><br>' +
+          '<span class="recol-trial-state">' + stateLabel + '</span></span>' +
+          '<span class="recol-trial-desc">' + trialDescs[i] + '</span>';
+        if (i === 0 || done3[i]){
+          html += '<div class="recol-trial' + (done3[i] ? ' done' : '') + '">' + rowInner + '</div>';
+        } else {
+          html += '<button class="recol-trial" type="button" data-recol-trial="' + (i + 1) + '">' + rowInner + '</button>';
+        }
+        if (i === 0){
+          html += '<div class="recol-trial-detail">' +
+            (p1.advice ? '✔' : '・') + ' ' + cat.fixedName + 'の連続相談を完結<br>' +
+            (p1.hearts >= 5 ? '✔' : '・') + ' 仲良し度ハートMAX（いま ' + hearts(p1.hearts) + '）<br>' +
+            (p1.pair ? '✔' : '・') + ' ペアストーリー『' + p1.pairTitle + '』を読了</div>';
+        }
+      }
+      var allDone = done3[0] && done3[1] && done3[2];
+      if (rst.done){
+        html += '<button class="recol-read-btn" type="button" id="recolReadBtn">📖 過去編ストーリーを読み返す</button>' +
+          '<div class="recol-ep-row">' + def.story.map(function(_, ei){
+            return '<button class="reread-btn" type="button" data-recol-ep="' + def.id + ':' + (ei + 1) + '">📖 第' + (ei + 1) + '話</button>';
+          }).join('') + '</div>' +
+          '<div class="recol-cocktail"><img src="' + def.cocktail.img + '" alt="' + def.cocktail.name + '">' +
+          '<div><div class="recol-cocktail-name">🍷 限定カクテル『' + def.cocktail.name + '』解放済み</div>' +
+          '<div class="recol-cocktail-flavor">' + def.cocktail.flavor + '<br>営業中、' + cat.fixedName + 'がごくまれに特別注文します（' + ingName('base', def.combo.base) + '＋' + ingName('mixer', def.combo.mixer) + '＋' + ingName('snack', def.combo.snack) + '）。</div></div></div>';
+      } else if (allDone){
+        html += '<button class="recol-read-btn" type="button" id="recolReadBtn">📖 過去編ストーリーを読む（第' + (rst.read + 1) + '話／全' + def.story.length + '話）</button>';
+      } else {
+        html += '<button class="recol-read-btn" type="button" disabled>📖 過去編ストーリーを読む（試練を3つ達成すると読めます）</button>';
+      }
+      detail.innerHTML = html;
+      detail.querySelectorAll('[data-recol-trial]').forEach(function(b){
+        b.addEventListener('click', function(){
+          var n = b.getAttribute('data-recol-trial');
+          if (n === '2') startRecolQuiz(def);
+          if (n === '3') openRecolMix(def);
+        });
+      });
+      var readBtn = $('recolReadBtn');
+      if (readBtn) readBtn.addEventListener('click', function(){
+        if (rst.done) startRecolStory(def, 1, 'reread');
+        else startRecolStory(def, rst.read + 1, 'play');
+      });
+      detail.querySelectorAll('[data-recol-ep]').forEach(function(b){
+        b.addEventListener('click', function(){
+          var parts = b.getAttribute('data-recol-ep').split(':');
+          startRecolStory(def, parseInt(parts[1], 10), 'reread');
+        });
+      });
+    }
+    /* ---------- 試練②クイズ／過去編再生（LINE風トーク画面の流用） ----------
+       連続相談トーク画面と同じ吹き出し・選択肢ボタンで進む。
+       recolTalk = { mode:'quiz'|'story', def, qIdx, ep, playMode, lines, idx,
+                     log:[{w:'c'|'m'|'n', t}], waiting:'choice'|'tap'|'end'|'done' } */
+    var recolTalk = null;
+    function recolTalkOpen(def, nameText, epText){
+      var cat = catById(def.catId);
+      $('recolTalkAva').src = cat.frame1;
+      $('recolTalkName').textContent = nameText;
+      $('recolTalkEp').textContent = epText;
+      $('recolTalkOverlay').classList.add('open');
+    }
+    function closeRecolTalk(){
+      $('recolTalkOverlay').classList.remove('open');
+      recolTalk = null;
+    }
+    $('recolTalkClose').addEventListener('click', closeRecolTalk);
+    $('recolTalkOverlay').addEventListener('click', function(e){ if (e.target === this) closeRecolTalk(); });
+    $('recolTalkLog').addEventListener('click', function(){
+      if (recolTalk && recolTalk.mode === 'story' && recolTalk.waiting === 'tap') recolStoryAdvance();
+    });
+    function renderRecolTalk(){
+      if (!recolTalk) return;
+      var def = recolTalk.def;
+      var cat = catById(def.catId);
+      var logEl = $('recolTalkLog');
+      var rowW = logEl.clientWidth - 20;
+      var bubMaxPx = Math.round(rowW > 40 ? rowW * 0.76 : 250);
+      var bubCap = bubMaxPx - 30;
+      logEl.innerHTML = recolTalk.log.map(function(en){
+        if (en.w === 'n') return '<div class="rr-note">' + escChatHtml(en.t) + '</div>';
+        var html = bubCap > 40 ? talkTextHtml(en.t, bubCap, '13.5px', '700') : escChatHtml(en.t);
+        if (en.w === 'm') return '<div class="tk-row me"><div class="tk-bub me" style="max-width:' + bubMaxPx + 'px">' + html + '</div></div>';
+        return '<div class="tk-row"><img class="tk-ava" src="' + cat.frame1 + '" alt=""><div class="tk-bub" style="max-width:' + bubMaxPx + 'px">' + html + '</div></div>';
+      }).join('');
+      var act = $('recolTalkActions');
+      var hint = $('recolTalkHint');
+      act.innerHTML = '';
+      hint.textContent = '';
+      if (recolTalk.mode === 'quiz'){
+        var q = def.quiz[recolTalk.qIdx];
+        if (recolTalk.waiting === 'choice' && q){
+          hint.textContent = '正しい記憶はどれだろう？';
+          var choiceCap = (act.clientWidth > 40 ? act.clientWidth : 360) - 52;
+          q.choices.forEach(function(ch, i){
+            var b = document.createElement('button');
+            b.className = 'talk-act choice'; b.type = 'button';
+            b.innerHTML = choiceCap > 40 ? talkTextHtml(ch, choiceCap, '14px', '800') : escChatHtml(ch);
+            b.addEventListener('click', function(){ recolQuizChoose(i); });
+            act.appendChild(b);
+          });
+        } else if (recolTalk.waiting === 'next'){
+          var nb = document.createElement('button');
+          nb.className = 'talk-act primary'; nb.type = 'button';
+          nb.textContent = '次の記憶へ';
+          nb.addEventListener('click', recolQuizNext);
+          act.appendChild(nb);
+        } else if (recolTalk.waiting === 'done'){
+          var db = document.createElement('button');
+          db.className = 'talk-act primary'; db.type = 'button';
+          db.textContent = '🍷 記憶棚に戻る';
+          db.addEventListener('click', recolQuizFinish);
+          act.appendChild(db);
+        }
+      } else {
+        if (recolTalk.waiting === 'tap'){
+          hint.textContent = '▼ タップで進む';
+        } else if (recolTalk.waiting === 'end'){
+          var isPlay = recolTalk.playMode === 'play';
+          var eb = document.createElement('button');
+          eb.className = 'talk-act primary'; eb.type = 'button';
+          eb.textContent = isPlay ? 'この話をおわる' : '閉じる';
+          eb.addEventListener('click', recolStoryFinish);
+          act.appendChild(eb);
+          if (recolTalk.ep < def.story.length){
+            var nx = document.createElement('button');
+            nx.className = 'talk-act'; nx.type = 'button';
+            nx.textContent = '次の話を読む（第' + (recolTalk.ep + 1) + '話）';
+            nx.addEventListener('click', function(){
+              var d2 = recolTalk.def, e2 = recolTalk.ep + 1, m2 = recolTalk.playMode, fb2 = recolTalk.fromBookshelf;
+              if (m2 === 'play') recolStoryMarkRead(d2, recolTalk.ep);
+              startRecolStory(d2, e2, m2);
+              if (recolTalk) recolTalk.fromBookshelf = fb2;
+            });
+            act.appendChild(nx);
+          }
+        }
+      }
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+    /* --- 試練②：記憶の鍵（3択クイズ×3問） --- */
+    function startRecolQuiz(def){
+      closeRecolShelf();
+      recolTalk = { mode:'quiz', def:def, qIdx:0, log:[{ w:'n', t:'🍷 試練② 記憶の鍵 ― ' + catById(def.catId).fixedName + 'との記憶を辿ります' }], waiting:'choice' };
+      recolTalkOpen(def, 'マスターの回想', '🍷 試練② 記憶の鍵 ／ ' + catById(def.catId).fixedName);
+      recolQuizPushQuestion();
+      renderRecolTalk();
+    }
+    function recolQuizPushQuestion(){
+      var q = recolTalk.def.quiz[recolTalk.qIdx];
+      recolTalk.log.push({ w:'n', t:'― 記憶の鍵 その' + (recolTalk.qIdx + 1) + ' ―' });
+      q.think.forEach(function(t){ recolTalk.log.push({ w:'m', t:t }); });
+      recolTalk.log.push({ w:'m', t:q.q });
+      recolTalk.waiting = 'choice';
+    }
+    function recolQuizChoose(i){
+      if (!recolTalk || recolTalk.mode !== 'quiz' || recolTalk.waiting !== 'choice') return;
+      var q = recolTalk.def.quiz[recolTalk.qIdx];
+      recolTalk.log.push({ w:'m', t:q.choices[i] });
+      if (i === q.answer){
+        recolTalk.log.push({ w:'m', t:q.ok });
+        recolTalk.waiting = (recolTalk.qIdx >= recolTalk.def.quiz.length - 1) ? 'done' : 'next';
+        if (recolTalk.waiting === 'done') recolTalk.log.push({ w:'n', t:'🔑 3つの記憶の鍵が、すべて揃いました' });
+      } else {
+        recolTalk.log.push({ w:'m', t:'うーん、少し記憶違いかも…もう一度、思い出してみよう' });
+      }
+      renderRecolTalk();
+      save();
+    }
+    function recolQuizNext(){
+      if (!recolTalk || recolTalk.waiting !== 'next') return;
+      recolTalk.qIdx++;
+      recolQuizPushQuestion();
+      renderRecolTalk();
+    }
+    function recolQuizFinish(){
+      if (!recolTalk) return;
+      var def = recolTalk.def;
+      recolState(def.id).t2 = true;
+      save();
+      closeRecolTalk();
+      openRecolShelf();
+      toast('🔑 試練②「記憶の鍵」達成！', catById(def.catId).fixedName + 'との記憶を、すべて思い出しました');
+    }
+    /* --- 過去編ストーリー再生（全7話・1話ずつタップで進む） --- */
+    function startRecolStory(def, ep, playMode){
+      if (ep < 1 || ep > def.story.length) return;
+      var fromBookshelf = (typeof currentModal !== 'undefined' && currentModal === 'shelf');
+      closeRecolShelf();
+      if (fromBookshelf) closeModal();
+      recolTalk = { mode:'story', def:def, ep:ep, playMode:playMode, fromBookshelf:fromBookshelf, lines:def.story[ep - 1], idx:0, log:[], waiting:'tap' };
+      var cat = catById(def.catId);
+      recolTalkOpen(def,
+        cat.fixedName + '（' + cat.breed + '・' + cat.furLabel + '）',
+        '📖 過去編『' + def.pastTitle + '』第' + ep + '話「' + def.pastEpTitles[ep - 1] + '」／ 全' + def.story.length + '話');
+      recolStoryAdvance();
+    }
+    function recolStoryAdvance(){
+      if (!recolTalk || recolTalk.mode !== 'story') return;
+      if (recolTalk.idx < recolTalk.lines.length){
+        var line = recolTalk.lines[recolTalk.idx];
+        recolTalk.log.push({ w:line[0], t:line[1] });
+        recolTalk.idx++;
+      }
+      if (recolTalk.idx >= recolTalk.lines.length){
+        recolTalk.waiting = 'end';
+        recolTalk.log.push({ w:'n', t:'― 第' + recolTalk.ep + '話 おわり ―' });
+      }
+      renderRecolTalk();
+    }
+    function recolStoryMarkRead(def, ep){
+      var rst = recolState(def.id);
+      if (ep > rst.read) rst.read = ep;
+      if (rst.read >= def.story.length && !rst.done){
+        rst.done = true;
+        setTimeout(function(){
+          toast('🍷 過去編『' + def.pastTitle + '』読了！',
+            '思い出の本棚「🍷 追憶の記憶」に登録されました。限定カクテル『' + def.cocktail.name + '』も解放です');
+        }, 600);
+      }
+      save();
+    }
+    function recolStoryFinish(){
+      if (!recolTalk) return;
+      var def = recolTalk.def, ep = recolTalk.ep, mode = recolTalk.playMode, fb = recolTalk.fromBookshelf;
+      if (mode === 'play') recolStoryMarkRead(def, ep);
+      closeRecolTalk();
+      if (fb){ shelfTab = 'recol'; openModal('shelf'); }
+      else openRecolShelf();
+    }
+    /* ---------- 試練③：原点の一杯（既存の調合UIを流用） ---------- */
+    var recolMix = null; /* { def, sel:{base,mixer,snack}, openKind, msg, done } */
+    function openRecolMix(def){
+      closeRecolShelf();
+      recolMix = { def:def, sel:{ base:null, mixer:null, snack:null }, openKind:null, msg:'', done:false };
+      renderRecolMix();
+      $('recolMixOverlay').classList.add('open');
+    }
+    function closeRecolMix(){
+      $('recolMixOverlay').classList.remove('open');
+      recolMix = null;
+    }
+    $('recolMixClose').addEventListener('click', closeRecolMix);
+    $('recolMixOverlay').addEventListener('click', function(e){ if (e.target === this) closeRecolMix(); });
+    function renderRecolMix(){
+      if (!recolMix) return;
+      var def = recolMix.def;
+      var body = $('recolMixBody');
+      var html = '<div class="rm-poem"><div class="rm-poem-t">🏷 瓶のラベルに刻まれた詩</div>「' + def.poem + '」</div>';
+      if (recolMix.done){
+        html += '<div class="rm-msg">🎉 原点の一杯が完成しました！<br>' +
+          ingName('base', def.combo.base) + '＋' + ingName('mixer', def.combo.mixer) + '＋' + ingName('snack', def.combo.snack) +
+          '<br>ほろ苦くて温かい、あの日の味です。</div>' +
+          '<button class="rm-make" type="button" id="recolMixBack">🍷 記憶棚に戻る</button>';
+        body.innerHTML = html;
+        $('recolMixBack').addEventListener('click', function(){ closeRecolMix(); openRecolShelf(); });
+        return;
+      }
+      html += '<p class="modal-note">ベース／割材・シロップ／おつまみ・トッピングを1つずつ選んで「作る！」を押してください。試練の調合では、材料の在庫は減りません。</p>';
+      ['base','mixer','snack'].forEach(function(kind){
+        var selId = recolMix.sel[kind];
+        var item = selId ? ingItem(kind, selId) : null;
+        html += '<button class="cat-btn" type="button" data-recolmix-kind="' + kind + '">' +
+          '<span class="cat-label">' + CAT_LABEL[kind] + '</span>' +
+          '<span class="cat-main">' + (item ? chipIcon(kind, item.id) + '<span class="cat-name">' + item.name + '</span>' : '<span class="cat-name">まだ選んでいません</span>') + '</span>' +
+          '<span class="cat-open">選ぶ ▾</span></button>';
+        if (recolMix.openKind === kind){
+          html += '<div class="rm-pickwrap"><div class="pick-grid">' + availableIng(kind).map(function(it){
+            return '<button class="pick-item' + (selId === it.id ? ' sel' : '') + '" type="button" data-recolmix-pick="' + kind + ':' + it.id + '">' +
+              chipIcon(kind, it.id) + '<span class="pick-name">' + it.name + '</span></button>';
+          }).join('') + '</div></div>';
+        }
+      });
+      var allSel = recolMix.sel.base && recolMix.sel.mixer && recolMix.sel.snack;
+      html += '<div class="rm-msg">' + (recolMix.msg || '') + '</div>' +
+        '<button class="rm-make" type="button" id="recolMixMake"' + (allSel ? '' : ' disabled') + '>作る！</button>';
+      body.innerHTML = html;
+      body.querySelectorAll('[data-recolmix-kind]').forEach(function(b){
+        b.addEventListener('click', function(){
+          var k = b.getAttribute('data-recolmix-kind');
+          recolMix.openKind = (recolMix.openKind === k) ? null : k;
+          renderRecolMix();
+        });
+      });
+      body.querySelectorAll('[data-recolmix-pick]').forEach(function(b){
+        b.addEventListener('click', function(){
+          var parts = b.getAttribute('data-recolmix-pick').split(':');
+          recolMix.sel[parts[0]] = parts[1];
+          recolMix.openKind = null;
+          recolMix.msg = '';
+          renderRecolMix();
+        });
+      });
+      var mk = $('recolMixMake');
+      if (mk) mk.addEventListener('click', recolMixMake);
+    }
+    function recolMixMake(){
+      if (!recolMix) return;
+      var def = recolMix.def, s = recolMix.sel;
+      if (s.base === def.combo.base && s.mixer === def.combo.mixer && s.snack === def.combo.snack){
+        recolMix.done = true;
+        recolState(def.id).t3 = true;
+        save();
+        try { playGlassSound(); } catch(e){}
+        renderRecolMix();
+        toast('🍸 試練③「原点の一杯」達成！', '記憶の片隅の一杯を、再現できました');
+      } else {
+        recolMix.msg = '少し味が違うようだ…ラベルの詩を、もう一度読んでみよう';
+        renderRecolMix();
+      }
+    }
+    /* ---------- 限定カクテルの提供ポップ ---------- */
+    function showRecolServePop(def){
+      $('recolServeImg').src = def.cocktail.img;
+      $('recolServeImg').alt = def.cocktail.name;
+      $('recolServeName').textContent = '『' + def.cocktail.name + '』';
+      $('recolServeFlavor').textContent = def.cocktail.flavor;
+      $('recolServeOverlay').classList.add('open');
+    }
+    $('recolServeBtn').addEventListener('click', function(){ $('recolServeOverlay').classList.remove('open'); });
+    $('recolServeOverlay').addEventListener('click', function(e){ if (e.target === this) this.classList.remove('open'); });
+    /* ---------- 本棚「🍷 追憶の記憶」タブ ---------- */
+    function recolShelfSectionHtml(){
+      var html = '<p class="modal-note">「🍷 追憶の記憶棚」（レシピ開発室の棚の瓶から開けます）で試練を達成し、過去編を読み終えた物語が並びます。読み終えた物語は、いつでも読み返せます。</p>';
+      RECOLLECTIONS.forEach(function(def){
+        var cat = catById(def.catId);
+        var rst = recolState(def.id);
+        var key = 'recol:' + def.id;
+        var open = shelfIsOpen(key);
+        html += '<div class="badge-cat shelf-card' + (open ? ' open' : '') + '" data-shelf-card>' +
+          '<button class="badge-cat-head shelf-acc-head face-head" type="button" data-shelf-acc="' + key + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span class="shelf-acc-head-text with-face"><img class="pair-ava" src="' + cat.frame1 + '" alt=""><span class="face-name">🍷 ' + cat.fixedName + '（' + cat.breed + '）</span></span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
+          '<div class="shelf-acc-body"' + (open ? '' : ' hidden') + '>';
+        if (rst.done){
+          html += '<div class="badge-cat-sub">📖 過去編『' + def.pastTitle + '』全' + def.story.length + '話 読了</div>' +
+            '<div class="reread-row">' + def.story.map(function(_, ei){
+              return '<button class="reread-btn" type="button" data-recol-reread="' + def.id + ':' + (ei + 1) + '">📖 第' + (ei + 1) + '話「' + def.pastEpTitles[ei] + '」</button>';
+            }).join('') + '</div>' +
+            '<div class="recol-cocktail"><img src="' + def.cocktail.img + '" alt="' + def.cocktail.name + '">' +
+            '<div><div class="recol-cocktail-name">🍷 限定カクテル『' + def.cocktail.name + '』</div>' +
+            '<div class="recol-cocktail-flavor">' + def.cocktail.flavor + '<br>営業中、' + cat.fixedName + 'がごくまれに特別注文します。</div></div></div>';
+        } else {
+          html += '<div class="badge-cat-sub">🔒 過去編『' + def.pastTitle + '』は、まだ解放されていません</div>' +
+            '<p class="modal-note">試練の達成 ' + recolProgress(def) + '／3 ・ 過去編 ' + rst.read + '／' + def.story.length + '話。レシピ開発室の棚の瓶（淡く光っています）から「🍷 追憶の記憶棚」を開いて、試練に挑戦してください。</p>';
+        }
+        html += '</div></div>';
+      });
+      return html;
+    }
+    function wireRecolShelfButtons(root){
+      root.querySelectorAll('[data-recol-reread]').forEach(function(b){
+        b.addEventListener('click', function(){
+          var parts = b.getAttribute('data-recol-reread').split(':');
+          var def = recolDef(parts[0]);
+          if (def) startRecolStory(def, parseInt(parts[1], 10), 'reread');
+        });
+      });
     }
 
     /* ---------- モーダル ---------- */
@@ -14499,6 +15363,8 @@
     $('labRoomBook').addEventListener('click', function(){ openLegendaryBook(); });
     /* レシピ開発室：右側カウンターのシェイカー一式＝思い出の調合 */
     $('labRoomShaker').addEventListener('click', function(){ openMemoryMix(); });
+    /* レシピ開発室：棚の中央上段の瓶（淡く光る場所）＝🍷 追憶の記憶棚 */
+    $('labRoomShelf').addEventListener('click', function(){ openRecolShelf(); });
     $('labRoomBack').addEventListener('click', closeLabRoom);
     /* 左上のランタン：磨ける間（3夜に1回）だけ表示され、タップでお手入れ */
     $('lanternProp').addEventListener('click', cleanLantern);
@@ -14955,6 +15821,7 @@
           '<button class="zukan-tab' + (shelfTab === 'vip' ? ' on' : '') + '" data-shelftab="vip" type="button">👑 VIP猫</button>' +
           '<button class="zukan-tab' + (shelfTab === 'pair' ? ' on' : '') + '" data-shelftab="pair" type="button">📚 特別なお話</button>' +
           '<button class="zukan-tab' + (shelfTab === 'neighbor' ? ' on' : '') + '" data-shelftab="neighbor" type="button">🏠 ご近所さん' + (shelfNewCount ? '<span class="tab-dot">' + shelfNewCount + '</span>' : '') + '</button>' +
+          '<button class="zukan-tab' + (shelfTab === 'recol' ? ' on' : '') + '" data-shelftab="recol" type="button">🍷 追憶の記憶</button>' +
           '</div>';
         if (shelfTab === 'regular'){
           /* 常連猫タブ：常連メモの連載で解決済みの話だけを、猫（シリーズ）
@@ -15076,6 +15943,10 @@
               }).join('') +
               '</div></div>';
           });
+        } else if (shelfTab === 'recol'){
+          /* 追憶の記憶タブ：過去編を読了したキャラの物語と限定カクテル。
+             未読了のキャラは、試練の進み具合と入口の案内だけを出す */
+          htmlBk += recolShelfSectionHtml();
         } else {
           /* 特別なお話タブ：VIPペア特別ストーリー（従来の本棚の内容） */
           htmlBk += '<p class="modal-note">コイン： ' + state.coins + ' ／ 星⭐： ' + state.stars + ' ／ VIP猫同士の特別な物語が並ぶ、本棚です。名前をタップすると詳細が開きます（もう一度タップで閉じます）。対象の2匹が解放済みで、仲良し度が両方ともハート3つ以上になると、コインと⭐で購入できます。</p>';
@@ -15099,6 +15970,7 @@
         if (shelfTab === 'vip'){ wireRereadButtons(body); wireBadgeHintButtons(body); }
         if (shelfTab === 'pair'){ wirePairCards(body); wireTrioCards(body); }
         if (shelfTab === 'neighbor') wireShopStoryButtons(body);
+        if (shelfTab === 'recol') wireRecolShelfButtons(body);
       }
       if (currentModal === 'shop'){
         /* ショップ：4タブ構成。「招待」＝コインで遠方のネコ科VIPへ招待状、
