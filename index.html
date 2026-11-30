@@ -673,11 +673,18 @@
       #lgBookOverlay{
         position:absolute; inset:0; z-index:79;
         background:rgba(26,16,8,.68);
-        display:none; align-items:center; justify-content:center; padding:10px;
+        display:none; align-items:center; justify-content:flex-start;
+        padding:calc(14px + env(safe-area-inset-top)) 10px 14px;
+        overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
       }
       #lgBookOverlay.open{ display:flex; }
       .lg-book-wrap{
-        width:min(94vw, 44dvh, 400px);
+        /* タブ行（3つが2段に折り返す分）＋注釈の縦幅を差し引いた高さに
+           収まるよう幅を抑える。以前は 44dvh で、タブ2段＋ページ＋
+           注釈の合計が画面高を超え、中央寄せのまま上にはみ出して
+           1段目のタブ上部が見切れていた */
+        width:min(94vw, 37dvh, 400px);
+        flex:0 0 auto; margin-bottom:auto;
         container-type:inline-size;
         animation:lgDoneIn .3s cubic-bezier(.34,1.3,.64,1) both;
       }
@@ -754,7 +761,15 @@
       .lg-book-close:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
       /* 伝説カクテル図鑑のタブ（伝説／思い出の一杯／追憶の一杯）：図鑑の上に並ぶ */
       #lgBookOverlay{ flex-direction:column; }
-      .lg-book-tabs{ display:flex; gap:8px; margin-bottom:10px; z-index:4; flex-wrap:wrap; justify-content:center; max-width:96vw; }
+      .lg-book-tabs{
+        display:flex; gap:8px; z-index:4; flex-wrap:wrap; justify-content:center;
+        max-width:96vw; flex:0 0 auto;
+        /* 上側の余白を確保し、タブの枠線・影が画面端や上の要素で
+           切れないようにする。margin-top:auto はページ側の
+           margin-bottom:auto と対で、収まる時は上下中央寄せ、
+           収まらない時は先頭からスクロール表示になるためのもの */
+        margin-top:auto; margin-bottom:10px; padding:6px 2px 2px;
+      }
       /* 追憶の一杯タブのカクテル画：限定カクテルのイラストは透過抜きの
          切り抜きではなく四角い一枚絵（白背景）なので、円形の飾り枠の
          位置に金の細枠＋角丸の額縁として重ねる。未解放は他のタブと
