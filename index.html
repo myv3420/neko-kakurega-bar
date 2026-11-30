@@ -2023,6 +2023,56 @@
       .help-sec{ margin:0 0 11px; }
       .help-sec h3{ font-size:13.5px; font-weight:800; color:var(--wood-dark); margin:0 0 2px; }
       .help-sec p{ font-size:12px; font-weight:700; color:#6B5138; line-height:1.55; margin:0; }
+      /* ヘルプ先頭の「まずはこれだけ」3ステップ要約 */
+      .help-first{
+        background:#FFF3D6; border:2px solid var(--gold); border-radius:14px;
+        padding:10px 13px 6px; margin:0 0 13px;
+      }
+      .help-first h3{ font-size:14px; font-weight:800; color:var(--wood-dark); margin:0 0 5px; }
+      .help-steps{ margin:0; padding-left:20px; }
+      .help-steps li{ font-size:12.5px; font-weight:700; color:#6B5138; line-height:1.6; margin-bottom:5px; }
+      /* 🎓 チュートリアル案内バー：シーン下部に重ねる小さな案内。
+         表示中はトーストと重ならないよう、トーストの位置を少し上げる */
+      #tutBanner{
+        position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
+        z-index:21; width:min(94%,460px);
+        display:flex; align-items:flex-start; gap:8px;
+        background:rgba(46,32,21,.95); color:var(--cream);
+        border:2px solid var(--gold); border-radius:14px;
+        padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.35);
+      }
+      #tutBanner .tut-main{ flex:1 1 auto; min-width:0; }
+      #tutBanner .tut-step{ font-size:11px; font-weight:800; color:#FFD9A0; margin-bottom:1px; }
+      #tutBanner .tut-text{ font-size:12.5px; font-weight:700; line-height:1.5; }
+      #tutBanner .tut-skip{
+        flex:0 0 auto; cursor:pointer; font-family:inherit;
+        font-size:11px; font-weight:800; color:var(--cream);
+        background:transparent; border:1.5px solid rgba(255,248,231,.55);
+        border-radius:99px; padding:3px 10px; min-height:28px;
+      }
+      body.tut-on #toast{ bottom:132px; }
+      /* 🎓 チュートリアルで対象を光らせる枠 */
+      .tut-glow{
+        animation:tutPulse 1.15s ease-in-out infinite;
+        box-shadow:0 0 0 3px var(--gold), 0 0 16px 5px rgba(245,197,66,.8) !important;
+      }
+      @keyframes tutPulse{
+        0%,100%{ box-shadow:0 0 0 2px var(--gold), 0 0 8px 2px rgba(245,197,66,.55) !important; }
+        50%{ box-shadow:0 0 0 4px var(--gold), 0 0 20px 8px rgba(245,197,66,.95) !important; }
+      }
+      .cat.tut-glow{ box-shadow:none !important; animation:none; }
+      .cat.tut-glow .cat-img{ filter:drop-shadow(0 0 9px rgba(245,197,66,.95)) drop-shadow(0 0 22px rgba(245,197,66,.6)); }
+      /* 🎓 モーダル内に出すチュートリアル注記と、タブ初回の一言説明 */
+      .tut-note{
+        background:#FFF3D6; border:2px solid var(--gold); border-radius:12px;
+        padding:8px 11px; font-size:12.5px; font-weight:700; color:#6B5138;
+        line-height:1.6; margin:0 0 10px;
+      }
+      .tab-hint{
+        background:#FFF8E7; border:2px dashed var(--accent-deep); border-radius:12px;
+        padding:7px 11px; font-size:12.5px; font-weight:700; color:#6B5138;
+        line-height:1.55; margin:0 0 10px;
+      }
       /* レシピ帳 */
       .recipe-row{
         display:flex; gap:9px; align-items:center;
@@ -2738,6 +2788,7 @@
         .cat{ transition:none; }
         .sparkle{ animation:none; }
         #bigBanner.show{ animation:none; opacity:1; }
+        .tut-glow{ animation:none; }
       }
     </style>
   </head>
@@ -2837,6 +2888,15 @@
         </div>
         <div id="toast" role="status"></div>
         <div id="bigBanner" aria-hidden="true">大成功！</div>
+        <!-- 🎓 チュートリアル案内バー：第1夜・新規プレイヤーの時だけ
+             tutRefresh() が表示し、ステップ文とスキップボタンを出す -->
+        <div id="tutBanner" style="display:none" role="status">
+          <div class="tut-main">
+            <div class="tut-step" id="tutStepLabel"></div>
+            <div class="tut-text" id="tutText"></div>
+          </div>
+          <button class="tut-skip" id="tutSkipBtn" type="button">スキップ</button>
+        </div>
       </section>
 
       <!-- 下部操作パネル -->
@@ -4813,6 +4873,8 @@
         trioStories: {},          // VIP3匹特別ストーリー { trioId: {owned, read, session} }（購入状態・読書進行）
         board: null,              // お店の掲示板 { requests, memos, storyNext, tweetsUsed, thanks, rot, postCount }（移行処理で初期化）
         helpSeen: false,          // 遊び方モーダルを見たか（初回起動時の自動表示は1回だけ。閉じたときに true を保存する）
+        tutorial: { step:0, done:false, skipped:false }, // 🎓 第1夜チュートリアル（新規プレイヤーのみ。既存セーブは loadState で完了扱いにして表示しない）
+        tabHintsSeen: {},         // タブを初めて開いた時の一言説明を見たか { モーダル種別: true }（一度だけ表示）
         legendary: null,          // 伝説の秘伝レシピ開発（第100夜で解放）の進行（移行処理で初期化）
         memory: null,             // 思い出の調合 { feelings:[catId], developed:[recipeId] }（移行処理で初期化）
         recollection: null        // 🍷 追憶の記憶棚 { defId: {t2, t3, read, done} }（試練①はフラグから自動判定。移行処理で初期化）
@@ -4830,6 +4892,11 @@
           /* 既存セーブ（helpSeen を持たないセーブ）は、遊び方をすでに
              見たものとして扱い、初回自動表示の対象にしない */
           if (parsed.helpSeen === undefined) d.helpSeen = true;
+          /* 既存セーブ（tutorial を持たないセーブ）は、チュートリアルを
+             完了したものとして扱い、新規プレイヤー以外には表示しない。
+             tabHintsSeen は新機能なので、既存セーブでも未表示から始める */
+          if (parsed.tutorial === undefined) d.tutorial = { step:0, done:true, skipped:true };
+          if (parsed.tabHintsSeen === undefined) d.tabHintsSeen = {};
           return d;
         } catch(e){
           /* 既存データがあるのに読み込めなかった場合は、初期データで
@@ -4879,6 +4946,12 @@
         if (typeof state.nightStats[k] !== 'number') state.nightStats[k] = 0;
       });
       if (typeof state.pendingSettle !== 'boolean') state.pendingSettle = false;
+      /* 🎓 チュートリアル／タブ初回説明の移行：無い・壊れたセーブには
+         安全側の初期値を与える（チュートリアルは完了扱い＝表示しない） */
+      if (!state.tutorial || typeof state.tutorial !== 'object') state.tutorial = { step:0, done:true, skipped:true };
+      if (typeof state.tutorial.done !== 'boolean') state.tutorial.done = true;
+      if (typeof state.tutorial.step !== 'number') state.tutorial.step = 0;
+      if (!state.tabHintsSeen || typeof state.tabHintsSeen !== 'object') state.tabHintsSeen = {};
       /* 連続相談（VIP猫の物語）の移行：無いセーブには空の記録を与える。
          各VIPの詳細は storyState() が初回アクセス時に初期値で作る */
       if (!state.stories || typeof state.stories !== 'object') state.stories = {};
@@ -8246,6 +8319,7 @@
       /* 生成時点では Webフォントがまだ読み込み中かもしれないので、
          少し置いてから全吹き出しを測り直す（refitOrderBubbles 参照） */
       scheduleRefitOrderBubbles();
+      tutRefresh(); /* 🎓 注文の吹き出しが出たらチュートリアルのステップを進める */
     }
 
     /* ポーズ画像の取得：flip=true なら左右反転版を返す。
@@ -8502,6 +8576,16 @@
         var memoRecipe = pickMemoRecipe(boardMemoTarget());
         if (memoRecipe) ord = { type:'normal', recipeId: memoRecipe.id };
       }
+      /* 🎓 チュートリアル（第1夜・新規プレイヤーのみ）：このセッションで
+         最初の1匹は、必ず簡単な通常注文「ホットミルク割」
+         （ミルク＋はちみつ＋ミント＝初期在庫で必ず作れる）にする。
+         2匹目以降と、既存プレイヤー・第2夜以降は通常の抽選のまま */
+      var tutForced = false;
+      if (tutActive() && !tutSpawned && !storyEp){
+        ord = { type:'normal', recipeId: TUT_RECIPE_ID };
+        tutForced = true;
+        tutSpawned = true;
+      }
       var seat = SEATS[seatIdx];
       var flip = Math.random() < 0.5; /* この来店での着席の向き */
       var el = document.createElement('button');
@@ -8520,6 +8604,7 @@
       el.addEventListener('click', function(){ onCatTap(seatIdx); });
       catsLayer.appendChild(el);
       var occ = { catId: type.id, name: visitName, el: el, busy: true,
+                  tutorial: tutForced,
                   orderType: ord.type, orderId: ord.recipeId || null,
                   whimTaste: ord.taste || null, orderText: ord.text || null,
                   specialReqs: ord.reqs || null,
@@ -9505,6 +9590,7 @@
         b.addEventListener('click', function(){ openPicker(kind); });
         wrap.appendChild(b);
       });
+      tutRefresh(); /* 🎓 材料ボタンは作り直されるため、光らせる対象を付け直す */
     }
     function openPicker(kind){
       pickKind = kind;
@@ -9538,6 +9624,7 @@
       }
       updateOrderGlow();
       updateStoryReturnBar(); /* トレイの変化に合わせて「ストーリーに戻る」バーを更新 */
+      tutRefresh(); /* 🎓 トレイの変化（作った／片付けた）でチュートリアルのステップを進める */
     }
     function updateOrderGlow(){
       occupants.forEach(function(occ){
@@ -11242,6 +11329,11 @@
       /* GA4: 提供操作が先に来た場合もゲーム開始（play_start）として計測 */
       if (typeof trackPlayStart === 'function') trackPlayStart({ night: state.night });
       var occ = occupants[seatIdx];
+      /* 🎓 チュートリアルの猫へ提供できたら、ひと周り完了。
+         猫の反応が落ち着いた頃に完了処理（お祝い＋ヘルプ表示）を行う */
+      if (occ && occ.tutorial && tutActive()){
+        setTimeout(function(){ tutFinish(); }, 1800);
+      }
       var cat = catById(occ.catId);
       var order = recipeById(occ.orderId);
       var drink = tray; tray = null; renderTray();
@@ -12084,6 +12176,15 @@
     }
     function startNextNight(){
       state.night++;
+      /* 🎓 チュートリアル未完了のまま第2夜へ進んだ場合は、ここで
+         終了扱いにして次回以降は表示しない。遊び方をまだ見て
+         いなければ、精算を閉じた後に一度だけ開く */
+      var tutExpired = false;
+      if (state.tutorial && !state.tutorial.done && !state.tutorial.skipped){
+        state.tutorial.done = true;
+        state.tutorial.expired = true;
+        tutExpired = true;
+      }
       /* GA4: 新しい夜の開始を計測 */
       if (typeof trackEvent === 'function') trackEvent('night_start', { night: state.night });
       state.theme = drawTheme(); /* 新しい夜のテーマを抽選する */
@@ -12098,6 +12199,9 @@
       save(); renderStatus();
       cloudAutoSave(); /* 精算が終わったので、自動保存ON＋合言葉設定済みならクラウドにも預ける（失敗しても無言で通常プレイを続ける） */
       closeModal();
+      if (tutExpired && !state.helpSeen){
+        setTimeout(function(){ if (!state.helpSeen && !currentModal) openModal('help'); }, 1400);
+      }
       var th = currentTheme();
       toast('第' + state.night + '夜、開店です！', th.icon + ' 今夜は' + th.name + 'です（ノルマ ' + quotaFor(state.night) + 'コイン）');
       /* 第100夜到達：試作室（伝説の秘伝レシピ開発）が解放され、
@@ -15402,6 +15506,192 @@
     /* メニュー内の特別レシピページ表示中か（伝説カクテル＆思い出の一杯専用）。
        見出し帯の「⭐ 特別レシピ」ボタンで通常メニューと切り替える */
     var menuSpecial = false;
+    /* =========================================================
+       🎓 第1夜チュートリアル（新規プレイヤーのみ）＆タブ初回説明
+       ■ チュートリアルは state.tutorial { step, done, skipped } で管理する。
+         既存セーブは loadState／migrateState で done:true になるため
+         表示されるのは新規プレイヤーの第1夜だけ。
+       ■ 流れは実際の初回の遊び方に合わせた4ステップ：
+         ① 注文を見る → ② メニュー（レシピ帳）でレシピのヒントを確認する
+         → ③ 材料を選んで調合し、レシピを発見（解放）する
+         → ④ 猫をタップして出す。
+         発見前はメニューから直接作れないので、②は「ヒント確認」、
+         ③は「材料を選んで作る」ことが主役になる。④の案内で
+         「一度発見したレシピは次からメニューで直接作れる」ことも伝える。
+       ■ 最初の客の注文は、初期在庫で必ず作れる簡単な1杯
+         （ホットミルク割＝ミルク＋はちみつ＋ミント）に固定する
+         （spawnCat 側で occ.tutorial を立てて差し替える）。
+       ■ 初回ヘルプの自動表示との順序：チュートリアルが有効な間は
+         init 側でヘルプ自動表示を止め、完了／スキップした時点で
+         （まだ見ていなければ）ヘルプを開く。競合はしない。
+       ========================================================= */
+    var TUT_RECIPE_ID = 'r4'; /* ホットミルク割（初期在庫10個ずつで作れる） */
+    var tutSpawned = false;   /* このセッションでチュートリアル注文を出したか */
+    function tutState(){
+      if (!state.tutorial || typeof state.tutorial !== 'object') state.tutorial = { step:0, done:true, skipped:true };
+      return state.tutorial;
+    }
+    function tutActive(){
+      if (!state || state.night !== 1) return false;
+      var t = state.tutorial;
+      return !!(t && typeof t === 'object' && !t.done && !t.skipped);
+    }
+    function tutOcc(){
+      if (typeof occupants === 'undefined' || !occupants) return null;
+      for (var i = 0; i < occupants.length; i++){
+        if (occupants[i] && occupants[i].tutorial) return occupants[i];
+      }
+      return null;
+    }
+    /* チュートリアルの状態に合わせて、案内バー・光らせる対象・
+       モーダル内の注記を描き直す。世界の変化（来店／モーダル開閉／
+       トレイ変化／材料ボタンの再描画）のたびに各所から呼ばれる */
+    function tutRefresh(){
+      var banner = $('tutBanner');
+      if (!banner || !state) return;
+      document.querySelectorAll('.tut-glow').forEach(function(el){ el.classList.remove('tut-glow'); });
+      if (!tutActive()){
+        banner.style.display = 'none';
+        document.body.classList.remove('tut-on');
+        return;
+      }
+      document.body.classList.add('tut-on');
+      var t = tutState();
+      var occ = tutOcc();
+      var rec = recipeById(TUT_RECIPE_ID);
+      /* --- ステップの自動進行（世界の状態から判定する） --- */
+      var changed = false;
+      function setStep(n){ if (t.step !== n){ t.step = n; changed = true; } }
+      if (occ && occ.orderEl && t.step === 0) setStep(1);            /* 注文の吹き出しが出た */
+      if (currentModal === 'menu' && t.step === 1) setStep(2);       /* メニューを開いた */
+      if (t.step === 2 && !currentModal) setStep(3);                 /* メニューを閉じた＝ヒント確認済み */
+      if (tray && tray.recipe && tray.recipe.id === TUT_RECIPE_ID && t.step >= 1) setStep(4); /* 注文どおり作れた（メニューを経由せず作れた場合も拾う） */
+      if (t.step === 4 && !tray) setStep(3);                         /* 片付けたら調合ステップへ戻る */
+      if (changed) save();
+      /* --- モーダル内の注記（バーはモーダルの下に隠れるため） --- */
+      var body = $('modalBody');
+      if (body && currentModal === 'menu' && t.step <= 2 && !$('tutMenuNote')){
+        var note = document.createElement('div');
+        note.id = 'tutMenuNote';
+        note.className = 'tut-note';
+        note.innerHTML = '🎓 <b>ヒントを確認しよう</b>：『ホットミルク割』は、ベース「ミルク」のページにある『？？？』のレシピです。ヒントは「温かいミルクが恋しいにゃ…」。材料は <b>ミルク＋はちみつ＋ミント</b>。まだ発見していないレシピはメニューから直接作れないので、メニューを閉じて、下の材料ボタンで3つを選んで作ってみよう。';
+        body.insertBefore(note, body.firstChild);
+      }
+      if (body && currentModal === 'menu' && t.step <= 2){
+        /* ベース選択では「ミルク」、ミルクのページでは未発見の先頭行
+           （＝ホットミルク割）を光らせる */
+        var glowTarget = null;
+        if (menuBase === null) glowTarget = body.querySelector('[data-menubase="milk"]');
+        else if (menuBase === 'milk') glowTarget = body.querySelector('.recipe-row.locked');
+        if (glowTarget) glowTarget.classList.add('tut-glow');
+      }
+      if (body && currentModal === 'pick' && t.step === 3 && !$('tutPickNote') && rec && pickKind){
+        var note2 = document.createElement('div');
+        note2.id = 'tutPickNote';
+        note2.className = 'tut-note';
+        note2.textContent = '🎓 『ホットミルク割』の' + CAT_LABEL[pickKind] + 'は「' + ingName(pickKind, rec[pickKind]) + '」だよ。';
+        body.insertBefore(note2, body.firstChild);
+      }
+      /* --- 案内バーの文と、光らせる対象 --- */
+      var label = '', text = '';
+      if (t.step === 0){
+        label = '🎓 チュートリアル';
+        text = '最初のお客さまが来店します。頭の上に注文の吹き出しが出たらチェック！';
+      } else if (t.step === 1){
+        label = '🎓 ステップ 1／4：注文を見る';
+        text = '注文は『ホットミルク割』。下の「メニュー（レシピ帳）」を開いて、レシピのヒントを確認しよう。';
+        if (occ && occ.orderEl) occ.orderEl.classList.add('tut-glow');
+        var menuBtn = document.querySelector('.tab-btn[data-modal="menu"]');
+        if (menuBtn) menuBtn.classList.add('tut-glow');
+      } else if (t.step === 2){
+        label = '🎓 ステップ 2／4：ヒントを確認する';
+        text = 'メニューでヒントを確認したら、閉じて材料選びへ進もう。';
+      } else if (t.step === 3){
+        if (tray){
+          label = '🎓 ステップ 3／4：材料を選んで調合';
+          text = 'トレイの一杯は注文と違うみたい。「片付ける」で空にして、ミルク＋はちみつ＋ミントで作り直そう。';
+        } else {
+          label = '🎓 ステップ 3／4：材料を選んで調合';
+          text = 'ベース「ミルク」・割材「はちみつ」・おつまみ「ミント」を選んで「作る！」。注文どおり作ると、レシピを発見（解放）できるよ。';
+          var catBtns = $('catBtns');
+          if (catBtns && rec){
+            ['base','mixer','snack'].forEach(function(kind, idx){
+              var b = catBtns.children[idx];
+              if (b && sel[kind] !== rec[kind]) b.classList.add('tut-glow');
+            });
+          }
+          var mk = $('makeBtn');
+          if (mk) mk.classList.add('tut-glow');
+        }
+      } else {
+        label = '🎓 ステップ 4／4：猫をタップして出す';
+        text = 'レシピ発見！『ホットミルク割』がトレイに載ったよ。光っている猫をタップして提供しよう。一度発見したレシピは、次からメニューで選んで直接作れます。';
+        if (occ && occ.el) occ.el.classList.add('tut-glow');
+      }
+      $('tutStepLabel').textContent = label;
+      $('tutText').textContent = text;
+      /* モーダル表示中はバー自体が覆いの下になるので出さない
+         （案内はモーダル内の注記が担う） */
+      banner.style.display = currentModal ? 'none' : 'flex';
+    }
+    /* チュートリアル完了：お祝いを出し、まだ見ていなければ
+       遊び方（ヘルプ）を続けて開く */
+    function tutFinish(){
+      var t = tutState();
+      if (t.done) return;
+      t.done = true;
+      t.step = 4;
+      save();
+      tutRefresh();
+      toast('🎓 チュートリアル完了！', '基本の流れはバッチリです。このまま夜のお店を楽しんでね');
+      if (!state.helpSeen){
+        setTimeout(function(){ if (!state.helpSeen && !currentModal) openModal('help'); }, 1500);
+      }
+    }
+    /* スキップ：いつでも止められる。ヘルプは同じく後から開く */
+    function tutSkip(){
+      var t = tutState();
+      if (t.done) return;
+      t.done = true;
+      t.skipped = true;
+      save();
+      tutRefresh();
+      toast('🎓 チュートリアルをスキップしました', '遊び方は右上の🔔からいつでも見られます');
+      if (!state.helpSeen){
+        setTimeout(function(){ if (!state.helpSeen && !currentModal) openModal('help'); }, 900);
+      }
+    }
+    var tutSkipBtn = $('tutSkipBtn');
+    if (tutSkipBtn) tutSkipBtn.addEventListener('click', tutSkip);
+    /* ---------- タブ初回の一言説明（案3） ----------
+       各モーダルを初めて開いた時だけ、その役割を伝える一言を
+       モーダル本文の先頭に出す。見たかどうかは state.tabHintsSeen
+       に残すので、再表示はしない（セーブ互換は移行処理で担保） */
+    var TAB_HINTS = {
+      menu: '📖 メニュー（レシピ帳）：発見したレシピの一覧です。発見済みのレシピはタップで直接作れます。',
+      zukan: '🐱 ずかん：出会った猫と素材の図鑑です。猫をタップすると、好物や仲良し度が見られます。',
+      restock: '🧺 補充：材料を仕入れる場所です。コインで買い足したり、新しい素材を解放できます。',
+      shop: '⭐ ショップ：招待・チケット・特別レシピ・ストーリーを解放する場所です。',
+      shelf: '📚 思い出の本棚：読み終えた物語や集めた思い出を、いつでも読み返せます。',
+      board: '📌 お店の掲示板：ご近所さんのおすそわけ依頼や、常連猫のメモが貼ってあります。',
+      lab: '🧪 秘伝レシピ開発ノート：伝説の秘伝カクテルを開発する場所です。',
+      settings: '⚙️ 設定：音量の調整と、セーブ（端末への自動保存／クラウド／バックアップコード）の管理ができます。'
+    };
+    function showTabHintOnce(kind){
+      var msg = TAB_HINTS[kind];
+      if (!msg || !state) return;
+      if (!state.tabHintsSeen || typeof state.tabHintsSeen !== 'object') state.tabHintsSeen = {};
+      if (state.tabHintsSeen[kind]) return;
+      state.tabHintsSeen[kind] = true;
+      save();
+      var body = $('modalBody');
+      if (!body) return;
+      var hint = document.createElement('div');
+      hint.className = 'tab-hint';
+      hint.textContent = msg;
+      body.insertBefore(hint, body.firstChild);
+    }
+
     function openModal(kind){
       /* GA4: 画面（モーダル）切り替えを計測 */
       if (typeof trackEvent === 'function') trackEvent('screen_view', { screen_name: kind });
@@ -15414,6 +15704,11 @@
       renderModalBody();
       $('modalOverlay').classList.toggle('lab-top', kind === 'lab');
       $('modalOverlay').classList.add('open');
+      /* 案3：このタブを初めて開いた時だけ、役割の一言説明を先頭に出す */
+      showTabHintOnce(kind);
+      /* 🎓 チュートリアル：モーダルを開いたことで進むステップや、
+         モーダル内の注記・光らせる対象を反映する */
+      tutRefresh();
     }
     function closeModal(){
       /* 遊び方モーダルを閉じたら「見た」を即時保存する。これにより
@@ -15421,6 +15716,9 @@
          🔔からの手動表示はいつでも可能（この処理は表示自体には影響しない） */
       if (currentModal === 'help' && state && !state.helpSeen){ state.helpSeen = true; saveNow(); }
       closeZukanPop(); closeBadgeHint(); $('modalOverlay').classList.remove('open'); $('modalOverlay').classList.remove('lab-top'); currentModal = null; inviteConfirm = null; pairConfirm = null; trioConfirm = null; callConfirm = null; labConfirm = null; lgMemoConfirm = false;
+      /* 🎓 チュートリアル：モーダルを閉じたことで進むステップ
+         （例：メニューを閉じる＝ヒント確認済み）を反映する */
+      tutRefresh();
     }
     $('modalClose').addEventListener('click', closeModal);
     /* 見出し帯の特別レシピ切替ボタン：通常メニュー⇔特別レシピページを
@@ -15768,6 +16066,7 @@
               menuBase = b.getAttribute('data-menubase');
               renderModalBody();
               $('modal').scrollTop = 0;
+              tutRefresh(); /* 🎓 ベースページへ進んだら、対象レシピへの光を付け直す */
             });
           });
         } else {
@@ -16596,7 +16895,14 @@
           ['📚 思い出の本棚（ペア／3匹ストーリーと記念スチル）', '店内右奥の壁にある飾り棚（淡く光っています）をタップすると開きます。「常連猫」「VIP猫」「特別なお話」「ご近所さん」の4タブがあり、常連メモの後日談、VIPの連続相談の記録と読み返し、ご近所さんストーリーが読めます。「特別なお話」では、VIP同士の「ペア特別ストーリー」（各組・全7話。対象の2匹が解放済みで、仲良し度が両方ハート3つ以上になると、コインと⭐で購入できます）と、3匹が語り合う「3匹の特別回」（全5組・各全5話。全員が解放済みで、仲良し度が全員ハート5つになると、8,000コイン＋⭐120で購入できます）が楽しめます。3匹の特別回を最後まで読むと「記念スチル（思い出の一枚絵）」がもらえ、本棚の「🖼️ 思い出を見る」からいつでも見返したり、画像を保存したりできます。ペア／3匹ストーリーは、ショップの「ストーリー」タブからも購入・閲覧できます。物語の途中でドリンクを出す場面では、画面下のバーからすぐ物語に戻れます。'],
           ['🖼️ モネの絵画', '店内左端の壁にある額縁（淡く光っています）をタップすると、飾られた絵を見られます。モネ（サビ猫）の連続相談を完結させると、モネの絵『雨上がりの路地』が、この額縁に飾られるようになります。']
         ];
-        var htmlH = '<p class="modal-note">ようこそ、ねこ隠れ家BARへ。猫たちに手作りドリンクをふるまう、小さな夜のお店です。</p>';
+        /* 案3：ヘルプの先頭に「まずはこれだけ」3ステップ要約を置く。
+           詳細セクション（helpSecs）はこの下に今まで通り続く */
+        var htmlH = '<div class="help-first"><h3>🍸 まずはこれだけ（3ステップ）</h3><ol class="help-steps">' +
+          '<li><b>注文を受ける</b>：猫が来ると、頭上に注文の吹き出しが出ます。まずは注文を確認しよう。</li>' +
+          '<li><b>メニューで作る</b>：材料3つ（ベース／割材・シロップ／おつまみ・トッピング）を選んで「作る！」。レシピ帳は下の「メニュー」で、発見済みのレシピはタップして直接作ることもできます。</li>' +
+          '<li><b>猫をタップして出す</b>：ドリンクがトレイに載ったら、飲ませたい猫をタップして提供。注文にぴったり合う一杯だと、猫が光って教えてくれます。</li>' +
+          '</ol></div>';
+        htmlH += '<p class="modal-note">ようこそ、ねこ隠れ家BARへ。猫たちに手作りドリンクをふるまう、小さな夜のお店です。</p>';
         helpSecs.forEach(function(s){
           htmlH += '<div class="help-sec"><h3>' + s[0] + '</h3><p>' + s[1] + '</p></div>';
         });
@@ -17082,7 +17388,13 @@
          既存セーブは loadState で helpSeen=true として読み込まれるため、
          ここで開くのは新規プレイヤーのときだけ。閉じると closeModal が
          helpSeen を保存するので、次回以降の起動では自動で開かない */
-      if (!state.helpSeen && !state.pendingSettle){
+      /* 🎓 チュートリアルが有効な新規プレイヤーは、遊び方モーダルの
+         自動表示より先にチュートリアルを案内する。ヘルプはチュートリアル
+         完了／スキップの時点で tutFinish／tutSkip から開くので、
+         ここでは自動表示せず、順序が競合しないようにする */
+      if (tutActive()){
+        tutRefresh();
+      } else if (!state.helpSeen && !state.pendingSettle){
         setTimeout(function(){ if (!state.helpSeen && !currentModal) openModal('help'); }, 500);
       }
       /* テーマが新しく決まった夜（初回起動・既存セーブの移行時）は、
