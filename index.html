@@ -2089,6 +2089,27 @@
         font-size:11px; font-weight:800; line-height:16px; text-align:center;
         border:2px solid #FFF3DC; box-shadow:0 1px 3px rgba(0,0,0,.3);
       }
+      /* 本棚「ご近所さん」：未読のあるお店の見出し（折りたたみカード）と、
+         該当する話の「読む」ボタンに出す未読バッジ。タブの .tab-dot と
+         同じ赤で揃え、閉じた見出しのままでも新しいお話のあるお店が
+         分かるようにする。読むと shopStoryNew から消え、連動して消える */
+      .shop-head-badge{
+        display:inline-flex; align-items:center; justify-content:center;
+        min-width:20px; height:20px; padding:0 5px; margin-left:6px;
+        border-radius:999px; background:#E4572E; color:#FFF8E7;
+        font-size:11px; font-weight:800; line-height:1; vertical-align:middle;
+        border:2px solid #FFF3DC; box-shadow:0 1px 3px rgba(0,0,0,.3);
+      }
+      .reread-btn.has-new{ position:relative; }
+      .read-btn-badge{
+        position:absolute; top:-9px; right:-7px; height:18px;
+        padding:0 5px; box-sizing:border-box;
+        border-radius:999px; background:#E4572E; color:#FFF8E7;
+        font-size:9px; font-weight:800; line-height:16px; text-align:center;
+        letter-spacing:.03em; white-space:nowrap;
+        border:2px solid #FFF3DC; box-shadow:0 1px 3px rgba(0,0,0,.3);
+        pointer-events:none;
+      }
       /* 本棚「ご近所さん」タブ：お店カード内のストーリー本文（展開表示） */
       .shop-story-text{
         font-size:12.5px; font-weight:700; line-height:1.75; color:var(--wood-dark);
@@ -14689,8 +14710,9 @@
             var unlocked = shopUnlockedCount(shop.id);
             var nbKey = 'neighbor:' + shop.id;
             var nbOpen = shelfIsOpen(nbKey);
+            var shopNewCount = (nb.shopStoryNew || []).filter(function(k){ return k.indexOf(shop.id + ':') === 0; }).length;
             htmlBk += '<div class="badge-cat shelf-card' + (nbOpen ? ' open' : '') + '" data-shelf-card>' +
-              '<button class="badge-cat-head shelf-acc-head" type="button" data-shelf-acc="' + nbKey + '" aria-expanded="' + (nbOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text"><span style="display:block">' + shop.emoji + ' ' + shop.name + '</span><span class="badge-cat-sub" style="display:block">店主：' + shop.owner + '（' + shop.breed + '）／' + shop.trait + '</span></span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
+              '<button class="badge-cat-head shelf-acc-head" type="button" data-shelf-acc="' + nbKey + '" aria-expanded="' + (nbOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text"><span style="display:block">' + shop.emoji + ' ' + shop.name + (shopNewCount ? '<span class="shop-head-badge" aria-label="未読の新しいお話 ' + shopNewCount + '件">' + shopNewCount + '</span>' : '') + '</span><span class="badge-cat-sub" style="display:block">店主：' + shop.owner + '（' + shop.breed + '）／' + shop.trait + '</span></span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
               '<div class="shelf-acc-body"' + (nbOpen ? '' : ' hidden') + '>' +
               '<div class="shop-deliver-count">🚶 配達 ' + delivered + ' 回 ／ 📖 物語「' + st.title + '」' + unlocked + '／' + st.eps.length + '話 解放' + (unlocked >= st.eps.length ? '・完結！' : '') + '</div>' +
               st.eps.map(function(ep, i){
@@ -14699,8 +14721,7 @@
                 var isNew = nb.shopStoryNew.indexOf(key) !== -1;
                 if (delivered >= need){
                   var row = '<div class="reread-row"><span class="memo-ep-title">第' + (i + 1) + '話「' + ep.title + '」</span>' +
-                    (isNew ? '<span class="badge-chip">✨ NEW</span>' : '') +
-                    '<button class="reread-btn" data-shop-story="' + key + '" type="button">' + (shopStoryOpen === key ? '📖 閉じる' : '📖 読む') + '</button></div>';
+                    '<button class="reread-btn' + (isNew ? ' has-new' : '') + '" data-shop-story="' + key + '" type="button">' + (shopStoryOpen === key ? '📖 閉じる' : '📖 読む') + (isNew ? '<span class="read-btn-badge" aria-hidden="true">NEW</span>' : '') + '</button></div>';
                   if (shopStoryOpen === key) row += '<div class="shop-story-text">' + ep.text + '</div>';
                   return row;
                 }
