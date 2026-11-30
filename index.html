@@ -771,11 +771,12 @@
         margin-top:auto; margin-bottom:10px; padding:6px 2px 2px;
       }
       /* 追憶の一杯タブのカクテル画：限定カクテルのイラストから
-         グラスだけを切り抜いた透過PNG（imgA）を使い、伝説／思い出の
-         一杯と同じ .lg-page-cocktail で円形の飾り枠の位置に重ねる。
-         周りの絵の具・パレット・クッキー・スケッチブック等の装飾は
-         切り抜きに含めない。未解放は他のタブと同じく真っ黒な
-         シルエットにする */
+         背景の白い部分だけを透過にした透過PNG（imgA）を使い、伝説／
+         思い出の一杯と同じ .lg-page-cocktail で円形の飾り枠の位置に
+         重ねる。カクテル本体に加えて周りの絵の具・パレット・
+         クッキー・スケッチブック・筆などの装飾もすべて含める
+         （以前のグラスだけの切り抜きは廃止）。未解放は他のタブと
+         同じく真っ黒なシルエットにする */
       .lg-book-tab{
         cursor:pointer; font-family:inherit; font-size:13.5px; font-weight:800;
         padding:8px 16px; border-radius:999px; line-height:1.2;
@@ -12163,7 +12164,7 @@
            はちみつの温かい甘さ（割材）＋チーズのコク（おつまみ）。
            軒先で店主が出してくれた、凍えた手を温めた一杯の再現 */
         combo:{ base:'coffee', mixer:'honey', snack:'cheese' },
-        cocktail:{ name:'雨上がりのアトリエ・ラテ', img:'assets/recollection-latte.jpg', imgA:'assets/recollection-latte-a.png',
+        cocktail:{ name:'雨上がりのアトリエ・ラテ', img:'assets/recollection-latte.jpg', imgA:'assets/recollection-latte-full-a.png',
           flavor:'雨宿りの軒先で、凍える手に受け取ったあの一杯。ほろ苦さと温もりが、今もぼくの筆を走らせるんだ。' },
         story:[
           [ /* 第1話「雨の路地」 */
