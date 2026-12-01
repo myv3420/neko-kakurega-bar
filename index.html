@@ -342,24 +342,25 @@
          同じデザインの小さな吹き出しピルを、タップできる小物のそばに
          置く。タップ判定は下の小物（#shelfProp／#frameProp／#shakerProp）
          が持ち、こちらは pointer-events:none でタップを透過する。
-         表示順は小物のタップ領域（z-index:8）と同列で、注文吹き出し
-         （#orderLayer＝7）より手前・会話吹き出し（#chatLayer＝9）より
-         後ろ。位置は小物のそばに寄せる：本棚＝棚の光（左54%・上26%・
-         幅22%・高さ16.5%）の下寄り、額縁＝額縁の光（左0.41%・上28.4%）
-         の上端付近、開発室＝シェイカー一式の光（上65.12%〜82.1%）の
-         すぐ下のカウンター前面。
+         表示順は z-index:5 で、猫レイヤー（#catsLayer＝4）より手前だが、
+         注文吹き出し（#orderLayer＝7）・会話吹き出し（#chatLayer＝9）の
+         どちらよりも後ろに置く（吹き出しと重なった時は吹き出し側が
+         読めるようにするため）。位置は小物のそばに寄せる：本棚＝棚の
+         光（左54%・上26%・幅22%・高さ16.5%）の下寄り、額縁＝額縁の光
+         （左0.41%・上28.4%）の上端付近、開発室＝シェイカー一式の光
+         （上65.12%〜82.1%）のすぐ下のカウンター前面。
          表示条件：本棚は常時、額縁はモネの連続相談を一度でも完結した
          後だけ、開発室は第100夜達成後だけ（切り替えは updateBarTags） */
       .bar-tag{
-        position:absolute; z-index:8; pointer-events:none;
+        position:absolute; z-index:5; pointer-events:none;
         background:rgba(30,19,10,.78); color:#FFE9B8;
         border:1.5px solid rgba(255,220,150,.65); border-radius:999px;
         font-size:clamp(10px,2.8vw,12px); font-weight:800; line-height:1;
         padding:6px 11px; white-space:nowrap;
       }
-      .bar-tag-shelf{ left:55.5%; top:26%; }
-      .bar-tag-frame{ left:0.8%; top:25%; }
-      .bar-tag-lab{ left:5%; top:83%; }
+      .bar-tag-shelf{ left:55.5%; top:24.5%; }
+      .bar-tag-frame{ left:0.8%; top:23.5%; }
+      .bar-tag-lab{ left:3%; top:83%; }
       /* 思い出の本棚（壁の飾り棚）：内装画像の右奥のウォールシェルフ
          （観葉植物と本・瓶が並んだ棚、画像座標で x≒56〜79%／y≒31〜40%、
          垂れ下がる葉の下端が y≒45%）に合わせた透明なタップエリア。
