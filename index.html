@@ -15624,7 +15624,7 @@
         var note = document.createElement('div');
         note.id = 'tutMenuNote';
         note.className = 'tut-note';
-        note.innerHTML = '🎓 <b>ヒントを確認しよう</b>：『ホットミルク割』は、ベース「ミルク」のページにある『？？？』のレシピです。ヒントは「温かいミルクが恋しいにゃ…」。材料は <b>ミルク＋はちみつ＋ミント</b>。まだ発見していないレシピはメニューから直接作れないので、メニューを閉じて、下の材料ボタンで3つを選んで作ってみよう。';
+        note.innerHTML = '🎓 <b>ヒントを確認しよう</b>：『ホットミルク割』は、ベース「ミルク」のページにあるレシピです。ヒントは「温かいミルクが恋しいにゃ…」。材料は <b>ミルク＋はちみつ＋ミント</b>。まだ発見していないレシピはメニューから直接作れないので、メニューを閉じて、下の材料ボタンで3つを選んで作ってみよう。';
         body.insertBefore(note, body.firstChild);
       }
       if (body && currentModal === 'menu' && t.step <= 2){
@@ -16102,7 +16102,8 @@
         });
       }
       if (currentModal === 'menu'){
-        /* レシピ行のHTML（発見済み＝タップでそのまま作れる／未発見＝？？？＋ヒントでタップ不可）。
+        /* レシピ行のHTML（発見済み＝タップでそのまま作れる／未発見＝名前＋ヒント表示でタップ不可）。
+           レシピ名は未発見でも最初から全て表示する（2026/12/1 指示）。
            解放済みの特別レシピは⭐つきで表示する */
         var consultTastesMenu = activeConsultTastes();
         function recipeRowHtml(r){
@@ -16111,7 +16112,7 @@
           var consultHint = recipeMatchesConsult(r, consultTastesMenu) ? '<span class="consult-hint" title="お悩み相談に合いそう">💭</span>' : '';
           return '<div class="recipe-row' + (found ? ' tappable' : ' locked') + '"' + (found ? ' data-recipe="' + r.id + '" role="button" tabindex="0"' : '') + '>' +
             '<div class="r-icon">' + (found ? drinkSVG(r, 40) : '<svg viewBox="0 0 48 48" width="40" height="40"><circle cx="24" cy="24" r="17" fill="#D8C39A"/><text x="24" y="32" text-anchor="middle" font-size="22" font-weight="800" fill="#FFF8E7">？</text></svg>') + '</div>' +
-            '<div><div class="r-name">' + (found ? (special ? '⭐ ' : '') + r.name : '？？？') + consultHint + '</div>' +
+            '<div><div class="r-name">' + (special ? '⭐ ' : '') + r.name + consultHint + '</div>' +
             '<div class="r-ing">' + (found
               ? ingName('base', r.base) + ' ＋ ' + ingName('mixer', r.mixer) + ' ＋ ' + ingName('snack', r.snack)
               : 'ヒント：' + r.hint) + '</div></div>' +
