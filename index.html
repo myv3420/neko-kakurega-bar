@@ -2089,6 +2089,30 @@
         padding:7px 11px; font-size:12.5px; font-weight:700; color:#6B5138;
         line-height:1.55; margin:0 0 10px;
       }
+      /* 🔍 こだわり注文の初回説明バー：こだわり注文が初めて出た時だけ
+         一度表示する小さな案内（シーン下部）。「わかった」を押すまで
+         残り、表示済みは state.kodawariTipSeen に記録して再表示しない。
+         チュートリアルの案内バーと同系の見た目で、枠色だけこだわり
+         注文の橙系に合わせる。表示中はトーストが重ならないよう、
+         トーストの位置を少し上げる（チュートリアル時と同じ配慮） */
+      #kodawariTip{
+        position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
+        z-index:22; width:min(94%,460px);
+        display:flex; align-items:flex-start; gap:8px;
+        background:rgba(46,32,21,.95); color:var(--cream);
+        border:2px solid var(--accent); border-radius:14px;
+        padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.35);
+      }
+      #kodawariTip .kt-main{ flex:1 1 auto; min-width:0; }
+      #kodawariTip .kt-title{ font-size:11.5px; font-weight:800; color:#FFD9A0; margin-bottom:1px; }
+      #kodawariTip .kt-text{ font-size:12.5px; font-weight:700; line-height:1.55; }
+      #kodawariTip .kt-ok{
+        flex:0 0 auto; cursor:pointer; font-family:inherit;
+        font-size:12px; font-weight:800; color:#3A2413;
+        background:var(--accent); border:none; border-radius:99px;
+        padding:5px 13px; min-height:30px;
+      }
+      body.kodawari-tip-on #toast{ bottom:150px; }
       /* レシピ帳 */
       .recipe-row{
         display:flex; gap:9px; align-items:center;
@@ -2912,6 +2936,16 @@
             <div class="tut-text" id="tutText"></div>
           </div>
           <button class="tut-skip" id="tutSkipBtn" type="button">スキップ</button>
+        </div>
+        <!-- 🔍 こだわり注文の初回説明バー：こだわり注文が初めて出た
+             時だけ maybeShowKodawariTip() が一度表示する。「わかった」
+             で閉じ、表示済みはセーブに残るので二度は出ない -->
+        <div id="kodawariTip" style="display:none" role="status">
+          <div class="kt-main">
+            <div class="kt-title">🔍 こだわり注文です</div>
+            <div class="kt-text">指定された材料を全部使っていれば、レシピとしてまだ発見していない「なぞの実験カクテル」のままで出しても正解扱いになります。まずは気軽に試してみてね。</div>
+          </div>
+          <button class="kt-ok" id="kodawariTipOk" type="button">わかった</button>
         </div>
       </section>
 
@@ -4891,6 +4925,7 @@
         helpSeen: false,          // 遊び方モーダルを見たか（初回起動時の自動表示は1回だけ。閉じたときに true を保存する）
         tutorial: { step:0, done:false, skipped:false }, // 🎓 第1夜チュートリアル（新規プレイヤーのみ。既存セーブは loadState で完了扱いにして表示しない）
         tabHintsSeen: {},         // タブを初めて開いた時の一言説明を見たか { モーダル種別: true }（一度だけ表示）
+        kodawariTipSeen: false,   // 🔍 こだわり注文の初回説明バーを見たか（こだわり注文の初出時に一度だけ表示）
         legendary: null,          // 伝説の秘伝レシピ開発（第100夜で解放）の進行（移行処理で初期化）
         memory: null,             // 思い出の調合 { feelings:[catId], developed:[recipeId] }（移行処理で初期化）
         recollection: null        // 🍷 追憶の記憶棚 { defId: {t2, t3, read, done} }（試練①はフラグから自動判定。移行処理で初期化）
@@ -4913,6 +4948,9 @@
              tabHintsSeen は新機能なので、既存セーブでも未表示から始める */
           if (parsed.tutorial === undefined) d.tutorial = { step:0, done:true, skipped:true };
           if (parsed.tabHintsSeen === undefined) d.tabHintsSeen = {};
+          /* こだわり注文の初回説明も新機能なので、既存セーブでも
+             未表示から始める（こだわり注文の初出時に一度だけ出る） */
+          if (parsed.kodawariTipSeen === undefined) d.kodawariTipSeen = false;
           return d;
         } catch(e){
           /* 既存データがあるのに読み込めなかった場合は、初期データで
@@ -4968,6 +5006,7 @@
       if (typeof state.tutorial.done !== 'boolean') state.tutorial.done = true;
       if (typeof state.tutorial.step !== 'number') state.tutorial.step = 0;
       if (!state.tabHintsSeen || typeof state.tabHintsSeen !== 'object') state.tabHintsSeen = {};
+      if (typeof state.kodawariTipSeen !== 'boolean') state.kodawariTipSeen = false;
       /* 連続相談（VIP猫の物語）の移行：無いセーブには空の記録を与える。
          各VIPの詳細は storyState() が初回アクセス時に初期値で作る */
       if (!state.stories || typeof state.stories !== 'object') state.stories = {};
@@ -8335,6 +8374,9 @@
       /* 生成時点では Webフォントがまだ読み込み中かもしれないので、
          少し置いてから全吹き出しを測り直す（refitOrderBubbles 参照） */
       scheduleRefitOrderBubbles();
+      /* 🔍 こだわり注文の初出時だけ、一度だけの小さな説明バーを出す
+         （吹き出し自体の文・表示は変えない） */
+      if (occ.orderType === 'special') maybeShowKodawariTip();
       tutRefresh(); /* 🎓 注文の吹き出しが出たらチュートリアルのステップを進める */
     }
 
@@ -9580,7 +9622,9 @@
       if (ql && state.nightStats){
         var q = quotaFor(state.night || 1);
         var qLeft = Math.max(0, q - state.nightStats.coins);
-        ql.textContent = '第' + (state.night || 1) + '夜 🎯 ノルマ ' + q + 'コイン' + (qLeft > 0 ? '（あと ' + qLeft + '）' : '（達成！）');
+        /* 初めての夜（第1夜）だけ末尾に「ノルマは目標です」の注記を
+           添え、未達＝失敗ではないことを最初から伝える */
+        ql.textContent = '第' + (state.night || 1) + '夜 🎯 ノルマ ' + q + 'コイン' + (qLeft > 0 ? '（あと ' + qLeft + '）' : '（達成！）') + ((state.night || 1) === 1 ? '（ノルマは目標です）' : '');
       }
     }
     /* コイン・星の獲得は今夜の集計にも積み上げる（精算画面で表示する） */
@@ -15833,6 +15877,33 @@
       body.insertBefore(hint, body.firstChild);
     }
 
+    /* ---------- 🔍 こだわり注文の初回説明（案2） ----------
+       こだわり注文が初めて出た時に一度だけ、シーン下部に小さな
+       説明バーを出す。伝える肝は「指定された材料を全部使って
+       いれば、レシピとして未発見の『なぞの実験カクテル』のまま
+       提供しても正解扱いになる」こと。吹き出し自体の文・表示には
+       一切触らない。見たかどうかは state.kodawariTipSeen に残す。
+       チュートリアル中は案内バーと重なって読みづらいため出さず
+       （フラグも立てない）、次のこだわり注文で改めて出す。
+       バーは「わかった」を押すまで残るので、読み飛ばされない */
+    function maybeShowKodawariTip(){
+      if (!state || state.kodawariTipSeen) return;
+      if (typeof tutActive === 'function' && tutActive()) return;
+      state.kodawariTipSeen = true;
+      save();
+      var el = $('kodawariTip');
+      if (!el) return;
+      el.style.display = 'flex';
+      document.body.classList.add('kodawari-tip-on');
+    }
+    function hideKodawariTip(){
+      var el = $('kodawariTip');
+      if (el) el.style.display = 'none';
+      document.body.classList.remove('kodawari-tip-on');
+    }
+    var kodawariTipOkBtn = $('kodawariTipOk');
+    if (kodawariTipOkBtn) kodawariTipOkBtn.addEventListener('click', hideKodawariTip);
+
     function openModal(kind){
       /* GA4: 画面（モーダル）切り替えを計測 */
       if (typeof trackEvent === 'function') trackEvent('screen_view', { screen_name: kind });
@@ -16840,6 +16911,9 @@
         htmlS += '<div class="settle-quota ' + (sv.achieved ? 'ok' : 'ng') + '">' + (sv.achieved
           ? '🎯 今夜のノルマ ' + sv.quota + 'コイン、達成です！<br>達成ボーナス ⭐+3 を受け取りました'
           : '🎯 今夜のノルマは ' + sv.quota + 'コイン（あと ' + (sv.quota - sv.coins) + 'コインで未達でした）<br>ペナルティはありません。次の夜にまた挑戦しましょう') + '</div>';
+        /* ノルマはあくまで今夜の「目標」で、届かなくても罰はない
+           ことを、達成・未達を問わず常時小さく添えて不安を和らげる */
+        htmlS += '<p class="modal-note" style="margin:7px 0 0">🎯 ノルマは今夜の目標です。届かなくてもペナルティはありません。</p>';
         htmlS += '<button class="next-night-btn" id="nextNightBtn" type="button">次の夜へ（第' + (sv.night + 1) + '夜）</button>';
         htmlS += '<p class="modal-note" style="margin-top:10px">在庫・コイン・星・ずかんなどの記録は、そのまま次の夜に引き継がれます。</p>';
         body.innerHTML = htmlS;
