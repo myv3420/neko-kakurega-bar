@@ -802,12 +802,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       #lgBookOverlay.open{ display:flex; }
       .lg-book-wrap{
-        /* タブ行（3つが2段に折り返す分）＋注釈の縦幅を差し引いた高さに
-           収まるよう幅を抑える。以前は 44dvh で、タブ2段＋ページ＋
-           注釈の合計が画面高を超え、中央寄せのまま上にはみ出して
-           1段目のタブ上部が見切れていた */
-        width:min(94vw, 37dvh, 400px);
-        flex:0 0 auto; margin-bottom:auto;
+        /* タブはページ右端から少しはみ出す縦置き（辞典の見出し式）に
+           したので、ページの縦幅はタブに食われない。幅は以前の
+           44dvh に戻し、横はタブのはみ出し分を見込んで 92vw に抑える */
+        position:relative;
+        width:min(92vw, 44dvh, 400px);
+        flex:0 0 auto; margin-top:auto; margin-bottom:auto;
         container-type:inline-size;
         animation:lgDoneIn .3s cubic-bezier(.34,1.3,.64,1) both;
       }
@@ -882,16 +882,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         box-shadow:0 3px 8px rgba(0,0,0,.35);
       }
       .lg-book-close:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
-      /* 伝説カクテル図鑑のタブ（伝説／思い出の一杯／追憶の一杯）：図鑑の上に並ぶ */
+      /* 伝説カクテル図鑑のタブ（伝説／思い出の一杯／追憶の一杯）：
+         辞典の見出しのように、ページの右端から少しはみ出す縦置きタブ。
+         ページの上に場所を取らない分、ページは元の大きさに戻せる。
+         選択中のタブは少し多めにせり出して目立たせる */
       #lgBookOverlay{ flex-direction:column; }
       .lg-book-tabs{
-        display:flex; gap:8px; z-index:4; flex-wrap:wrap; justify-content:center;
-        max-width:96vw; flex:0 0 auto;
-        /* 上側の余白を確保し、タブの枠線・影が画面端や上の要素で
-           切れないようにする。margin-top:auto はページ側の
-           margin-bottom:auto と対で、収まる時は上下中央寄せ、
-           収まらない時は先頭からスクロール表示になるためのもの */
-        margin-top:auto; margin-bottom:10px; padding:6px 2px 2px;
+        position:absolute; right:0; top:6.5%; z-index:4;
+        display:flex; flex-direction:column; gap:9px;
       }
       /* 追憶の一杯タブのカクテル画：限定カクテルのイラストから
          背景の白い部分だけを透過にした透過PNG（imgA）を使い、伝説／
@@ -902,12 +900,19 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          同じく真っ黒なシルエットにする */
       .lg-book-tab{
         cursor:pointer; font-family:inherit; font-size:13.5px; font-weight:800;
-        padding:8px 16px; border-radius:999px; line-height:1.2;
-        background:rgba(255,248,231,.92); color:#6B4E2E; border:2.5px solid #A9742F;
-        box-shadow:0 3px 8px rgba(0,0,0,.35);
+        writing-mode:vertical-rl; text-orientation:upright; letter-spacing:.14em;
+        padding:13px 6px 15px; border-radius:0 11px 11px 0; line-height:1.15;
+        background:rgba(255,248,231,.95); color:#6B4E2E; border:2.5px solid #A9742F;
+        box-shadow:2px 3px 8px rgba(0,0,0,.35);
+        transform:translateX(34%);
+        transition:transform .15s ease;
       }
-      .lg-book-tab.on{ background:linear-gradient(180deg,#FFE9B0,#F5C96B); color:#4A2C10; border-color:#6E4B2A; }
+      .lg-book-tab.on{
+        background:linear-gradient(180deg,#FFE9B0,#F5C96B); color:#4A2C10; border-color:#6E4B2A;
+        transform:translateX(50%);
+      }
       .lg-book-tab:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+      @media (prefers-reduced-motion: reduce){ .lg-book-tab{ transition:none; } }
       .lg-page-cocktail-svg{
         position:absolute; left:49.8%; top:16.2%; width:37%;
         transform:translate(-50%,-50%);
@@ -3220,12 +3225,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       </div>
 
       <div id="lgBookOverlay">
-        <div class="lg-book-tabs" role="tablist" aria-label="図鑑の切り替え">
-          <button type="button" class="lg-book-tab on" id="lgTabLegend">👑 伝説</button>
-          <button type="button" class="lg-book-tab" id="lgTabMemory">💌 思い出の一杯</button>
-          <button type="button" class="lg-book-tab" id="lgTabRecol">🍷 追憶の一杯</button>
-        </div>
         <div class="lg-book-wrap">
+          <div class="lg-book-tabs" role="tablist" aria-label="図鑑の切り替え">
+            <button type="button" class="lg-book-tab on" id="lgTabLegend">👑 伝説</button>
+            <button type="button" class="lg-book-tab" id="lgTabMemory">💌 思い出の一杯</button>
+            <button type="button" class="lg-book-tab" id="lgTabRecol">🍷 追憶の一杯</button>
+          </div>
           <div class="lg-book" id="lgBook" role="dialog" aria-modal="true" aria-label="伝説カクテル図鑑">
             <img class="lg-book-bg" src="assets/legend-page.png" alt="" />
             <div id="lgBookPage"></div>
