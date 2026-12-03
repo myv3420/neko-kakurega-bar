@@ -2174,6 +2174,33 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       .help-first h3{ font-size:14px; font-weight:800; color:var(--wood-dark); margin:0 0 5px; }
       .help-steps{ margin:0; padding-left:20px; }
       .help-steps li{ font-size:12.5px; font-weight:700; color:#6B5138; line-height:1.6; margin-bottom:5px; }
+      /* 遊び方モーダルのサブタイトル：タイトル「遊び方」の真下にだけ出す一文。
+         見出し帯の左側を縦積みにし、タイトルの下に小さく添える */
+      .modal-title-wrap{ display:flex; flex-direction:column; gap:1px; min-width:0; }
+      #modalSub{ font-size:11.5px; font-weight:700; color:var(--wood); line-height:1.35; }
+      /* 遊び方アコーディオン：閉じたカードは見出し＋1行要約だけを見せ、
+         タップで本文がふわっと開く（開閉状態は helpOpen に保持する） */
+      .help-sec.acc{ padding:0; overflow:hidden; }
+      .help-acc-head{
+        width:100%; display:flex; align-items:flex-start; gap:8px; text-align:left;
+        background:none; border:none; cursor:pointer; font-family:inherit;
+        padding:10px 13px; min-height:44px; -webkit-tap-highlight-color:transparent;
+      }
+      .help-acc-head:focus-visible{ outline:3px solid var(--accent); outline-offset:-3px; }
+      .help-acc-main{ flex:1 1 auto; min-width:0; }
+      .help-acc-title{ display:block; font-size:13.5px; font-weight:800; color:var(--wood-dark); }
+      .help-acc-sum{ display:block; font-size:11.5px; font-weight:700; color:#8A6F52; line-height:1.45; margin-top:2px; }
+      .help-acc-chev{ flex:0 0 auto; font-size:12px; color:var(--wood-dark); line-height:1.7; transition:transform .25s ease; }
+      .help-sec.acc.open .help-acc-chev{ transform:rotate(180deg); }
+      .help-acc-body{ display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows .3s ease, opacity .3s ease; }
+      .help-sec.acc.open .help-acc-body{ grid-template-rows:1fr; opacity:1; }
+      .help-acc-body > div{ overflow:hidden; min-height:0; }
+      .help-acc-body p{ font-size:12px; font-weight:700; color:#6B5138; line-height:1.6; margin:0; padding:0 13px 11px; }
+      @media (prefers-reduced-motion: reduce){ .help-acc-body, .help-acc-chev{ transition:none; } }
+      /* セーブタブ「3つのセーブ方法」の短い3行リスト */
+      .help-save-list{ margin:5px 0 2px; padding-left:18px; }
+      .help-save-list li{ font-size:12px; font-weight:700; color:#6B5138; line-height:1.6; margin-bottom:4px; }
+      .help-save-list li:last-child{ margin-bottom:0; }
       /* 🎓 チュートリアル案内バー：シーン下部に重ねる小さな案内。
          表示中はトーストと重ならないよう、トーストの位置を少し上げる */
       #tutBanner{
@@ -3158,7 +3185,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       <div id="modalOverlay">
         <div id="modal" role="dialog" aria-modal="true">
           <div id="modalHead">
-            <div id="modalTitle"></div>
+            <div class="modal-title-wrap">
+              <div id="modalTitle"></div>
+              <!-- 遊び方モーダル専用のサブタイトル：タイトル「遊び方」の真下に
+                   だけ表示する（表示切替は openModal 側） -->
+              <div id="modalSub" style="display:none">猫にドリンクをふるまう、小さな夜のBAR</div>
+            </div>
             <div class="modal-head-btns">
               <!-- メニュー（レシピ帳）専用：特別レシピページへの切替ボタン。
                    メニューを開いている時だけ表示され（✕の左）、特別ページ
@@ -15813,6 +15845,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     var settingsTab = 'sound';
     /* 遊び方モーダル内のタブ：'basic'＝基本の遊び方／'shop'＝お店と仲間たち／'save'＝セーブについて */
     var helpTab = 'basic';
+    /* 遊び方アコーディオンの開閉状態（キー＝「タブ名-番号」）。初期はすべて閉じており、
+       開いたカードはタブを切り替えて戻ってきても開いたままにする */
+    var helpOpen = {};
     function inviteDef(catId){
       for (var i = 0; i < INVITE_DEFS.length; i++) if (INVITE_DEFS[i].id === catId) return INVITE_DEFS[i];
       return null;
@@ -16188,6 +16223,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (kind === 'menu'){ menuBase = null; menuSpecial = false; } /* メニューを開いたら必ずベース選択から */
       var titles = { menu:'メニュー（レシピ帳）', zukan:'ずかん（猫図鑑）', restock:'補充（材料の仕入れ）', shop:'ショップ', shelf:'思い出の本棚', settings:'設定', help:'遊び方', settle:'今夜の営業お疲れさま精算', board:'お店の掲示板', lab:'秘伝レシピ開発ノート', pick:'' };
       $('modalTitle').textContent = kind === 'pick' ? (CAT_LABEL[pickKind] + 'を選ぶ') : titles[kind];
+      /* サブタイトル「猫にドリンクをふるまう、小さな夜のBAR」は遊び方モーダルの時だけ、
+         タイトルの真下に出す */
+      var modalSubEl = $('modalSub');
+      if (modalSubEl) modalSubEl.style.display = (kind === 'help') ? '' : 'none';
       /* 精算モーダルは「次の夜へ」でだけ閉じられるよう、✕ボタンを隠す */
       $('modalClose').style.display = (kind === 'settle') ? 'none' : '';
       renderModalBody();
@@ -17388,45 +17427,73 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         ];
         var helpSecsByTab = {
           basic: [
-            ['📝 注文の種類とレシピ発見', '注文には4つの種類があります。通常の注文のほかに、味のヒントをくれる「きまぐれ」、材料を指定してくる「こだわり」、悩みを打ち明けてくれる「お悩み相談」です。条件がぴったり合うと猫が光って、大成功になることもあります。まだ見ぬ組み合わせでは新しいレシピが見つかり、メニューからタップして作れるようになりますよ。味の系統は、ずかんの「素材」タブで確認できます。'],
-            ['🪙 コイン・⭐とノルマ・精算', 'ドリンクを提供すると、コインと⭐がもらえます。8杯出すと精算の時間になり、その夜の売上や見つけたレシピが表示されます。ノルマを達成すると⭐が3つ増えますが、届かなくてもペナルティはありませんので安心してくださいね。「次の夜へ」を押すと、新しい夜が始まります。'],
-            ['🔘 下の4つのボタンと図鑑', '画面の下には4つのボタンがあります。「メニュー」はレシピ帳、「補充」では材料の購入やレア素材の解放ができます。「ずかん」では猫やVIP、素材が確認でき、タップすると好物や仲良し度、ひとことが見られます。「ショップ」では招待やチケット、レシピ、ストーリーを扱っています。好物を出すと仲良し度が上がりますよ。'],
-            ['🎁 大家さんの差し入れと、猫からのお返し', '作れる一杯がなく、補充するコインも足りないときは、カウンター右端の掲示板に大家さんからの差し入れが届きます。基本素材3種が3つずつ、無料でもらえて、1夜に1回まで受け取れます。また、満足した猫から、コインや素材、⭐のお返しが届くこともありますよ。']
+            ['📝 注文の種類とレシピ発見', '注文は4種類。組み合わせ次第で新しいレシピも見つかります', '通常のほか、ヒント付きの「きまぐれ」、材料指定の「こだわり」、悩みを聞く「お悩み相談」があります。ぴったり合えば猫が光って大成功。味の系統は、ずかんの「素材」タブで確認できますよ。'],
+            ['🪙 コイン・⭐とノルマ・精算', '8杯出すと精算。ノルマ未達でもペナルティはありません', '提供するとコインと⭐がもらえます。8杯で精算になり、売上や新レシピが表示されます。ノルマ達成で⭐が3つ増えますよ。「次の夜へ」で新しい夜が始まります。'],
+            ['🔘 下の4つのボタンと図鑑', 'メニュー・補充・ずかん・ショップの入口です', '「メニュー」はレシピ帳、「補充」は材料の購入やレア素材の解放に。「ずかん」で猫の好物や仲良し度が見られ、「ショップ」では招待やストーリーを扱います。好物で仲良し度が上がりますよ。'],
+            ['🎁 大家さんの差し入れと、猫からのお返し', '困ったときは掲示板へ。猫からのお返しもあります', '作れる一杯がなくコインも足りないとき、掲示板に大家さんから基本素材3種が3つずつ届きます（1夜1回まで・無料）。満足した猫から、コインや素材、⭐のお返しが届くこともありますよ。']
           ],
           shop: [
-            ['🌙 今夜のテーマ', '夜ごとにテーマが変わります。雨の夜、満月の夜、星降る夜など、その夜に合わせて注文の傾向やBGMが少し変わります。今夜のテーマは、画面の上のチップで確認できますよ。'],
-            ['📌 お店の掲示板（おすそわけ・常連メモ・ご近所さん）', 'カウンター右端の掲示板では、ご近所さんとのやりとりが楽しめます。「おすそわけ」では、ご近所12軒へ材料を納品して報酬やお礼を受け取ったり、余った素材を出品したりできます。「常連メモ」は、合う味の一杯で常連さんのお悩みを解決すると物語が進みます。配達を2回、5回、9回と重ねると、ご近所さんストーリー（各3話）が解放されて、本棚で読めるようになりますよ。'],
-            ['👑 VIP猫と連続相談', 'VIP猫は、夜が進むにつれて少しずつ来店するようになります。解放される夜は、ずかんのVIPタブで確認できます。連続相談は全5話のお話で、返事やドリンクの選び方によって結末が変わります。完結すると思い出バッジがもらえて、本棚でいつでも読み返せますよ。ネコ科のVIPは、ショップの「招待」から来店が始まります。'],
-            ['🎫 チケット（VIPお呼び出し）', 'ショップの「チケット」タブでは、解放済みのVIPを確実にお店へ呼ぶことができます。家猫は1,000コイン、ネコ科は⭐50でお呼び出しできます。連続相談がまだ終わっていないVIPを呼ぶと、次のお話が必ず始まりますよ。'],
-            ['📚 思い出の本棚（ペア・3匹ストーリーと記念スチル）', '右奥の光る飾り棚が「思い出の本棚」です。常連猫、VIP猫、特別なお話、ご近所さんの4つのタブがあります。ペア物語は各組全7話で、両方の猫の仲良し度が♥3以上になると購入できます。3匹の特別回は全5組・各5話で、全員が♥5になると購入でき、価格は8,000コインと⭐120です。読み終えると記念スチルがもらえて、保存もできますよ。ショップの「ストーリー」からも購入や閲覧ができます。物語の中でドリンクを作る場面になったら、下のバーからすぐにお店に戻れます。'],
-            ['🖼️ モネの絵画', '画面左端の光る額縁をタップすると、モネの絵画が見られます。モネの連続相談を完結させると、「雨上がりの路地」がお店に展示されますよ。']
+            ['🌙 今夜のテーマ', '夜ごとに変わり、注文の傾向やBGMに影響します', '雨の夜、満月の夜、星降る夜など、夜ごとにテーマが変わります。その夜に合わせて注文の傾向やBGMが少し変わりますよ。テーマは画面上のチップで確認できます。'],
+            ['📌 お店の掲示板（おすそわけ・常連メモ・ご近所さん）', '納品や出品、常連さんのお悩み解決が楽しめます', '「おすそわけ」はご近所12軒への納品や余った素材の出品、「常連メモ」は合う一杯でお悩みを解決すると物語が進みます。配達2回・5回・9回で、ご近所さんストーリー（各3話）が解放されますよ。'],
+            ['👑 VIP猫と連続相談', '夜が進むと来店。連続相談は全5話のお話です', 'VIP猫は夜が進むと来店し、解放の夜はずかんのVIPタブで確認できます。連続相談（全5話）は選び方で結末が変わり、完結するとバッジがもらえて本棚で読み返せます。ネコ科のVIPはショップの「招待」からですよ。'],
+            ['🎫 チケット（VIPお呼び出し）', '解放済みのVIPを確実にお店へ呼べます', 'ショップの「チケット」タブで購入できます。家猫は1,000コイン、ネコ科は⭐50です。連続相談が未完のVIPを呼ぶと、次のお話が必ず始まりますよ。'],
+            ['📚 思い出の本棚（ペア・3匹ストーリーと記念スチル）', '右奥の光る飾り棚。物語と記念スチルを集める場所です', '常連猫・VIP猫・特別なお話・ご近所さんの4タブがあります。ペア物語（各7話）は両方♥3以上、3匹特別回（5組・各5話）は全員♥5と8,000コイン＋⭐120で購入でき、読了で記念スチルがもらえますよ。'],
+            ['🖼️ モネの絵画', '左端の光る額縁をタップすると見られます', '画面左端の光る額縁が入口です。モネの連続相談を完結させると、「雨上がりの路地」がお店に展示されますよ。']
           ],
           save: [
-            ['💾 3つのセーブ方法', 'セーブの方法は3つあり、⚙️設定の「セーブ」タブから使えます。1つ目は端末への自動保存で、アプリを閉じても続きから遊べます。2つ目はクラウド保存で、合言葉を設定すると別の端末でも続きが遊べます。精算後の自動保存をONにしておくのがおすすめです。3つ目はバックアップコードで、控えておけば端末の変更や消失のときに復元できます。'],
-            ['⚠️ 合言葉についてのお願い', '合言葉はとても大切です。忘れてしまうと復元ができなくなり、保存もされなくなりますので、必ず控えておいてくださいね。合言葉は8文字以上で、日本語も使えます。入力するときは、登録したときとまったく同じ文字で入力してください。']
+            ['💾 3つのセーブ方法', '<p>⚙️設定の「セーブ」タブから使えます。</p><ul class="help-save-list"><li><b>端末へ自動保存</b>：閉じてもそのまま続きから遊べます</li><li><b>クラウド保存</b>：合言葉で別端末でも続きが遊べます（精算後の自動保存ON推奨）</li><li><b>バックアップコード</b>：控えておけば機種変更や消失時に復元できます</li></ul>'],
+            ['⚠️ 合言葉についてのお願い', '<p>合言葉を忘れると、復元も保存もできなくなります。必ず控えておいてくださいね。8文字以上で日本語も使えます。入力は、登録したときとまったく同じ文字でお願いします。</p>']
           ]
         };
         var htmlH = '<div class="help-tabs" role="tablist">' + helpTabsDef.map(function(t){
           return '<button class="help-tab' + (helpTab === t[0] ? ' on' : '') + '" data-htab="' + t[0] + '" type="button" role="tab" aria-selected="' + (helpTab === t[0] ? 'true' : 'false') + '">' + t[1] + '</button>';
         }).join('') + '</div>';
         if (helpTab === 'basic'){
-          /* 先頭の「まずはこれだけ」3ステップ要約は基本タブの先頭に置く */
+          /* 先頭の「まずはこれだけ」3ステップ要約は基本タブの先頭に置き、
+             この黄色い枠だけはアコーディオンにせず常時開いて見せる */
           htmlH += '<div class="help-first"><h3>🍸 まずはこれだけ（3ステップ）</h3><ol class="help-steps">' +
-            '<li><b>注文を受ける</b>：猫が来店すると、頭の上に注文の吹き出しが出ます。まずはその注文を確認してくださいね。</li>' +
-            '<li><b>メニューで作る</b>：材料を3つ選んで「作る！」を押します。材料は、ベース、割材やシロップ、おつまみやトッピングから1つずつです。発見したレシピは、下の「メニュー」からタップするだけで作ることもできますよ。</li>' +
-            '<li><b>猫をタップして出す</b>：ドリンクがトレイに載ったら、飲ませたい猫をタップして提供します。注文にぴったり合う一杯だと、猫が光って教えてくれます。猫をタップすると、独り言や雑談も楽しめますよ。</li>' +
+            '<li><b>注文を受ける</b>：猫の頭上の吹き出しで注文を確認します。</li>' +
+            '<li><b>メニューで作る</b>：材料を3つ選んで「作る！」（ベース・割材・トッピングから1つずつ）。発見済みレシピはタップでも作れます。</li>' +
+            '<li><b>猫をタップして出す</b>：トレイに載ったら猫をタップして提供。ぴったり合うと猫が光ります。タップで独り言や雑談も楽しめますよ。</li>' +
             '</ol></div>';
-          htmlH += '<p class="modal-note">🐱 猫にドリンクをふるまう、小さな夜のBAR</p>';
         }
-        helpSecsByTab[helpTab].forEach(function(s){
-          htmlH += '<div class="help-sec"><h3>' + s[0] + '</h3><p>' + s[1] + '</p></div>';
-        });
+        if (helpTab === 'save'){
+          /* セーブタブのカードはアコーディオンにせず、そのまま全文を見せる
+             （本文は短いHTMLとして s[1] に持つ） */
+          helpSecsByTab.save.forEach(function(s){
+            htmlH += '<div class="help-sec"><h3>' + s[0] + '</h3>' + s[1] + '</div>';
+          });
+        } else {
+          /* 基本／お店タブのカードはアコーディオン：初期状態は見出し＋1行要約だけを
+             見せ、タップで本文（s[2]）がふわっと開く。s[1] が要約 */
+          helpSecsByTab[helpTab].forEach(function(s, idx){
+            var accKey = helpTab + '-' + idx;
+            var accOpen = !!helpOpen[accKey];
+            htmlH += '<div class="help-sec acc' + (accOpen ? ' open' : '') + '">' +
+              '<button class="help-acc-head" type="button" data-acc="' + accKey + '" aria-expanded="' + (accOpen ? 'true' : 'false') + '">' +
+              '<span class="help-acc-main"><span class="help-acc-title">' + s[0] + '</span>' +
+              '<span class="help-acc-sum">' + s[1] + '</span></span>' +
+              '<span class="help-acc-chev" aria-hidden="true">▽</span></button>' +
+              '<div class="help-acc-body"><div><p>' + s[2] + '</p></div></div></div>';
+          });
+        }
         body.innerHTML = htmlH;
         /* 遊び方内タブの切り替え：タブ状態は helpTab に持ち、再描画で内容を差し替える */
         body.querySelectorAll('[data-htab]').forEach(function(b){
           b.addEventListener('click', function(){
             helpTab = b.getAttribute('data-htab');
             renderModalBody();
+          });
+        });
+        /* アコーディオンの開閉：再描画せずクラスだけを切り替え、CSSトランジションで
+           ふわっと開閉させる。開閉状態は helpOpen に残し、タブ往復後も保つ */
+        body.querySelectorAll('[data-acc]').forEach(function(b){
+          b.addEventListener('click', function(){
+            var sec = b.closest('.help-sec');
+            var willOpen = !(sec && sec.classList.contains('open'));
+            helpOpen[b.getAttribute('data-acc')] = willOpen;
+            if (sec) sec.classList.toggle('open', willOpen);
+            b.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
           });
         });
       }
