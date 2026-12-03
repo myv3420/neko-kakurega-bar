@@ -3084,7 +3084,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         <div id="kodawariTip" style="display:none" role="status">
           <div class="kt-main">
             <div class="kt-title">🔍 こだわり注文です</div>
-            <div class="kt-text">指定された材料を全部使っていれば、レシピとしてまだ発見していない「なぞの実験カクテル」のままで出しても正解扱いになります。まずは気軽に試してみてね。</div>
+            <div class="kt-text">🎯 指定材料を全部使用でOK｜未発見レシピでも正解扱い</div>
           </div>
           <button class="kt-ok" id="kodawariTipOk" type="button">わかった</button>
         </div>
@@ -3264,7 +3264,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             <button type="button" class="mem-close" id="memClose" aria-label="閉じる"></button>
             <div id="memPicker" aria-label="思い出素材を選ぶ"></div>
           </div>
-          <p class="mem-note">思い出素材は調合してもなくなりません。消費するのは星（★）だけです</p>
+          <p class="mem-note">💌 素材は消費なし｜消費は★のみ</p>
         </div>
       </div>
 
@@ -3443,7 +3443,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         <div class="sa-card">
           <div class="sa-title">⚠️ 材料が足りません</div>
           <div id="stockAlertList"></div>
-          <div class="sa-sub">「補充」タブで仕入れてから作ってね</div>
+          <div class="sa-sub">📦「補充」で仕入れ後に作成</div>
           <button class="sa-btn" id="stockAlertClose" type="button">とじる</button>
         </div>
       </div>
@@ -3912,7 +3912,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           + '<div class="lg-page-name">' + def.name + '</div>'
           + '<div class="lg-page-en">（' + def.en + '）</div>'
           + '<div class="lg-page-status"><div class="lg-page-status-main">⭐ 開発成功！メニューに登録済</div>'
-          + '<div class="lg-page-status-sub">（営業中、ごく稀に特別なお客さまから注文されます）</div></div>'
+          + '<div class="lg-page-status-sub">（営業中・稀に注文あり）</div></div>'
           + '<div class="lg-page-sec">【必要な特別素材 / Ingredients】</div>'
           + '<div class="lg-page-rows">'
           + '・' + def.bookName + ' 📖（入手済）<br>'
@@ -3928,17 +3928,17 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           + '<div class="lg-page-body">'
           + '<div class="lg-page-name lg-page-name-locked">？？？</div>'
           + '<div class="lg-page-status"><div class="lg-page-status-main">🔒 未完成</div>'
-          + '<div class="lg-page-status-sub">まだ作成していないカクテルです</div></div>'
+          + '<div class="lg-page-status-sub">未作成</div></div>'
           + '<div class="lg-page-sec">【必要な特別素材 / Ingredients】</div>'
           + '<div class="lg-page-rows">'
           + '・' + def.bookName + ' 📖（' + (L.books[def.book] ? '入手済' : '未入手') + '）<br>'
           + '・' + def.matName + ' ' + def.matIcon + '（' + Math.min(L.mat[def.mat] || 0, LEGEND_DEV_MAT) + ' / ' + LEGEND_DEV_MAT + ' 個）<br>'
           + '・開発コスト：<b>コイン' + LEGEND_DEV_COINS.toLocaleString() + ' ＋ ⭐' + LEGEND_DEV_STARS + '</b>'
           + (L.books[def.book] ? '' : '<br><span class="lg-page-note">📜 ' + (def.book === 'star' ? trioBookHintText() : LG_BOOK_HINTS[def.book]) + '</span>')
-          + '<br><span class="lg-page-note">開発は開発室のメモ帳からできます</span>'
+          + '<br><span class="lg-page-note">🔬 開発＝開発室のメモ帳</span>'
           + '</div>'
           + '<div class="lg-page-sec">【マスターの覚え書き】</div>'
-          + '<p class="lg-page-flavor">まだ作成していないカクテルです。完成すると、このページに絵と名前が記録されます。</p>'
+          + '<p class="lg-page-flavor">🔒 未作成｜完成で絵＆名前を記録</p>'
           + '</div>';
       }
       var pageEl = $('lgBookPage'), cap = $('lgBookCap');
@@ -3966,7 +3966,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           + '<div class="lg-page-name">' + def.name + '</div>'
           + '<div class="lg-page-en">（' + def.en + '）</div>'
           + '<div class="lg-page-status"><div class="lg-page-status-main">💌 調合済み！メニューに登録済</div>'
-          + '<div class="lg-page-status-sub">（営業中に注文されると、報酬が通常の2倍になります）</div></div>'
+          + '<div class="lg-page-status-sub">（注文で報酬2倍）</div></div>'
           + '<div class="lg-page-sec">【使った思い出素材 / Memories】</div>'
           + '<div class="lg-page-rows">' + matsRows
           + '・レシピ：<b>' + ingName('base', def.base) + ' × ' + ingName('mixer', def.mixer) + ' × ' + ingName('snack', def.snack) + '</b><br>'
@@ -3980,14 +3980,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           + '<div class="lg-page-body">'
           + '<div class="lg-page-name lg-page-name-locked">？？？</div>'
           + '<div class="lg-page-status"><div class="lg-page-status-main">🔒 未調合</div>'
-          + '<div class="lg-page-status-sub">まだ生まれていない思い出の一杯です</div></div>'
+          + '<div class="lg-page-status-sub">未調合</div></div>'
           + '<div class="lg-page-sec">【必要な思い出素材 / Memories】</div>'
           + '<div class="lg-page-rows">' + matsRows
           + '・調合コスト：<b>⭐' + cost + '</b>（素材は消費されません）<br>'
-          + '<span class="lg-page-note">開発室のシェイカー（思い出の調合）で作れます</span>'
+          + '<span class="lg-page-note">🍸 調合＝開発室のシェイカー</span>'
           + '</div>'
           + '<div class="lg-page-sec">【マスターの覚え書き】</div>'
-          + '<p class="lg-page-flavor">まだ調合していない一杯です。完成すると、このページに名前と物語が記録されます。</p>'
+          + '<p class="lg-page-flavor">🔒 未調合｜完成で名前＆物語を記録</p>'
           + '</div>';
       }
       var pageEl = $('lgBookPage'), cap = $('lgBookCap');
@@ -4030,7 +4030,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           + '<div class="lg-page-body">'
           + '<div class="lg-page-name lg-page-name-locked">？？？</div>'
           + '<div class="lg-page-status"><div class="lg-page-status-main">🔒 未解放</div>'
-          + '<div class="lg-page-status-sub">まだ出会っていない追憶の一杯です</div></div>'
+          + '<div class="lg-page-status-sub">未解放</div></div>'
           + '<div class="lg-page-sec">【入手方法 / How to get】</div>'
           + '<div class="lg-page-rows">'
           + '・🍷 追憶の記憶棚で、まだ見ぬ誰かの試練を3つ達成する<br>'
@@ -4038,7 +4038,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           + '<span class="lg-page-note">現在の進み具合：試練 ' + recolProgress(def) + '／3 ・ 過去編 ' + rst.read + '／' + def.story.length + '話<br>追憶の記憶棚は、レシピ開発室の棚の瓶（淡く光っています）から開けます</span>'
           + '</div>'
           + '<div class="lg-page-sec">【マスターの覚え書き】</div>'
-          + '<p class="lg-page-flavor">まだ解放されていない一杯です。過去編を読み終えると、このページに絵と名前が記録されます。</p>'
+          + '<p class="lg-page-flavor">🔒 未解放｜過去編・読了で絵＆名前を記録</p>'
           + '</div>';
       }
       var pageEl = $('lgBookPage'), cap = $('lgBookCap');
@@ -4471,9 +4471,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var list = memoryMaterials();
       var other = memSel[1 - target];
       var html = '<div class="mem-picker-title">' + (target === 0 ? '素材①' : '素材②') + 'を選ぶ</div>' +
-        '<div class="mem-picker-note">思い出バッジは「思い出の本棚」、〇〇の気持ちは常連メモ3話目のクリアで手に入ります。素材は調合してもなくなりません。</div>';
+        '<div class="mem-picker-note">🏅 バッジ＝本棚／💌 気持ち＝常連メモ3話目クリア｜素材は消費なし</div>';
       if (!list.length){
-        html += '<div class="mem-picker-empty">まだ思い出素材を持っていません。<br>VIP猫の連続相談を完結させてバッジをもらうか、第100夜以降に常連メモの3話目をクリアすると「〇〇の気持ち」が手に入ることがあります。</div>';
+        html += '<div class="mem-picker-empty">📭 素材なし<br>👑 連続相談・完結でバッジ／🐾 常連メモ3話目クリアで「気持ち」入手</div>';
       } else {
         html += '<div class="mem-picker-grid">';
         list.forEach(function(m){
@@ -11277,9 +11277,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        2択5回＋ドリンク5回＝最大10点、7点以上＝great、4〜6点＝cozy、
        3点以下＝calm）で変わる */
     var BADGE_HINT_ENDINGS = {
-      great: 'このバッジは「一番華やかな結末」に対応しています。目安は温かさポイント7以上。2択では、相手に寄り添って背中を押す、温かい方の返事を選び続けましょう。ドリンクは、各話で求められる味の系統をできるだけ外さないことが大切です。',
-      cozy: 'このバッジは「ほっこり温かい結末」に対応しています。目安は温かさポイント4〜6。温かい返事ばかりに寄せすぎず、時にはそっと見守る返事も混ぜて、ドリンクも半分くらい合わせるバランスが近道です。',
-      calm: 'このバッジは「静かでゆったりした結末」に対応しています。目安は温かさポイント3以下。背中を押しすぎず、相手のペースに任せる穏やかな返事を多めに選び、ドリンクも毎回ぴったり合わせきらない、静かな寄り添い方が近道です。'
+      great: '🌸「一番華やかな結末」用｜温かさ7以上｜寄り添う返事＋味を外さない',
+      cozy: '🍵「ほっこり温かい結末」用｜温かさ4〜6｜見守る返事も混ぜるバランス型',
+      calm: '🌙「静かでゆったりした結末」用｜温かさ3以下｜穏やかな返事多め＋味は合わせすぎない'
     };
     /* ①未入手バッジのヒント：💡このバッジへの近づき方 だけを表示する
        （入手条件・結末の決まり方は🔔の説明ポップ側に集約した） */
@@ -11300,8 +11300,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        「入手条件」と「結末の決まり方」の2セクションだけを示す */
     function openVipBadgeHelp(){
       var html = '<div class="bh-title">思い出バッジについて</div>' +
-        '<div class="bh-sec"><div class="bh-sec-t">🎁 入手条件</div><p>各VIP猫の物語を最後まで完結させると、そのときの結末に応じたバッジがもらえます。完結したあとも第1話から遊び直せるので、別の結末のバッジも目指せます（集めたバッジは消えません）。</p></div>' +
-        '<div class="bh-sec"><div class="bh-sec-t">🌡 結末の決まり方</div><p>結末は「温かさポイント」で変わります。各話の相談中の2択で選んだ返事と、提供したドリンクの味の傾向が、その話で相手が求める系統に合っていたかで決まり、5話ぶんで最大10ポイント。ポイントが多いほど華やかな結末に、少ないほど静かで穏やかな結末に近づきます。</p></div>';
+        '<div class="bh-sec"><div class="bh-sec-t">🎁 入手条件</div><p>👑 物語・完結で結末バッジ｜🔁 第1話から再挑戦可（バッジは保持）</p></div>' +
+        '<div class="bh-sec"><div class="bh-sec-t">🌡 結末の決まり方</div><p>🌡️ 温かさポイント（最大10）で決定｜2択＋ドリンクの味で変動｜多い＝華やか／少ない＝穏やか</p></div>';
       $('badgeHintBody').innerHTML = html;
       $('badgeHintOverlay').classList.add('open');
     }
@@ -12765,7 +12765,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         '記憶の片隅にある『原点の一杯』を再現する'
       ];
       var html = '<div class="recol-past-title">【過去編】' + def.pastTitle + '</div>' +
-        '<div class="recol-past-sub">' + cat.fixedName + '（' + cat.breed + '・' + cat.furLabel + '）の、まだ誰も知らない昔のお話（全' + def.story.length + '話）。3つの試練を達成すると読めるようになります。</div>';
+        '<div class="recol-past-sub">' + cat.fixedName + '（' + cat.breed + '・' + cat.furLabel + '）の過去編（全' + def.story.length + '話）｜試練3つ達成で解放</div>';
       for (var i = 0; i < 3; i++){
         var stateLabel = done3[i] ? '✔ 達成済み' : (i === 0 ? '自動で判定されます' : '挑戦できます');
         var rowInner = '<span class="recol-trial-main"><span class="recol-trial-name">' + trialNames[i] + '</span><br>' +
@@ -12795,7 +12795,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       } else if (allDone){
         html += '<button class="recol-read-btn" type="button" id="recolReadBtn">📖 過去編ストーリーを読む（第' + (rst.read + 1) + '話／全' + def.story.length + '話）</button>';
       } else {
-        html += '<button class="recol-read-btn" type="button" disabled>📖 過去編ストーリーを読む（試練を3つ達成すると読めます）</button>';
+        html += '<button class="recol-read-btn" type="button" disabled>📖 過去編（試練3つで解放）</button>';
       }
       detail.innerHTML = html;
       detail.querySelectorAll('[data-recol-trial]').forEach(function(b){
@@ -13025,7 +13025,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         $('recolMixBack').addEventListener('click', function(){ closeRecolMix(); openRecolShelf(); });
         return;
       }
-      html += '<p class="modal-note">ベース／割材・シロップ／おつまみ・トッピングを1つずつ選んで「作る！」を押してください。試練の調合では、材料の在庫は減りません。</p>';
+      html += '<p class="modal-note">🍸 3種×1選択→「作る！」｜在庫消費なし</p>';
       ['base','mixer','snack'].forEach(function(kind){
         var selId = recolMix.sel[kind];
         var item = selId ? ingItem(kind, selId) : null;
@@ -13106,9 +13106,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          （タブ自体も renderModalBody 側で第100夜未満は表示しない） */
       if (!recolNightUnlocked()){
         return '<p class="modal-note">🔒 「🍷 追憶の記憶」は、まだ開かれていません。<br>' +
-          '第100夜に到達すると、この本棚に追憶のお話が並ぶようになります。それまでは、誰の物語が眠っているのかも秘密です。</p>';
+          '第100夜で解放｜物語は秘密</p>';
       }
-      var html = '<p class="modal-note">「🍷 追憶の記憶棚」（レシピ開発室の棚の瓶から開けます）で試練を達成し、過去編を読み終えた物語が並びます。読み終えた物語は、いつでも読み返せます。</p>';
+      var html = '<p class="modal-note">🍷 試練達成＋過去編読了の物語｜📖 読み返し可</p>';
       RECOLLECTIONS.forEach(function(def){
         var cat = catById(def.catId);
         var rst = recolState(def.id);
@@ -13131,7 +13131,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             '<div class="recol-cocktail-flavor">' + def.cocktail.flavor + '<br>営業中、' + cat.fixedName + 'がごくまれに特別注文します。</div></div></div>';
         } else {
           html += '<div class="badge-cat-sub">🔒 過去編は、まだ解放されていません</div>' +
-            '<p class="modal-note">試練の達成 ' + recolProgress(def) + '／3 ・ 過去編 ' + rst.read + '／' + def.story.length + '話。レシピ開発室の棚の瓶（淡く光っています）から「🍷 追憶の記憶棚」を開いて、試練に挑戦してください。</p>';
+            '<p class="modal-note">試練 ' + recolProgress(def) + '／3 ・ 過去編 ' + rst.read + '／' + def.story.length + '話｜🍷 記憶棚（開発室の光る瓶）で挑戦</p>';
         }
         html += '</div></div>';
       });
@@ -14949,7 +14949,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       } else {
         var msgs = pairUnlockMsgs(def);
         html += '<div class="pair-status">価格：' + def.coins + 'コイン ＋ ⭐' + def.stars + '</div>' +
-          '<div class="pair-hearts">' + ca.fixedName + 'の仲良し度 ' + hearts(pairFavHearts(def.a)) + ' ／ ' + cb.fixedName + 'の仲良し度 ' + hearts(pairFavHearts(def.b)) + '（購入には両方ハート3つ以上）</div>';
+          '<div class="pair-hearts">' + ca.fixedName + 'の仲良し度 ' + hearts(pairFavHearts(def.a)) + ' ／ ' + cb.fixedName + 'の仲良し度 ' + hearts(pairFavHearts(def.b)) + '（購入＝両方♥3以上）</div>';
         if (msgs.length){
           html += '<div class="pair-locked">' + msgs.map(function(m){ return '・' + m; }).join('<br>') + '</div>' +
             '<div class="pair-act-row"><button class="buy-btn" disabled>🔒 まだ購入できません</button></div>';
@@ -14963,7 +14963,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         }
         if (pairConfirm === def.id && !msgs.length){
           html += '<div class="invite-confirm">『' + def.title + '』を購入しますか？<br>' +
-            def.coins + 'コインと⭐' + def.stars + 'を使って、このペアの特別ストーリー（全7話）が読めるようになります。' +
+            def.coins + 'コイン＋⭐' + def.stars + 'で全7話が読めるように｜取消不可' +
             '<div class="ic-btns">' +
             '<button class="buy-btn" data-pair-buy-send="' + def.id + '" type="button">📚 購入する</button>' +
             '<button class="buy-btn" data-pair-buy-cancel="1" type="button">やめる</button>' +
@@ -15435,7 +15435,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     /* 本棚／ショップ共通の「3匹の特別回」セクション（見出し＋説明＋全カード） */
     function trioSectionHtml(){
       var h = '<div class="invite-sec-title">🍸 3匹の特別回（BARの井戸端会議）</div>' +
-        '<p class="invite-note">VIP猫3匹がカウンターで語り合う、賑やかな特別ストーリー（各組・全5話）です。対象の3匹が全員解放済みで、仲良し度が全員ハート5つ（最大）のとき、8,000コイン＋⭐120で購入できます。</p>';
+        '<p class="invite-note">🐾 3匹の特別ストーリー（各組・全5話）｜全員解放済み＋全員♥5で購入可（8,000コイン＋⭐120）</p>';
       TRIO_STORIES.forEach(function(def){ h += trioCardHtml(def); });
       return h;
     }
@@ -15928,7 +15928,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var note = document.createElement('div');
         note.id = 'tutMenuNote';
         note.className = 'tut-note';
-        note.innerHTML = '🎓 <b>ヒントを確認しよう</b>：『ホットミルク割』は、ベース「ミルク」のページにあるレシピです。ヒントは「温かいミルクが恋しいにゃ…」。材料は <b>ミルク＋はちみつ＋ミント</b>。まだ発見していないレシピはメニューから直接作れないので、メニューを閉じて、下の材料ボタンで3つを選んで作ってみよう。';
+        note.innerHTML = '🎓 <b>ヒント確認</b>：『ホットミルク割』＝<b>ミルク＋はちみつ＋ミント</b>｜未発見レシピはメニューで作れないので、閉じて材料ボタンで3つ選択';
         body.insertBefore(note, body.firstChild);
       }
       if (body && currentModal === 'menu' && t.step <= 2){
@@ -15954,7 +15954,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var note3 = document.createElement('div');
         note3.id = 'tutRestockNote';
         note3.className = 'tut-note';
-        note3.innerHTML = '🎓 <b>材料の補充はここ！</b> 材料が無くなった時は、ここでコインを払って補充してね。材料ごとに「+5 補充」で買い足せて、上の「まとめて補充」なら全材料+5が<b>2割引</b>でお得だよ。実際に1回補充するか、下のボタンで確認すれば次の案内へ進みます。<br><button class="tut-ok-btn" id="tutRestockOk" type="button">わかった！</button>';
+        note3.innerHTML = '🎓 <b>補充はここ！</b> コインで買い足し｜「まとめて補充」＝全材料+5・<b>2割引</b>｜1回補充or下のボタンで次へ<br><button class="tut-ok-btn" id="tutRestockOk" type="button">わかった！</button>';
         body.insertBefore(note3, body.firstChild);
         var okBtn = note3.querySelector('#tutRestockOk');
         if (okBtn) okBtn.addEventListener('click', function(){
@@ -15975,10 +15975,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         note4.id = 'tutBoardNote';
         note4.className = 'tut-note';
         note4.innerHTML = '🎓 <b>お店の掲示板の見方</b><br>' +
-          '📦 <b>おすそわけ依頼</b>：ご近所さんへ材料を届けると、コインや⭐の報酬がもらえるよ。<br>' +
-          '🐾 <b>常連メモ</b>：常連さんの小さなお願い。メモの子が来店したら、合う味の一杯を出してあげよう。<br>' +
-          '💌 <b>お礼の張り紙</b>：おすそわけやメモ解決のお礼のメッセージが、ここに貼られていくよ。<br>' +
-          '今夜はまだ何も貼られていないこともあるけど、営業を続けると少しずつ増えていきます。<br><button class="tut-ok-btn" id="tutBoardOk" type="button">わかった！</button>';
+          '📦 <b>おすそわけ依頼</b>：納品でコイン＆⭐報酬<br>' +
+          '🐾 <b>常連メモ</b>：来店時に合う味の一杯で解決<br>' +
+          '💌 <b>お礼の張り紙</b>：お礼メッセージ集<br>' +
+          '営業を続けると少しずつ増加<br><button class="tut-ok-btn" id="tutBoardOk" type="button">わかった！</button>';
         body.insertBefore(note4, body.firstChild);
         var boardOkBtn = note4.querySelector('#tutBoardOk');
         if (boardOkBtn) boardOkBtn.addEventListener('click', function(){
@@ -16113,14 +16113,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        モーダル本文の先頭に出す。見たかどうかは state.tabHintsSeen
        に残すので、再表示はしない（セーブ互換は移行処理で担保） */
     var TAB_HINTS = {
-      menu: '📖 メニュー（レシピ帳）：発見したレシピの一覧です。発見済みのレシピはタップで直接作れます。',
-      zukan: '🐱 ずかん：出会った猫と素材の図鑑です。猫をタップすると、好物や仲良し度が見られます。',
-      restock: '🧺 補充：材料を仕入れる場所です。コインで買い足したり、新しい素材を解放できます。',
-      shop: '⭐ ショップ：招待・チケット・特別レシピ・ストーリーを解放する場所です。',
-      shelf: '📚 思い出の本棚：読み終えた物語や集めた思い出を、いつでも読み返せます。',
-      board: '📌 お店の掲示板：ご近所さんのおすそわけ依頼や、常連猫のメモが貼ってあります。',
-      lab: '🧪 秘伝レシピ開発ノート：伝説の秘伝カクテルを開発する場所です。',
-      settings: '⚙️ 設定：音量の調整と、セーブ（端末への自動保存／クラウド／バックアップコード）の管理ができます。'
+      menu: '📖 メニュー：発見レシピ一覧｜タップで直接調合',
+      zukan: '🐱 ずかん：猫＆素材｜タップで好物・仲良し度',
+      restock: '🧺 補充：材料の仕入れ・新素材の解放',
+      shop: '⭐ ショップ：招待・チケット・レシピ・ストーリーの解放',
+      shelf: '📚 本棚：物語・思い出の読み返し',
+      board: '📌 掲示板：おすそわけ依頼＆常連メモ',
+      lab: '🧪 開発ノート：伝説カクテルの開発',
+      settings: '⚙️ 設定：音量＆セーブ管理'
     };
     function showTabHintOnce(kind){
       var msg = TAB_HINTS[kind];
@@ -16233,7 +16233,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       } else {
         body.innerHTML =
           '<div class="paint-locked"><span class="paint-lock-ico" aria-hidden="true">🖼</span>' +
-          'まだここには何も飾られていないようだ……（モネの連続相談を完結させると飾られます）</div>';
+          '🖼️ 未展示｜モネの連続相談・完結で展示</div>';
       }
       $('paintOverlay').classList.add('open');
     }
@@ -16406,7 +16406,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (currentModal === 'pick'){
         var pk = pickKind || 'base';
         var consultTastesPick = activeConsultTastes();
-        var phtml = '<p class="modal-note">' + CAT_LABEL[pk] + 'をひとつ選んでね。在庫が0の材料は選べません。「補充」タブで仕入れられます。</p><div class="pick-grid">';
+        var phtml = '<p class="modal-note">' + CAT_LABEL[pk] + '｜👆 1つ選択｜⚠️ 在庫0は不可（補充で仕入れ）</p><div class="pick-grid">';
         availableIng(pk).forEach(function(item){
           var n = stockOf(pk, item.id);
           var out = n <= 0;
@@ -16497,7 +16497,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           }
           var lgDevCount = LEGENDARY_RECIPES.filter(function(r){ return legendaryDeveloped(r.id); }).length;
           var memDevCount = MEMORY_RECIPES.filter(function(r){ return memoryDeveloped(r.id); }).length;
-          var shtml = '<p class="modal-note">とっておきの特別レシピのページです。開発済みのものは、店内の猫がそのレシピを注文している時だけ作れます。作成時は通常のレシピと同じく材料を消費し、在庫が足りない時は作れません（作るとトレイに載り、注文した猫をタップすれば提供できます）。まだ開発していないものは提供できません。</p>';
+          var shtml = '<p class="modal-note">⭐ 特別レシピ｜🍸 注文時のみ作成可｜材料消費あり・未開発は提供不可</p>';
           shtml += '<div class="invite-sec-title">👑 伝説の秘伝（開発済み ' + lgDevCount + ' / ' + LEGENDARY_RECIPES.length + '）</div>';
           LEGENDARY_RECIPES.forEach(function(r){ shtml += specialRowHtml(r, 'legend'); });
           shtml += '<div class="invite-sec-title">💌 思い出の一杯（調合済み ' + memDevCount + ' / ' + MEMORY_RECIPES.length + '）</div>';
@@ -16519,7 +16519,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           $('modalTitle').textContent = 'メニュー（レシピ帳）';
           var listable = listableRecipes().filter(function(r){ return !isLegendary(r.id) && !isMemory(r.id); });
           var foundTotal = listable.filter(function(r){ return state.discovered.indexOf(r.id) !== -1; }).length;
-          var html = '<p class="modal-note">発見したレシピは ' + foundTotal + ' / ' + listable.length + ' 種類。ベースを選ぶと、そのベースのレシピだけが見られます。発見済みのレシピはタップすると、その組み合わせをそのまま作れます。未発見のレシピは、材料の組み合わせを試して見つけよう。猫のヒントも聞いてみてね。</p>';
+          var html = '<p class="modal-note">📖 レシピ（' + foundTotal + '/' + listable.length + '）｜👆 ベース選択で絞り込み｜発見済み＝タップで調合</p>';
           html += '<div class="pick-grid">';
           availableIng('base').forEach(function(item){
             var blist = listable.filter(function(r){ return r.base === item.id; });
@@ -16550,7 +16550,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           var blist2 = listableRecipes().filter(function(r){ return r.base === menuBase && !isLegendary(r.id) && !isMemory(r.id); });
           var bfound2 = blist2.filter(function(r){ return state.discovered.indexOf(r.id) !== -1; }).length;
           var html2 = '<button class="menu-back" id="menuBack" type="button">← ベースを選ぶ</button>';
-          html2 += '<p class="modal-note">' + bname + ' のレシピは ' + bfound2 + ' / ' + blist2.length + ' 種類 発見済み。発見済みのレシピはタップすると、その組み合わせをそのまま作れます。</p>';
+          html2 += '<p class="modal-note">' + bname + ' レシピ（' + bfound2 + '/' + blist2.length + '）｜👆 発見済み＝タップで調合</p>';
           blist2.forEach(function(r){ html2 += recipeRowHtml(r); });
           body.innerHTML = html2;
           $('menuBack').addEventListener('click', function(){
@@ -16571,7 +16571,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           /* 素材タブ：全素材をカテゴリ別に。味チップは判定と同一の
              TASTE_OF（ingTasteKeys）から描くので、表示＝実判定になる */
           var htmlI = tabsHtml;
-          htmlI += '<p class="modal-note">全 ' + (ING.base.length + ING.mixer.length + ING.snack.length) + ' 種類の素材。味の系統は、きまぐれ注文のヒントや飲み終わりの一言の判定にも使われています。</p>';
+          htmlI += '<p class="modal-note">🧪 素材（全' + (ING.base.length + ING.mixer.length + ING.snack.length) + '種）｜🎲 きまぐれ・判定に使用</p>';
           ['base','mixer','snack'].forEach(function(kind){
             htmlI += '<div class="ing-cat">' + CAT_LABEL[kind] + '</div>';
             ING[kind].forEach(function(it){
@@ -16597,8 +16597,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           var metCount = tabCats.filter(function(c){ return !!state.zukan[c.id]; }).length;
           var html2 = tabsHtml;
           html2 += '<p class="modal-note">' + (isVipTab
-            ? '出会ったVIP猫 ' + metCount + ' / ' + tabCats.length + ' 種類。めったに来店しない特別なお客さまです。満足するとコイン・星が少し多めにもらえます。'
-            : '出会った猫 ' + metCount + ' / ' + tabCats.length + ' 種類。猫をタップすると詳しく見られます。好物をお届けすると仲良し度がぐんと上がります。') + '</p>';
+            ? '👑 VIP猫（' + metCount + '/' + tabCats.length + '）｜✨ 満足でコイン＆★UP'
+            : '🐱 猫（' + metCount + '/' + tabCats.length + '）｜👆 タップで詳細｜💖 好物で仲良し度UP') + '</p>';
           html2 += '<div class="zukan-grid">';
           tabCats.forEach(function(c){
             var z = state.zukan[c.id];
@@ -16650,7 +16650,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           availableIng(kind).forEach(function(it){ bulkSum += it.restock; bulkCount++; });
         });
         var bulkPrice = Math.floor(bulkSum * 0.8);
-        var html3 = '<p class="modal-note">コイン： ' + state.coins + ' ／ 調合に使う材料の在庫を仕入れます。調合すると材料3種の在庫が各1減ります。残りわずかの材料は赤字で表示されます。</p>';
+        var html3 = '<p class="modal-note">🪙 ' + state.coins + '｜📦 材料の仕入れ｜調合で3種×1消費</p>';
         html3 += '<button class="restock-bulk" id="bulkBtn" type="button"' + (state.coins < bulkPrice ? ' disabled' : '') + '>まとめて補充（全材料 +5）<br><span class="price">通常 ' + bulkSum + 'コイン → ' + bulkPrice + 'コイン（2割引）</span></button>';
         ['base','mixer','snack'].forEach(function(kind){
           html3 += '<div class="restock-cat">' + CAT_LABEL[kind] + '</div>';
@@ -16659,7 +16659,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
               /* 未解放の新素材：コインで解放するとピッカーと補充一覧に加わり、
                  それを使う新レシピもメニューに現れる */
               html3 += '<div class="shop-row"><div class="s-icon">' + chipIcon(kind, it.id) + '</div>' +
-                '<div><div class="s-name">' + it.name + ' <span class="star-tag">NEW</span></div><div class="s-desc">新しい素材。解放すると使えるようになり、新レシピも増えます（初期在庫10個つき）。</div></div>' +
+                '<div><div class="s-name">' + it.name + ' <span class="star-tag">NEW</span></div><div class="s-desc">✨ 新素材｜解放で使用可＋新レシピ追加（初期在庫10）</div></div>' +
                 '<div class="s-act"><button class="buy-btn" data-unlock="' + kind + ':' + it.id + '"' + (state.coins < it.unlock ? ' disabled' : '') + '>解放 <span class="price">' + it.unlock + 'コイン</span></button></div></div>';
               return;
             }
@@ -16729,7 +16729,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         if (shelfTab === 'regular'){
           /* 常連猫タブ：常連メモの連載で解決済みの話だけを、猫（シリーズ）
              ごとに並べる。未解決の話は出さない */
-          htmlBk += '<p class="modal-note">掲示板の「常連メモ」で解決したお話の後日談が、猫ごとに並びます。名前をタップするとお話が開きます（もう一度タップで閉じます）。「読み返す」を押すと、その夜のやりとりと後日談をトーク画面で読み直せます。</p>';
+          htmlBk += '<p class="modal-note">🐾 後日談一覧｜👆 名前タップで開閉｜📖「読み返す」でトーク表示</p>';
           var anyMemoStory = false;
           Object.keys(MEMO_STORIES).forEach(function(key){
             var mst = MEMO_STORIES[key];
@@ -16762,7 +16762,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
               '</div>';
           });
           if (!anyMemoStory){
-            htmlBk += '<p class="modal-note">まだ読み返せる後日談がありません。掲示板の「常連メモ」を解決すると、そのお話の後日談がここに並びます。</p>';
+            htmlBk += '<p class="modal-note">📭 後日談なし｜📌 掲示板「常連メモ」解決で追加</p>';
           }
         } else if (shelfTab === 'vip'){
           /* VIP猫タブ：全VIP（招待組含む）の連続相談の記録。進み具合・
@@ -16776,7 +16776,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             var stb = (state.stories && state.stories[c.id]) || null;
             if (stb && stb.badges) ownedBadges += stb.badges.length;
           });
-          htmlBk += '<p class="modal-note">集めた思い出バッジ ' + ownedBadges + ' / ' + totalBadges + ' 個。名前をタップすると記録が開きます（もう一度タップで閉じます）。VIP猫の連続相談を完結すると、その結末のバッジがもらえます。未入手のバッジ（🔒 ？？？）をタップすると、入手のヒントが見られます。到達した話は「読み返し」でいつでも読み直せます。</p>';
+          htmlBk += '<p class="modal-note">🏅 バッジ（' + ownedBadges + '/' + totalBadges + '）｜👆 タップで記録｜🔒タップでヒント｜📖 読み返し可</p>';
           badgeCats.forEach(function(c){
             var stb = (state.stories && state.stories[c.id]) || { ep:1, done:false, badges:[], endings:[] };
             var uninvited = c.inviteOnly && state.invited.indexOf(c.id) === -1;
@@ -16817,7 +16817,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
              連続ストーリー（各3話）。配達回数が 2／5／9 回に達する
              ごとに次の話が解放され、解放した話はここで読み返せる。
              未解放の話は解放条件（必要な配達回数）を表示する */
-          htmlBk += '<p class="modal-note">おすそわけでお世話になっている、ご近所のお店と店主さんたちです。お店の名前をタップすると物語が開きます（もう一度タップで閉じます）。そのお店への配達が 2回／5回／9回 になると、お店の物語が1話ずつ解放されます。</p>';
+          htmlBk += '<p class="modal-note">🏠 ご近所のお店｜👆 名前タップで物語｜📦 配達2・5・9回で各1話解放</p>';
           var nb = boardState();
           BOARD_SHOPS.forEach(function(shop){
             var st = SHOP_STORIES[shop.id];
@@ -16852,7 +16852,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           htmlBk += recolShelfSectionHtml();
         } else {
           /* 特別なお話タブ：VIPペア特別ストーリー（従来の本棚の内容） */
-          htmlBk += '<p class="modal-note">コイン： ' + state.coins + ' ／ 星⭐： ' + state.stars + ' ／ VIP猫同士の特別な物語が並ぶ、本棚です。名前をタップすると詳細が開きます（もう一度タップで閉じます）。対象の2匹が解放済みで、仲良し度が両方ともハート3つ以上になると、コインと⭐で購入できます。</p>';
+          htmlBk += '<p class="modal-note">🪙 ' + state.coins + '｜⭐ ' + state.stars + '｜💞 ペア物語｜解放済み＋両方♥3以上で購入可</p>';
           pairCardInShelf = true;
           PAIR_STORIES.forEach(function(def){ htmlBk += pairCardHtml(def); });
           htmlBk += trioSectionHtml();
@@ -16881,7 +16881,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
            「レシピ」＝星⭐で特別レシピを解放（解放したレシピはメニューに
            ⭐つきで載り、猫も注文するようになる）、「ストーリー」＝
            VIPペア特別ストーリーの購入・閲覧（本棚モーダルと共通） */
-        var html4 = '<p class="modal-note">コイン： ' + state.coins + ' ／ 星⭐： ' + state.stars + ' ／ 特別なものを解放するショップです。</p>';
+        var html4 = '<p class="modal-note">🪙 ' + state.coins + '｜⭐ ' + state.stars + '｜✨ 解放ショップ</p>';
         html4 += '<div class="zukan-tabs wrap" role="tablist">' +
           '<button class="zukan-tab' + (shopTab === 'invite' ? ' on' : '') + '" data-shoptab="invite" type="button">✉️ 招待</button>' +
           '<button class="zukan-tab' + (shopTab === 'ticket' ? ' on' : '') + '" data-shoptab="ticket" type="button">🎫 チケット</button>' +
@@ -16891,10 +16891,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         if (shopTab === 'ticket'){
         /* --- お呼び出しチケット（解放済みVIPを確実に呼ぶ） --- */
         html4 += '<div class="invite-sec-title">🎫 VIPお呼び出しチケット</div>' +
-          '<p class="invite-note">解放済みのVIPへチケットを届けると、次に席が空いたタイミング（または次の夜）に必ず来てくれます。家猫VIPは1,000コイン、野生のネコ科VIPは⭐50。チケットで呼んだ来店では、連続相談が未完なら次の話が確定で始まります（完結済みの場合は通常の来店になります）。予約できるチケットは1件までです。</p>';
+          '<p class="invite-note">🎫 次の空席or次夜に必ず来店｜家猫1,000コイン／ネコ科⭐50｜未完なら連続相談が確定開始｜予約は1件まで</p>';
         if (state.vipCall){
           var reservedCat = catById(state.vipCall);
-          if (reservedCat) html4 += '<p class="invite-note">🎫 現在、' + reservedCat.fixedName + '（' + reservedCat.breed + '）へのチケットが予約中です。次の空き席で来店します。</p>';
+          if (reservedCat) html4 += '<p class="invite-note">🎫 ' + reservedCat.fixedName + '（' + reservedCat.breed + '）予約中｜次の空席で来店</p>';
         }
         CAT_MASTER.filter(function(c){ return c.vip; }).forEach(function(c){
           var wild = !!c.inviteOnly;
@@ -16908,20 +16908,20 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           var desc = '';
           if (!unlockedCall){
             desc = wild
-              ? (INVITE_BLURB[c.id] || '') + '<br>※ 先に「招待」タブの「特別招待」で招待すると、呼べるようになります'
-              : '第' + c.unlockNight + '夜で解放されます（出会ったことのあるVIPは呼べます）';
+              ? (INVITE_BLURB[c.id] || '') + '<br>※ 先に「招待」で招待が必要'
+              : '第' + c.unlockNight + '夜で解放（出会い済みは呼出可）';
           } else {
             var stc = storyState(c.id);
             desc = (wild ? (INVITE_BLURB[c.id] || '') + '<br>' : '') +
               (stc.done
-                ? '📖 連続相談は全5話 完結済み（チケットの来店は通常の注文になります）'
+                ? '📖 全5話 完結済み｜来店は通常注文'
                 : stc.session
-                  ? '📖 連続相談 第' + stc.session.ep + '話の途中です（チケットの来店で続きが確定で始まります）'
-                  : '📖 連続相談 第' + stc.ep + '話が、チケットの来店で確定で始まります') +
+                  ? '📖 連続相談 第' + stc.session.ep + '話の途中｜来店で続き確定'
+                  : '📖 連続相談 第' + stc.ep + '話｜来店で確定開始') +
               '<br>チケット：' + costLabel;
           }
           var act = '';
-          if (reservedThis) act = '<span class="owned-tag">🎫 予約中<br>次の空き席で来店します</span>';
+          if (reservedThis) act = '<span class="owned-tag">🎫 予約中<br>次の空席で来店</span>';
           else if (!unlockedCall) act = '<button class="buy-btn" disabled>🔒 まだ呼べません</button>';
           else if (reservedOther) act = '<button class="buy-btn" disabled>別のチケットが予約中です</button>';
           else if (inStore) act = '<button class="buy-btn" disabled>店内にいます</button>';
@@ -16933,7 +16933,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             '<div class="s-act">' + act + '</div></div>';
           if (callConfirm === c.id && unlockedCall && !reservedThis && !reservedOther && !inStore && !firstPend && !shortBalance){
             html4 += '<div class="invite-confirm">' + c.fixedName + '（' + c.breed + '）へチケットを届けますか？<br>' +
-              costLabel + 'を使ってお呼び出しします。次に席が空いたタイミング（または次の夜）に必ず来店し、連続相談が未完なら次の話が確定で始まります。届けたあとは取り消せません。' +
+              costLabel + 'でお呼び出し｜次の空席or次夜に必ず来店・未完なら次の話が確定開始｜取消不可' +
               '<div class="ic-btns">' +
               '<button class="buy-btn" data-call-send="' + c.id + '" type="button">🎫 届ける（' + costLabel + '）</button>' +
               '<button class="buy-btn" data-call-cancel="1" type="button">やめる</button>' +
@@ -16943,7 +16943,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         }
         if (shopTab === 'invite'){
         html4 += '<div class="invite-sec-title">✉️ 特別招待（ネコ科VIP）</div>' +
-          '<p class="invite-note">遠方に暮らす希少なネコ科のお客さまへ「隠れ家BARの招待状」を送れます。招待状を送ると、席が空いたタイミング（または次の夜）に必ず1回会いに来てくれて、連続相談の第1話が始まります。その後は、他のVIPと同じくふらりと来店します。</p>';
+          '<p class="invite-note">✉️ 遠方のネコ科へ招待状｜次の空席or次夜に必ず来店＋第1話開始｜以降は通常来店</p>';
         INVITE_DEFS.forEach(function(def){
           var c = catById(def.id);
           if (!c) return;
@@ -16955,7 +16955,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             '<div class="cs-text"><div class="s-name">👑 ' + c.fixedName + '（' + c.breed + '）</div><div class="s-desc">' +
             (INVITE_BLURB[def.id] || '') +
             '<br>招待コスト：' + def.cost + 'コイン' +
-            (locked ? '<br>※ ' + (needCat ? needCat.fixedName : '') + 'を招待すると送れるようになります' : '') +
+            (locked ? '<br>※ ' + (needCat ? needCat.fixedName : '') + 'の招待が必要' : '') +
             '</div></div></div>' +
             '<div class="s-act">' + (invited
               ? '<span class="owned-tag">招待済み' + (firstPending ? '（初回訪問の予約中）' : '') + '</span>'
@@ -16967,7 +16967,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             '</div></div>';
           if (!invited && !locked && inviteConfirm === def.id){
             html4 += '<div class="invite-confirm">' + c.fixedName + '（' + c.breed + '）へ招待状を送りますか？<br>' +
-              def.cost + 'コインを使って、遠方からお迎えします。送ったあとは取り消せません。' +
+              def.cost + 'コインでお迎え｜取消不可' +
               '<div class="ic-btns">' +
               '<button class="buy-btn" data-invite-send="' + def.id + '" type="button">✉️ 送る（' + def.cost + 'コイン）</button>' +
               '<button class="buy-btn" data-invite-cancel="1" type="button">やめる</button>' +
@@ -16993,7 +16993,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           var lgM = legendaryState();
           html4 += '<div class="invite-sec-title">📜 伝説の調香メモ</div>';
           html4 += '<div class="shop-row"><div class="s-icon" style="font-size:34px;line-height:1.1">📜</div>' +
-            '<div><div class="s-name">古びた伝説の調香メモ</div><div class="s-desc">レシピ開発室で『夜風のハーバル・ジュレップ』を開発するために必要な、伝説のレシピ書『森の調香メモ』です。<br>価格：' + LEGEND_MEMO_COINS.toLocaleString() + 'コイン ＋ ⭐' + LEGEND_MEMO_STARS + '</div></div>' +
+            '<div><div class="s-name">古びた伝説の調香メモ</div><div class="s-desc">🔬 開発室用｜『夜風のハーバル・ジュレップ』開発に必要なレシピ書<br>価格：' + LEGEND_MEMO_COINS.toLocaleString() + 'コイン ＋ ⭐' + LEGEND_MEMO_STARS + '</div></div>' +
             '<div class="s-act">' + (lgM.books.memo
               ? '<span class="owned-tag">入手済み</span>'
               : (state.coins < LEGEND_MEMO_COINS || state.stars < LEGEND_MEMO_STARS)
@@ -17002,7 +17002,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             '</div></div>';
           if (lgMemoConfirm && !lgM.books.memo && state.coins >= LEGEND_MEMO_COINS && state.stars >= LEGEND_MEMO_STARS){
             html4 += '<div class="invite-confirm">『古びた伝説の調香メモ』を購入しますか？<br>' +
-              LEGEND_MEMO_COINS.toLocaleString() + 'コイン ＋ ⭐' + LEGEND_MEMO_STARS + ' を使って、レシピ書『森の調香メモ』を手に入れます。購入したあとは取り消せません。' +
+              LEGEND_MEMO_COINS.toLocaleString() + 'コイン ＋ ⭐' + LEGEND_MEMO_STARS + ' でレシピ書『森の調香メモ』を入手｜取消不可' +
               '<div class="ic-btns">' +
               '<button class="buy-btn" data-lgmemo-send="1" type="button">📜 購入する（' + LEGEND_MEMO_COINS.toLocaleString() + 'コイン ＋ ⭐' + LEGEND_MEMO_STARS + '）</button>' +
               '<button class="buy-btn" data-lgmemo-cancel="1" type="button">やめる</button>' +
@@ -17011,7 +17011,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         }
         }
         if (shopTab === 'story'){
-          html4 += '<p class="invite-note">VIP猫同士の掛け合いが描かれる「ペア特別ストーリー」（各組・全7話）です。対象の2匹が解放済みで、仲良し度が両方ともハート3つ以上になると購入できます。壁の飾り棚「思い出の本棚」からも、同じ物語を購入・閲覧できます。</p>';
+          html4 += '<p class="invite-note">💞 ペア特別ストーリー（各組・全7話）｜解放済み＋両方♥3以上で購入可｜📚 本棚からも閲覧可</p>';
           PAIR_STORIES.forEach(function(def){ html4 += pairCardHtml(def); });
           html4 += trioSectionHtml();
         }
@@ -17142,7 +17142,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           '<div class="lg-page lg-page-top">' + topHtml + '</div>' +
           '<div class="lg-page lg-page-btm">' + btmHtml + '</div>' +
           '</div>';
-        htmlL += '<p class="modal-note">特別素材の集め方：🕯️ ランプ粉＝左上のランタンのお手入れ（3夜に1回）で稀に ／ 🌿 朝露ハーブ＝掲示板のお急ぎ依頼⏱️の達成で稀に ／ 🍯 ハニー滴＝きまぐれ🫧・こだわり🌟・お悩み相談💬の大成功で稀に手に入ります。開発したカクテルはメニューの「⭐ 特別レシピ」ページ（👑 伝説の秘伝）に加わります。店内の猫が注文した時に、通常のレシピと同じく材料を消費して作って提供できます（提供時の報酬は通常の3倍）。</p>';
+        htmlL += '<p class="modal-note">✨ 特別素材｜🕯️ランタン手入れ（3夜に1回）／🌿お急ぎ依頼達成／🍯大成功｜いずれも稀に入手｜👑 開発後は「⭐特別レシピ」に追加・報酬3倍</p>';
         if (L.developed.length >= LEGENDARY_RECIPES.length) htmlL += LEGEND_ENDING_HTML;
         body.innerHTML = htmlL;
         body.querySelectorAll('[data-lgsel]').forEach(function(b){
@@ -17161,7 +17161,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           orders: state.nightStats.orders, bigSuccess: state.nightStats.bigSuccess, newRecipes: state.nightStats.newRecipes,
           consult: state.nightStats.consult || 0, consultSolved: state.nightStats.consultSolved || 0,
           quota: quotaFor(state.night), achieved: state.nightStats.coins >= quotaFor(state.night) };
-        var htmlS = '<p class="modal-note">第' + sv.night + '夜の営業、お疲れさまでした！「今夜の賑わい」が満タンになりました。今夜の実績です。</p>';
+        var htmlS = '<p class="modal-note">第' + sv.night + '夜 お疲れさま！｜今夜の実績</p>';
         htmlS += '<div class="settle-row"><span>獲得コイン</span><span class="sv">' + sv.coins + ' コイン</span></div>';
         htmlS += '<div class="settle-row"><span>獲得した星</span><span class="sv">⭐ ' + sv.stars + '</span></div>';
         htmlS += '<div class="settle-row"><span>対応した注文</span><span class="sv">' + sv.orders + ' 杯</span></div>';
@@ -17173,9 +17173,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           : '🎯 今夜のノルマは ' + sv.quota + 'コイン（あと ' + (sv.quota - sv.coins) + 'コインで未達でした）<br>ペナルティはありません。次の夜にまた挑戦しましょう') + '</div>';
         /* ノルマはあくまで今夜の「目標」で、届かなくても罰はない
            ことを、達成・未達を問わず常時小さく添えて不安を和らげる */
-        htmlS += '<p class="modal-note" style="margin:7px 0 0">🎯 ノルマは今夜の目標です。届かなくてもペナルティはありません。</p>';
+        htmlS += '<p class="modal-note" style="margin:7px 0 0">🎯 ノルマ＝目標｜未達でもペナルティなし</p>';
         htmlS += '<button class="next-night-btn" id="nextNightBtn" type="button">次の夜へ（第' + (sv.night + 1) + '夜）</button>';
-        htmlS += '<p class="modal-note" style="margin-top:10px">在庫・コイン・星・ずかんなどの記録は、そのまま次の夜に引き継がれます。</p>';
+        htmlS += '<p class="modal-note" style="margin-top:10px">💾 記録は次夜へ引き継ぎ</p>';
         body.innerHTML = htmlS;
         $('nextNightBtn').addEventListener('click', startNextNight);
       }
@@ -17189,7 +17189,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var shareDot = bb.requests.some(function(r){ return !r.done && boardReqEnough(r); }) || landlordGiftAvailable();
         var memoDot = bb.memos.some(function(m){ return !m.read && !m.solved; });
         var thanksDot = (bb.unreadThanks || 0) > 0;
-        var htmlB = '<p class="modal-note">ご近所のお店との「素材おすそわけ」と、常連さんたちの小さなメモが貼ってあります。</p>';
+        var htmlB = '<p class="modal-note">📌 素材おすそわけ＆常連メモ</p>';
         htmlB += '<div class="board-tabs" role="tablist">' +
           '<button class="board-tab' + (boardTab === 'share' ? ' on' : '') + '" data-btab="share" type="button">📦 おすそわけ' + (shareDot ? '<span class="tab-dot">!</span>' : '') + '</button>' +
           '<button class="board-tab' + (boardTab === 'memo' ? ' on' : '') + '" data-btab="memo" type="button">🐾 常連メモ' + (memoDot ? '<span class="tab-dot">!</span>' : '') + '</button>' +
@@ -17205,13 +17205,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
               '<div class="note-from">大家さん（大家猫）より<span class="note-new">NEW</span></div>' +
               '<p class="note-text">「棚もお財布も空っぽみたいだにゃ。ほんの少しだけど、置いていくにゃ。困ったときはお互いさまにゃ、返さなくていいにゃ。元気が出たら、また美味しい一杯を作っておくれにゃ」</p>' +
               '<p class="note-set-items">' + LANDLORD_GIFT.map(function(g){ return '・' + ingName(g.kind, g.id) + ' ×' + g.qty; }).join('<br>') + '</p>' +
-              '<div class="note-meta">レシピ「はちみつミルク」が3杯作れる詰め合わせです。お代はいりません</div>' +
+              '<div class="note-meta">🍯「はちみつミルク」3杯分｜無料</div>' +
               '<button class="board-deliver" id="giftClaimBtn" type="button">ありがたく受け取る</button>' +
               '</div>';
           }
           htmlB += '<div class="board-sec-title">📦 素材おすそわけ依頼</div>';
           if (!bb.requests.length){
-            htmlB += '<div class="note-card"><p class="note-text">今は依頼がありません。営業を続けると、ご近所から届きます。</p></div>';
+            htmlB += '<div class="note-card"><p class="note-text">📭 依頼なし｜営業で届く</p></div>';
           }
           bb.requests.forEach(function(r, i){
             var items = boardReqItems(r);
@@ -17231,7 +17231,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
               htmlB += '<div class="note-meta">お礼：コイン +' + r.coins + (r.stars ? '・⭐ +' + r.stars + '（セットボーナス）' : '') + '</div>';
             }
             if (r.type === 'urgent'){
-              htmlB += '<div class="note-urgent-left">⏰ あと' + (typeof r.servesLeft === 'number' ? r.servesLeft : 2) + '杯分で終了（過ぎたら静かに消えます）</div>';
+              htmlB += '<div class="note-urgent-left">⏰ あと' + (typeof r.servesLeft === 'number' ? r.servesLeft : 2) + '杯で終了</div>';
             }
             var btnLabel = enough
               ? (r.type === 'set' ? 'まとめて納品する' : '納品する（' + ingName(r.kind, r.ingId) + ' ×' + r.qty + '）')
@@ -17245,7 +17245,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             htmlB += '<div class="note-card">' +
               '<div class="note-from">出品中（ご近所のお店が引き取りに来ます）</div>' +
               '<p class="note-text">「' + ingName(o.kind, o.ingId) + '」×' + o.qty + '　／　引き取り価格：コイン +' + o.coins + '</p>' +
-              '<div class="note-meta">数杯お出しする間か、1日の終わりに引き取ってもらえることがあります</div>' +
+              '<div class="note-meta">🍸 数杯提供の間 or 1日の終わりに引取の可能性</div>' +
               '<button class="board-cancel" data-offer-cancel="' + i + '" type="button">出品を取り消す（在庫に戻す）</button></div>';
           });
           if (bb.offers.length < 2){
@@ -17264,19 +17264,19 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
                 '</div>' +
                 '<div class="offer-price" id="offerPriceNote"></div>' +
                 '<button class="board-deliver" id="offerListBtn" type="button">掲示板に出す</button>' +
-                '<div class="note-meta">出品した素材は在庫から取り置きされます。引き取り価格は仕入れ値以下〜同等で、買い直しでは増えません。</div>';
+                '<div class="note-meta">📦 出品分は在庫から取り置き｜価格は仕入れ値以下〜同等</div>';
             } else {
-              htmlB += '<p class="note-text">今は出品できる在庫がありません。「補充」で仕入れた素材が余ったら出せます。</p>';
+              htmlB += '<p class="note-text">📭 出品できる在庫なし｜補充の余りで出品可</p>';
             }
             htmlB += '</div>';
           } else {
-            htmlB += '<div class="note-card"><p class="note-text">出品枠はいっぱいです（同時に2枠まで）。引き取りか取り消しで空きます。</p></div>';
+            htmlB += '<div class="note-card"><p class="note-text">📦 出品枠フル（最大2枠）｜引取・取消で空き</p></div>';
           }
         }
         if (boardTab === 'memo'){
           htmlB += '<div class="board-sec-title">🐾 常連さんのメモ</div>';
           if (!bb.memos.length){
-            htmlB += '<div class="note-card"><p class="note-text">今はメモがありません。営業を続けると、常連さんが貼っていきます。</p></div>';
+            htmlB += '<div class="note-card"><p class="note-text">📭 メモなし｜営業で追加</p></div>';
           }
           bb.memos.forEach(function(m, i){
             var md = boardMemoData(m);
@@ -17290,7 +17290,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
                 '<div class="note-done">✓ 解決済み（お礼の張り紙が届きました）</div>';
             } else if (m.read){
               htmlB += '<p class="note-text">' + md.text + '</p>' +
-                '<div class="note-meta">' + md.catName + 'が来店したときに、ぴったりの味の一杯を出してあげよう</div>';
+                '<div class="note-meta">' + md.catName + 'の来店時に、合う味の一杯で解決</div>';
             } else {
               htmlB += '<p class="note-text note-locked">（タップで読めます）</p>';
             }
@@ -17300,14 +17300,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         if (boardTab === 'thanks'){
           htmlB += '<div class="board-sec-title">💌 お礼の張り紙</div>';
           if (!bb.thanks.length){
-            htmlB += '<div class="note-card"><p class="note-text">まだお礼の張り紙はありません。おすそわけの納品や常連メモの解決で届きます。</p></div>';
+            htmlB += '<div class="note-card"><p class="note-text">📭 張り紙なし｜納品・メモ解決で届く</p></div>';
           }
           bb.thanks.forEach(function(t){
             htmlB += '<div class="note-card thanks"><div class="note-from">' + t.from + '</div><p class="note-text">' + t.text + '</p>' +
               (t.after && t.after.text ? '<p class="note-after">📖 後日談' + (t.after.label ? '「' + t.after.label + '」' : '') + '<br>' + t.after.text + '</p>' : '') +
               '</div>';
           });
-          if (bb.thanks.length) htmlB += '<p class="note-meta" style="color:#FFF3DC">新しいものが上に貼られます（保持は最新10件まで）</p>';
+          if (bb.thanks.length) htmlB += '<p class="note-meta" style="color:#FFF3DC">📌 新しい順（最新10件まで保持）</p>';
         }
         htmlB += '</div>';
         body.innerHTML = htmlB;
@@ -17361,18 +17361,18 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       if (currentModal === 'help'){
         var helpSecs = [
-          ['💾 セーブについて（最初にお読みください）', 'セーブ方法は3つあります。設定（⚙️）の「セーブ」タブから使えます。<br>①【端末への自動保存】進行は自動でこの端末に保存され、閉じても続きから遊べます。ただし、ブラウザのデータを消したり端末を替えたりすると消えることがあるため、②③も併せて使うのがおすすめです。<br>②【クラウドセーブ】自分で決めた「合言葉」で、セーブをクラウドにも預ける方法です。別の端末で同じ合言葉を入れれば、続きから遊べます。合言葉を設定したら、「夜の精算後に自動で保存」をONにするのがおすすめです（自動同期ON推奨）。精算のたびに自動でクラウドへ保存されます。手動での保存・読み込みもできます。<br>⚠️ 合言葉を忘れると、クラウドのセーブは復元できません。合言葉そのものは保存されないので、必ずメモなどに控えてください（8文字以上推奨／日本語OK／別の端末では、まったく同じ文字で入力してください）。<br>③【バックアップコード】今のセーブを1つのコードに書き出す方法です。コピーやファイルで控えておけば、端末を替えたときや万が一のときに、コードを貼り付けて復元できます。'],
-          ['🍸 基本の流れ（注文と提供）', '猫が来店すると、頭上に注文の吹き出しが出ます。ベース・割材・おつまみの3つを選んで「作る！」を押すとドリンクがトレイに載るので、そのまま飲ませたい猫をタップして提供します（提供は自動ではありません）。猫をタップすると、ひとりごとや、隣の猫との雑談が聞けることもあります。'],
-          ['📝 注文の種類とレシピ発見', 'ふつうの注文のほか、味のヒントが出る「きまぐれ」、使う材料が指定される「こだわり」、合う味の一杯で解決する「お悩み相談」があります。条件にぴったり合うドリンクをトレイに載せると、その猫が光って教えてくれ、提供で「大成功！」になることもあります。まだ知らない組み合わせを試すと、新しいレシピを発見できることがあります。発見したレシピは「メニュー」からタップでそのまま作れます。材料ごとの味（甘い／すっきり／ほろ苦いなど）は、ずかんの「素材」タブで確認できます。'],
-          ['🪙 コイン・⭐とノルマ・精算', 'ドリンクを提供するとコインと⭐が貯まります。提供8杯で「今夜のにぎわい」が満ちると精算になり、今夜の売上や発見したレシピなどがまとめて表示されます。その夜のノルマ（画面の上に表示）を達成すると⭐ボーナス（+3）がもらえます。未達でもペナルティはありません。精算で「次の夜へ」を押すと、新しい夜が始まります。'],
-          ['🌙 今夜のテーマ', '夜ごとに「雨の夜」「満月の夜」「星降る夜」などテーマが変わり、出やすい注文の傾向やBGMが少し変わります（画面の上のチップで確認できます）。雨の夜は雨音も聞こえます。急がされる要素はないので、その夜の雰囲気を楽しんでください。'],
-          ['🔘 下の4つのボタンと図鑑', '「メニュー」はレシピ帳、「補充」はコインで材料を買い足す場所です（レア材料の解放もここから）。「ずかん」は猫・VIP猫・素材の図鑑で、猫をタップすると好物や仲良し度、最近のひとことなどが見られます。好物をお届けすると、仲良し度がぐんと上がります。「ショップ」には「招待」「チケット」「レシピ」「ストーリー」の4タブがあります（詳しくは下の各項目へ）。'],
-          ['📌 お店の掲示板（おすそわけ・常連メモ・ご近所さん）', 'カウンター右端の掲示板をタップすると開きます。「おすそわけ」は、ご近所のお店（全12軒）からの納品依頼です。納品するとコインや⭐がもらえ、お礼の張り紙と後日談が届きます。余った素材をこちらから出品する「逆おすそわけ」もできます。「常連メモ」は常連猫のお願いごとで、合う味の一杯で解決すると物語が進みます。各お店への配達が2回・5回・9回になると、そのお店の「ご近所さんストーリー」（各3話）が1話ずつ解放され、思い出の本棚で読めます。'],
-          ['🎁 大家さんの差し入れと、猫からのお返し', '作れるドリンクが1つもなく、補充を買うコインも足りないときは、掲示板に大家さんから差し入れ（基本素材3種・各3個、無料）が届きます（1夜に1回まで）。詰まったときの助け舟なので、気軽に受け取ってください。また、満足した猫が帰り際に、たまに「お返し」（小銭袋のコイン／素材／感謝の星屑）を置いていってくれることがあります。'],
-          ['👑 VIP猫と連続相談', 'VIP猫は、夜が進むにつれて少しずつ来店するようになる特別なお客さまです（解放される夜は、ずかんのVIP猫タブで確認できます）。来店時に「連続お悩み相談」（全5話）が始まることがあり、選んだ返事や出したドリンクで結末が変わります。最後まで寄り添うと「思い出バッジ」がもらえ、読んだ話は思い出の本棚で読み返せます。遠方のネコ科VIPは、ショップの「招待」タブから招待すると、来てくれるようになります。'],
-          ['🎫 チケット（VIPお呼び出し）', 'ショップの「チケット」タブでは、解放済みのVIPを確実に呼べる「VIPお呼び出しチケット」が買えます（家猫VIPは1,000コイン、ネコ科VIPは⭐50）。買うと、次の来店でそのVIPが確実に来てくれます。連続相談が未完なら、次の話が確定で始まります。'],
-          ['📚 思い出の本棚（ペア／3匹ストーリーと記念スチル）', '店内右奥の壁にある飾り棚（淡く光っています）をタップすると開きます。「常連猫」「VIP猫」「特別なお話」「ご近所さん」の4タブがあり、常連メモの後日談、VIPの連続相談の記録と読み返し、ご近所さんストーリーが読めます。「特別なお話」では、VIP同士の「ペア特別ストーリー」（各組・全7話。対象の2匹が解放済みで、仲良し度が両方ハート3つ以上になると、コインと⭐で購入できます）と、3匹が語り合う「3匹の特別回」（全5組・各全5話。全員が解放済みで、仲良し度が全員ハート5つになると、8,000コイン＋⭐120で購入できます）が楽しめます。3匹の特別回を最後まで読むと「記念スチル（思い出の一枚絵）」がもらえ、本棚の「🖼️ 思い出を見る」からいつでも見返したり、画像を保存したりできます。ペア／3匹ストーリーは、ショップの「ストーリー」タブからも購入・閲覧できます。物語の途中でドリンクを出す場面では、画面下のバーからすぐ物語に戻れます。'],
-          ['🖼️ モネの絵画', '店内左端の壁にある額縁（淡く光っています）をタップすると、飾られた絵を見られます。モネ（サビ猫）の連続相談を完結させると、モネの絵『雨上がりの路地』が、この額縁に飾られるようになります。']
+          ['💾 セーブについて（最初にお読みください）', '💾 保存は3種（⚙️設定「セーブ」タブ）<br>①端末へ自動保存（閉じても続き可）<br>②クラウド：合言葉で別端末でも続き可｜精算後の自動保存ON推奨<br>⚠️ 合言葉を忘れると復元不可・保存もされないので必ず控える（8文字以上／日本語OK／全く同じ文字で入力）<br>③バックアップコード：控えておけば端末変更・消失時に復元可'],
+          ['🍸 基本の流れ（注文と提供）', '🍸 猫の注文（頭上の吹き出し）→材料3つ選択→「作る！」→猫をタップで提供<br>👆 猫タップで独り言・雑談も'],
+          ['📝 注文の種類とレシピ発見', '📝 注文は4種：通常／🎲きまぐれ（味ヒント）／🔍こだわり（材料指定）／💭お悩み相談（合う味で解決）<br>✨ 条件一致で猫が光る＋大成功も｜未知の組合せで新レシピ発見→メニューでタップ調合｜味の系統は ずかん「素材」タブで確認'],
+          ['🪙 コイン・⭐とノルマ・精算', '🪙 提供でコイン＆⭐獲得｜8杯で精算（売上・発見レシピを表示）<br>🎯 ノルマ達成で⭐+3｜未達でもペナルティなし｜「次の夜へ」で新夜開始'],
+          ['🌙 今夜のテーマ', '🌙 夜ごとにテーマ変化（雨・満月・星降る夜など）｜注文傾向・BGMが少し変化｜上のチップで確認'],
+          ['🔘 下の4つのボタンと図鑑', '🔘 メニュー＝レシピ帳／補充＝材料購入・レア解放／ずかん＝猫・VIP・素材（タップで好物・仲良し度・ひとこと）／ショップ＝招待・チケット・レシピ・ストーリー<br>💖 好物で仲良し度UP'],
+          ['📌 お店の掲示板（おすそわけ・常連メモ・ご近所さん）', '📌 掲示板（カウンター右端）<br>📦 おすそわけ：ご近所12軒への納品で報酬＋お礼・後日談／余り素材の出品（逆おすそわけ）も可<br>🐾 常連メモ：合う味で解決→物語進行<br>📚 配達2・5・9回で ご近所さんストーリー（各3話）が解放→本棚で閲覧'],
+          ['🎁 大家さんの差し入れと、猫からのお返し', '🎁 詰まった時（作れる一杯なし＋補充コイン不足）は掲示板に大家さんの差し入れ（基本素材3種×3・無料／1夜1回）<br>🐾 満足した猫から お返し（コイン・素材・⭐）も稀に'],
+          ['👑 VIP猫と連続相談', '👑 VIPは夜の進行で少しずつ来店（解放夜は ずかんVIPタブで確認）<br>📖 連続相談（全5話）：返事・ドリンクで結末変化｜完結で思い出バッジ｜本棚で読み返し可<br>✉️ ネコ科VIPはショップ「招待」で来店開始'],
+          ['🎫 チケット（VIPお呼び出し）', '🎫 ショップ「チケット」タブ｜解放済みVIPを確実に呼出（家猫1,000コイン／ネコ科⭐50）<br>📖 未完なら次の話が確定開始'],
+          ['📚 思い出の本棚（ペア／3匹ストーリーと記念スチル）', '📚 本棚（右奥の光る飾り棚）｜4タブ：常連猫／VIP猫／特別なお話／ご近所さん<br>💞 ペア物語（各組・全7話）：両方♥3以上で購入可｜🐾 3匹の特別回（全5組・各5話）：全員♥5で購入可（8,000コイン＋⭐120）<br>🖼️ 3匹回・読了で記念スチル獲得（保存可）｜ショップ「ストーリー」からも購入・閲覧可｜物語中のドリンク場面は下のバーで即復帰'],
+          ['🖼️ モネの絵画', '🖼️ 左端の光る額縁をタップ｜モネの連続相談・完結で『雨上がりの路地』を展示']
         ];
         /* 案3：ヘルプの先頭に「まずはこれだけ」3ステップ要約を置く。
            詳細セクション（helpSecs）はこの下に今まで通り続く */
@@ -17381,7 +17381,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           '<li><b>メニューで作る</b>：材料3つ（ベース／割材・シロップ／おつまみ・トッピング）を選んで「作る！」。レシピ帳は下の「メニュー」で、発見済みのレシピはタップして直接作ることもできます。</li>' +
           '<li><b>猫をタップして出す</b>：ドリンクがトレイに載ったら、飲ませたい猫をタップして提供。注文にぴったり合う一杯だと、猫が光って教えてくれます。</li>' +
           '</ol></div>';
-        htmlH += '<p class="modal-note">ようこそ、ねこ隠れ家BARへ。猫たちに手作りドリンクをふるまう、小さな夜のお店です。</p>';
+        htmlH += '<p class="modal-note">🐱 猫にドリンクをふるまう、小さな夜のBAR</p>';
         helpSecs.forEach(function(s){
           htmlH += '<div class="help-sec"><h3>' + s[0] + '</h3><p>' + s[1] + '</p></div>';
         });
@@ -17398,36 +17398,36 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         html5 += '<div class="vol-group">' +
           '<div class="vol-head"><span style="font-size:19px;line-height:1">🧭</span><span class="vol-title">操作ガイド</span>' +
           '<button class="vol-toggle' + (state.showGuide ? ' on' : '') + '" id="guideToggle" type="button" aria-pressed="' + (state.showGuide ? 'true' : 'false') + '">' + (state.showGuide ? 'ON' : 'OFF') + '</button></div>' +
-          '<p class="vol-desc">トレイの「3つ選んで『作る！』→ 猫をタップで提供」のような操作案内を表示します。第3夜までは自動で表示され、第4夜以降は自動で隠れます。ONにすると、夜数に関係なくいつでも表示されます。</p></div>';
+          '<p class="vol-desc">🧭 操作案内の表示｜第3夜まで自動表示・第4夜以降は自動OFF｜ONで常時表示</p></div>';
         if (settingsTab === 'sound'){
-        html5 += '<p class="modal-note">お店の音量を調整できます。スライダーを動かすと、再生中の音にすぐ反映されます。設定は自動で保存され、次に開いたときもそのままです。</p>';
+        html5 += '<p class="modal-note">🔊 音量調整｜即時反映・自動保存</p>';
         html5 += '<div class="vol-group">' +
           '<div class="vol-head">' + bgmIcon + '<span class="vol-title">BGM（ジャズ）</span>' +
           '<button class="vol-toggle' + (state.sndBgm ? ' on' : '') + '" id="volBgmToggle" type="button">' + (state.sndBgm ? 'ON' : 'OFF') + '</button></div>' +
           '<div class="vol-slider-row"><span class="vol-min">小</span>' +
           '<input type="range" class="vol-range" id="volBgmRange" min="0" max="100" step="1" value="' + state.volBgm + '" aria-label="BGMの音量">' +
           '<span class="vol-max">大</span><span class="vol-value" id="volBgmValue">' + state.volBgm + '%</span></div>' +
-          '<p class="vol-desc">ゆったりしたジャズの音量です。60%が今までの聞こえ方と同じくらいです。</p></div>';
-        html5 += '<p class="modal-note">BGMのON／OFFは上のボタンで切り替えられます。</p>';
+          '<p class="vol-desc">🎷 ジャズの音量｜60%＝従来と同じ聞こえ方</p></div>';
+        html5 += '<p class="modal-note">🎵 ON/OFFは上のボタン</p>';
         } else {
         /* セーブタブ：上から「☁️ クラウドセーブ」→「💾 バックアップ（コード）」
            →「セーブデータをリセット」の順に並べる */
         html5 += '<div class="backup-box">' +
             '<p class="backup-title">☁️ クラウドセーブ</p>' +
-            '<p class="vol-desc">合言葉を決めておくと、セーブをクラウドにも預けられます。別の端末で同じ合言葉を入れれば、続きから遊べます。端末への自動保存とバックアップコードも、今まで通りそのまま使えます。</p>' +
+            '<p class="vol-desc">☁️ 合言葉でクラウド保存｜別端末でも続きからプレイ可｜自動保存・バックアップも併用可</p>' +
             '<ul class="cloud-notes">' +
-              '<li>合言葉は日本語でも使えます（ひらがな・カタカナ・漢字OK）。</li>' +
-              '<li>別の端末で入力するときは、まったく同じ文字で入力してください。「が」などの濁点の文字は、端末やキーボードによって、見た目は同じでも別の文字として扱われることがあります。</li>' +
-              '<li>合言葉は8文字以上を推奨します。</li>' +
+              '<li>日本語OK（ひらがな・カタカナ・漢字）／8文字以上推奨</li>' +
+              '<li>別端末では全く同じ文字で入力（濁点などは別文字扱いの場合あり）</li>' +
+              '' +
               '<li>合言葉を忘れると、クラウドのセーブは復元できません。</li>' +
             '</ul>' +
             '<div id="cloudNoKey">' +
               '<input type="password" id="cloudPass" class="cloud-pass" placeholder="合言葉を入力" autocomplete="new-password" aria-label="クラウドセーブの合言葉">' +
-              '<p class="vol-desc">合言葉そのものは保存されず、暗号化した鍵だけがこの端末に残ります。</p>' +
+              '<p class="vol-desc">🔐 合言葉は保存なし（暗号化キーだけ端末に保存）</p>' +
               '<div class="backup-btns"><button class="backup-btn" id="cloudSetBtn" type="button">合言葉を設定する</button></div>' +
             '</div>' +
             '<div id="cloudHasKey" style="display:none">' +
-              '<p class="vol-desc">✅ 合言葉は設定済みです。この端末では、次回から合言葉の入力なしで使えます。</p>' +
+              '<p class="vol-desc">✅ 設定済み｜次回から入力不要</p>' +
               '<div class="backup-btns">' +
                 '<button class="backup-btn" id="cloudSaveBtn" type="button">クラウドに保存</button>' +
                 '<button class="backup-btn" id="cloudLoadBtn" type="button">クラウドから読み込み</button>' +
@@ -17443,8 +17443,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           '</div>' +
           '<div class="backup-box">' +
             '<p class="backup-title">💾 バックアップ</p>' +
-            '<p class="vol-desc">今のセーブを1つの「バックアップコード」に書き出せます。コードを控えておけば、端末やブラウザを変えたときや、万が一セーブが消えたときに復元できます。</p>' +
-            '<textarea id="backupCode" class="backup-code" placeholder="「書き出し」を押すと、ここにコードが表示されます。復元するときは、控えたコードをここに貼り付けてください。" aria-label="バックアップコード"></textarea>' +
+            '<p class="vol-desc">💾 セーブをコード化｜端末変更・消失時に復元可</p>' +
+            '<textarea id="backupCode" class="backup-code" placeholder="「書き出し」でコード表示／復元はコードを貼り付け" aria-label="バックアップコード"></textarea>' +
             '<div class="backup-btns">' +
               '<button class="backup-btn" id="backupExportBtn" type="button">書き出し</button>' +
               '<button class="backup-btn sub" id="backupCopyBtn" type="button">コピー</button>' +
@@ -17454,7 +17454,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             '<p class="backup-msg" id="backupMsg" role="status"></p>' +
           '</div>' +
           '<button id="resetBtn" type="button">セーブデータをリセット</button>' +
-          '<p class="vol-desc">コイン・星・ずかん・ストーリーなどの記録をすべて消して、最初から始めます。</p>';
+          '<p class="vol-desc">⚠️ 全記録を消去して最初から</p>';
         }
         html5 += '<p class="settings-copyright">© 2026 Yuki / ねこ隠れ家BAR All Rights Reserved. 無断転載・無断複製禁止</p>';
         body.innerHTML = html5;
@@ -17780,13 +17780,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var z = state.zukan[c.id];
       if (!z){
         if (c.inviteOnly && state.invited.indexOf(c.id) === -1){
-          box.innerHTML = '<div class="zukan-detail"><span class="zd-name">？？？／未招待</span><br>遠方に暮らす、希少なネコ科の特別なお客さまです。まだ招待していないので、姿はシルエットだけ。ショップの「特別招待」から招待状を送ると、会いに来てくれます。</div>';
+          box.innerHTML = '<div class="zukan-detail"><span class="zd-name">？？？／未招待</span><br>🌍 遠方の希少なネコ科｜✉️ ショップ「特別招待」で来店</div>';
         } else if (c.inviteOnly){
-          box.innerHTML = '<div class="zukan-detail"><span class="zd-name">👑 ' + c.fixedName + '</span><br>' + c.breed + '・' + c.furLabel + ' 👑VIP<br>' + c.intro + '<br>招待状は届いています。席が空いたタイミング（または次の夜）に、必ず会いに来てくれます。</div>';
+          box.innerHTML = '<div class="zukan-detail"><span class="zd-name">👑 ' + c.fixedName + '</span><br>' + c.breed + '・' + c.furLabel + ' 👑VIP<br>' + c.intro + '<br>✉️ 招待済み｜空席or次夜に必ず来店</div>';
         } else if (!isVipNightUnlocked(c)){
-          box.innerHTML = '<div class="zukan-detail"><span class="zd-name">？？？</span><br>まだ姿を見せてくれない、特別なお客さまです。第' + c.unlockNight + '夜になると、来店するようになります。</div>';
+          box.innerHTML = '<div class="zukan-detail"><span class="zd-name">？？？</span><br>🔒 第' + c.unlockNight + '夜で来店開始</div>';
         } else {
-          box.innerHTML = '<div class="zukan-detail"><span class="zd-name">？？？</span><br>まだ出会っていない猫です。隠れ家BARにふらりと現れるのを待っていてね。</div>';
+          box.innerHTML = '<div class="zukan-detail"><span class="zd-name">？？？</span><br>🐾 未遭遇｜来店待ち</div>';
         }
         openZukanPop();
         return;
