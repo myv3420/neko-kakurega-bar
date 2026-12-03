@@ -1755,19 +1755,25 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          猫の真上を指し続けるので、端の席で吹き出しが寄っても誰の
          セリフか分かる。幅は内容に合わせ、最大幅（say() がステージ幅
          から設定）を超える長い文は折り返して全文読めるようにする。
+         最大幅は隣の席の吹き出しエリアへ大きくはみ出さないよう
+         控えめにしてある（say() 側の上限と揃える）。
          縦位置は猫の要素の上端の 3px 上：頭のすぐ上に寄せ、右奥の
-         飾り棚の帯（ステージ座標で y≒26〜45%）からできるだけ遠ざける */
+         飾り棚の帯（ステージ座標で y≒26〜45%）からできるだけ遠ざける。
+         ただし注文吹き出し（中央席の段＝ステージ上部20%〜、特に連続相談
+         のストーリー吹き出し）と重なる場合は、say() が --dy だけ吹き出しを
+         下げて、重ならない位置で表示する（注文・ストーリー側の位置・
+         幅は一切変えない） */
       .speech{
         position:absolute; left:50%; bottom:calc(100% + 3px);
-        transform:translateX(calc(-50% + var(--dx,0px))) scale(.6);
-        width:max-content; max-width:min(430px, calc(100vw - 16px));
+        transform:translateX(calc(-50% + var(--dx,0px))) translateY(var(--dy,0px)) scale(.6);
+        width:max-content; max-width:min(190px, calc(100vw - 16px));
         background:var(--cream); border:2.5px solid var(--ink); border-radius:999px;
         padding:5px 12px; font-size:12.5px; font-weight:800; color:var(--ink);
         text-align:center; text-wrap:balance; opacity:0; pointer-events:none; z-index:7;
         transition:opacity .18s ease, transform .18s cubic-bezier(.34,1.5,.64,1);
         box-shadow:0 3px 0 rgba(74,53,37,.25);
       }
-      .speech.show{ opacity:1; transform:translateX(calc(-50% + var(--dx,0px))) scale(1); }
+      .speech.show{ opacity:1; transform:translateX(calc(-50% + var(--dx,0px))) translateY(var(--dy,0px)) scale(1); }
       .speech::after{
         content:""; position:absolute; bottom:-7px; left:var(--tx,50%); margin-left:-4px;
         border:4px solid transparent; border-top:6px solid var(--ink); border-bottom:none;
@@ -8522,6 +8528,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           fitOrderBubble(o.orderEl, o);
         }
       }
+      /* 幅の測り直しで注文吹き出しの矩形が変わり、表示中のセリフ／
+         雑談吹き出しと新たに重なった場合は、表示中の側を下げる */
+      if (typeof nudgeVisibleBubblesDown === 'function') nudgeVisibleBubblesDown();
     }
     var refitBubbleTimer = 0;
     function scheduleRefitOrderBubbles(){
@@ -8586,6 +8595,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       occ.orderEl = b;
       fitOrderBubble(b, occ);
       placeOrderBubble(b, occ); /* 縦位置は天井エリアの2段のうち席に対応する段に合わせる */
+      /* この注文吹き出し（連続相談のストーリー吹き出しを含む）が、
+         すでに表示中のセリフ／雑談吹き出しと重なった場合は、
+         表示中の側を重ならない位置まで下げる（こちらは動かさない） */
+      nudgeVisibleBubblesDown();
       /* 生成時点では Webフォントがまだ読み込み中かもしれないので、
          少し置いてから全吹き出しを測り直す（refitOrderBubbles 参照） */
       scheduleRefitOrderBubbles();
@@ -9061,7 +9074,66 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
 
     /* ---------- 吹き出し・演出 ---------- */
     var speechTimers = {};
-    function say(seatIdx, text, ms){
+    /* 表示中の注文吹き出し（ストーリー＝連続相談を含む）のうち、
+       rect（ステージ座標）と重なるものの下端＋余白までの「下げ幅」を返す。
+       重なりが無ければ 0。注文・ストーリー側には一切触れず、
+       セリフ／雑談側だけを下げて重なりを解くための共通計算 */
+    function bubbleShiftDown(rect, stageRect, pad){
+      var need = 0;
+      for (var i = 0; i < occupants.length; i++){
+        var o = occupants[i];
+        if (!o || !o.orderEl) continue;
+        var orc = o.orderEl.getBoundingClientRect();
+        if (!orc.width || !orc.height) continue;
+        var oL = orc.left - stageRect.left, oR = orc.right - stageRect.left;
+        var oT = orc.top - stageRect.top, oB = orc.bottom - stageRect.top;
+        if (rect.left < oR + pad && rect.right > oL - pad &&
+            rect.top < oB + pad && rect.bottom > oT - pad){
+          need = Math.max(need, oB + pad - rect.top);
+        }
+      }
+      return need;
+    }
+    /* 新しく注文吹き出しが出た瞬間に、すでに表示中のセリフ／雑談吹き出しと
+       重なってしまった場合は、表示中の側をその場で重ならない位置まで
+       下げる（注文・ストーリー側は動かさない）。下げ幅の上限を超える
+       分は下げ切らず、残りは次回表示時の判定に任せる */
+    function nudgeVisibleBubblesDown(){
+      var stageEl = $('stage');
+      if (!stageEl) return;
+      var stageRect = stageEl.getBoundingClientRect();
+      var maxDy = Math.min(120, (stageEl.clientHeight || 0) * 0.24 || 120);
+      for (var i = 0; i < occupants.length; i++){
+        var o = occupants[i];
+        if (!o || !o.el) continue;
+        var sp = o.el.querySelector('.speech');
+        if (sp && sp.classList.contains('show')){
+          var sr = sp.getBoundingClientRect();
+          if (sr.width && sr.height){
+            var sRect = { left:sr.left - stageRect.left, right:sr.right - stageRect.left,
+                          top:sr.top - stageRect.top, bottom:sr.bottom - stageRect.top };
+            var sNeed = bubbleShiftDown(sRect, stageRect, 6);
+            if (sNeed > 0){
+              var curDy = parseFloat((sp.style.getPropertyValue('--dy') || '0').replace('px','')) || 0;
+              sp.style.setProperty('--dy', Math.min(curDy + sNeed, maxDy) + 'px');
+            }
+          }
+        }
+        if (o.chatEl && o.chatEl.classList.contains('show')){
+          var cr = o.chatEl.getBoundingClientRect();
+          if (cr.width && cr.height){
+            var cRect = { left:cr.left - stageRect.left, right:cr.right - stageRect.left,
+                          top:cr.top - stageRect.top, bottom:cr.bottom - stageRect.top };
+            var cNeed = bubbleShiftDown(cRect, stageRect, 6);
+            if (cNeed > 0 && cNeed <= maxDy){
+              var curBottom = parseFloat(o.chatEl.style.bottom) || 0;
+              o.chatEl.style.bottom = Math.max(8, curBottom - cNeed) + 'px';
+            }
+          }
+        }
+      }
+    }
+    function say(seatIdx, text, ms, _retry){
       var occ = occupants[seatIdx];
       if (!occ) return;
       var sp = occ.el.querySelector('.speech');
@@ -9071,13 +9143,16 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          ずらし量 --dx を計算する。left:50% 基準のまま --dx だけを
          動かすので、提供後のお辞儀などで猫の矩形が変わっても吹き出しの
          中心は席の中心に追随する。しっぽ位置 --tx はずらした分だけ
-         逆向きに寄せ、常に猫の真上を指す。最大幅はステージ幅の
-         約半分（話者の側に収まる幅。会話吹き出しと同じ考え方）で、
-         超える文は折り返す */
+         逆向きに寄せ、常に猫の真上を指す。最大幅は隣の席の
+         吹き出しエリアへ大きくはみ出さないよう、ステージ幅の
+         38%（最大165px）までに抑え、超える文は折り返す */
       var stageEl = $('stage');
       var sw = stageEl.clientWidth;
-      sp.style.maxWidth = Math.max(120, Math.min(sw * 0.52, 230)) + 'px';
+      var sh = stageEl.clientHeight;
+      sp.style.maxWidth = Math.max(110, Math.min(sw * 0.38, 165)) + 'px';
+      sp.style.setProperty('--dy', '0px');
       var bw = sp.offsetWidth;
+      var bh = sp.offsetHeight;
       var catRect = occ.el.getBoundingClientRect();
       var stageRect = stageEl.getBoundingClientRect();
       var cxPx = catRect.left - stageRect.left + catRect.width / 2;
@@ -9085,11 +9160,33 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var dx = center - cxPx;
       sp.style.setProperty('--dx', dx + 'px');
       sp.style.setProperty('--tx', Math.max(14, Math.min(bw - 14, bw / 2 - dx)) + 'px');
+      /* 縦の重なり対策：この吹き出しの矩形（ステージ座標。底辺は猫の
+         要素の上端の3px上）が、表示中の注文吹き出し（連続相談の
+         ストーリー吹き出しを含む）と重なる場合は、待たせずに
+         吹き出しを重ならない位置まで下げる（--dy）。注文・ストーリー
+         側の位置・幅は一切変えない。下げる余地（上限）を超える場合
+         だけ、少し待って出し直すフォールバックに入る */
+      var sTop = (catRect.top - stageRect.top) - 3 - bh;
+      var sRect = { left:center - bw / 2, right:center + bw / 2, top:sTop, bottom:sTop + bh };
+      var dy = bubbleShiftDown(sRect, stageRect, 6);
+      var maxDy = Math.min(120, (sh || 0) * 0.24 || 120);
+      var z = state.zukan[occ.catId];
+      if (z){ z.lastLine = text; save(); }
+      if (dy > maxDy && (_retry || 0) < 8){
+        /* 下げ切れない間だけ待つ：短い間隔で再判定し、注文吹き出しが
+           消えるか、下げ幅が上限に収まるようになったら出す。
+           待っている間は（前のセリフが残っていても）出さない */
+        sp.classList.remove('show');
+        clearTimeout(speechTimers[seatIdx]);
+        speechTimers[seatIdx] = setTimeout(function(){
+          if (occupants[seatIdx] === occ) say(seatIdx, text, ms, (_retry || 0) + 1);
+        }, 700);
+        return;
+      }
+      if (dy > 0) sp.style.setProperty('--dy', Math.min(dy, maxDy) + 'px');
       sp.classList.add('show');
       clearTimeout(speechTimers[seatIdx]);
       speechTimers[seatIdx] = setTimeout(function(){ sp.classList.remove('show'); }, ms || 1700);
-      var z = state.zukan[occ.catId];
-      if (z){ z.lastLine = text; save(); }
     }
 
     /* ---------- 猫同士の会話 ----------
@@ -9398,10 +9495,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     }
     function layoutChatBubble(b, text, stageW){
       var PADX = 28; /* padding 12px×2 ＋ border 2px×2（border-box 前提） */
-      /* 幅の上限はステージ幅の46%（最大200px）まで：横長に伸ばさず
-         話者の側に収め、右奥の飾り棚の帯を横切らないようにする。
+      /* 幅の上限はステージ幅の42%（最大180px）まで：横長に伸ばさず
+         話者の側に収め、隣の席の吹き出しエリアや右奥の飾り棚の帯へ
+         大きくはみ出さないようにする。
          収まらない文は下の2行割りで縦に受ける */
-      var capText = Math.min(stageW * 0.46, 200) - PADX;
+      var capText = Math.min(stageW * 0.42, 180) - PADX;
       try{
         var segs = segmentChatText(text);
         var widths = [];
@@ -9693,6 +9791,19 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       return false;
     }
+    /* 雑談吹き出しを何px下げれば、重なっている注文吹き出し
+       （連続相談のストーリー吹き出しを含む）全てと重ならなくなるかを返す。
+       重なりが無ければ 0。計算は chatOverlapsOrder と同じ矩形・余白で行い、
+       下げ幅は「一番下にある重なり相手の下端＋余白 − 自分の上端」 */
+    function chatOverlapShiftDown(b, stage){
+      var cr = chatBubbleStageRect(b, stage);
+      if (!cr) return 0;
+      var pad = 6;
+      var sr = stage.getBoundingClientRect();
+      var rect = { left:cr.left - sr.left, right:cr.right - sr.left,
+                   top:cr.top - sr.top, bottom:cr.bottom - sr.top };
+      return bubbleShiftDown(rect, sr, pad);
+    }
     function nextChatLine(){
       if (!chat.busy) return;
       if (!chatPairValid() || chat.step >= chat.script.length){ endChat(); return; }
@@ -9729,12 +9840,24 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         bottomFromTop = Math.min(shelfBottomPx + bh, headTopPx + sh * 0.03);
       b.style.bottom = (sh - bottomFromTop) + 'px';
       b.style.setProperty('--tx', Math.max(14, Math.min(bw - 14, cxPx - left)) + 'px');
-      /* 注文吹き出しと重なる間は、この行を出さずに待つ：
-         注文吹き出しが消える（提供されて猫が退店する）まで
-         少し間を置いて同じ行から再判定する。注文側の位置・幅は
-         変えず、待つのは雑談側だけ。長く待っても重なりが解けない
-         場合は、この雑談自体を見送って通常の間隔に戻す
-         （相手が提供・退店に入れば stopChatFor が先に終わらせる） */
+      /* 注文吹き出し（連続相談のストーリー吹き出しを含む）と重なる場合は、
+         待たせずに、この雑談吹き出しを重ならない位置まで下げる。
+         下げ幅は重なり相手の下端から計算し（chatOverlapShiftDown）、
+         下げた先で別の注文と重なれば、その分も続けて下げる。
+         注文・ストーリー側の位置・幅は一切変えず、動くのは雑談側だけ。
+         下げ幅の上限は頭の上端からステージ高さの22%（最大110px）まで：
+         それでも重なりが解けない場合だけ、従来どおり待つ
+         フォールバックに入る（注文吹き出しが消えるまで少し間を置いて
+         同じ行から再判定し、長く解けなければこの雑談自体を見送る） */
+      var maxBottomFromTop = headTopPx + Math.min(sh * 0.22, 110);
+      var shiftGuard = 0;
+      while (chatOverlapsOrder(b, stage) && shiftGuard++ < 10){
+        var need = chatOverlapShiftDown(b, stage);
+        if (!(need > 0)) break;
+        if (bottomFromTop + need > maxBottomFromTop) break;
+        bottomFromTop += need;
+        b.style.bottom = (sh - bottomFromTop) + 'px';
+      }
       if (chatOverlapsOrder(b, stage)){
         if (!chat.waitSince) chat.waitSince = Date.now();
         if (Date.now() - chat.waitSince < 20000){
