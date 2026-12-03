@@ -5078,6 +5078,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         tutorial: { step:0, done:false, skipped:false }, // 🎓 第1夜チュートリアル（新規プレイヤーのみ。既存セーブは loadState で完了扱いにして表示しない）
         tabHintsSeen: {},         // タブを初めて開いた時の一言説明を見たか { モーダル種別: true }（一度だけ表示）
         kodawariTipSeen: false,   // 🔍 こだわり注文の初回説明バーを見たか（こだわり注文の初出時に一度だけ表示）
+        showGuide: true,          // 操作ガイド（トレイの案内文など常時表示の説明）の表示ON／OFF。設定画面で切り替え可
+        guideManual: false,       // 操作ガイドを設定画面で手動変更したか。falseの間は「第3夜まで表示／第4夜以降は自動で隠す」が効く
         legendary: null,          // 伝説の秘伝レシピ開発（第100夜で解放）の進行（移行処理で初期化）
         memory: null,             // 思い出の調合 { feelings:[catId], developed:[recipeId] }（移行処理で初期化）
         recollection: null        // 🍷 追憶の記憶棚 { defId: {t2, t3, read, done} }（試練①はフラグから自動判定。移行処理で初期化）
@@ -5103,6 +5105,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           /* こだわり注文の初回説明も新機能なので、既存セーブでも
              未表示から始める（こだわり注文の初出時に一度だけ出る） */
           if (parsed.kodawariTipSeen === undefined) d.kodawariTipSeen = false;
+          /* 操作ガイドは新機能：この項目を持たない既存セーブは、
+             その時点の夜数で自動判定する（第3夜まで＝表示、
+             第4夜以降＝隠す）。手動変更はしていない扱いにする */
+          if (parsed.showGuide === undefined){
+            d.showGuide = ((parsed.night || 1) <= 3);
+            d.guideManual = false;
+          }
           return d;
         } catch(e){
           /* 既存データがあるのに読み込めなかった場合は、初期データで
@@ -5159,6 +5168,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (typeof state.tutorial.step !== 'number') state.tutorial.step = 0;
       if (!state.tabHintsSeen || typeof state.tabHintsSeen !== 'object') state.tabHintsSeen = {};
       if (typeof state.kodawariTipSeen !== 'boolean') state.kodawariTipSeen = false;
+      /* 操作ガイドの移行：無い・壊れたセーブには夜数からの自動判定を
+         与える。手動変更していない（guideManual でない）間は、
+         起動時点の夜数でも自動ルールをそっと合わせ直す
+         （第3夜まで表示／第4夜以降は隠す） */
+      if (typeof state.guideManual !== 'boolean') state.guideManual = false;
+      if (typeof state.showGuide !== 'boolean') state.showGuide = ((state.night || 1) <= 3);
+      if (!state.guideManual) state.showGuide = ((state.night || 1) <= 3);
       /* 連続相談（VIP猫の物語）の移行：無いセーブには空の記録を与える。
          各VIPの詳細は storyState() が初回アクセス時に初期値で作る */
       if (!state.stories || typeof state.stories !== 'object') state.stories = {};
@@ -9227,7 +9243,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       [[0,'レコードの合間の静けさも好き'],[1,'針の音が次の曲を連れてくる'],[0,'待つ時間も音楽だね'],[1,'マスターの選曲は間違いない']],
       [[0,'カイルさん、曲に合わせて踊ってたよ'],[1,'ステップが軽やかだったね'],[0,'音楽は体で聴くものだね'],[1,'私もしっぽで参加してる']]
     ];
-    var chat = { busy:false, a:null, b:null, pair:null, script:null, step:0, timers:[] };
+    var chat = { busy:false, a:null, b:null, pair:null, script:null, step:0, timers:[], waitSince:0 };
     var chatLastEnd = Date.now();
     function chatBubbleEl(occ){
       /* 吹き出しは猫の要素の中ではなく、ステージ最前面の #chatLayer に置く。
@@ -9536,6 +9552,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         if (o.chatEl) o.chatEl.classList.remove('show');
       });
       chat.busy = false; chat.a = null; chat.b = null; chat.pair = null; chat.script = null;
+      chat.waitSince = 0;
       chatLastEnd = Date.now();
     }
     /* 指定の席の猫が会話中なら、会話を自然に終わらせる（提供・退店の入口から呼ぶ） */
@@ -9589,8 +9606,45 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       chat.script = scriptPool[Math.floor(Math.random()*scriptPool.length)];
       chat.step = 0;
+      chat.waitSince = 0;
       faceChatPartners(); /* 会話中はペア同士が向かい合う */
       nextChatLine();
+    }
+    /* ---------- 雑談と注文吹き出しの重なり判定 ----------
+       雑談吹き出し（.chat-bubble）を出す位置・大きさのまま、
+       表示中の注文吹き出し（.order-bubble）のどれかと矩形が
+       重なるかを判定する。注文側の位置・幅には一切触れず、
+       判定と調整は雑談側だけで行う。雑談吹き出しの矩形は
+       left／bottom と offsetWidth／offsetHeight（transform の
+       スケールの影響を受けないレイアウト寸法）からステージ
+       座標で組み立て、注文側は実際の描画矩形と比較する */
+    function chatBubbleStageRect(b, stage){
+      var sh = stage.clientHeight;
+      var sr = stage.getBoundingClientRect();
+      var left = parseFloat(b.style.left) || 0;
+      var bottom = parseFloat(b.style.bottom) || 0;
+      var w = b.offsetWidth, h = b.offsetHeight;
+      if (!w || !h) return null;
+      return {
+        left: sr.left + left,
+        right: sr.left + left + w,
+        top: sr.top + (sh - bottom - h),
+        bottom: sr.top + (sh - bottom)
+      };
+    }
+    function chatOverlapsOrder(b, stage){
+      var cr = chatBubbleStageRect(b, stage);
+      if (!cr) return false;
+      var pad = 4; /* ぴったり隣接でも「重なり」として扱う余白 */
+      for (var i = 0; i < occupants.length; i++){
+        var o = occupants[i];
+        if (!o || !o.orderEl) continue;
+        var orc = o.orderEl.getBoundingClientRect();
+        if (!orc.width || !orc.height) continue;
+        if (cr.left < orc.right + pad && cr.right > orc.left - pad &&
+            cr.top < orc.bottom + pad && cr.bottom > orc.top - pad) return true;
+      }
+      return false;
     }
     function nextChatLine(){
       if (!chat.busy) return;
@@ -9628,9 +9682,28 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         bottomFromTop = Math.min(shelfBottomPx + bh, headTopPx + sh * 0.03);
       b.style.bottom = (sh - bottomFromTop) + 'px';
       b.style.setProperty('--tx', Math.max(14, Math.min(bw - 14, cxPx - left)) + 'px');
+      /* 注文吹き出しと重なる間は、この行を出さずに待つ：
+         注文吹き出しが消える（提供されて猫が退店する）まで
+         少し間を置いて同じ行から再判定する。注文側の位置・幅は
+         変えず、待つのは雑談側だけ。長く待っても重なりが解けない
+         場合は、この雑談自体を見送って通常の間隔に戻す
+         （相手が提供・退店に入れば stopChatFor が先に終わらせる） */
+      if (chatOverlapsOrder(b, stage)){
+        if (!chat.waitSince) chat.waitSince = Date.now();
+        if (Date.now() - chat.waitSince < 20000){
+          chat.timers.push(setTimeout(nextChatLine, 700));
+          return;
+        }
+        chat.waitSince = 0;
+        endChat();
+        return;
+      }
+      chat.waitSince = 0;
       void b.offsetWidth; /* ポップ表示のアニメーションを確実に効かせる */
       b.classList.add('show');
-      var dur = Math.min(2600, Math.max(1600, 1200 + lineText.length * 80));
+      /* 表示時間は少し短めに：猫の姿が見える時間を増やすため、
+         従来（最大2600ms／下限1600ms）から2割ほど詰める */
+      var dur = Math.min(2100, Math.max(1300, 950 + lineText.length * 62));
       chat.timers.push(setTimeout(function(){
         b.classList.remove('show');
         chat.step++;
@@ -9818,6 +9891,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       pickKind = kind;
       openModal('pick');
     }
+    /* ---------- 操作ガイド（常時表示の説明文）の表示ルール ----------
+       トレイの「3つ選んで『作る！』→ 猫をタップで提供」のような
+       常時表示の操作ガイド文は、慣れるまでの最初の数夜（第3夜まで）
+       だけ出し、第4夜以降は自動で隠す。設定画面の「操作ガイド」を
+       ONにした人（guideManual＝true で showGuide を切り替えた人）は
+       夜数に関係なく常に表示でき、OFFにした人は最初から隠せる。
+       表示するかどうかの単一の判定は guideVisible() に寄せ、
+       ガイド文を出す各所は必ずこれを通す */
+    function guideVisible(){
+      return !!(state && state.showGuide);
+    }
+    /* 夜が進んだときの自動切り替え：手動変更していない間だけ、
+       「第3夜まで表示／第4夜以降は隠す」を現在の夜数に合わせる */
+    function applyGuideAuto(){
+      if (!state || state.guideManual) return;
+      state.showGuide = ((state.night || 1) <= 3);
+    }
     function renderTray(){
       /* トレイに一杯ある間は、左席の猫への提供タップをシェイカーの
          タップ判定（左端で猫の端と少し重なる）が横取りしないよう、
@@ -9829,7 +9919,16 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         t.classList.remove('filled');
         $('trayIcon').innerHTML = '<svg viewBox="0 0 48 48" width="31" height="31"><path d="M13 10 h22 l-2.2 21 a4 4 0 0 1 -4 3.5 H19.2 a4 4 0 0 1 -4 -3.5 z" fill="none" stroke="#C4A87E" stroke-width="2.6" stroke-dasharray="5 4" stroke-linejoin="round"/></svg>';
         $('trayName').textContent = 'トレイは からっぽ';
-        $('trayHint').textContent = '3つ選んで「作る！」→ 猫をタップで提供';
+        /* 空トレイの案内文は操作ガイドそのものなので、ガイドが
+           隠れている間は文ごと出さない（「慣れたら消える」仕様） */
+        var emptyHint = $('trayHint');
+        if (guideVisible()){
+          emptyHint.textContent = '3つ選んで「作る！」→ 猫をタップで提供';
+          emptyHint.style.display = '';
+        } else {
+          emptyHint.textContent = '';
+          emptyHint.style.display = 'none';
+        }
         $('makeBtn').disabled = false;
         $('makeBtn').textContent = '作る！';
       } else {
@@ -9840,7 +9939,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           ? '<img src="' + tray.recipe.imgA + '" alt="" style="height:40px;width:auto;max-width:36px;object-fit:contain;display:block">'
           : drinkSVG(tray.combo, 33);
         $('trayName').textContent = tray.recipe ? tray.recipe.name : 'なぞの実験カクテル';
-        $('trayHint').textContent = ingName('base', tray.combo.base) + '＋' + ingName('mixer', tray.combo.mixer) + '＋' + ingName('snack', tray.combo.snack) + ' ／ 猫をタップで提供';
+        /* 材料の内訳は情報として常に出し、末尾の「猫をタップで提供」
+           だけを操作ガイドとして扱う（ガイドOFF時は内訳のみ） */
+        var filledHint = $('trayHint');
+        filledHint.style.display = '';
+        filledHint.textContent = ingName('base', tray.combo.base) + '＋' + ingName('mixer', tray.combo.mixer) + '＋' + ingName('snack', tray.combo.snack) + (guideVisible() ? ' ／ 猫をタップで提供' : '');
         $('makeBtn').disabled = true;
         $('makeBtn').textContent = '提供まち…';
       }
@@ -12400,6 +12503,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     }
     function startNextNight(){
       state.night++;
+      /* 操作ガイドの自動切り替え：第4夜に入ったら、手動でONに
+         していない限りガイドを隠す（第3夜までは表示のまま） */
+      applyGuideAuto();
+      if (typeof renderTray === 'function') renderTray();
       /* 🎓 チュートリアル未完了のまま第2夜へ進んだ場合は、ここで
          終了扱いにして次回以降は表示しない。遊び方をまだ見て
          いなければ、精算を閉じた後に一度だけ開く */
@@ -17286,6 +17393,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           '<button class="settings-tab' + (settingsTab === 'sound' ? ' on' : '') + '" data-stab="sound" type="button">🔊 サウンド</button>' +
           '<button class="settings-tab' + (settingsTab === 'save' ? ' on' : '') + '" data-stab="save" type="button">💾 セーブ</button>' +
           '</div>';
+        /* 操作ガイドのON／OFF：どちらのタブを開いていても切り替えられる
+           よう、タブの直下に常時置く。ONなら夜数に関係なく常時表示 */
+        html5 += '<div class="vol-group">' +
+          '<div class="vol-head"><span style="font-size:19px;line-height:1">🧭</span><span class="vol-title">操作ガイド</span>' +
+          '<button class="vol-toggle' + (state.showGuide ? ' on' : '') + '" id="guideToggle" type="button" aria-pressed="' + (state.showGuide ? 'true' : 'false') + '">' + (state.showGuide ? 'ON' : 'OFF') + '</button></div>' +
+          '<p class="vol-desc">トレイの「3つ選んで『作る！』→ 猫をタップで提供」のような操作案内を表示します。第3夜までは自動で表示され、第4夜以降は自動で隠れます。ONにすると、夜数に関係なくいつでも表示されます。</p></div>';
         if (settingsTab === 'sound'){
         html5 += '<p class="modal-note">お店の音量を調整できます。スライダーを動かすと、再生中の音にすぐ反映されます。設定は自動で保存され、次に開いたときもそのままです。</p>';
         html5 += '<div class="vol-group">' +
@@ -17366,6 +17479,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             applyVolumes(); save();
           });
         }
+        var guideToggle = $('guideToggle');
+        if (guideToggle) guideToggle.addEventListener('click', function(){
+          state.showGuide = !state.showGuide;
+          state.guideManual = true; /* 手動で切り替えたら、夜数による自動ON／OFFよりこちらを優先する */
+          save(); renderTray(); renderModalBody();
+        });
         var bgmToggle = $('volBgmToggle');
         if (bgmToggle) bgmToggle.addEventListener('click', function(){
           state.sndBgm = !state.sndBgm; save(); applySoundPrefs(); renderModalBody();
