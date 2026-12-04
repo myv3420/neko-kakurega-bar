@@ -576,7 +576,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* ---------- 記念スチル（3匹特別ストーリーの思い出の一枚絵） ----------
          読了のご褒美表示と、本棚からの見返しで共用する全画面ビューア。
          画面いっぱいに暗幕を敷き、絵を中央に大きく見せる。タップで閉じる。
-         右下の「画像を保存」はダウンロードリンク（控えめな半透明ピル） */
+         下部のキャプションは、スマホのナビゲーションバーに重ならないよう
+         画面下端から十分に離して（セーフエリア分も加えて）配置する */
       #stillOverlay{
         position:absolute; inset:0; z-index:95;
         background:rgba(18,10,4,.94);
@@ -585,7 +586,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       #stillOverlay.open{ display:flex; }
       #stillImg{
-        max-width:96%; max-height:82%; display:block;
+        max-width:96%; max-height:74%; display:block;
         border:3px solid #E8C98A; border-radius:8px;
         box-shadow:0 0 0 6px rgba(232,201,138,.18), 0 14px 44px rgba(0,0,0,.65);
         animation:stillIn .45s cubic-bezier(.22,1.2,.36,1) both;
@@ -604,7 +605,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       #stillOverlay.new #stillBanner{ display:block; }
       #stillCaption{
-        position:absolute; left:0; right:0; bottom:4.2%;
+        position:absolute; left:0; right:0;
+        bottom:calc(11% + env(safe-area-inset-bottom, 0px));
         text-align:center; color:#FFE9C4;
         font-size:15px; font-weight:800; letter-spacing:.04em;
         text-shadow:0 2px 8px rgba(0,0,0,.8);
@@ -615,14 +617,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         cursor:pointer; width:38px; height:38px; border-radius:50%;
         border:2px solid rgba(255,233,196,.75); background:rgba(30,19,10,.55);
         color:#FFE9C4; font-size:16px; font-weight:800; font-family:inherit; line-height:1;
-      }
-      #stillSave{
-        position:absolute; right:14px; bottom:12px; z-index:3;
-        display:inline-block; text-decoration:none;
-        background:rgba(30,19,10,.55); color:#FFE9C4;
-        border:1.5px solid rgba(255,233,196,.6); border-radius:999px;
-        font-size:12.5px; font-weight:800; padding:8px 14px;
-        font-family:inherit;
       }
       /* 本棚カードの「思い出を見る」ボタン（既存の再読ボタンと並ぶ行） */
       .still-row{ margin-top:8px; }
@@ -3326,8 +3320,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
 
       <!-- 記念スチルの全画面ビューア：3匹特別ストーリーを最後まで読み終えると
            ご褒美として表示され、本棚の「🖼️ 思い出を見る」からも開ける。
-           画像・バナー・背景のタップ or ✕ で閉じる。「画像を保存」は
-           ダウンロードリンクで端末に保存できる -->
+           画像・バナー・背景のタップ or ✕ で閉じる -->
       <!-- 伝説の秘伝レシピ開発：シェイク演出（「早速作ってみる！」の後、
            シェイカーのイラストが揺れる短い演出をはさむ） -->
       <div id="lgShakeOverlay">
@@ -3512,7 +3505,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         <img id="stillImg" alt="" />
         <div id="stillCaption"></div>
         <button id="stillClose" aria-label="閉じる">✕</button>
-        <a id="stillSave" href="#" download>⬇ 画像を保存</a>
       </div>
 
       <!-- 連続相談トーク画面（LINE風UI）：VIP猫の物語イベント専用。
@@ -16050,9 +16042,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       $('stillImg').src = def.still;
       $('stillImg').alt = def.stillName + '（『' + def.title + '』の記念スチル）';
       $('stillCaption').textContent = '🖼️ ' + def.stillName + '　― 『' + def.title + '』より ―';
-      var save = $('stillSave');
-      save.href = def.still;
-      save.setAttribute('download', def.stillFile || 'still.jpg');
       ov.classList.toggle('new', !!isNew);
       ov.classList.add('open');
     }
@@ -16061,7 +16050,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       $('stillOverlay').classList.remove('new');
     }
     $('stillClose').addEventListener('click', function(e){ e.stopPropagation(); closeStill(); });
-    $('stillSave').addEventListener('click', function(e){ e.stopPropagation(); });
     $('stillOverlay').addEventListener('click', function(){ closeStill(); });
     /* 購入の前提条件チェック：対象3匹全員の解放状態と仲良し度
        （ハート5つ＝最大）を判定し、足りない条件を理由の文で返す
