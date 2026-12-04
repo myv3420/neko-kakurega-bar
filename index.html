@@ -836,13 +836,24 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         pointer-events:none;
       }
       .lg-page-cocktail.silhouette{ filter:brightness(0) opacity(.5); }
+      /* 本文エリア：文章が長くて収まりきらないページでは、まず
+         JS（fitLgBookPage）が --lg-fit で文字を少しずつ縮めて収めにいき、
+         それでも溢れる分はこのエリア内を縦スクロールして全文読めるように
+         する（overflow:hidden の切り捨ては廃止）。伝説／思い出の一杯／
+         追憶の一杯の全ページがこの同じ .lg-page-body を使う共通の直し方 */
       .lg-page-body{
         position:absolute; left:11.5%; right:11.5%; top:30.6%; bottom:8.5%;
         display:flex; flex-direction:column; align-items:stretch;
-        overflow:hidden; text-align:center;
+        overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+        -webkit-overflow-scrolling:touch;
+        text-align:center;
+        scrollbar-width:thin; scrollbar-color:rgba(169,116,47,.5) rgba(90,52,16,.08);
       }
-      .lg-page-name{ font-size:7cqw; font-weight:800; color:#4A2C10; line-height:1.3; }
-      .lg-page-en{ font-size:3.9cqw; font-weight:700; color:#6B4E2E; margin-top:.6cqw; }
+      .lg-page-body::-webkit-scrollbar{ width:5px; }
+      .lg-page-body::-webkit-scrollbar-thumb{ background:rgba(169,116,47,.5); border-radius:99px; }
+      .lg-page-body::-webkit-scrollbar-track{ background:rgba(90,52,16,.07); border-radius:99px; }
+      .lg-page-name{ font-size:calc(7cqw * var(--lg-fit,1)); font-weight:800; color:#4A2C10; line-height:1.3; }
+      .lg-page-en{ font-size:calc(3.9cqw * var(--lg-fit,1)); font-weight:700; color:#6B4E2E; margin-top:.6cqw; }
       .lg-page-name-locked{ color:#8d7a5c; letter-spacing:.3em; }
       .lg-page-status{
         margin-top:3.4cqw; padding:2.4cqw 3cqw 2.6cqw;
@@ -850,16 +861,32 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         border:2px solid #A9742F; border-radius:3cqw;
         box-shadow:0 2px 5px rgba(90,52,16,.18);
       }
-      .lg-page-status-main{ font-size:4.7cqw; font-weight:800; color:#5A3410; line-height:1.4; }
-      .lg-page-status-sub{ font-size:3.3cqw; font-weight:700; color:#6B4E2E; line-height:1.5; margin-top:.8cqw; }
+      .lg-page-status-main{ font-size:calc(4.7cqw * var(--lg-fit,1)); font-weight:800; color:#5A3410; line-height:1.4; }
+      .lg-page-status-sub{ font-size:calc(3.3cqw * var(--lg-fit,1)); font-weight:700; color:#6B4E2E; line-height:1.5; margin-top:.8cqw; }
       .lg-page-sec{
         margin-top:3.1cqw; text-align:left;
-        font-size:4.1cqw; font-weight:800; color:#4A2C10; line-height:1.45;
+        font-size:calc(4.1cqw * var(--lg-fit,1)); font-weight:800; color:#4A2C10; line-height:1.45;
       }
-      .lg-page-rows{ margin-top:1cqw; text-align:left; font-size:3.85cqw; font-weight:700; color:#54381A; line-height:1.65; }
+      .lg-page-rows{ margin-top:1cqw; text-align:left; font-size:calc(3.85cqw * var(--lg-fit,1)); font-weight:700; color:#54381A; line-height:1.65; }
       .lg-page-rows b{ color:#4A2C10; }
-      .lg-page-flavor{ margin-top:1cqw; text-align:left; font-size:3.85cqw; font-weight:600; color:#54381A; line-height:1.75; padding-right:4cqw; }
-      .lg-page-note{ font-size:3.3cqw; font-weight:700; color:#7A5A34; line-height:1.55; }
+      /* <p> のデフォルト下マージン（1em）が残ると、その分だけ本文が
+         下へ押し出されて最終行が切れる原因になるため明示的に消す */
+      .lg-page-flavor{ margin:1cqw 0 .5cqw; text-align:left; font-size:calc(3.85cqw * var(--lg-fit,1)); font-weight:600; color:#54381A; line-height:1.75; padding-right:4cqw; }
+      .lg-page-note{ font-size:calc(3.3cqw * var(--lg-fit,1)); font-weight:700; color:#7A5A34; line-height:1.55; }
+      /* スクロールで続きが読める時だけ、本文エリア下端に出る小さな合図。
+         一番下まで読むと消える。出す／消すは fitLgBookPage が切り替える */
+      .lg-page-more{
+        position:absolute; left:50%; bottom:9.2%; transform:translateX(-50%);
+        z-index:2; pointer-events:none;
+        font-size:11px; font-weight:800; line-height:1; color:#7A4A16;
+        background:rgba(255,247,224,.88); border:1.5px solid rgba(169,116,47,.7);
+        border-radius:999px; padding:4px 10px 5px;
+        box-shadow:0 2px 5px rgba(90,52,16,.25);
+        animation:lgMoreBob 1.6s ease-in-out infinite;
+        transition:opacity .25s ease;
+      }
+      @keyframes lgMoreBob{ 0%,100%{ transform:translateX(-50%) translateY(0); } 50%{ transform:translateX(-50%) translateY(2.5px); } }
+      @media (prefers-reduced-motion: reduce){ .lg-page-more{ animation:none; } }
       .lg-book-corner{
         position:absolute; bottom:0; z-index:3;
         background:none; border:none; cursor:pointer; padding:0;
@@ -3913,6 +3940,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       renderLgBook();
       var ov = $('lgBookOverlay');
       if (ov) ov.classList.add('open');
+      /* renderLgBook 時点では非表示で本文の高さを測れないため、
+         開いた直後にもう一度だけあふれ対策（自動縮小＋合図）を効かせる */
+      fitLgBookPage();
       try { playGlassSound(); } catch(e){}
     }
     function lgPageSound(up){
@@ -3932,6 +3962,45 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     function closeLegendaryBook(){
       var ov = $('lgBookOverlay');
       if (ov) ov.classList.remove('open');
+    }
+    /* 図鑑ページの本文あふれ対策（伝説／思い出の一杯／追憶の一杯の共通処理）：
+       文章が長いページでは、まず文字サイズを少しずつ縮めて（--lg-fit、
+       下限0.78倍）ページ内に収めにいく。それでも収まらない場合は
+       .lg-page-body の縦スクロールで全文読めるので、その時だけ
+       下端に「▼ 続きはスクロール」の合図を出し、一番下まで読むと消す */
+    function fitLgBookPage(){
+      var pageEl = $('lgBookPage');
+      if (!pageEl) return;
+      var body = pageEl.querySelector('.lg-page-body');
+      if (!body) return;
+      body.scrollTop = 0;
+      var fit = 1;
+      body.style.setProperty('--lg-fit', '1');
+      var guard = 0;
+      while (body.scrollHeight > body.clientHeight + 2 && fit > 0.78 && guard < 12){
+        fit = Math.round((fit - 0.04) * 100) / 100;
+        body.style.setProperty('--lg-fit', String(fit));
+        guard++;
+      }
+      var hint = pageEl.querySelector('.lg-page-more');
+      if (body.scrollHeight > body.clientHeight + 2){
+        if (!hint){
+          hint = document.createElement('div');
+          hint.className = 'lg-page-more';
+          hint.setAttribute('aria-hidden', 'true');
+          hint.textContent = '▼ 続きはスクロール';
+          pageEl.appendChild(hint);
+        }
+        hint.style.display = '';
+        hint.style.opacity = '';
+        body.onscroll = function(){
+          var atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 4;
+          hint.style.opacity = atBottom ? '0' : '';
+        };
+      } else if (hint){
+        hint.style.display = 'none';
+        body.onscroll = null;
+      }
     }
     function renderLgBook(){
       legendaryCheckBooks(false);
@@ -3997,6 +4066,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var pageEl = $('lgBookPage'), cap = $('lgBookCap');
       if (pageEl) pageEl.innerHTML = html;
       if (cap) cap.textContent = '👑 伝説カクテル図鑑 ' + (lgBookIdx + 1) + ' / ' + LEGENDARY_RECIPES.length + '（開発済み ' + L.developed.length + ' / ' + LEGENDARY_RECIPES.length + '）― 横スワイプ／右下のめくれた部分タップでページめくり';
+      fitLgBookPage();
     }
     /* 図鑑「思い出の一杯」タブのページ：調合済みは素材とフレーバー
        テキストを記録し、未調合はシルエット＋素材のヒントを出す */
@@ -4046,6 +4116,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var pageEl = $('lgBookPage'), cap = $('lgBookCap');
       if (pageEl) pageEl.innerHTML = html;
       if (cap) cap.textContent = '💌 思い出の一杯 ' + (lgBookIdx + 1) + ' / ' + MEMORY_RECIPES.length + '（調合済み ' + M.developed.length + ' / ' + MEMORY_RECIPES.length + '）― 横スワイプ／右下のめくれた部分タップでページめくり';
+      fitLgBookPage();
     }
     /* 図鑑「追憶の一杯」タブのページ：🍷 追憶の記憶棚の過去編を
        読み終えたキャラの限定カクテルを記録する。解放済みはイラスト・
@@ -4097,6 +4168,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var pageEl = $('lgBookPage'), cap = $('lgBookCap');
       if (pageEl) pageEl.innerHTML = html;
       if (cap) cap.textContent = '🍷 追憶の一杯 ' + (lgBookIdx + 1) + ' / ' + RECOLLECTIONS.length + '（解放済み ' + unlockedCount + ' / ' + RECOLLECTIONS.length + '）― 横スワイプ／右下のめくれた部分タップでページめくり';
+      fitLgBookPage();
     }
     function lgBookTurn(d){
       var len = lgBookMode === 'memory' ? MEMORY_RECIPES.length
