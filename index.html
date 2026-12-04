@@ -967,10 +967,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         position:absolute; inset:0; z-index:80;
         background:rgba(26,16,8,.68);
         display:none; align-items:center; justify-content:center; padding:10px;
+        overflow-y:auto; overscroll-behavior:contain;
       }
       #memoryOverlay.open{ display:flex; }
       .mem-board-wrap{
-        width:min(94vw, 44dvh, 400px);
+        /* 下に「所持中の気持ち」一覧パネルが増えた分、ボードは少しだけ
+           小さくし（44dvh→41dvh）、一覧まで1画面に収まりやすくする。
+           収まらない端末ではオーバーレイ側が縦スクロールする */
+        width:min(94vw, 41dvh, 400px);
+        flex:0 0 auto; margin:auto;
         container-type:inline-size;
         animation:lgDoneIn .3s cubic-bezier(.34,1.3,.64,1) both;
       }
@@ -1062,6 +1067,35 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         margin-top:10px; text-align:center; color:#FFE9B8;
         font-size:12px; font-weight:700; text-shadow:0 1px 3px rgba(0,0,0,.6); line-height:1.6;
       }
+      /* 所持中の「気持ち」一覧（調合ポップアップ内・ボードの下）：
+         気持ちは今まで素材ピッカーの中でしか確認できなかったため、
+         ポップアップを開いた時点で一覧で見られるパネルを置く。
+         各気持ちには組み合わせを推理できる断片ヒントも添える */
+      .mem-inventory{
+        margin-top:8px; background:#FFFBF0; border:2px solid #D8B978; border-radius:14px;
+        padding:10px 12px 11px; text-align:left;
+        box-shadow:0 4px 14px rgba(0,0,0,.35);
+      }
+      .mem-inventory-title{ font-size:13.5px; font-weight:800; color:#5A3410; line-height:1.4; }
+      .mem-feel-row{ margin-top:7px; font-size:12.5px; font-weight:800; color:#5A3410; line-height:1.45; }
+      .mem-feel-hint{ display:block; font-size:11px; font-weight:700; color:#8A6A34; line-height:1.5; margin-top:1px; }
+      .mem-inventory-empty{ font-size:12px; font-weight:700; color:#8A6A34; line-height:1.65; margin-top:5px; }
+      .mem-stage-line{
+        margin-top:9px; padding-top:7px; border-top:1.5px dashed #E0C98F;
+        font-size:11.5px; font-weight:700; color:#7A5A20; line-height:1.6;
+      }
+      /* 段階ヒント第3段：失敗3回で解放。相方の素材がほのかに光る */
+      .mem-picker-item.partner-glow{
+        border-color:#E8A90C; background:#FFF6D8;
+        animation:memPartnerGlow 1.6s ease-in-out infinite;
+      }
+      @keyframes memPartnerGlow{
+        0%,100%{ box-shadow:0 0 0 2px rgba(245,197,66,.35), 0 0 8px 2px rgba(245,197,66,.4); }
+        50%{ box-shadow:0 0 0 2px rgba(245,197,66,.7), 0 0 16px 5px rgba(245,197,66,.75); }
+      }
+      @media (prefers-reduced-motion: reduce){ .mem-picker-item.partner-glow{ animation:none; box-shadow:0 0 0 2px rgba(245,197,66,.6), 0 0 12px 3px rgba(245,197,66,.55); } }
+      .mem-glow-tag{ font-size:11px; font-weight:800; color:#9A6B00; white-space:nowrap; }
+      .mem-picker-item small.mem-picker-hint{ color:#7A5A20; }
       /* 素材ピッカー（下から出るシート）：所持している思い出素材だけを並べる */
       #memPicker{
         position:absolute; left:0; right:0; bottom:0; z-index:5;
@@ -3345,6 +3379,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             <div id="memPicker" aria-label="思い出素材を選ぶ"></div>
           </div>
           <p class="mem-note">💌 素材は消費なし｜消費は★のみ</p>
+          <!-- 所持中の「気持ち」一覧＋ヒント段階の進み具合（renderMemInventory が描く） -->
+          <div class="mem-inventory" id="memInventory" aria-label="所持中の気持ち一覧"></div>
         </div>
       </div>
 
@@ -4080,7 +4116,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         : (kindOf(def.mats[0]) === 'badge' && kindOf(def.mats[1]) === 'badge') ? MEMORY_COSTS.badge : MEMORY_COSTS.mixed;
       var matsRows = def.mats.map(function(id){
         var mm = memoryMaterialById(id);
-        return '・' + (mm ? mm.name : (kindOf(id) === 'feel' ? '〇〇の気持ち' : '思い出バッジ')) + '（' + (mm ? '所持' : '未所持') + '）<br>';
+        var row = '・' + (mm ? mm.name : (kindOf(id) === 'feel' ? '〇〇の気持ち' : '思い出バッジ')) + '（' + (mm ? '所持' : '未所持') + '）<br>';
+        /* 段階ヒント第2段：未調合の間だけ、各素材の断片ヒントを添える
+           （素材名そのものは伏せたまま、テーマの断片から推理できる） */
+        if (!dev) row += '<span class="lg-page-note">　💡 断片：' + memoryMatHint(id) + '</span><br>';
+        return row;
       }).join('');
       var html;
       if (dev){
@@ -4107,6 +4147,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           + '<div class="lg-page-sec">【必要な思い出素材 / Memories】</div>'
           + '<div class="lg-page-rows">' + matsRows
           + '・調合コスト：<b>⭐' + cost + '</b>（素材は消費されません）<br>'
+          + '<span class="lg-page-note">💡 マスターの断片メモ：' + (def.hint || '') + '</span><br>'
           + '<span class="lg-page-note">🍸 調合＝開発室のシェイカー</span>'
           + '</div>'
           + '<div class="lg-page-sec">【マスターの覚え書き】</div>'
@@ -4414,6 +4455,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          「思い出の一杯」タブに記録される。
        ■ 進行は state.memory に保存する。既存セーブにも移行処理で
          初期値が入る（互換維持）。
+       ■ ヒントは段階制：①素材を2つ選ぶと、正解との近さ（片方だけ
+         合っている／両方違う）でマスターの反応文が変わる（答えは
+         言わない）。②素材ごとの断片ヒント（MEMORY_MAT_HINTS）を
+         素材ピッカー・気持ち一覧・本棚のバッジ説明・図鑑の未調合
+         ページに書き足す。③調合できない組み合わせを試した回数
+         （state.memory.fails）が3回に達すると、正解素材の片方を
+         選んだ時に相方の素材が素材ピッカーでほのかに光る。
+       ■ 所持中の「気持ち」は、思い出の調合ポップアップ内の
+         「所持中の『気持ち』」一覧（ボード下のパネル）で確認できる。
        ========================================================= */
     var MEMORY_COSTS = { feel: 300, badge: 500, mixed: 400 };
     var MEMORY_FEELING_RATE = 0.3; /* 常連メモ3話目クリア時の「気持ち」入手確率 */
@@ -4422,13 +4472,31 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       { id:'mm1', name:'夕映えのココア畑', en:'Cocoa Field at Dusk', base:'coffee', mixer:'berry', snack:'cheese', price:120,
         imgA:'assets/memory-cocoa-a.png',
         mats:['feel:kiji_s', 'feel:siam_s'],
+        hint:'夕映えの畑の香りと、甘いおしゃれの余韻が出会う一杯らしい',
         desc:'畑の当番を終えた夕暮れと、おしゃれ研究の甘い余韻をシェイクした一杯。ほろ苦いコーヒーにベリーが溶けて、夕焼け色に染まっていく。' },
       /* サンプル2：VIP猫ペア（オリバーの星降る地図×ルカの雨音の楽譜） */
       { id:'mm2', name:'旅路と雨音のハーモニー', en:'Harmony of Journey and Rain', base:'hoshikuzu', mixer:'honey', snack:'mint', price:160,
         imgA:'assets/memory-harmony-a.png',
         mats:['badge:scot_s:great', 'badge:russ_s:great'],
+        hint:'星降る地図を広げる旅のわくわくと、雨音の楽譜の静かな旋律が出会う一杯らしい',
         desc:'星降る地図を広げる旅のわくわくと、雨音の楽譜の静かな旋律が出会った一杯。星屑のきらめきに、はちみつの甘さとミントの余韻が重なる。' }
     ];
+    /* 素材ごとの「断片ヒント」（段階ヒント第2段）：バッジや「気持ち」の
+       説明文と、図鑑の未調合ページに書き足し、組み合わせを推理できる
+       ようにする。答えの素材名は書かず、相手のテーマの断片だけを示す。
+       ペアになる素材同士は共通の言葉（夕映えの畑／旅のハーモニー等）を
+       含むので、断片を並べると相方が推理できる。ここに無い素材は
+       「いまはまだ相手は分からない」という断片になる */
+    var MEMORY_MAT_HINTS = {
+      'feel:kiji_s': '夕映えの畑の香りがする。甘いおしゃれの余韻と合いそう',
+      'feel:siam_s': '甘いおしゃれの余韻が残る。夕映えの畑の色に染まりそう',
+      'badge:scot_s:great': '星降る地図のわくわくが詰まっている。雨音の旋律と重なりそう',
+      'badge:russ_s:great': '雨音の楽譜の旋律が流れている。星降る地図の旅と重なりそう'
+    };
+    function memoryMatHint(id){
+      if (id && MEMORY_MAT_HINTS[id]) return MEMORY_MAT_HINTS[id];
+      return 'いまはまだ、調合の相手は分からないみたい…';
+    }
     function isMemory(id){
       for (var i=0;i<MEMORY_RECIPES.length;i++) if (MEMORY_RECIPES[i].id===id) return true;
       return false;
@@ -4437,7 +4505,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       for (var i=0;i<MEMORY_RECIPES.length;i++) if (MEMORY_RECIPES[i].id===id) return MEMORY_RECIPES[i];
       return null;
     }
-    function defaultMemory(){ return { feelings: [], developed: [] }; }
+    function defaultMemory(){ return { feelings: [], developed: [], fails: 0 }; }
     function memoryState(){
       if (!state) return defaultMemory();
       var M = state.memory;
@@ -4447,6 +4515,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       if (!Array.isArray(M.feelings)) M.feelings = [];
       if (!Array.isArray(M.developed)) M.developed = [];
+      if (typeof M.fails !== 'number' || !(M.fails >= 0)) M.fails = 0; /* 段階ヒント用：調合できない組み合わせを試した回数 */
       return M;
     }
     function memoryDeveloped(id){
@@ -4488,7 +4557,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           var ed = sd.endings[key];
           if (ed && badges.indexOf(ed.badge) !== -1){
             list.push({ id:'badge:' + cat.id + ':' + key, kind:'badge', icon:'🏅',
-              name: ed.badge, sub: (cat.fixedName || cat.name) + 'の思い出バッジ' });
+              name: ed.badge, sub: (cat.fixedName || cat.name) + 'の思い出バッジ',
+              hint: memoryMatHint('badge:' + cat.id + ':' + key) });
           }
         });
       });
@@ -4496,7 +4566,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       M.feelings.forEach(function(catId){
         var lab = memoCatLabel(catId);
         list.push({ id:'feel:' + catId, kind:'feel', icon:'💌',
-          name: lab.name + 'の気持ち', sub: '常連メモの思い出' });
+          name: lab.name + 'の気持ち', sub: '常連メモの思い出',
+          hint: memoryMatHint('feel:' + catId) });
       });
       return list;
     }
@@ -4520,6 +4591,60 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (matA.kind === 'feel' && matB.kind === 'feel') return MEMORY_COSTS.feel;
       if (matA.kind === 'badge' && matB.kind === 'badge') return MEMORY_COSTS.badge;
       return MEMORY_COSTS.mixed;
+    }
+    /* ---------- 段階ヒント（案1＋案2→案3） ----------
+       第1段：素材を2つ選んだ時、正解との近さでマスターの反応が変わる
+         （memoryCloseness：未調合レシピの素材と片方だけ一致＝'one'、
+          どちらも一致しない＝'none'。答え自体は言わない）
+       第2段：素材ごとの断片ヒント（MEMORY_MAT_HINTS）を、素材ピッカー・
+         気持ち一覧・本棚のバッジ説明・図鑑の未調合ページに書き足す
+       第3段：調合できない組み合わせを試すたびに state.memory.fails を
+         数え、3回に達したら、片方を選んだ時に相方の素材が素材ピッカー
+         の中でほのかに光る（memoryHintUnlocked／memoryPartnerId） */
+    function memoryHintUnlocked(){ return (memoryState().fails || 0) >= 3; }
+    /* 選択中の素材の「正解の相方」の素材ID（未調合レシピのみ。無ければ null） */
+    function memoryPartnerId(selId){
+      if (!selId) return null;
+      for (var i=0;i<MEMORY_RECIPES.length;i++){
+        var def = MEMORY_RECIPES[i];
+        if (memoryDeveloped(def.id)) continue;
+        if (def.mats[0] === selId) return def.mats[1];
+        if (def.mats[1] === selId) return def.mats[0];
+      }
+      return null;
+    }
+    /* 選んだ2素材と未調合レシピとの近さ：片方だけ合っている＝'one'／両方違う＝'none' */
+    function memoryCloseness(matA, matB){
+      if (!matA || !matB) return 'none';
+      for (var i=0;i<MEMORY_RECIPES.length;i++){
+        var def = MEMORY_RECIPES[i];
+        if (memoryDeveloped(def.id)) continue;
+        var hit = (def.mats.indexOf(matA.id) !== -1 ? 1 : 0) + (def.mats.indexOf(matB.id) !== -1 ? 1 : 0);
+        if (hit === 1) return 'one';
+      }
+      return 'none';
+    }
+    /* 調合できない組み合わせを1回試したものとして数える（ピッカーで
+       素材を選び直し、判定が norecipe になった時にだけ呼ばれる） */
+    function memoryRegisterFail(){
+      var M = memoryState();
+      M.fails = (typeof M.fails === 'number' && M.fails > 0 ? M.fails : 0) + 1;
+      try { save(); } catch(e){}
+      return M.fails;
+    }
+    /* 本棚「VIP猫」タブ用：所持バッジの中に調合レシピの素材があれば、
+       その断片ヒントをカードに添える（第2段ヒントのバッジ側） */
+    function memoryBadgeHintHtml(catId, badges){
+      if (!badges || !badges.length) return '';
+      var hints = [];
+      ['great','cozy','calm'].forEach(function(key){
+        var sd = (typeof STORIES !== 'undefined') ? STORIES[catId] : null;
+        if (!sd || !sd.endings || !sd.endings[key]) return;
+        if (badges.indexOf(sd.endings[key].badge) === -1) return;
+        var id = 'badge:' + catId + ':' + key;
+        if (MEMORY_MAT_HINTS[id]) hints.push('💡 調合の断片：' + MEMORY_MAT_HINTS[id]);
+      });
+      return hints.length ? '<div class="badge-ending">' + hints.join('<br>') + '</div>' : '';
     }
     /* ---------- 思い出の調合ポップアップ ---------- */
     var memSel = [null, null];   /* 選択中の素材ID（スロット1・2） */
@@ -4554,6 +4679,30 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (!mat) return '<span class="mem-mat-plus">＋</span><span class="mem-mat-hint">素材' + (idx + 1) + '<br>タップで選ぶ</span>';
       return '<span class="mem-mat-ico">' + mat.icon + '</span><span class="mem-mat-name">' + mat.name + '</span>';
     }
+    /* 調合ポップアップ内の「所持中の気持ち」一覧＋ヒント段階の進み具合。
+       気持ちは今まで素材ピッカーの中でしか確認できなかったため、
+       ポップアップを開いた時点で一覧で見られるようにする（renderMemoryMix
+       のたびに最新化）。各気持ちには断片ヒント（第2段）も添える */
+    function renderMemInventory(){
+      var box = $('memInventory');
+      if (!box) return;
+      var feels = memoryMaterials().filter(function(m){ return m.kind === 'feel'; });
+      var fails = memoryState().fails || 0;
+      var html = '<div class="mem-inventory-title">💌 所持中の「気持ち」（' + feels.length + '種類）</div>';
+      if (!feels.length){
+        html += '<div class="mem-inventory-empty">まだ「気持ち」は持っていません。<br>🐾 常連メモの3話目を解決すると、まれに手に入ります。</div>';
+      } else {
+        feels.forEach(function(m){
+          html += '<div class="mem-feel-row">💌 ' + m.name + '<span class="mem-feel-hint">💡 ' + (m.hint || '') + '</span></div>';
+        });
+      }
+      if (fails >= 3){
+        html += '<div class="mem-stage-line">✨ 手応えメモ：何度か試したので、相方の素材がほのかに光るようになりました。片方を選んで、もう片方を選ぶ時に注目してね。</div>';
+      } else {
+        html += '<div class="mem-stage-line">🔍 手応えメモ：調合できない組み合わせをあと ' + (3 - fails) + ' 回試すと、相方の素材がほのかに光るようになります。</div>';
+      }
+      box.innerHTML = html;
+    }
     function renderMemoryMix(){
       var j = memoryJudge();
       /* 左スロット：星の必要数と所持数 */
@@ -4570,7 +4719,16 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var msg = $('memMsg'), btn = $('memBrewBtn');
       var text = '', cls = '';
       if (j.state === 'need') text = '思い出素材を2つ選んでね';
-      else if (j.state === 'norecipe'){ text = 'まだ思いつかない…'; cls = 'ng'; }
+      else if (j.state === 'norecipe'){
+        /* 段階ヒント第1段：正解との近さでマスターの反応が変わる（答えは言わない） */
+        if (memoryCloseness(j.matA, j.matB) === 'one'){
+          text = 'むむ…何か思い出せそう。片方は合っている気がする…';
+          cls = '';
+        } else {
+          text = 'うーん…この組み合わせは、なんだか違う気がする…';
+          cls = 'ng';
+        }
+      }
       else if (j.state === 'done'){ text = '調合済み ―「' + j.recipe.name + '」は図鑑に記録済みです'; cls = 'ok'; }
       else if (j.state === 'nostar'){ text = '星が足りません'; cls = 'ng'; }
       else if (j.state === 'ready'){ text = '「' + j.recipe.name + '」が作れそう！'; cls = 'ok'; }
@@ -4586,6 +4744,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         btn.disabled = j.state !== 'ready';
         btn.textContent = j.state === 'done' ? '調合済み' : '調合する';
       }
+      renderMemInventory();
     }
     /* 素材ピッカー：所持している素材だけを並べる（未所持は出さない）。
        もう一方のスロットで選択中の素材は選べない（同じ素材は2つ使えない） */
@@ -4595,16 +4754,21 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (!pk) return;
       var list = memoryMaterials();
       var other = memSel[1 - target];
+      /* 段階ヒント第3段：失敗3回以上で、もう一方に選んだ素材の相方が光る */
+      var partnerId = (other && memoryHintUnlocked()) ? memoryPartnerId(other) : null;
       var html = '<div class="mem-picker-title">' + (target === 0 ? '素材①' : '素材②') + 'を選ぶ</div>' +
-        '<div class="mem-picker-note">🏅 バッジ＝本棚／💌 気持ち＝常連メモ3話目クリア｜素材は消費なし</div>';
+        '<div class="mem-picker-note">🏅 バッジ＝本棚／💌 気持ち＝常連メモ3話目クリア｜素材は消費なし' +
+        (partnerId ? '<br>✨ 相方の素材が、ほのかに光っています' : '') + '</div>';
       if (!list.length){
         html += '<div class="mem-picker-empty">📭 素材なし<br>👑 連続相談・完結でバッジ／🐾 常連メモ3話目クリアで「気持ち」入手</div>';
       } else {
         html += '<div class="mem-picker-grid">';
         list.forEach(function(m){
           if (m.id === other) return; /* もう一方で選択中 */
-          html += '<button type="button" class="mem-picker-item' + (memSel[target] === m.id ? ' on' : '') + '" data-mempick="' + m.id + '">' +
-            m.icon + ' ' + m.name + '<small>' + m.sub + '</small></button>';
+          var glow = !!(partnerId && partnerId === m.id);
+          html += '<button type="button" class="mem-picker-item' + (memSel[target] === m.id ? ' on' : '') + (glow ? ' partner-glow' : '') + '" data-mempick="' + m.id + '">' +
+            m.icon + ' ' + m.name + (glow ? ' <span class="mem-glow-tag">✨ ほのかに光る</span>' : '') + '<small>' + m.sub + '</small>' +
+            (m.hint ? '<small class="mem-picker-hint">💡 ' + m.hint + '</small>' : '') + '</button>';
         });
         html += '</div>';
         if (memSel[target]) html += '<button type="button" class="mem-picker-clear" data-memclear="1">このスロットを空にする</button>';
@@ -4613,8 +4777,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       pk.classList.add('open');
       pk.querySelectorAll('[data-mempick]').forEach(function(b){
         b.addEventListener('click', function(){
-          memSel[memPickTarget] = b.getAttribute('data-mempick');
+          var picked = b.getAttribute('data-mempick');
+          var changed = memSel[memPickTarget] !== picked;
+          memSel[memPickTarget] = picked;
           closeMemPicker();
+          /* 段階ヒント第3段への移行：組み合わせが変わって調合できない
+             組み合わせになった時だけ、失敗として1回数える */
+          if (changed && memoryJudge().state === 'norecipe') memoryRegisterFail();
           renderMemoryMix();
           try { playGlassSound(); } catch(e){}
         });
@@ -5206,7 +5375,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         showGuide: true,          // 操作ガイド（トレイの案内文など常時表示の説明）の表示ON／OFF。設定画面で切り替え可
         guideManual: false,       // 操作ガイドを設定画面で手動変更したか。falseの間は「第3夜まで表示／第4夜以降は自動で隠す」が効く
         legendary: null,          // 伝説の秘伝レシピ開発（第100夜で解放）の進行（移行処理で初期化）
-        memory: null,             // 思い出の調合 { feelings:[catId], developed:[recipeId] }（移行処理で初期化）
+        memory: null,             // 思い出の調合 { feelings:[catId], developed:[recipeId], fails:失敗回数 }（移行処理で初期化）
         recollection: null        // 🍷 追憶の記憶棚 { defId: {t2, t3, read, done} }（試練①はフラグから自動判定。移行処理で初期化）
       };
     }
@@ -17054,6 +17223,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
                    バッジ名は出さず「🔒 ？？？」のままにする */
                 return '<button class="badge-chip locked" type="button" data-badge-hint="' + c.id + ':' + k + (vipHidden ? ':1' : '') + '" aria-label="未入手バッジの入手ヒントを見る">🔒 ？？？</button>';
               }).join('') + '</div>' +
+              memoryBadgeHintHtml(c.id, stb.badges) +
               ((stb.endings && stb.endings.length) ? '<div class="badge-ending">到達した結末：' + stb.endings.map(function(k){ return STORIES[c.id].endings[k] ? STORIES[c.id].endings[k].name : k; }).join('／') + '</div>' : '') +
               '<div class="reread-row">' + [1,2,3,4,5].map(function(ep){
                 return ep <= reached
