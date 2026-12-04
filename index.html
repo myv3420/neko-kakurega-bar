@@ -15637,7 +15637,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     /* 思い出ストーリーのカードHTML（思い出の本棚「思い出の一杯」タブ専用）。
        ペアカードと同じ見た目・アコーディオンだが、購入式ではないため
        価格や購入ボタンは出さず、解放条件は「そのカクテルを調合済みか」
-       だけ。未調合の間は未解放として表示し、調合済みなら伝説図鑑の
+       だけ。未調合の間は未遭遇VIPと同じ扱いにし、猫のアイコンは
+       シルエット、名前・タイトル・あらすじは「？？？」で伏せ、
+       組み合わせのヒントになる情報（素材の持ち主・カクテル名など）は
+       一切出さず、「未調合のため、まだ読めません」の案内だけを残す。
+       調合済みになったら通常表示に切り替わり、伝説図鑑の
        羊皮紙ページと同じカクテルイラスト（imgA）を添えたうえで、
        ペア物語と同じ data-pair-read ボタンで読み進められる（配線も共通）。
        記念スチルのある物語は、読了後に「思い出を見る」ボタンも付く */
@@ -15650,19 +15654,22 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var inShelf = pairCardInShelf;
       var accKey = 'memory:' + def.id;
       var accOpen = inShelf && shelfIsOpen(accKey);
-      var lockA = ca.vip ? pairCatLocked(ca) : false;
-      var lockB = cb.vip ? pairCatLocked(cb) : false;
+      var lockA = !dev || (ca.vip ? pairCatLocked(ca) : false);
+      var lockB = !dev || (cb.vip ? pairCatLocked(cb) : false);
+      var dispNames = dev ? (storyCatName(ca) + ' × ' + storyCatName(cb)) : '？？？ × ？？？';
+      var dispTitle = dev ? def.title : '？？？';
+      var dispBlurb = dev ? def.blurb : '？？？';
       var headInner = '<img class="pair-ava' + (lockA ? ' locked' : '') + '" src="' + ca.frame1 + '" alt=""><img class="pair-ava pair-ava-b' + (lockB ? ' locked' : '') + '" src="' + cb.frame1 + '" alt="">' +
-        '<div class="pair-titles"><div class="pair-names">💌 ' + storyCatName(ca) + ' × ' + storyCatName(cb) + '</div>' +
-        '<div class="pair-story-title">『' + def.title + '』（全7話）</div></div>';
+        '<div class="pair-titles"><div class="pair-names">💌 ' + dispNames + '</div>' +
+        '<div class="pair-story-title">『' + dispTitle + '』（全7話）</div></div>';
       var html = inShelf
         ? '<div class="pair-card shelf-card' + (accOpen ? ' open' : '') + '" data-shelf-card>' +
           '<button class="pair-head shelf-acc-head" type="button" data-shelf-acc="' + accKey + '" aria-expanded="' + (accOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text" style="display:flex;align-items:center">' + headInner + '</span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
           '<div class="shelf-acc-body"' + (accOpen ? '' : ' hidden') + '>' +
-          '<p class="pair-blurb">' + def.blurb + '</p>'
+          '<p class="pair-blurb">' + dispBlurb + '</p>'
         : '<div class="pair-card">' +
           '<div class="pair-head">' + headInner + '</div>' +
-          '<p class="pair-blurb">' + def.blurb + '</p>';
+          '<p class="pair-blurb">' + dispBlurb + '</p>';
       if (dev){
         if (rdef && rdef.imgA){
           html += '<div class="mem-card-cocktail"><img src="' + rdef.imgA + '" alt="思い出のカクテル『' + rdef.name + '』"></div>';
@@ -15680,7 +15687,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         }
       } else {
         html += '<div class="pair-status">🔒 未解放</div>' +
-          '<div class="pair-locked">・『' + (rdef ? rdef.name : '') + '』はまだ未調合です。思い出の調合（レシピ開発室のシェイカー）で調合すると、この物語が読めるようになります</div>' +
           '<div class="pair-act-row"><button class="buy-btn" disabled>🔒 未調合のため、まだ読めません</button></div>';
       }
       html += (inShelf ? '</div></div>' : '</div>');
