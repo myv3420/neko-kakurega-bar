@@ -873,6 +873,20 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          下へ押し出されて最終行が切れる原因になるため明示的に消す */
       .lg-page-flavor{ margin:1cqw 0 .5cqw; text-align:left; font-size:calc(3.85cqw * var(--lg-fit,1)); font-weight:600; color:#54381A; line-height:1.75; padding-right:4cqw; }
       .lg-page-note{ font-size:calc(3.3cqw * var(--lg-fit,1)); font-weight:700; color:#7A5A34; line-height:1.55; }
+      /* 思い出の一杯ページ下部の「特別ストーリー」ボタン：覚え書きの下の
+         空きスペースに置き、調合済みならそのままトーク画面へ飛べる。
+         未調合の間は押せない形で出す */
+      .lg-page-story-btn{
+        margin-top:4.5cqw; width:100%; cursor:pointer; font-family:inherit;
+        font-size:calc(4.3cqw * var(--lg-fit,1)); font-weight:800; color:#5A3410; line-height:1.4;
+        background:linear-gradient(180deg,#FFE9B0,#F5C96B);
+        border:2px solid #8A5A1E; border-radius:3cqw; padding:2.8cqw 3cqw;
+        box-shadow:0 2px 6px rgba(138,90,30,.3);
+      }
+      .lg-page-story-btn:disabled{
+        cursor:default; color:#9A8B74; background:rgba(239,231,211,.85); border-color:#C9B992;
+        box-shadow:none; font-size:calc(3.6cqw * var(--lg-fit,1));
+      }
       /* スクロールで続きが読める時だけ、本文エリア下端に出る小さな合図。
          一番下まで読むと消える。出す／消すは fitLgBookPage が切り替える */
       .lg-page-more{
@@ -4137,6 +4151,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           + '</div>'
           + '<div class="lg-page-sec">【マスターの覚え書き】</div>'
           + '<p class="lg-page-flavor">' + def.desc + '</p>'
+          + '<button class="lg-page-story-btn" data-lg-story="' + def.id + '" type="button">📖 特別ストーリーを読む（全7話）</button>'
           + '</div>';
       } else {
         html = '<img class="lg-page-cocktail silhouette" src="' + def.imgA + '" alt="">'
@@ -4152,10 +4167,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           + '</div>'
           + '<div class="lg-page-sec">【マスターの覚え書き】</div>'
           + '<p class="lg-page-flavor">🔒 未調合｜完成で名前＆物語を記録</p>'
+          + '<button class="lg-page-story-btn" type="button" disabled>🔒 特別ストーリー（未調合のため、まだ読めません）</button>'
           + '</div>';
       }
       var pageEl = $('lgBookPage'), cap = $('lgBookCap');
       if (pageEl) pageEl.innerHTML = html;
+      /* 調合済みページの「特別ストーリーを読む」ボタン：図鑑を閉じて、
+         そのカクテルの思い出ストーリーのトーク画面を直接開く
+         （続きがある話は、その話の途中／次の話から開く） */
+      var lgStoryBtn = pageEl ? pageEl.querySelector('[data-lg-story]') : null;
+      if (lgStoryBtn) lgStoryBtn.addEventListener('click', function(){
+        var sdef = memoryStoryByRecipe(def.id);
+        if (!sdef) return;
+        var mst = pairState(sdef.id);
+        var ep = mst.session ? mst.session.ep : Math.min(mst.read + 1, 7);
+        closeLegendaryBook();
+        openPairStory(sdef.id, ep);
+      });
       if (cap) cap.textContent = '💌 思い出の一杯 ' + (lgBookIdx + 1) + ' / ' + MEMORY_RECIPES.length + '（調合済み ' + M.developed.length + ' / ' + MEMORY_RECIPES.length + '）― 横スワイプ／右下のめくれた部分タップでページめくり';
       fitLgBookPage();
     }
@@ -15262,8 +15290,173 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     }
     function pairDef(id){
       for (var i = 0; i < PAIR_STORIES.length; i++) if (PAIR_STORIES[i].id === id) return PAIR_STORIES[i];
+      if (typeof MEMORY_STORIES !== 'undefined') for (var j = 0; j < MEMORY_STORIES.length; j++) if (MEMORY_STORIES[j].id === id) return MEMORY_STORIES[j];
       return null;
     }
+    /* ---------- 思い出ストーリー（思い出の調合で解放される特別ストーリー） ----------
+       思い出の一杯（MEMORY_RECIPES）を調合すると、そのカクテルの素材の
+       持ち主2匹の特別ストーリー（全7話）が読めるようになる。購入式では
+       なく「調合済み」が解放条件で、記録はペア物語と共通の
+       state.pairStories に置き、再生もペアと同じLINE風トークUI
+       （openPairStory／renderPair。マスターの2択 'q' とドリンク提供
+       'd' のステップ形式も同じ）を使う。pairState() が、思い出
+       ストーリーについては owned を「調合済みかどうか」から自動で
+       同期するため、未調合の間は openPairStory が開かない。
+       読む場所は思い出の本棚「特別なお話」タブ（ペア／トリオと同じ
+       並び）と、伝説図鑑「思い出の一杯」ページのボタンの2か所 */
+    var MEMORY_STORIES = [
+      { id:'mem_cocoa', recipeId:'mm1', a:'kiji_s', b:'siam_s', title:'夕映え色の、小さな約束',
+        blurb:'『夕映えのココア畑』の素材の持ち主、畑の当番きじと、おしゃれ研究家ココア。夕焼け色を探すココアのために、きじが畑の夕暮れへ案内する、ほろ苦くて甘い夕方の物語。',
+        eps:[
+          [ /* 第1話 */
+            ['n','畑の当番を終えた夕暮れ、きじがBARの扉を開けた'],
+            ['a','ふぅ…今日の当番、終わったにゃ。夕方の畑は、なんだか静かだったにゃ'],
+            ['b','あら、きじ。お疲れさまにゃ。…ねえ、今の空の色、見たにゃ？'],
+            ['a','夕焼けにゃ？　畑からも見えたにゃ。オレンジと桃色が混ざったみたいな色だったにゃ'],
+            ['b','そう、その色にゃ！　あたし今、おしゃれ研究の新しいテーマを探してるんだけど…あの色が、頭から離れないのにゃ'],
+            ['a','夕焼けの色を、おしゃれに使うのかにゃ？'],
+            ['m','お2人とも、今夜はゆっくりしていってください']
+          ],
+          [ /* 第2話 */
+            ['b','テーマは「夕映え色」に決めたにゃ。でもね、色見本帳の色じゃ、なんだか違うのにゃ'],
+            ['a','色見本帳に、夕焼けの色はないのかにゃ'],
+            ['b','似た色はあるのにゃ。でも、あの「だんだん染まっていく感じ」までは載ってないにゃ…'],
+            ['d','sweet',
+              [['b','甘いにゃ…！　夕方の光みたいに、じんわり広がる味にゃ'],['a','甘い一杯、畑仕事のあとには沁みるにゃ']],
+              [['b','ありがとうにゃ。…今日は、夕日みたいに甘く広がる一杯で、色のイメージを膨らませたかったにゃ'],['a','すまないにゃ、次は甘いのにするにゃ']]],
+            ['b','本物の夕映えを、もっと近くで見てみたいにゃ']
+          ],
+          [ /* 第3話（2択） */
+            ['a','ココア、よかったら今度、畑に来るにゃ？　当番の終わる頃が、いちばん夕焼けがきれいなのにゃ'],
+            ['b','えっ、いいのにゃ！？　畑の夕暮れ…研究のためにも、ぜひ見たいにゃ'],
+            ['a','じゃあ、明日の夕方にゃ。畑の端の切り株が、特等席なのにゃ'],
+            ['q','a','マスター、夕焼けを見る約束って、なんだか素敵だと思わないかにゃ？',
+              '素敵です。いい研究になりそうですね',
+              [['a','そうにゃ！　明日、いい色が見られるといいにゃ'],['b','ふふ、楽しみにしてるにゃ。首輪、夕映え色に合うのを選んでいくにゃ']],
+              '畑の夕暮れは格別でしょうね',
+              [['a','畑の夕暮れは、本当に格別なのにゃ。ココアにも見せたいにゃ'],['b','そこまで言うなら、期待しちゃうにゃ']]]
+          ],
+          [ /* 第4話 */
+            ['n','翌日の夕方、2匹は畑の端の切り株に並んで座った'],
+            ['b','わぁ…畑の向こうまで、空が染まっていくにゃ…'],
+            ['a','今日はベリーの実も、夕日に透けて見えるにゃ。ほら、あの辺りにゃ'],
+            ['b','ほんとにゃ…ほろ苦そうな実が、夕焼け色に光ってるにゃ'],
+            ['a','畑の当番をしてると、この時間がご褒美みたいに感じるのにゃ'],
+            ['m','（2匹の影が、夕日の中で長く伸びていた）'],
+            ['b','きじ、連れてきてくれてありがとうにゃ。色見本帳にはない色、ちゃんと見られたにゃ']
+          ],
+          [ /* 第5話（ドリンク） */
+            ['n','BARに戻った2匹に、マスターが夕焼け色の一杯を運んできた'],
+            ['b','見てにゃ、この色…！　コーヒーのほろ苦い色に、ベリーが溶けて、夕焼けみたいに染まっていくにゃ'],
+            ['a','畑で見た夕日、そのままの色にゃ'],
+            ['d','bitter',
+              [['b','ほろ苦いにゃ…でも、ベリーの甘さが後から来るにゃ。これだにゃ、夕映え色の味って'],['a','畑の夕暮れと、おしゃれ研究。シェイクしたら、こんな味になるんだにゃ']],
+              [['b','ありがとうにゃ。…今日は、ほろ苦いコーヒーの一杯で、夕映えの余韻に浸りたかったにゃ'],['a','マスター、次はほろ苦いのを頼むにゃ']]],
+            ['b','この一杯の名前…『夕映えのココア畑』って、ぴったりにゃ']
+          ],
+          [ /* 第6話（2択） */
+            ['b','決めたにゃ。夕映え色のバンダナを作るにゃ。深いコーヒー色の生地に、ベリー色の差し色を入れて'],
+            ['a','ココアの首輪の深い青とも、合いそうにゃ'],
+            ['b','問題は、この色の名前なのにゃ。研究ノートに書く、夕映え色の名前…'],
+            ['q','b','マスター、夕映え色の名前、一緒に考えてほしいにゃ',
+              '「畑の夕映え」',
+              [['b','畑の夕映え…！　きじの畑で見た色、そのままの名前だにゃ'],['a','畑の名前がつくなんて…なんだか照れるにゃ']],
+              '「ベリー染まる夕日」',
+              [['b','ベリー染まる夕日…ふふ、あの一杯みたいな名前だにゃ'],['a','夕日がベリー色に染まる…畑でも、そんな日があるにゃ']]],
+            ['b','ノートに大きく書いておくにゃ。あたしの新しい研究テーマにゃ']
+          ],
+          [ /* 第7話 */
+            ['n','数日後の夕方、ココアが夕映え色のバンダナを巻いてBARに来た'],
+            ['b','きじ、見てにゃ。完成したにゃ、夕映え色のバンダナ。…これはね、お礼にゃ'],
+            ['a','えっ…そのバンダナ、きじにくれるのかにゃ！？'],
+            ['b','夕焼けを見せてくれたお礼にゃ。畑の当番の時、巻いてほしいにゃ'],
+            ['a','ありがとうにゃ…！　大事にするにゃ。当番の長靴と一緒に、宝物にするにゃ'],
+            ['m','夕映え色、2匹によく似合っていますよ'],
+            ['n','― 夕映え色の、小さな約束　おわり ―']
+          ]
+        ] },
+      { id:'mem_harmony', recipeId:'mm2', a:'scot_s', b:'russ_s', title:'星降る地図と、雨音の楽譜',
+        blurb:'『旅路と雨音のハーモニー』の素材の持ち主、旅の紳士オリバーと音楽家ルカ。星降る地図を広げる旅のわくわくと、雨音の楽譜の静かな旋律が、一つのハーモニーになるまでの物語。',
+        eps:[
+          [ /* 第1話 */
+            ['n','雨上がりの夜、旅の紳士と音楽家がカウンターで再会した'],
+            ['a','やあ、ルカ。久しぶりだね。今夜は雨音が、いいBGMだね'],
+            ['b','やあ、オリバー。その声を聞くと、旅から帰ってきたんだなって分かるよ'],
+            ['a','今回は長旅だったからね。鞄の中は、土産話でいっぱいだよ'],
+            ['b','僕はこのところ、雨の音を楽譜に写すのに夢中でね。静かな旋律が、少しずつ形になってきたんだ'],
+            ['a','旅の話と、雨音の曲。今夜は話が弾みそうだね'],
+            ['m','お2人とも、今夜はゆっくりしていってください']
+          ],
+          [ /* 第2話 */
+            ['a','見てくれる？　旅先で手に入れた、新しい地図なんだ。星の印がついた場所が、いくつもあるだろう'],
+            ['b','星降る地図…って呼びたくなるね。印の場所は、全部行ったの？'],
+            ['a','まだ半分だね。残りの星は、これからの旅の楽しみだよ'],
+            ['d','sparkle',
+              [['a','おお…星屑みたいにキラキラするね。地図の星が、グラスの中で瞬いているみたいだ'],['b','本当だ。星の光って、音にするとこんな味なのかな']],
+              [['a','ありがとう。…今夜は、星のようにキラキラした一杯で、旅の話に花を咲かせたかったな'],['b','次は星屑の一杯にしよう。約束だよ']]],
+            ['b','星の印の場所、僕も音で旅してみたいな']
+          ],
+          [ /* 第3話（2択） */
+            ['b','ねえオリバー。旅のわくわくって、言葉にするなら何に似てると思う？'],
+            ['a','そうだね…僕には、まだ見ていない景色への、胸の高鳴りかな'],
+            ['b','僕の雨音の旋律は、その逆だね。静けさの中で、心がほどけていく感じだ'],
+            ['q','a','マスターはどう思う？　旅のわくわくと、静かな旋律は、合うと思う？',
+              '合います。2つで一つの曲になります',
+              [['a','2つで一つの曲…いい表現だね'],['b','わくわくと静けさのハーモニー、か。…なんだか、曲の題名みたいだ']],
+              '正反対だからこそ、引き立て合います',
+              [['a','なるほど。正反対同士が、出会うから生まれるものがあるんだね'],['b','旅と雨音…引き立て合う音、探してみたくなったよ']]]
+          ],
+          [ /* 第4話 */
+            ['n','オリバーは地図を広げ、星の印の一つをそっと指でなぞった'],
+            ['a','この星の場所はね、丘の上の小さな村だよ。夜になると、星が降るように見えるんだ'],
+            ['b','星が降る村…。その景色を思い浮かべると、旋律が聞こえてくるよ'],
+            ['a','ルカの曲は、不思議だね。聞くたびに、旅先の景色が浮かぶ'],
+            ['b','オリバーの地図も同じだよ。眺めていると、行ったことのない場所の風の音がする'],
+            ['m','（地図と楽譜が、カウンターの上で並んだ）'],
+            ['b','ねえ、この村の曲を作らせてくれない？　星降る村の、雨上がりの曲を']
+          ],
+          [ /* 第5話（ドリンク） */
+            ['n','ルカの小さな演奏のあと、マスターが2人に一杯ずつ運んできた'],
+            ['a','今の曲…丘の村の星空と、雨上がりの静けさが、重なって聞こえたよ'],
+            ['b','ありがとう。オリバーの地図がなかったら、生まれなかった曲だよ'],
+            ['d','sweet',
+              [['b','甘いね…はちみつの甘さに、星のきらめきが溶けているみたいだ'],['a','うん。旅のわくわくと、雨音の静けさが、一つの味になっているね']],
+              [['b','ありがとう。…今夜は、はちみつみたいに甘くて優しい一杯で、この曲の余韻に浸りたかったな'],['a','マスター、次は甘い一杯を頼むよ']]],
+            ['a','この一杯みたいだね。2つの違うものが、出会って一つの味になる']
+          ],
+          [ /* 第6話（2択） */
+            ['b','曲が完成したら、名前をつけたいんだ。星降る地図と、雨音の楽譜が出会った曲に、ふさわしい名前を'],
+            ['a','僕の地図にも、同じ名前を書かせてくれる？　星の印の横に、曲の名前を'],
+            ['q','b','マスター、名前の候補を一緒に考えてくれる？',
+              '「旅路と雨音のハーモニー」',
+              [['b','旅路と雨音のハーモニー…！　そのまま、僕たちの曲の名前だね'],['a','地図にも書こう。星の印の横に、その名前を']],
+              '「星降る村の雨上がり」',
+              [['b','星降る村の雨上がり…景色が浮かぶ、静かでいい名前だ'],['a','その村に行く楽しみが、また一つ増えたよ']]],
+            ['b','決まりだね。この曲は、僕だけのものじゃなくて、2人の曲だ']
+          ],
+          [ /* 第7話 */
+            ['n','夜も更けて、地図と楽譜が並んだまま、2人のグラスが静かに鳴った'],
+            ['a','ルカ、今度の旅は、その曲を口ずさみながら歩くよ。星の印の村まで'],
+            ['b','僕はここで、その村の雨音を待っているよ。帰ってきたら、土産話を曲の続きにしよう'],
+            ['a','約束だよ。旅路の先で聞いた音を、全部持って帰るから'],
+            ['m','お2人のハーモニー、ずっと続いていきますように'],
+            ['b','マスター、今夜の一杯の名前…やっぱり『旅路と雨音のハーモニー』がぴったりだね'],
+            ['n','― 星降る地図と、雨音の楽譜　おわり ―']
+          ]
+        ] }
+    ];
+    function memoryStoryDef(id){
+      if (typeof MEMORY_STORIES === 'undefined') return null;
+      for (var i = 0; i < MEMORY_STORIES.length; i++) if (MEMORY_STORIES[i].id === id) return MEMORY_STORIES[i];
+      return null;
+    }
+    function memoryStoryByRecipe(recipeId){
+      if (typeof MEMORY_STORIES === 'undefined') return null;
+      for (var i = 0; i < MEMORY_STORIES.length; i++) if (MEMORY_STORIES[i].recipeId === recipeId) return MEMORY_STORIES[i];
+      return null;
+    }
+    /* 物語の登場猫の表示名：VIPは fixedName、通常猫は name を使う */
+    function storyCatName(c){ return c ? (c.fixedName || c.name || '') : ''; }
     /* ペアストーリーの記録を取得する（無ければ初期値で作る）。
        owned＝購入済みか、read＝読了した話数（次に読めるのは read+1 話）、
        session＝話の途中で閉じたときの再開用データ */
@@ -15277,6 +15470,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (typeof pst.owned !== 'boolean') pst.owned = false;
       if (typeof pst.read !== 'number' || pst.read < 0) pst.read = 0;
       if (pst.session === undefined) pst.session = null;
+      /* 思い出ストーリーは購入式ではないため、解放状態（owned）は
+         「そのカクテルを調合済みか」から毎回同期する */
+      var mdef = memoryStoryDef(id);
+      if (mdef) pst.owned = memoryDeveloped(mdef.recipeId);
       return pst;
     }
     /* 仲良し度（ハート数）：ずかん表示と同じ計算（好物を出した回数＋
@@ -15399,6 +15596,50 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         });
       });
     }
+    /* 思い出ストーリーのカードHTML（思い出の本棚「特別なお話」タブ専用）。
+       ペアカードと同じ見た目・アコーディオンだが、購入式ではないため
+       価格や購入ボタンは出さず、解放条件は「そのカクテルを調合済みか」
+       だけ。未調合の間は未解放として表示し、調合済みならペア物語と
+       同じ data-pair-read ボタンで読み進められる（配線も共通） */
+    function memoryStoryCardHtml(def){
+      var ca = catById(def.a), cb = catById(def.b);
+      if (!ca || !cb) return '';
+      var rdef = memoryDef(def.recipeId);
+      var dev = memoryDeveloped(def.recipeId);
+      var pst = pairState(def.id);
+      var inShelf = pairCardInShelf;
+      var accKey = 'memory:' + def.id;
+      var accOpen = inShelf && shelfIsOpen(accKey);
+      var lockA = ca.vip ? pairCatLocked(ca) : false;
+      var lockB = cb.vip ? pairCatLocked(cb) : false;
+      var headInner = '<img class="pair-ava' + (lockA ? ' locked' : '') + '" src="' + ca.frame1 + '" alt=""><img class="pair-ava pair-ava-b' + (lockB ? ' locked' : '') + '" src="' + cb.frame1 + '" alt="">' +
+        '<div class="pair-titles"><div class="pair-names">💌 ' + storyCatName(ca) + ' × ' + storyCatName(cb) + '</div>' +
+        '<div class="pair-story-title">『' + def.title + '』（全7話）</div></div>';
+      var html = inShelf
+        ? '<div class="pair-card shelf-card' + (accOpen ? ' open' : '') + '" data-shelf-card>' +
+          '<button class="pair-head shelf-acc-head" type="button" data-shelf-acc="' + accKey + '" aria-expanded="' + (accOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text" style="display:flex;align-items:center">' + headInner + '</span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
+          '<div class="shelf-acc-body"' + (accOpen ? '' : ' hidden') + '>' +
+          '<p class="pair-blurb">' + def.blurb + '</p>'
+        : '<div class="pair-card">' +
+          '<div class="pair-head">' + headInner + '</div>' +
+          '<p class="pair-blurb">' + def.blurb + '</p>';
+      if (dev){
+        html += '<div class="pair-status">🍸 『' + (rdef ? rdef.name : '') + '』調合済みで解放中｜' + (pst.read >= 7 ? '📖 全7話 完結！　読み返せます' : '📖 第' + pst.read + '話まで読了') + '</div>' +
+          '<div class="reread-row">';
+        for (var ep = 1; ep <= 7; ep++){
+          var can = ep <= pst.read + 1;
+          var mid = pst.session && pst.session.ep === ep && ep === pst.read + 1;
+          html += '<button class="reread-btn" data-pair-read="' + def.id + ':' + ep + '" type="button"' + (can ? '' : ' disabled') + '>第' + ep + '話' + (ep <= pst.read ? ' ✓' : (mid ? '（途中）' : '')) + '</button>';
+        }
+        html += '</div>';
+      } else {
+        html += '<div class="pair-status">🔒 未解放</div>' +
+          '<div class="pair-locked">・『' + (rdef ? rdef.name : '') + '』はまだ未調合です。思い出の調合（レシピ開発室のシェイカー）で調合すると、この物語が読めるようになります</div>' +
+          '<div class="pair-act-row"><button class="buy-btn" disabled>🔒 未調合のため、まだ読めません</button></div>';
+      }
+      html += (inShelf ? '</div></div>' : '</div>');
+      return html;
+    }
     /* ---------- ペアストーリーの再生（LINE風トークUI） ----------
        連続相談のトーク画面と同じ作法：セリフはタップで1つずつ進み、
        ドリンク提供（'d'）と2択（'q'）で止まる。途中で閉じても
@@ -15424,7 +15665,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       $('pairAvas').classList.remove('trio');
       $('pairAvaA').src = ca.frame1;
       $('pairAvaB').src = cb.frame1;
-      $('pairName').textContent = ca.fixedName + ' × ' + cb.fixedName;
+      $('pairName').textContent = storyCatName(ca) + ' × ' + storyCatName(cb);
       $('pairOverlay').classList.add('open');
       renderPair();
       if (pst.session.waiting === 'tap') pairProcess();
@@ -15496,7 +15737,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var epNow = ss ? ss.ep : (endView ? pairEnd.ep : 1);
       /* タイトル行も連続相談と同じ行割り（文節単位で実測し、自然な
          切れ目で改行）にする。ブラウザ任せだと題名の途中で割れる */
-      var epText = '📚 ペアストーリー 第' + epNow + '話 ／ 『' + def.title + '』';
+      var epText = (def.recipeId ? '💌 思い出ストーリー 第' : '📚 ペアストーリー 第') + epNow + '話 ／ 『' + def.title + '』';
       var headW = $('pairHeadText').clientWidth;
       $('pairEp').innerHTML = headW > 40
         ? talkTextHtml(epText, headW - 2, '11px', '700')
@@ -15515,7 +15756,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var html = talkTextHtml(en.t, bubCap, '13.5px', '700');
         if (en.w === 'm') return '<div class="tk-row me"><div class="tk-bub me" style="max-width:' + bubMaxPx + 'px">' + html + '</div></div>';
         var cat = en.w === 'a' ? ca : cb;
-        return '<div class="tk-row"><img class="tk-ava" src="' + cat.frame1 + '" alt=""><div class="tk-col"><div class="tk-name">' + escChatHtml(cat.fixedName) + '</div><div class="tk-bub" style="max-width:' + bubMaxPx + 'px">' + html + '</div></div></div>';
+        return '<div class="tk-row"><img class="tk-ava" src="' + cat.frame1 + '" alt=""><div class="tk-col"><div class="tk-name">' + escChatHtml(storyCatName(cat)) + '</div><div class="tk-bub" style="max-width:' + bubMaxPx + 'px">' + html + '</div></div></div>';
       }).join('') + (endView ? '<div class="rr-note">― 第' + epNow + '話 おわり ―</div>' : '');
       var act = $('pairActions');
       var hint = $('pairHint');
@@ -15632,7 +15873,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       pst.session = null;
       saveNow(); /* 読了は即時保存する（進行が巻き戻らないように） */
       renderPair();
-      if (ep >= 7) toast('📚 ペアストーリー完結！', '『' + def.title + '』を最後まで読みました');
+      if (ep >= 7) toast(def.recipeId ? '💌 思い出ストーリー完結！' : '📚 ペアストーリー完結！', '『' + def.title + '』を最後まで読みました');
     }
 
     /* ---------- ストーリーへ戻る導線（ドリンク待ちセッション） ----------
@@ -15653,6 +15894,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           var pst = state.pairStories[PAIR_STORIES[i].id];
           if (pst && pst.session && pst.session.waiting === 'drink'){
             return { kind:'pair', id:PAIR_STORIES[i].id, def:PAIR_STORIES[i], ep:pst.session.ep };
+          }
+        }
+      }
+      if (typeof MEMORY_STORIES !== 'undefined' && state.pairStories){
+        for (var k = 0; k < MEMORY_STORIES.length; k++){
+          var mst2 = state.pairStories[MEMORY_STORIES[k].id];
+          if (mst2 && mst2.session && mst2.session.waiting === 'drink'){
+            return { kind:'pair', id:MEMORY_STORIES[k].id, def:MEMORY_STORIES[k], ep:mst2.session.ep };
           }
         }
       }
@@ -17276,6 +17525,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           pairCardInShelf = true;
           PAIR_STORIES.forEach(function(def){ htmlBk += pairCardHtml(def); });
           htmlBk += trioSectionHtml();
+          htmlBk += '<div class="invite-sec-title">💌 思い出ストーリー（思い出の調合で解放）</div>' +
+            '<p class="invite-note">🍸 思い出の一杯を調合すると、そのカクテルの特別ストーリー（全7話）が読めます｜伝説図鑑「思い出の一杯」のページからも開けます</p>';
+          MEMORY_STORIES.forEach(function(def){ htmlBk += memoryStoryCardHtml(def); });
           pairCardInShelf = false;
         }
         body.innerHTML = htmlBk;
