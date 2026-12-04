@@ -9871,9 +9871,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       chat.waitSince = 0;
       void b.offsetWidth; /* ポップ表示のアニメーションを確実に効かせる */
       b.classList.add('show');
-      /* 表示時間は少し短めに：猫の姿が見える時間を増やすため、
-         従来（最大2600ms／下限1600ms）から2割ほど詰める */
-      var dur = Math.min(2100, Math.max(1300, 950 + lineText.length * 62));
+      /* 表示時間：最大2600ms／下限1600ms（文字数に応じて調整） */
+      var dur = Math.min(2600, Math.max(1600, 950 + lineText.length * 62));
       chat.timers.push(setTimeout(function(){
         b.classList.remove('show');
         chat.step++;
