@@ -10507,7 +10507,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           addStars(2);
           toast('新しいレシピ発見！「' + recipe.name + '」', '評判ポイント +2 ／ メニューに登録されました');
         } else if (recipe){
-          toast('「' + recipe.name + '」ができました！', '飲みたい猫をタップしてね');
+          toast('「' + recipe.name + '」ができました！');
         } else {
           toast('なぞの実験カクテルができました…！', '誰かに飲んでもらおう');
         }
@@ -18245,8 +18245,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       renderTray();
       save();
       closeModal();
-      if (hadTray) toast('トレイのドリンクを作り替えました', '「' + recipe.name + '」完成！ 飲みたい猫をタップしてね');
-      else toast('「' + recipe.name + '」を作りました！', '飲みたい猫をタップしてね');
+      if (hadTray) toast('トレイのドリンクを作り替えました', '「' + recipe.name + '」完成！');
+      else toast('「' + recipe.name + '」を作りました！');
     }
     /* 店内の猫がそのレシピを通常注文しているか（orderType==='normal'
        かつ orderId が一致）。特別レシピ（伝説カクテル／思い出の一杯）は
@@ -18283,8 +18283,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       renderTray();
       save();
       closeModal();
-      if (hadTray) toast('トレイのドリンクを作り替えました', '「' + recipe.name + '」完成！ 飲みたい猫をタップしてね');
-      else toast('「' + recipe.name + '」を作りました！', '飲みたい猫をタップしてね');
+      if (hadTray) toast('トレイのドリンクを作り替えました', '「' + recipe.name + '」完成！');
+      else toast('「' + recipe.name + '」を作りました！');
     }
     /* 特別レシピ（伝説カクテル／思い出の一杯）かどうか。
        提供時のグラスは、伝説カクテル図鑑で使っている各カクテル専用の
