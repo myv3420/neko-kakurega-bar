@@ -2862,13 +2862,44 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          追憶の記憶棚の左タブ列（.recol-tab img）も同じ顔アイコンを
          contain で表示していたため、ルカだけ小さく見えていたので
          対象に追加する（タブの img は .recol-tab img の指定で
-         object-fit:contain になっている） */
+         object-fit:contain になっている）
+         【追加】追憶の試練②クイズ／過去編ストーリー再生画面のヘッダー
+         （.rt-ava＝#recolTalkAva）は上記の列挙から漏れていて contain の
+         ままだったため、過去編再生時にルカだけ小さいままになっていた。
+         顔アイコンの表示箇所を全て洗い直し、.rt-ava を対象に追加する。
+         他の再生系ヘッダー（#talkAva／#rereadAva／.pair-avas）は既に
+         対象に入っており、残る表示箇所はないことを確認済み */
       .pair-ava[src*="russ_f1"],
       .pair-avas img[src*="russ_f1"],
       .tk-ava[src*="russ_f1"],
       #talkAva[src*="russ_f1"],
       #rereadAva[src*="russ_f1"],
+      .rt-ava[src*="russ_f1"],
       .recol-tab img[src*="russ_f1"]{ object-fit:cover; }
+      /* ルカ以外にも、頭上の透明余白が大きく丸アイコンで小さく見える猫が
+         いるかを全種の f1 画像で実測した（描画範囲の高さ／373px）：
+         ラグドール254px・オッドアイ252px・シャム266px・ミケ274px・
+         茶シロ276px は、標準種（約350px）より2〜3割背が低く収まって
+         おり、本棚「常連猫」タブの見出し（.pair-ava）や常連メモ
+         読み返し画面（#rereadAva／.tk-ava）で頭が一回り小さく見えて
+         いた（メイン画面では BREED_SCALE の sit 1.19〜1.27 で補正済み
+         だが、顔アイコン側には補正がなかった）。そこでこの5種も同じ
+         考え方で cover にする。cover で切り取られるのは画像上端から
+         94px分で、ラグドール（余白110px）・オッドアイ（111px）・
+         シャム（96px）は余白の中に収まり、ミケ（89px）・茶シロ
+         （88px）も超過は5〜6px（アイコン表示で1px未満・耳先の
+         ごく先端のみ）で、表示シミュレーションでも欠けは
+         確認されなかった。ベンガル（282px）は頭幅が元々大きく
+         アイコンでは小さく見えず、cover にすると頭上の眼鏡が
+         欠けるため対象に含めない。他の猫（ボンベイ314px以上）は
+         標準種と同水準で問題ないため変えない */
+      .pair-ava[src*="ragdo_f1"], .pair-ava[src*="odd_f1"], .pair-ava[src*="siam_f1"], .pair-ava[src*="mike_f1"], .pair-ava[src*="chashiro_f1"],
+      .pair-avas img[src*="ragdo_f1"], .pair-avas img[src*="odd_f1"], .pair-avas img[src*="siam_f1"], .pair-avas img[src*="mike_f1"], .pair-avas img[src*="chashiro_f1"],
+      .tk-ava[src*="ragdo_f1"], .tk-ava[src*="odd_f1"], .tk-ava[src*="siam_f1"], .tk-ava[src*="mike_f1"], .tk-ava[src*="chashiro_f1"],
+      #talkAva[src*="ragdo_f1"], #talkAva[src*="odd_f1"], #talkAva[src*="siam_f1"], #talkAva[src*="mike_f1"], #talkAva[src*="chashiro_f1"],
+      #rereadAva[src*="ragdo_f1"], #rereadAva[src*="odd_f1"], #rereadAva[src*="siam_f1"], #rereadAva[src*="mike_f1"], #rereadAva[src*="chashiro_f1"],
+      .rt-ava[src*="ragdo_f1"], .rt-ava[src*="odd_f1"], .rt-ava[src*="siam_f1"], .rt-ava[src*="mike_f1"], .rt-ava[src*="chashiro_f1"],
+      .recol-tab img[src*="ragdo_f1"], .recol-tab img[src*="odd_f1"], .recol-tab img[src*="siam_f1"], .recol-tab img[src*="mike_f1"], .recol-tab img[src*="chashiro_f1"]{ object-fit:cover; }
       .pair-titles{ margin-left:8px; min-width:0; }
       .pair-names{ font-size:14px; font-weight:800; line-height:1.35; }
       .pair-story-title{ font-size:12px; font-weight:800; color:#8A6D1F; line-height:1.4; }
