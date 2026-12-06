@@ -1082,13 +1082,31 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* 所持中の「気持ち」一覧（調合ポップアップ内・ボードの下）：
          気持ちは今まで素材ピッカーの中でしか確認できなかったため、
          ポップアップを開いた時点で一覧で見られるパネルを置く。
-         各気持ちには組み合わせを推理できる断片ヒントも添える */
+         各気持ちには組み合わせを推理できる断片ヒントも添える。
+         常時表示だと場所を取るため折りたたみ（タブ）化する：普段は
+         見出しだけの閉じた状態で、見出しをタップすると一覧全体が
+         展開し、もう一度タップで閉じる。展開してポップアップに
+         収まらない時は #memoryOverlay 側が縦スクロールする */
       .mem-inventory{
         margin-top:8px; background:#FFFBF0; border:2px solid #D8B978; border-radius:14px;
         padding:10px 12px 11px; text-align:left;
         box-shadow:0 4px 14px rgba(0,0,0,.35);
       }
-      .mem-inventory-title{ font-size:13.5px; font-weight:800; color:#5A3410; line-height:1.4; }
+      .mem-inventory-head{
+        width:100%; background:none; border:none; padding:0; margin:0;
+        font-family:inherit; color:inherit; text-align:left; cursor:pointer;
+        display:flex; align-items:center; justify-content:space-between; gap:8px;
+        -webkit-tap-highlight-color:transparent;
+      }
+      .mem-inventory-head:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; border-radius:6px; }
+      .mem-inventory-title{ flex:1 1 auto; min-width:0; font-size:13.5px; font-weight:800; color:#5A3410; line-height:1.4; }
+      .mem-inventory-chevron{
+        flex:0 0 auto; font-size:11px; font-weight:800; color:#A9742F;
+        line-height:1.4; transition:transform .18s ease;
+      }
+      .mem-inventory.open .mem-inventory-chevron{ transform:rotate(90deg); }
+      .mem-inventory-body[hidden]{ display:none !important; }
+      @media (prefers-reduced-motion: reduce){ .mem-inventory-chevron{ transition:none; } }
       .mem-feel-row{ margin-top:7px; font-size:12.5px; font-weight:800; color:#5A3410; line-height:1.45; }
       .mem-feel-hint{ display:block; font-size:11px; font-weight:700; color:#8A6A34; line-height:1.5; margin-top:1px; }
       .mem-inventory-empty{ font-size:12px; font-weight:700; color:#8A6A34; line-height:1.65; margin-top:5px; }
@@ -3393,7 +3411,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             <div id="memPicker" aria-label="思い出素材を選ぶ"></div>
           </div>
           <p class="mem-note">💌 素材は消費なし｜消費は★のみ</p>
-          <!-- 所持中の「気持ち」一覧＋ヒント段階の進み具合（renderMemInventory が描く） -->
+          <!-- 所持中の「気持ち」一覧＋ヒント段階の進み具合（renderMemInventory が描く）。
+               折りたたみ式で、普段は見出しだけ表示しタップで展開する -->
           <div class="mem-inventory" id="memInventory" aria-label="所持中の気持ち一覧"></div>
         </div>
       </div>
@@ -4689,8 +4708,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     /* ---------- 思い出の調合ポップアップ ---------- */
     var memSel = [null, null];   /* 選択中の素材ID（スロット1・2） */
     var memPickTarget = 0;       /* ピッカーで選んでいるスロット番号 */
+    var memInventoryOpen = false; /* 「所持中の気持ち」一覧の開閉状態。普段は閉じて見出しだけ表示し、ポップアップを開くたびに閉じた状態から始める */
     function openMemoryMix(){
       memSel = [null, null];
+      memInventoryOpen = false;
       closeMemPicker();
       renderMemoryMix();
       var ov = $('memoryOverlay');
@@ -4722,13 +4743,21 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     /* 調合ポップアップ内の「所持中の気持ち」一覧＋ヒント段階の進み具合。
        気持ちは今まで素材ピッカーの中でしか確認できなかったため、
        ポップアップを開いた時点で一覧で見られるようにする（renderMemoryMix
-       のたびに最新化）。各気持ちには断片ヒント（第2段）も添える */
+       のたびに最新化）。各気持ちには断片ヒント（第2段）も添える。
+       一覧は折りたたみ式：普段は見出し（種類数つき）だけを表示し、
+       見出しをタップすると一覧全体が展開、もう一度タップで閉じる。
+       開閉状態は memInventoryOpen に持ち、再描画されても保持する */
     function renderMemInventory(){
       var box = $('memInventory');
       if (!box) return;
       var feels = memoryMaterials().filter(function(m){ return m.kind === 'feel'; });
       var fails = memoryState().fails || 0;
-      var html = '<div class="mem-inventory-title">💌 所持中の「気持ち」（' + feels.length + '種類）</div>';
+      var open = !!memInventoryOpen;
+      box.classList.toggle('open', open);
+      var html = '<button type="button" class="mem-inventory-head" id="memInventoryToggle" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="memInventoryBody">' +
+        '<span class="mem-inventory-title">💌 所持中の「気持ち」（' + feels.length + '種類）</span>' +
+        '<span class="mem-inventory-chevron" aria-hidden="true">▶</span></button>';
+      html += '<div class="mem-inventory-body" id="memInventoryBody"' + (open ? '' : ' hidden') + '>';
       if (!feels.length){
         html += '<div class="mem-inventory-empty">まだ「気持ち」は持っていません。<br>🐾 常連メモの3話目を解決すると、まれに手に入ります。</div>';
       } else {
@@ -4741,7 +4770,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       } else {
         html += '<div class="mem-stage-line">🔍 手応えメモ：調合できない組み合わせをあと ' + (3 - fails) + ' 回試すと、相方の素材がほのかに光るようになります。</div>';
       }
+      html += '</div>';
       box.innerHTML = html;
+      var toggle = box.querySelector('#memInventoryToggle');
+      if (toggle){
+        toggle.addEventListener('click', function(){
+          memInventoryOpen = !memInventoryOpen;
+          renderMemInventory();
+        });
+      }
     }
     function renderMemoryMix(){
       var j = memoryJudge();
