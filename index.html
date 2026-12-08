@@ -7581,6 +7581,33 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         });
       });
     }
+    /* Google側のセーブを削除する（連携解除のときだけ使う）。
+       削除先は本人の /usaves/<uid> のみで、合言葉側の保存先
+       （/saves/…）・端末のセーブ・バックアップコードには一切
+       触れない。成功で true、通信失敗は例外 */
+    function googleDeleteSave(){
+      if (!googleUser || !googleAuthObj || !googleAuthObj.currentUser) return Promise.reject(new Error('noauth'));
+      var uid = googleUser.uid;
+      return googleAuthObj.currentUser.getIdToken().then(function(token){
+        return cloudFetch(googleSaveUrl(uid, token), { method: 'DELETE' }).then(function(res){
+          if (!res.ok) throw new Error('http ' + res.status);
+          return true;
+        });
+      });
+    }
+    /* この端末に残っているGoogle連携まわりの状態を初期状態に
+       戻す（連携解除のときだけ使う）。消すのはGoogle側の端末
+       設定キー（自動保存ON/OFF）とリダイレクトの印、読み込み
+       確認の保留分だけ。端末のセーブ本体・合言葉側の設定キー・
+       バックアップコードには一切触れない */
+    function googleResetLocalState(){
+      try { localStorage.removeItem(GOOGLE_PREFS_KEY); } catch(e){}
+      try { sessionStorage.removeItem(GOOGLE_REDIRECT_FLAG); } catch(e){}
+      googleLoadArmed = false; googlePending = null;
+      if (googleLoadTimer){ clearTimeout(googleLoadTimer); googleLoadTimer = null; }
+      googleUnlinkArmed = false;
+      if (googleUnlinkTimer){ clearTimeout(googleUnlinkTimer); googleUnlinkTimer = null; }
+    }
     /* 夜の精算後の自動保存（Google側）。自動保存ONでログイン中の
        ときだけ静かに預ける。失敗しても通常プレイは妨げない */
     function googleAutoSave(){
@@ -7599,6 +7626,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        復帰）にここを呼び直して欄を作り替える。欄が画面に無い
        ときは何もしない */
     var googleBusy = false, googleLoadArmed = false, googleLoadTimer = null, googlePending = null;
+    var googleUnlinkArmed = false, googleUnlinkTimer = null;
     function googleShowMsg(text, ok){
       var m = $('googleMsg');
       if (!m) return;
@@ -7608,6 +7636,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     function googleRenderSection(){
       var box = $('googleBoxBody');
       if (!box) return;
+      /* 描き直しのたびに連携解除の確認状態はリセットする
+         （ボタンの見た目と確認済みフラグがずれないように。
+         ログアウトの確認が描画ごとのローカル変数で毎回リセット
+         されるのと同じ扱い） */
+      if (googleUnlinkTimer){ clearTimeout(googleUnlinkTimer); googleUnlinkTimer = null; }
+      googleUnlinkArmed = false;
       if (!googleConfigReady()){
         box.innerHTML = '<p class="vol-desc">Google連携は準備中です。Firebaseコンソールの設定（Googleサインインの有効化・許可ドメイン登録・Webアプリ登録）が終わると、ここからログインできるようになります。合言葉クラウドセーブと端末保存は、今まで通り使えます。</p>';
         return;
@@ -7654,7 +7688,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         '<button class="vol-toggle' + (prefs.auto ? ' on' : '') + '" id="googleAutoToggle" type="button" aria-pressed="' + (prefs.auto ? 'true' : 'false') + '">' + (prefs.auto ? 'ON' : 'OFF') + '</button></div>' +
         '<div class="backup-btns">' +
           '<button class="backup-btn sub" id="googleLogoutBtn" type="button">ログアウト</button>' +
-        '</div>';
+          '<button class="backup-btn sub" id="googleUnlinkBtn" type="button">連携を解除</button>' +
+        '</div>' +
+        '<p class="vol-desc">連携を解除すると、Google側のセーブが削除されます。端末のセーブ・合言葉クラウドセーブ・バックアップコードには影響しません。</p>';
       var gSave = $('googleSaveBtn');
       if (gSave) gSave.addEventListener('click', function(){
         if (googleBusy) return;
@@ -7750,6 +7786,48 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         clearTimeout(gOutTimer);
         googleSignOut().then(function(){
           googleShowMsg('ログアウトしました（Google側のセーブは消えていません。同じアカウントでログインすれば、また読み込めます）。', true);
+        });
+      });
+      /* 連携を解除：ログアウトとは別物。Google側のセーブを削除し、
+         ログアウトし、この端末のGoogle連携設定（自動保存など）を
+         初期状態に戻す。端末のセーブ・合言葉クラウドセーブ・
+         バックアップコードには一切影響しない。誤操作防止のため、
+         読み込み確認と同じ2回タップ確認式（1回目で内容を明示し、
+         制限時間内にもう一度押したら実行）にする */
+      var gUnlink = $('googleUnlinkBtn');
+      if (gUnlink) gUnlink.addEventListener('click', function(){
+        if (googleBusy) return;
+        if (!googleUnlinkArmed){
+          if (typeof navigator !== 'undefined' && navigator.onLine === false){
+            googleShowMsg('オフラインのようです。通信できる場所で、もう一度お試しください（端末のセーブは無事です）。', false);
+            return;
+          }
+          googleUnlinkArmed = true;
+          gUnlink.textContent = '本当に連携を解除しますか？ Google側のセーブは削除されます（もう一度タップで実行）';
+          gUnlink.classList.add('armed');
+          googleShowMsg('連携を解除すると、Google側のクラウドセーブが削除され、ログアウトし、この端末のGoogle連携設定（自動保存など）が初期状態に戻ります。端末のセーブ・合言葉クラウドセーブ・バックアップコードには一切影響しません。解除後も、再ログインすればまた連携し直せます。よければ、もう一度ボタンを押してください。', true);
+          googleUnlinkTimer = setTimeout(function(){
+            googleUnlinkArmed = false;
+            var b = $('googleUnlinkBtn');
+            if (b){ b.textContent = '連携を解除'; b.classList.remove('armed'); }
+          }, 10000);
+          return;
+        }
+        clearTimeout(googleUnlinkTimer);
+        googleUnlinkArmed = false;
+        googleBusy = true; gUnlink.disabled = true;
+        googleShowMsg('連携を解除しています…', true);
+        googleDeleteSave().then(function(){
+          googleResetLocalState();
+          return googleSignOut();
+        }).then(function(){
+          googleBusy = false;
+          googleShowMsg('連携を解除しました。Google側のセーブを削除し、ログアウトしました。この端末のGoogle連携設定も初期状態に戻しました。端末のセーブ・合言葉クラウドセーブ・バックアップコードには影響していません。再ログインすれば、また連携し直せます。', true);
+        }, function(){
+          googleBusy = false;
+          var b = $('googleUnlinkBtn');
+          if (b){ b.disabled = false; b.textContent = '連携を解除'; b.classList.remove('armed'); }
+          googleShowMsg('連携の解除に失敗しました。通信状態を確認してもう一度お試しください（Google側のセーブはまだ残っていて、ログイン状態も変わっていません。端末のセーブは無事です）。', false);
         });
       });
     }
@@ -15724,10 +15802,18 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           '<p class="vol-desc">🎷 ジャズの音量｜60%＝従来と同じ聞こえ方</p></div>';
         html5 += '<p class="modal-note">🎵 ON/OFFは上のボタン</p>';
         } else {
-        /* セーブタブ：上から「☁️ クラウドセーブ（合言葉）」→
-           「🔑 Google連携クラウドセーブ」→「💾 バックアップ（コード）」
-           →「セーブデータをリセット」の順に並べる */
+        /* セーブタブ：上から「🔑 Google連携クラウドセーブ」→
+           「☁️ クラウドセーブ（合言葉）」→「💾 バックアップ（コード）」
+           →「セーブデータをリセット」の順に並べる（Google連携を
+           セーブのメインにしたいという本人の希望でこの順にした。
+           各セクションの中身・動作は従来どおり） */
         html5 += '<div class="backup-box">' +
+            '<p class="backup-title">🔑 Google連携クラウドセーブ</p>' +
+            '<p class="vol-desc">🔑 Googleアカウント専用の保存先｜合言葉とは別々に選べます｜ログインしなくても今まで通り遊べます</p>' +
+            '<div id="googleBoxBody"><p class="vol-desc">読み込み中…</p></div>' +
+            '<p class="backup-msg" id="googleMsg" role="status"></p>' +
+          '</div>' +
+          '<div class="backup-box">' +
             '<p class="backup-title">☁️ クラウドセーブ</p>' +
             '<p class="vol-desc">☁️ 合言葉でクラウド保存｜別端末でも続きからプレイ可｜自動保存・バックアップも併用可</p>' +
             '<ul class="cloud-notes">' +
@@ -15755,12 +15841,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
               '</div>' +
             '</div>' +
             '<p class="backup-msg" id="cloudMsg" role="status"></p>' +
-          '</div>' +
-          '<div class="backup-box">' +
-            '<p class="backup-title">🔑 Google連携クラウドセーブ</p>' +
-            '<p class="vol-desc">🔑 Googleアカウント専用の保存先｜合言葉とは別々に選べます｜ログインしなくても今まで通り遊べます</p>' +
-            '<div id="googleBoxBody"><p class="vol-desc">読み込み中…</p></div>' +
-            '<p class="backup-msg" id="googleMsg" role="status"></p>' +
           '</div>' +
           '<div class="backup-box">' +
             '<p class="backup-title">💾 バックアップ</p>' +
