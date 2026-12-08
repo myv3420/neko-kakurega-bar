@@ -7420,6 +7420,55 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     };
     var GOOGLE_PREFS_KEY = 'nekoKakuregaBarGoogleV1';
     var GOOGLE_REDIRECT_FLAG = 'nekoKakuregaBarGoogleRedirect';
+    /* リダイレクト復帰の判定用キー（localStorage）。
+       旧実装は sessionStorage の印だけで判定していたため、Googleの
+       画面へ遷移して戻る間に印が消えると（別タブ扱い・ブラウザ再起動
+       など）復帰結果を受け取れず「戻っても未ログイン」に見えた。
+       ログイン開始前に localStorage へ「処理中」を残し、復帰後に
+       成功／失敗／結果なしを判定する。診断（最後の失敗のエラー
+       コード）は GOOGLE_DIAG_KEY に残し、設定画面を開き直しても
+       Google連携欄で確認できるようにする */
+    var GOOGLE_PENDING_KEY = 'nekoKakuregaBarGooglePendingV1';
+    var GOOGLE_DIAG_KEY = 'nekoKakuregaBarGoogleDiagV1';
+    function googleGetPending(){
+      try {
+        var raw = localStorage.getItem(GOOGLE_PENDING_KEY);
+        if (raw){
+          try { var o = JSON.parse(raw); if (o && typeof o === 'object') return o; } catch(e){}
+          return { startedAt: 0, legacy: true };
+        }
+        var old = null;
+        try { old = localStorage.getItem(GOOGLE_REDIRECT_FLAG); } catch(e){}
+        if (!old){ try { old = sessionStorage.getItem(GOOGLE_REDIRECT_FLAG); } catch(e){} }
+        if (old === '1') return { startedAt: 0, legacy: true };
+      } catch(e){}
+      return null;
+    }
+    function googleSetPending(){
+      var rec = { startedAt: Date.now() };
+      try { localStorage.setItem(GOOGLE_PENDING_KEY, JSON.stringify(rec)); } catch(e){}
+      try { localStorage.setItem(GOOGLE_REDIRECT_FLAG, '1'); } catch(e){}
+      try { sessionStorage.setItem(GOOGLE_REDIRECT_FLAG, '1'); } catch(e){}
+      return rec;
+    }
+    function googleClearPending(){
+      try { localStorage.removeItem(GOOGLE_PENDING_KEY); } catch(e){}
+      try { localStorage.removeItem(GOOGLE_REDIRECT_FLAG); } catch(e){}
+      try { sessionStorage.removeItem(GOOGLE_REDIRECT_FLAG); } catch(e){}
+    }
+    function googleLoadDiag(){
+      try { var r = localStorage.getItem(GOOGLE_DIAG_KEY); return r ? JSON.parse(r) : null; } catch(e){ return null; }
+    }
+    var googleRedirectDiag = googleLoadDiag();
+    function googleStoreDiag(d){
+      googleRedirectDiag = d || null;
+      try {
+        if (d) localStorage.setItem(GOOGLE_DIAG_KEY, JSON.stringify(d));
+        else localStorage.removeItem(GOOGLE_DIAG_KEY);
+      } catch(e){}
+    }
+    var googleRedirectCheckPromise = null;
+    var googleRedirectChecked = false;
     function googleConfigReady(){
       return !!(GOOGLE_FIREBASE_CONFIG.apiKey && GOOGLE_FIREBASE_CONFIG.authDomain && GOOGLE_FIREBASE_CONFIG.projectId);
     }
@@ -7443,6 +7492,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     function googleApplyUser(u){
       googleAuthKnown = true;
       googleUser = u ? { uid: u.uid, email: u.email || '', name: u.displayName || '' } : null;
+      /* ログインが確認できたら、処理中フラグと前回の失敗診断は
+         役目を終えたので消す（成功したのに失敗表示が残らないように） */
+      if (googleUser){ googleClearPending(); if (googleRedirectDiag) googleStoreDiag(null); }
       var w = googleWaiters; googleWaiters = [];
       for (var i = 0; i < w.length; i++){ try { w[i](googleUser); } catch(e){} }
       googleRenderSection();
@@ -7503,16 +7555,33 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       });
     }
     /* Googleログイン開始：画面遷移式（リダイレクト）。遷移前に
-       印を残し、戻ってきた起動で結果を受け取れるようにする */
+       「ログイン処理中」フラグを localStorage に残し（sessionStorage
+       と違いタブ再生成やブラウザ再起動でも残る）、戻ってきた起動で
+       結果（成功／失敗／結果なし）を判定できるようにする。
+       開始に失敗した場合は、Firebaseの実際のエラーコードを診断に
+       残し、呼び出し側が Google連携欄へそのまま表示する */
     function googleSignIn(){
+      googleStoreDiag(null);
       return googleLoadSdk().then(function(auth){
-        if (!auth) return false;
-        try { sessionStorage.setItem(GOOGLE_REDIRECT_FLAG, '1'); } catch(e){}
+        if (!auth){
+          googleStoreDiag({ kind: 'error', code: 'auth/sdk-not-loaded', message: 'Firebase SDKを読み込めませんでした', at: Date.now() });
+          return false;
+        }
+        googleSetPending();
         var provider = null;
-        try { provider = new firebase.auth.GoogleAuthProvider(); } catch(e){}
-        if (!provider){ try { sessionStorage.removeItem(GOOGLE_REDIRECT_FLAG); } catch(e){} return false; }
-        return auth.signInWithRedirect(provider).then(function(){ return true; }, function(){
-          try { sessionStorage.removeItem(GOOGLE_REDIRECT_FLAG); } catch(e){}
+        try { provider = new firebase.auth.GoogleAuthProvider(); } catch(e){
+          googleClearPending();
+          googleStoreDiag({ kind: 'error', code: (e && e.code) || 'auth/provider-error', message: (e && e.message) || '', at: Date.now() });
+          return false;
+        }
+        if (!provider){
+          googleClearPending();
+          googleStoreDiag({ kind: 'error', code: 'auth/provider-error', message: '', at: Date.now() });
+          return false;
+        }
+        return auth.signInWithRedirect(provider).then(function(){ return true; }, function(err){
+          googleClearPending();
+          googleStoreDiag({ kind: 'error', code: (err && err.code) || 'auth/unknown', message: (err && err.message) || '', at: Date.now() });
           return false;
         });
       });
@@ -7521,27 +7590,67 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (!googleAuthObj) return Promise.resolve();
       return googleAuthObj.signOut().then(function(){}, function(){});
     }
-    /* リダイレクトから戻ってきた起動時に、ログイン結果を受け取る。
-       印が無ければ何もしない（通常起動ではSDKも読み込まない） */
+    /* リダイレクト復帰＆認証状態の確認。設定画面を開いた時だけ
+       ではなく、ページ読み込み直後（init）にも必ず実行する。
+       SDKは遅延読み込みだが、起動直後に読み込みを開始して
+       getRedirectResult をこのページ読み込みで一度だけ呼び、
+       復帰結果を取りこぼさないようにする（呼び出しはメモ化し、
+       設定画面側から重ねて呼ばれても二重に実行しない）。
+       判定は localStorage の「処理中」フラグと突き合わせる：
+       成功＝ユーザーが返る／失敗＝Firebaseのエラーコードを診断に
+       残して連携欄へ表示／結果なし＝処理中だったのに結果も
+       ユーザーも返らない場合に auth/redirect-no-result として残す。
+       処理中フラグが無い通常起動で getRedirectResult が失敗しても、
+       失敗表示は出さない（ログイン試行の失敗だけを切り分ける） */
     function googleHandleRedirectReturn(){
-      var pending = false;
-      try { pending = sessionStorage.getItem(GOOGLE_REDIRECT_FLAG) === '1'; } catch(e){}
-      if (!pending || !googleConfigReady()) return;
-      var finish = function(){ try { sessionStorage.removeItem(GOOGLE_REDIRECT_FLAG); } catch(e){} };
-      googleEnsureWatch().then(function(auth){
-        if (!auth){ finish(); return; }
-        try {
-          auth.getRedirectResult().then(function(result){
-            finish();
-            if (result && result.user){
-              toast('Googleアカウントでログインしました', '設定の「セーブ」タブから、Google連携クラウドセーブが使えます');
-            }
-          }, function(){
-            finish();
-            toast('Googleログインが完了しませんでした', '設定の「セーブ」タブから、もう一度お試しください（セーブは無事です）');
+      if (!googleConfigReady()) return Promise.resolve();
+      if (googleRedirectCheckPromise) return googleRedirectCheckPromise;
+      var hadPending = !!googleGetPending();
+      googleRedirectCheckPromise = googleEnsureWatch().then(function(auth){
+        if (!auth){
+          googleRedirectChecked = true;
+          if (hadPending){
+            googleStoreDiag({ kind: 'error', code: 'auth/sdk-not-loaded', message: 'Firebase SDKを読み込めませんでした', at: Date.now() });
+            googleClearPending();
+            googleRenderSection();
+          }
+          return;
+        }
+        var resultPromise;
+        try { resultPromise = auth.getRedirectResult(); }
+        catch(e){ resultPromise = Promise.reject(e); }
+        return resultPromise.then(function(result){
+          googleRedirectChecked = true;
+          if (result && result.user){
+            googleClearPending();
+            googleStoreDiag(null);
+            try { googleApplyUser(result.user); } catch(e){}
+            toast('Googleアカウントでログインしました', '設定の「セーブ」タブから、Google連携クラウドセーブが使えます');
+            return;
+          }
+          if (googleUser){ googleClearPending(); googleStoreDiag(null); return; }
+          if (!hadPending) return;
+          /* 結果は空でも、認証状態の確定が少し遅れることがあるため、
+             一度だけ認証状態の確定を待ってから「結果なし」と判定する */
+          return googleWaitUser().then(function(u){
+            if (u){ googleClearPending(); googleStoreDiag(null); return; }
+            googleStoreDiag({ kind: 'noresult', code: 'auth/redirect-no-result', message: 'Googleから戻りましたが、ログイン結果が返りませんでした', at: Date.now() });
+            googleClearPending();
+            googleRenderSection();
+            try { googleShowMsg('Googleから戻りましたが、ログイン結果が返りませんでした（auth/redirect-no-result）。もう一度お試しください（セーブは無事です）。', false); } catch(e){}
           });
-        } catch(e){ finish(); }
+        }, function(err){
+          googleRedirectChecked = true;
+          if (!hadPending) return;
+          var code = (err && err.code) || 'auth/unknown';
+          googleStoreDiag({ kind: 'error', code: code, message: (err && err.message) || '', at: Date.now() });
+          googleClearPending();
+          googleRenderSection();
+          try { googleShowMsg('Googleログインに失敗しました（' + code + '）。もう一度お試しください（セーブは無事です）。', false); } catch(e){}
+          toast('Googleログインに失敗しました（' + code + '）', '設定の「セーブ」タブのGoogle連携欄にエラーコードを表示しています（セーブは無事です）');
+        });
       });
+      return googleRedirectCheckPromise;
     }
     /* Google側の保存先URL。本人のIDトークンを付けて読み書きする */
     function googleSaveUrl(uid, token){
@@ -7602,7 +7711,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        バックアップコードには一切触れない */
     function googleResetLocalState(){
       try { localStorage.removeItem(GOOGLE_PREFS_KEY); } catch(e){}
-      try { sessionStorage.removeItem(GOOGLE_REDIRECT_FLAG); } catch(e){}
+      googleClearPending();
+      googleStoreDiag(null);
       googleLoadArmed = false; googlePending = null;
       if (googleLoadTimer){ clearTimeout(googleLoadTimer); googleLoadTimer = null; }
       googleUnlinkArmed = false;
@@ -7648,11 +7758,22 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       if (!googleAuthKnown){
         box.innerHTML = '<p class="vol-desc">ログイン状態を確認しています…</p>';
+        /* 設定画面を開いた時点でも、起動直後の復帰確認がまだなら
+           ここからも開始する（実行はメモ化され二重にはならない） */
+        googleHandleRedirectReturn();
         googleEnsureWatch();
         return;
       }
       if (!googleUser){
-        box.innerHTML =
+        var diagHtml = '';
+        if (googleRedirectDiag && googleRedirectDiag.code){
+          if (googleRedirectDiag.kind === 'noresult'){
+            diagHtml = '<p class="vol-desc" style="color:#C23B22;font-weight:800">⚠️ 前回のGoogleログインは完了しませんでした<br>エラーコード：' + escChatHtml(googleRedirectDiag.code) + '<br>Googleから戻りましたが、ログイン結果が返りませんでした。もう一度お試しください（セーブは無事です）。</p>';
+          } else {
+            diagHtml = '<p class="vol-desc" style="color:#C23B22;font-weight:800">⚠️ 前回のGoogleログインに失敗しました<br>エラーコード：' + escChatHtml(googleRedirectDiag.code) + (googleRedirectDiag.message ? '<br>' + escChatHtml(googleRedirectDiag.message) : '') + '<br>もう一度お試しください（セーブは無事です）。</p>';
+          }
+        }
+        box.innerHTML = diagHtml +
           '<p class="vol-desc">Googleアカウントでログインすると、そのアカウント専用の保存先にセーブを預けられます（合言葉の保存先とは別です）。</p>' +
           '<div class="backup-btns"><button class="backup-btn" id="googleLoginBtn" type="button">Googleでログイン</button></div>' +
           '<p class="vol-desc">※ ログインはGoogleの画面へ移動して行います。戻ってくると、そのまま続きから遊べます。</p>';
@@ -7668,8 +7789,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           googleSignIn().then(function(started){
             googleBusy = false;
             if (!started){
+              /* 汎用文ではなく、Firebaseの実際のエラーコードを出す
+                 （診断にも残してあるので、欄を描き直しても残る） */
+              var diag = googleRedirectDiag;
+              var code = (diag && diag.code) || 'auth/unknown';
+              googleRenderSection();
               var b2 = $('googleLoginBtn'); if (b2) b2.disabled = false;
-              googleShowMsg('ログインを開始できませんでした。時間をおいて、もう一度お試しください。', false);
+              googleShowMsg('ログインを開始できませんでした（' + code + '）。時間をおいて、もう一度お試しください。', false);
             }
             /* 開始できたら画面遷移するので、ここには戻ってこない */
           });
@@ -16176,6 +16302,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
            一切影響しない */
         if ($('googleBoxBody')){
           googleRenderSection();
+          googleHandleRedirectReturn();
           googleEnsureWatch();
         }
       }
@@ -16299,9 +16426,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
 
     /* ---------- 初期化 ---------- */
     function init(){
-      /* Googleログインのリダイレクトから戻ってきた起動なら、結果を
-         受け取ってトーストで知らせる（印が無ければ何もしない） */
+      /* ページ読み込み直後に、Googleログインのリダイレクト復帰
+         （getRedirectResult）と認証状態の確認を必ず開始する。
+         設定画面を開くまで待たないことで、SDKの遅延読み込みの
+         タイミングで復帰結果を取りこぼさない。ログイン試行が
+         無い通常起動では、失敗表示は出ない */
       googleHandleRedirectReturn();
+      googleEnsureWatch();
       fitStage();
       applyBgmTheme(); /* 今夜のテーマに合わせたBGMパラメータを反映 */
       guardInterior(); /* 内装画像の読み込み失敗を監視し、自動で再試行する */
