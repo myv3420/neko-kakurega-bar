@@ -10811,7 +10811,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }, 900);
     });
     $('trayDiscard').addEventListener('click', function(){
-      tray = null; renderTray(); toast('トレイを片付けました');
+      tray = null; renderTray();
     });
 
     /* =========================================================
@@ -15266,7 +15266,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             });
           });
           save(); renderStatus(); buildCatButtons(); renderModalBody();
-          toast('まとめて補充しました！', '全材料の在庫が +5 されました');
           tutOnRestock(); /* 🎓 チュートリアル補充ステップ：実際に補充できたら完了 */
         });
         body.querySelectorAll('[data-restock]').forEach(function(b){
@@ -15277,7 +15276,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             state.coins -= it.restock;
             state.stock[stockKey(parts[0], parts[1])] = stockOf(parts[0], parts[1]) + 5;
             save(); renderStatus(); buildCatButtons(); renderModalBody();
-            toast('「' + it.name + '」を補充しました', '在庫が +5 になりました');
             tutOnRestock(); /* 🎓 チュートリアル補充ステップ：実際に補充できたら完了 */
           });
         });
