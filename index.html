@@ -460,6 +460,21 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       .bar-tag-shelf{ left:55.5%; top:22.8%; }
       .bar-tag-lab{ left:3%; top:83%; }
+      /* レシピ開発室ラベルの未読バッジ：店主の手帖の未読（新しい話＋
+         届いた手紙の未読）がある間だけ、ラベルの右上角に手帖プロップ
+         側のバッジ（.nb-badge）と同数・同系デザインの赤バッジを出す。
+         ラベル（.bar-tag）自体の位置・大きさ・タップ透過は変えず、
+         バッジはラベルの内側の子要素として重ねるだけ（タップ判定は
+         従来どおり下の #shakerProp が持つ） */
+      .lab-tag-badge{
+        position:absolute; top:-9px; right:-9px; min-width:20px; height:20px;
+        padding:0 4px; box-sizing:border-box;
+        border-radius:50%; background:#E4572E; color:#FFF8E7;
+        font-weight:800; font-size:12px; line-height:18px; text-align:center;
+        border:2px solid #FFF3DC; box-shadow:0 2px 5px rgba(0,0,0,.35);
+        animation:boardBadgePulse 1.6s ease-in-out infinite;
+      }
+      @media (prefers-reduced-motion: reduce){ .lab-tag-badge{ animation:none; } }
       /* 思い出の本棚（壁の飾り棚）：内装画像の右奥のウォールシェルフ
          （観葉植物と本・瓶が並んだ棚、画像座標で x≒56〜79%／y≒31〜40%、
          垂れ下がる葉の下端が y≒45%）に合わせた透明なタップエリア。
@@ -3477,7 +3492,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
                だけ、シェイカー一式のすぐ下のカウンター前面に表示する
                （切り替えは updateBarTags）。タップは下の #shakerProp
                に通す（pointer-events:none） -->
-          <span class="bar-tag bar-tag-lab" id="labTag" aria-hidden="true" style="display:none">🔬 レシピ開発室</span>
+          <span class="bar-tag bar-tag-lab" id="labTag" aria-hidden="true" style="display:none">🔬 レシピ開発室<span class="lab-tag-badge" id="labTagBadge" style="display:none"></span></span>
           <!-- 左上のランタン（お手入れ）：第100夜以降、3夜に1回だけ淡く
                光り、タップでお掃除できる。お掃除のたびにコインや通常素材が
                手に入り、ごく稀に特別素材「星屑のランプ粉」が出る。
@@ -4864,6 +4879,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     function updateBarTags(){
       var lt = $('labTag');
       if (lt) lt.style.display = legendaryState().unlocked ? '' : 'none';
+      /* レシピ開発室ラベルの未読バッジも現在の手帖未読に合わせる
+         （起動時・夜の開始時など、開発室を開く前でも BAR 画面で
+         気づけるように。実体は updateLabTagBadge が担当） */
+      if (typeof updateLabTagBadge === 'function') updateLabTagBadge();
     }
 
     /* =========================================================
@@ -13711,14 +13730,40 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       for (var i = 0; i < NOTEBOOK_EPS.length; i++) if (n >= nbUnlockNight(i)) c++;
       return c;
     }
+    /* 手帖まわりの未読数の単一の計算元：新しい話の未確認分
+       （解放済み話数 − seen）と、届いた手紙の未読数の合算。
+       手帖プロップのバッジ（#nbBadge）と、BAR画面のレシピ開発室
+       ラベルのバッジ（#labTagBadge）は、どちらも必ずこの数を
+       表示する（片方だけ読んで片方だけ消える、といったズレを
+       起こさないため） */
+    function notebookUnreadCount(){
+      if (!state) return 0;
+      try {
+        return Math.max(0, nbUnlockedCount() - (notebookState().seen || 0))
+             + unreadLetterCount();
+      } catch (e) { return 0; }
+    }
+    /* BAR画面の「レシピ開発室」ラベル（左下）の未読バッジの切り替え：
+       手帖プロップ側と同じ未読数を示し、全部読むと消える。
+       ラベルの位置・タップ領域は変えず、バッジは表示専用 */
+    function updateLabTagBadge(){
+      var b = $('labTagBadge');
+      if (!b) return;
+      var n = notebookUnreadCount();
+      b.style.display = n > 0 ? '' : 'none';
+      b.textContent = n;
+    }
     /* 手帖プロップの光と未読バッジの切り替え：解放済み話数が
        seen（確認済み）を上回っている間だけ光が強まる。
        ✉️ 届いた手紙の未読数も合算する（手紙を受け取るとバッジが付く） */
     function updateNotebookProp(){
       var prop = $('nbProp'), badge = $('nbBadge');
+      var unseen = notebookUnreadCount();
+      /* BAR画面の開発室ラベルのバッジも同じ数で連動させる
+         （手紙の受け取り・既読化・手帖を開いた時など、未読が
+         変わるタイミングはすべてここを通る） */
+      updateLabTagBadge();
       if (!prop) return;
-      var unseen = Math.max(0, nbUnlockedCount() - (notebookState().seen || 0))
-                 + unreadLetterCount();
       prop.classList.toggle('nb-new', unseen > 0);
       if (badge){
         badge.style.display = unseen > 0 ? '' : 'none';
