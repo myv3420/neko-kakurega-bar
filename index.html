@@ -1328,35 +1328,62 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       #notebookOverlay{
         position:absolute; inset:0; z-index:60;
         background:rgba(23,14,7,.72);
-        display:none; align-items:center; justify-content:center; padding:14px 10px;
+        display:none; align-items:center; justify-content:center; padding:14px 28px 14px 10px;
       }
       #notebookOverlay.open{ display:flex; }
       .nb-panel{
+        position:relative;
         width:100%; max-width:520px; max-height:94%; display:flex; flex-direction:column;
         background:#3A2617; border:3px solid #241708; border-radius:18px;
-        box-shadow:0 14px 34px rgba(0,0,0,.55); overflow:hidden;
+        box-shadow:0 14px 34px rgba(0,0,0,.55); overflow:visible;
+        padding:10px;
         animation:zukanPopIn .24s cubic-bezier(.34,1.3,.64,1) both;
       }
       @media (prefers-reduced-motion: reduce){ .nb-panel{ animation:none; } }
-      .nb-head{
-        flex:0 0 auto; display:flex; align-items:center; gap:8px;
-        padding:10px 12px 8px;
-      }
-      .nb-title{
-        flex:1 1 auto; text-align:center; color:#FFE9B8;
-        font-size:17px; font-weight:800; letter-spacing:.05em;
-        background:rgba(255,233,184,.08); border:1.5px solid rgba(255,220,150,.4);
-        border-radius:10px; padding:6px 4px;
-      }
-      .nb-title small{ display:block; font-size:11px; font-weight:700; color:#FFD9A0; letter-spacing:.08em; margin-top:2px; }
+      /* ✕はパネル右上の角に浮かせる（旧来の大きなヘッダー枠は廃止し、
+         その分リストを広く使う） */
       .nb-close{
-        flex:0 0 auto; cursor:pointer; width:36px; height:36px; border-radius:50%;
-        border:2.5px solid var(--cream); background:transparent; color:var(--cream);
+        position:absolute; top:-13px; right:10px; z-index:6;
+        cursor:pointer; width:38px; height:38px; border-radius:50%;
+        border:2.5px solid var(--cream); background:#3A2617; color:var(--cream);
         font-size:15px; font-weight:800; font-family:inherit; line-height:1;
+        box-shadow:0 3px 8px rgba(0,0,0,.4);
+      }
+      /* 右端の縦型しおりタブ（伝説カクテル図鑑のタブと同じ流儀）：
+         「手帖」と「届いた手紙」を切り替える。選択中は多めにせり出す */
+      .nb-side-tabs{
+        position:absolute; right:0; top:58px; z-index:5;
+        display:flex; flex-direction:column; gap:9px;
+      }
+      .nb-side-tab{
+        position:relative;
+        cursor:pointer; font-family:inherit; font-size:13.5px; font-weight:800;
+        writing-mode:vertical-rl; text-orientation:upright; letter-spacing:.12em;
+        padding:13px 6px 15px; border-radius:0 11px 11px 0; line-height:1.15;
+        background:rgba(255,248,231,.95); color:#6B4E2E; border:2.5px solid #A9742F;
+        box-shadow:2px 3px 8px rgba(0,0,0,.35);
+        transform:translateX(38%);
+        transition:transform .15s ease;
+      }
+      .nb-side-tab.on{
+        background:linear-gradient(180deg,#FFE9B0,#F5C96B); color:#4A2C10; border-color:#6E4B2A;
+        transform:translateX(56%);
+      }
+      .nb-side-tab:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+      @media (prefers-reduced-motion: reduce){ .nb-side-tab{ transition:none; } }
+      /* 「届いた手紙」タブの未読バッジ（縦書きタブの肩に乗せる） */
+      .nb-tab-badge{
+        position:absolute; top:-8px; right:-5px; z-index:1;
+        min-width:21px; height:21px; padding:0 5px; box-sizing:border-box;
+        border-radius:11px; background:#C4502B; color:#FFF8E7;
+        border:2px solid #FFF8E7; box-shadow:0 2px 5px rgba(0,0,0,.35);
+        font-size:11px; font-weight:800; line-height:1;
+        writing-mode:horizontal-tb; letter-spacing:0;
+        display:flex; align-items:center; justify-content:center;
       }
       .nb-body{
         flex:1 1 auto; min-height:0; overflow-y:auto;
-        background:var(--cream); border-radius:12px 0 0 0;
+        background:var(--cream); border-radius:12px;
         padding:14px 14px calc(14px + env(safe-area-inset-bottom));
         -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
       }
@@ -1400,6 +1427,78 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       .nb-nav-btn:disabled{
         cursor:default; color:#9A8B74; background:#EFE7D3; border-color:#C9B992; box-shadow:none;
       }
+      /* ===== ✉️ 届いた手紙（手帖の第2タブ） =====
+         リストは手帖の目次（.nb-ep）と同じ部品を使い、先頭に封筒の
+         アイコンを置く。読書画面は便箋風：罫線入りの紙に、差出人の
+         文体そのままの手紙文を載せる */
+      .nb-ep-env{ flex:0 0 auto; font-size:19px; line-height:1; }
+      .nb-letter-paper{
+        background:
+          repeating-linear-gradient(180deg, transparent 0, transparent 30px, rgba(169,116,47,.16) 30px, rgba(169,116,47,.16) 31px),
+          #FFFDF4;
+        border:2px solid #D8C39A; border-radius:8px;
+        box-shadow:0 4px 14px rgba(90,52,16,.18), inset 0 0 34px rgba(216,195,154,.35);
+        padding:20px 16px 16px; margin:2px 0 4px;
+      }
+      .nb-letter-from{
+        font-size:12px; font-weight:800; color:#8A5A1E; letter-spacing:.08em;
+        text-align:right; margin-bottom:2px;
+      }
+      .nb-letter-title{
+        font-size:16.5px; font-weight:800; color:#4A2C10; line-height:1.5;
+        text-align:center; margin-bottom:4px;
+      }
+      .nb-letter-when{
+        font-size:11px; font-weight:700; color:#9A7B4F; text-align:center; margin-bottom:14px;
+      }
+      .nb-letter-body p{
+        font-size:14.5px; font-weight:600; line-height:2.14; color:#43301E;
+        margin:0 0 1em; text-indent:1em;
+      }
+      .nb-letter-sign{
+        font-size:13.5px; font-weight:800; color:#4A2C10;
+        text-align:right; margin-top:6px; letter-spacing:.06em;
+      }
+      /* ===== ✉️ 手紙の受け取りポップ（精算のあとに届く） =====
+         その夜来ていたお客さん猫が手渡ししてくれる演出。時計職人猫の
+         手紙だけは「古い引き出しから出てきた」発見型で、猫は出ない */
+      #letterPopOverlay{
+        position:absolute; inset:0; z-index:66;
+        background:rgba(23,14,7,.66);
+        display:none; align-items:center; justify-content:center; padding:16px 14px;
+      }
+      #letterPopOverlay.open{ display:flex; }
+      .lt-pop{
+        position:relative; width:100%; max-width:400px;
+        background:var(--cream); border:3px solid #8A5A1E; border-radius:16px;
+        box-shadow:0 14px 34px rgba(0,0,0,.55); padding:16px 16px calc(14px + env(safe-area-inset-bottom));
+        animation:zukanPopIn .24s cubic-bezier(.34,1.3,.64,1) both;
+      }
+      @media (prefers-reduced-motion: reduce){ .lt-pop{ animation:none; } }
+      .lt-pop-head{
+        text-align:center; font-size:15.5px; font-weight:800; color:#5A3410;
+        letter-spacing:.06em; margin-bottom:12px;
+      }
+      .lt-pop-note{
+        font-size:13.5px; font-weight:700; line-height:1.85; color:#43301E;
+        background:#FFF8E7; border:2px dashed #C9A24D; border-radius:12px;
+        padding:10px 12px; margin-bottom:12px;
+      }
+      .lt-env{
+        background:#FFFDF4; border:2px solid #D8C39A; border-radius:10px;
+        box-shadow:0 3px 10px rgba(90,52,16,.16);
+        padding:12px 14px; margin:2px 0 14px; text-align:center;
+      }
+      .lt-env-to{ font-size:15px; font-weight:800; color:#4A2C10; letter-spacing:.1em; }
+      .lt-env-from{ font-size:12px; font-weight:800; color:#8A5A1E; margin-top:4px; }
+      .lt-pop-btn{
+        display:block; width:100%; cursor:pointer; font-family:inherit;
+        font-size:14.5px; font-weight:800; min-height:48px; padding:11px 6px;
+        border-radius:12px; color:#5A3410;
+        background:linear-gradient(180deg,#FFE9B0,#F5C96B);
+        border:2.5px solid #8A5A1E; box-shadow:0 3px 0 #8A5A1E;
+      }
+      .lt-pop-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 #8A5A1E; }
       /* ===== 🍷 追憶の記憶棚（全画面モーダル） =====
          参考レイアウト：左に猫タブ（顔アイコン＋名前＋進行度）、右に
          選択中の猫の試練詳細。木枠＋クリーム地は既存モーダルの色調に合わせる */
@@ -3672,17 +3771,32 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         </div>
       </div>
 
-      <!-- 📔 店主の手帖（『開店前の手帖』全8話の読書画面）：レシピ
-           開発室のカウンターの手帖をタップすると開く。トークUIでは
-           なく、マスターの一人語りの読み物形式。目次／本文は
-           renderNotebookList()／renderNotebookRead() が #nbBody に描く -->
+      <!-- 📔 店主の手帖（『開店前の手帖』全8話＋✉️届いた手紙の読書画面）：
+           レシピ開発室のカウンターの手帖をタップすると開く。トークUI
+           ではなく読み物形式。大きなヘッダー枠は無くし、右端の縦型
+           しおりタブで「手帖」「届いた手紙」を切り替える。目次／本文は
+           renderNotebookList()／renderNotebookRead()／renderLettersList()／
+           renderLetterRead() が #nbBody に描く -->
       <div id="notebookOverlay">
         <div class="nb-panel" role="dialog" aria-modal="true" aria-label="店主の手帖">
-          <div class="nb-head">
-            <div class="nb-title">📔 店主の手帖<small>開店前の手帖 ― この店とマスターの話</small></div>
-            <button class="nb-close" id="nbClose" type="button" aria-label="閉じる">✕</button>
+          <button class="nb-close" id="nbClose" type="button" aria-label="閉じる">✕</button>
+          <div class="nb-side-tabs" role="tablist" aria-label="手帖の切り替え">
+            <button type="button" class="nb-side-tab on" id="nbTabNotebook" role="tab">📔 手帖</button>
+            <button type="button" class="nb-side-tab" id="nbTabLetters" role="tab">✉️ 届いた手紙<span class="nb-tab-badge" id="nbTabBadge" style="display:none"></span></button>
           </div>
           <div class="nb-body" id="nbBody"></div>
+        </div>
+      </div>
+
+      <!-- ✉️ 手紙の受け取りポップ：第160夜・第170夜・第180夜の精算の
+           あと、その夜来ていたお客さん猫が手紙を手渡ししてくれる演出。
+           時計職人猫の手紙だけは「店の古い引き出しから出てきた古い手紙」
+           という発見型。中身は showLetterPop() が #ltPopBody に描く -->
+      <div id="letterPopOverlay">
+        <div class="lt-pop" role="dialog" aria-modal="true" aria-label="手紙が届きました">
+          <div class="lt-pop-head" id="ltPopHead">✉️ 手紙が届きました</div>
+          <div id="ltPopBody"></div>
+          <button class="lt-pop-btn" id="ltPopBtn" type="button">受け取る</button>
         </div>
       </div>
 
@@ -5685,7 +5799,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         legendary: null,          // 伝説の秘伝レシピ開発（第100夜で解放）の進行（移行処理で初期化）
         memory: null,             // 思い出の調合 { feelings:[catId], developed:[recipeId], fails:失敗回数 }（移行処理で初期化）
         recollection: null,       // 🍷 追憶の記憶棚 { defId: {t2, t3, read, done} }（試練①はフラグから自動判定。移行処理で初期化）
-        notebook: null            // 📔 店主の手帖『開店前の手帖』 { read: 読んだ話数, seen: 光る通知を確認済みの解放話数 }（移行処理で初期化）
+        notebook: null,           // 📔 店主の手帖『開店前の手帖』 { read: 読んだ話数, seen: 光る通知を確認済みの解放話数 }（移行処理で初期化）
+        letters: null             // ✉️ 届いた手紙 { got: 受け取った手紙idの配列, read: 読んだ手紙idの配列 }（移行処理で初期化）
       };
     }
     function loadState(){
@@ -5823,6 +5938,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (!state.notebook || typeof state.notebook !== 'object') state.notebook = { read:0, seen:0 };
       if (typeof state.notebook.read !== 'number' || state.notebook.read < 0) state.notebook.read = 0;
       if (typeof state.notebook.seen !== 'number' || state.notebook.seen < 0) state.notebook.seen = 0;
+      /* ✉️ 届いた手紙の移行：無いセーブには「まだ1通も届いていない」
+         初期状態を与える。手紙は夜の精算で届くため、すでに該当夜を
+         過ぎているセーブでも、次の精算時にまとめて届く（既存の手帖の
+         解放・既読や他の進捗には一切触れない） */
+      if (!state.letters || typeof state.letters !== 'object') state.letters = { got:[], read:[] };
+      if (!Array.isArray(state.letters.got)) state.letters.got = [];
+      if (!Array.isArray(state.letters.read)) state.letters.read = [];
       /* 今夜のテーマの移行：テーマが無い／不正な既存セーブには、その夜の
          テーマを抽選して割り当てる（互換維持。夜の途中では変わらない） */
       if (!themeById(state.theme)){ state.theme = drawTheme(); themeFreshDrawn = true; }
@@ -15623,6 +15745,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           toast('👑 新しいVIP猫が来店するようになりました！', '詳しくは「ずかん」のVIP猫タブで確認できます');
         }, 2900);
       }
+      /* ✉️ 手紙の配達：精算した夜（＝新しい夜の1つ前）に届く手紙が
+         あれば、開店の少しあとに受け取りポップを出す。すでに該当夜を
+         過ぎているセーブでは、未着の手紙が次の精算でまとめて届く */
+      scheduleLetterDelivery(state.night - 1);
     }
 
     /* =========================================================
@@ -21716,28 +21842,32 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       return c;
     }
     /* 手帖プロップの光と未読バッジの切り替え：解放済み話数が
-       seen（確認済み）を上回っている間だけ光が強まる */
+       seen（確認済み）を上回っている間だけ光が強まる。
+       ✉️ 届いた手紙の未読数も合算する（手紙を受け取るとバッジが付く） */
     function updateNotebookProp(){
       var prop = $('nbProp'), badge = $('nbBadge');
       if (!prop) return;
-      var unseen = Math.max(0, nbUnlockedCount() - (notebookState().seen || 0));
+      var unseen = Math.max(0, nbUnlockedCount() - (notebookState().seen || 0))
+                 + unreadLetterCount();
       prop.classList.toggle('nb-new', unseen > 0);
       if (badge){
         badge.style.display = unseen > 0 ? '' : 'none';
         badge.textContent = unseen;
       }
+      updateLetterTabBadge();
     }
     function openNotebook(){
       var st = notebookState();
       var un = nbUnlockedCount();
       if ((st.seen || 0) < un){ st.seen = un; save(); }
       updateNotebookProp();
-      renderNotebookList();
+      if (nbTab === 'letters') renderLettersList(); else renderNotebookList();
       $('notebookOverlay').classList.add('open');
       try { playGlassSound(); } catch(e){}
     }
     function closeNotebook(){ $('notebookOverlay').classList.remove('open'); }
     function renderNotebookList(){
+      syncNbTabs();
       var st = notebookState();
       var night = state.night || 1;
       var html = '<p class="nb-intro">開店前の静かな時間に、マスターが少しずつ書きためてきた手帖。この店が生まれるまでの話と、マスター自身の話が綴られています。</p>';
@@ -21789,6 +21919,256 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (nx) nx.addEventListener('click', function(){ renderNotebookRead(i + 1); });
       $('nbBody').scrollTop = 0;
     }
+
+    /* ================= ✉️ 届いた手紙（店主の手帖の第2タブ） =================
+       夜の精算のあとに届く、常連たちからの手紙。手帖の右端の縦型
+       しおりタブで「手帖」と切り替えて読む。便箋風の専用画面で
+       1通ずつ開く。
+       ■ 届き方：各手紙の night（届く夜）の精算後、その夜来ていた
+         お客さん猫が手渡しするポップで届く（kind:'hand'）。
+         時計職人猫の手紙だけは「店の古い引き出しから出てきた古い
+         手紙」という発見型（kind:'drawer'）、師匠の手紙は「受け
+         継いだ鞄の手入れ中に見つかった」発見型（kind:'keepsake'）。
+       ■ すでに該当夜を過ぎているセーブでは、次の精算時に未着の
+         手紙がまとめて届く（scheduleLetterDelivery）。
+       ■ 進行は state.letters { got:[], read:[] } に保存する。
+       ■ 手紙は今後も追加していく前提：LETTERS に1件足すだけで、
+         リスト・配達・未読バッジまで自動で並ぶ（通数の上限なし）。
+         本文も「別れの挨拶・物語の締め」にはせず、書き手ごとに
+         次の便りへの余白を残すこと */
+    var LETTERS = [
+      { id:'ro', night:160, kind:'hand', from:'老猫', title:'あの日の、最初の一杯',
+        whenLabel:'第160夜に届いた手紙', sign:'路地の老猫',
+        paras:[
+          'マスターへ。久しぶりに筆を取りました。字が震えるのは、歳のせいです。笑ってやってください。店の様子は、路地を通る猫たちから時々聞いています。相変わらず静かで、温かい店だそうで。安心しました。',
+          '開店初日のこと、覚えていますか。あの日わしが店に来たのは、偶然ではありません。大家のあの男から「若いのが、あの場所で店をやりたがる」と聞いて、いてもたってもいられなかったのです。あの場所は、もともと時計屋の店でした。若い頃のわしが、よく通った場所です。',
+          '契約の前、あなたが店を見に来た日、わしは路地の向かいから見ていました。埃だらけの床で、あなたは小さな歯車を拾い上げ、そっと息を吹いてから、ポケットに入れた。……あの仕草で決めました。大家には「あの若者なら、場所を荒らさない」と伝えたのです。口利きというほどのことではありません。ただ、見ていただけです。',
+          '初日、隅の席に座ったのは、時計屋の頃からのわしの席だったからです。出してもらった温かい一杯は、若い頃に港の店で飲んだ味に、少し似ていました。……いえ、似ていたのは味だけではない。作る者の、静かな心遣いです。ああ、この店は大丈夫だ。そう思いました。',
+          '雪の夜から、足が遠のいてしまいました。夜の路地は、この歳には少し遠くなったのです。けれど、行けないのと、忘れたのとは違います。弟子たちからも時々便りが届きます。香りの子も、お茶の子も、それぞれの場所で元気にやっているそうです。',
+          '手紙は、これからも時々書きます。返事は要りません。その代わり、店の灯りだけは、長く点けていてください。次は春になったら、森で植物を教えていた頃の話でも書きましょう。'
+        ]},
+      { id:'oo', night:170, kind:'hand', from:'大家猫', title:'家賃の話ではない',
+        whenLabel:'第170夜に届いた手紙', sign:'大家',
+        paras:[
+          'まず言っておく。この手紙は、家賃の話ではない。催促でもない。……少しばかり言っておきたいことがあって、柄にもなく筆を取った。笑うな。',
+          'あの場所は、時計屋のじいさんの店だった。わしとは若い頃からの腐れ縁でな。じいさんが店を畳んだあと、借り手の話は何度もあった。だが、うるさい店にするだの、派手な看板を出すだの、場所を大事にしそうな奴が一人もいなかった。だから十年、空けておいた。意地だと言われれば、そうかもしれん。',
+          '貸店舗の札を出したのは、老猫のあのじいさんに「いつまで意地を張る」と笑われたのが半分だ。……残りの半分は、言わん。で、お前が内見に来た日だ。お前は埃だらけの床の歯車を拾って、ポケットに入れる前に、そっと息で埃を払った。場所の物にああいう触り方をする奴は、悪くない。決めたのは、あの時だ。',
+          '契約のとき言った「隅の席を空けておけ」の、本当の理由も書いておく。あの席は、時計屋の頃に老猫がいつも座っていた席だ。じいさんも、あいつが来ると分かると隅を空けていた。……わしが座るかもしれんというのも、嘘ではない。たまには座る。',
+          '店の頭上で灯っているランタンは、貸しだ。壊したら弁償してもらう。差し入れは、余ったから持っていく。礼は要らん。……それから、家賃は滞らせるな。滞らせたら、真っ先にこの手紙のことは忘れて、催促に伺う。',
+          '言いたいことは、まだ山ほどある。だが手紙では埒が明かん。残りは店で直接言う。文句のついでに、また顔を出す。追伸。路地の静けさは、まだ壊れていない。……まあ、合格だ。'
+        ]},
+      { id:'tk', night:180, kind:'drawer', from:'時計職人猫', title:'この場所を次に使う者へ',
+        whenLabel:'店の古い引き出しから見つかった、古い手紙', sign:'先代店主・時計師',
+        paras:[
+          'この場所を次に使う者へ。私はこの場所で時計修理を営んでいた者である。店を畳むにあたり、この場所への申し送りを記し、引き出しに残す。読んだ者は、必要な箇所だけ守ってくれればよい。',
+          '申し送り、其の一。この引き出しは、湿気の多い日に膨らんで開きにくくなる。力任せに引くな。少し持ち上げるようにして引けば、素直に開く。この手紙の入っている引き出しも、同じ癖を持つ。',
+          '其の二。作業場の床板は、一枚だけ踏むと小さく鳴る。傷ではない。木の癖である。直そうとするな。鳴るのは、木がまだ生きている証拠だ。',
+          '其の三。北側の窓は、冬に隙間風が入る。だが、朝の光はこの窓からが一番よい。私は毎朝、その光で時計の歯車を検めた。作業をする者には、よい窓だ。',
+          '其の四。店の床の隅に、歯車を一つ、落としたままにしてある。わざとではない。だが、探すな。もし見つけた者がいれば、その者はこの場所に縁のある者だ。そう思うことにした。',
+          'この路地は静かだ。それが取り柄の場所である。どうか、静けさを壊さない店にしてほしい。いつか近くを通ることがあれば、灯りの点いたこの場所を覗くかもしれん。そのときは、時計の話でもしよう。'
+        ]},
+      { id:'sh', night:190, kind:'keepsake', from:'港の師匠', title:'鞄の底の手紙',
+        whenLabel:'師匠の鞄の底から見つかった、ずいぶん前の手紙', sign:'港の師匠',
+        paras:[
+          'お前がこの手紙を読む頃には、港を離れて何年も経っているだろう。この手紙は、お前の鞄の底に入れてある。旅立つ朝、道具を詰めるお前の背中を見ながら、そっと沈めた。すぐに見つけるな。見つけたときが、読むときだ。',
+          '店を辞めると言いに来た日のことだ。お前は言葉を探して、ずいぶん黙っていた。……分かっていたさ。お前の目は、もう自分の店を見ていた。止める理由はない。育てた弟子が巣立つのは、職人の嬉しさのひとつだ。口には出さんかったがな。',
+          'シェイカーは、持っていけ。あれは私の手に馴染んだ道具だが、お前の音も知っている。道具は、使う者の心を映す。迷ったら、振れ。音が教えてくれる。……店で何度も言ったことの繰り返しだ。忘れるな。',
+          '「お前の氷は、少し優しいな」と言ったことを、覚えているか。あれは褒め言葉だ。優しい氷は、客の喉と心を、角なく冷やす。お前は口下手だが、お前の作る一杯は、その分まで語る。これからも手を抜くな。客の話は、最後まで聞け。',
+          '私は、もう何年かしたら店を畳むつもりでいる。畳んだら、遠くの静かな町で、のんびり暮らす。心配はするな。便りは滅多にしない。それが私の流儀だ。',
+          'ただし――無事の知らせくらいは、寄越せ。一行でもいい。お前の店の話なら、読んでやる。この手紙は、これで終わりにはしない。いずれまた書く。達者でやれ。'
+        ]}
+    ];
+    /* お客さん猫の渡し文句（手渡し型・6種類） */
+    var LETTER_HAND_LINES = [
+      'そういえばこれ、マスターに渡してほしいって頼まれたにゃ！',
+      '本棚を見てたら、こんなのが挟まってたにゃ。マスター宛てみたいにゃ',
+      'これ、預かってたの忘れてたにゃ。ごめんにゃ、マスター',
+      '帰り際に、ある猫さんから「マスターに」って託されたにゃ。大事そうに持ってたにゃ',
+      'あのね、これを置いていった猫がいたにゃ。封筒に「マスターへ」って書いてあったにゃ',
+      '伝言と一緒に、これも預かったにゃ。中身は見てないにゃ、本当にゃ'
+    ];
+    /* 発見型の地の文（引き出し型／鞄型・各2種類） */
+    var LETTER_DRAWER_LINES = [
+      '閉店後の片付け中、店の古い引き出しの奥から、埃をかぶった古い封筒が出てきた。宛名は――「この場所を次に使う者へ」',
+      '雨の夜、膨らんで開かなくなった引き出しを直していたら、奥に古い封筒が挟まっているのを見つけた。ずいぶん昔のもののようだ'
+    ];
+    var LETTER_KEEPSAKE_LINES = [
+      '開店前の静かな時間。師匠から受け継いだ古い鞄を手入れしていたら、底の布地の奥から、折り畳まれた手紙が出てきた。ずいぶん前に書かれたもののようだ',
+      '道具の手入れをしていたら、師匠ゆずりの鞄の隠しポケットに、古い手紙が入っているのを見つけた。宛名は――マスターの名前だった'
+    ];
+    function lettersState(){
+      if (!state.letters || typeof state.letters !== 'object') state.letters = { got:[], read:[] };
+      if (!Array.isArray(state.letters.got)) state.letters.got = [];
+      if (!Array.isArray(state.letters.read)) state.letters.read = [];
+      return state.letters;
+    }
+    function letterById(id){
+      for (var i = 0; i < LETTERS.length; i++) if (LETTERS[i].id === id) return LETTERS[i];
+      return null;
+    }
+    function unreadLetterCount(){
+      var ls = lettersState();
+      return ls.got.filter(function(id){ return ls.read.indexOf(id) === -1; }).length;
+    }
+    function updateLetterTabBadge(){
+      var b = $('nbTabBadge');
+      if (!b) return;
+      var n = unreadLetterCount();
+      b.style.display = n > 0 ? '' : 'none';
+      b.textContent = n;
+    }
+    /* 手帖パネルのタブ切り替え（手帖／届いた手紙） */
+    var nbTab = 'notebook';
+    function syncNbTabs(){
+      var t1 = $('nbTabNotebook'), t2 = $('nbTabLetters');
+      if (t1) t1.classList.toggle('on', nbTab === 'notebook');
+      if (t2) t2.classList.toggle('on', nbTab === 'letters');
+      updateLetterTabBadge();
+    }
+    function setNbTab(t){
+      nbTab = t;
+      if (t === 'letters') renderLettersList(); else renderNotebookList();
+      try { playGlassSound(); } catch(e){}
+    }
+    function renderLettersList(){
+      syncNbTabs();
+      var ls = lettersState();
+      var html = '<p class="nb-intro">夜の精算のあと、お客さん猫が手渡してくれたり、店の片隅から見つかったりした手紙を、手帖に挟んで保管しています。</p>';
+      LETTERS.forEach(function(L){
+        if (ls.got.indexOf(L.id) !== -1){
+          var isRead = ls.read.indexOf(L.id) !== -1;
+          html += '<button type="button" class="nb-ep" data-nb-letter="' + L.id + '">'
+            + '<span class="nb-ep-env">✉️</span>'
+            + '<span class="nb-ep-main"><span class="nb-ep-name">『' + L.title + '』</span>'
+            + '<span class="nb-ep-state ' + (isRead ? 'read' : 'new') + '">' + L.from + ' より ― ' + (isRead ? '読了 ― もう一度読む' : '未読') + '</span></span>'
+            + '</button>';
+        } else {
+          html += '<div class="nb-ep locked">'
+            + '<span class="nb-ep-env">✉️</span>'
+            + '<span class="nb-ep-main"><span class="nb-ep-name">？？？</span>'
+            + '<span class="nb-ep-state">🔒 第' + L.night + '夜の精算のあとに届く……かも</span></span>'
+            + '</div>';
+        }
+      });
+      html += '<p class="nb-intro" style="margin:4px 2px 0">手紙はこれからも、少しずつ届くようです。</p>';
+      $('nbBody').innerHTML = html;
+      Array.prototype.forEach.call($('nbBody').querySelectorAll('[data-nb-letter]'), function(b){
+        b.addEventListener('click', function(){ renderLetterRead(b.getAttribute('data-nb-letter')); });
+      });
+      $('nbBody').scrollTop = 0;
+    }
+    function renderLetterRead(id){
+      var L = letterById(id);
+      if (!L) return;
+      var ls = lettersState();
+      if (ls.read.indexOf(id) === -1){ ls.read.push(id); save(); }
+      updateNotebookProp();
+      var idx = LETTERS.indexOf(L);
+      var prevL = null, nextL = null;
+      for (var i = idx - 1; i >= 0; i--) if (ls.got.indexOf(LETTERS[i].id) !== -1){ prevL = LETTERS[i]; break; }
+      for (var j = idx + 1; j < LETTERS.length; j++) if (ls.got.indexOf(LETTERS[j].id) !== -1){ nextL = LETTERS[j]; break; }
+      var html = '<div class="nb-letter-paper">'
+        + '<div class="nb-letter-from">' + L.from + ' より</div>'
+        + '<div class="nb-letter-title">『' + L.title + '』</div>'
+        + '<div class="nb-letter-when">' + L.whenLabel + '</div>'
+        + '<div class="nb-letter-body">';
+      L.paras.forEach(function(p){ html += '<p>' + p + '</p>'; });
+      html += '</div><div class="nb-letter-sign">― ' + L.sign + '</div></div>'
+        + '<div class="nb-nav">'
+        + '<button class="nb-nav-btn" id="nbBackLetters" type="button">✉️ 手紙の一覧に戻る</button>'
+        + (prevL ? '<button class="nb-nav-btn" id="nbLetterPrev" type="button">← 前の手紙</button>' : '')
+        + (nextL ? '<button class="nb-nav-btn primary" id="nbLetterNext" type="button">次の手紙 →</button>' : '')
+        + '</div>';
+      $('nbBody').innerHTML = html;
+      $('nbBackLetters').addEventListener('click', renderLettersList);
+      var pv = $('nbLetterPrev');
+      if (pv) pv.addEventListener('click', function(){ renderLetterRead(prevL.id); });
+      var nx = $('nbLetterNext');
+      if (nx) nx.addEventListener('click', function(){ renderLetterRead(nextL.id); });
+      $('nbBody').scrollTop = 0;
+    }
+    /* ---------- ✉️ 手紙の配達（精算のあと） ----------
+       startNextNight から、精算した夜の番号つきで呼ばれる。
+       届く手紙があれば、他の画面が開いていないタイミングを見て
+       受け取りポップを1通ずつ出す（過ぎた夜の分はまとめて届く） */
+    var letterPopQueue = [];
+    var letterPopBusy = false;
+    function anyBlockingOverlayOpen(){
+      var ids = ['notebookOverlay','labRoomOverlay','lgBookOverlay','recolOverlay','recolTalkOverlay',
+                 'recolMixOverlay','recolServeOverlay','memoryOverlay','memDoneOverlay','stillOverlay',
+                 'talkOverlay','rereadOverlay','pairOverlay','paintOverlay','badgeHintOverlay',
+                 'zukanPopOverlay','lgShakeOverlay','lgDoneOverlay','letterPopOverlay'];
+      for (var i = 0; i < ids.length; i++){
+        var el = document.getElementById(ids[i]);
+        if (el && el.classList.contains('open')) return true;
+      }
+      return false;
+    }
+    function pickLetterCarrier(){
+      var met = CAT_MASTER.filter(function(c){ return !!state.zukan[c.id] && !c.inviteOnly; });
+      if (!met.length) return null;
+      return met[Math.floor(Math.random() * met.length)];
+    }
+    var letterTimerActive = false;
+    function scheduleLetterDelivery(completedNight){
+      var ls = lettersState();
+      LETTERS.forEach(function(L){
+        if (completedNight >= L.night && ls.got.indexOf(L.id) === -1 && letterPopQueue.indexOf(L) === -1){
+          letterPopQueue.push(L);
+        }
+      });
+      if (!letterPopQueue.length || letterTimerActive) return;
+      letterTimerActive = true;
+      var timer = setInterval(function(){
+        if (letterPopBusy) return;
+        if (currentModal || anyBlockingOverlayOpen()) return;
+        clearInterval(timer);
+        letterTimerActive = false;
+        showNextLetterPop();
+      }, 900);
+    }
+    function showNextLetterPop(){
+      var L = letterPopQueue.shift();
+      if (!L){ letterPopBusy = false; return; }
+      letterPopBusy = true;
+      var ls = lettersState();
+      if (ls.got.indexOf(L.id) === -1){ ls.got.push(L.id); save(); }
+      updateNotebookProp();
+      var head = $('ltPopHead'), body = $('ltPopBody');
+      var html = '';
+      if (L.kind === 'hand'){
+        head.textContent = '✉️ 手紙が届きました';
+        var line = LETTER_HAND_LINES[Math.floor(Math.random() * LETTER_HAND_LINES.length)];
+        var cat = pickLetterCarrier();
+        if (cat){
+          html += '<div class="tk-row"><img class="tk-ava" src="' + cat.frame1 + '" alt=""><div class="tk-bub">' + line + '</div></div>';
+        } else {
+          html += '<div class="lt-pop-note">' + line + '</div>';
+        }
+        html += '<div class="lt-env"><div class="lt-env-to">マスターへ</div><div class="lt-env-from">差出人：' + L.from + '</div></div>';
+      } else if (L.kind === 'drawer'){
+        head.textContent = '✉️ 古い手紙が見つかりました';
+        html += '<div class="lt-pop-note">' + LETTER_DRAWER_LINES[Math.floor(Math.random() * LETTER_DRAWER_LINES.length)] + '</div>';
+        html += '<div class="lt-env"><div class="lt-env-to">『この場所を次に使う者へ』</div><div class="lt-env-from">差出人の名はない ― 古い封筒</div></div>';
+      } else { /* keepsake：師匠の鞄・道具の手入れ中に発見 */
+        head.textContent = '✉️ 古い手紙が見つかりました';
+        html += '<div class="lt-pop-note">' + LETTER_KEEPSAKE_LINES[Math.floor(Math.random() * LETTER_KEEPSAKE_LINES.length)] + '</div>';
+        html += '<div class="lt-env"><div class="lt-env-to">マスターへ</div><div class="lt-env-from">差出人：' + L.from + ' ― ずいぶん前の日付</div></div>';
+      }
+      body.innerHTML = html;
+      $('letterPopOverlay').classList.add('open');
+      try { playGlassSound(); } catch(e){}
+    }
+    function closeLetterPop(){
+      $('letterPopOverlay').classList.remove('open');
+      if (letterPopQueue.length){
+        setTimeout(showNextLetterPop, 400);
+      } else {
+        letterPopBusy = false;
+        toast('✉️ 手紙を受け取りました', 'レシピ開発室の手帖「届いた手紙」から読めます');
+      }
+    }
+
     function openLabRoom(){
       var ov = $('labRoomOverlay');
       if (ov) ov.classList.add('open');
@@ -21812,6 +22192,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        キャンドルの間）＝📔 店主の手帖『開店前の手帖』の読書画面 */
     $('labRoomNotebook').addEventListener('click', openNotebook);
     $('nbClose').addEventListener('click', closeNotebook);
+    /* 手帖パネルの右端タブ（手帖／届いた手紙）と、手紙ポップの受け取るボタン */
+    $('nbTabNotebook').addEventListener('click', function(){ setNbTab('notebook'); });
+    $('nbTabLetters').addEventListener('click', function(){ setNbTab('letters'); });
+    $('ltPopBtn').addEventListener('click', closeLetterPop);
     $('notebookOverlay').addEventListener('click', function(e){ if (e.target === this) closeNotebook(); });
     $('labRoomBack').addEventListener('click', closeLabRoom);
     /* 左上のランタン：磨ける間（3夜に1回）だけ表示され、タップでお手入れ */
