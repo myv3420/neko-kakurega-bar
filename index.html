@@ -1261,6 +1261,134 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       #labRoomShelf{ left:30%; top:37.5%; width:40%; height:15.5%; }
       .lab-room-tag-shelf{ left:50%; top:33.6%; transform:translateX(-50%); }
+      /* 📔 店主の手帖（新要素『開店前の手帖』）：カウンターの上、
+         メモ帳（画像座標 x 350〜460px あたり）の右、キャンドル
+         （x≒530〜575px）のそばに置く小さな革表紙の手帖。
+         イラストに描かれていない小物なので、表紙・背表紙・金の
+         留め具・栞のリボンを CSS で描く。タップ判定は重なる
+         .lab-room-hot（#labRoomNotebook）が持ち、こちらは
+         pointer-events:none で邪魔しない。
+         新しい話が解放されて、まだ手帖を開いていない間は
+         .nb-new が付いて淡く光り、開くと消える（updateNotebookProp） */
+      .nb-prop{
+        position:absolute; left:42.3%; top:63.1%; width:4.9%; z-index:1;
+        pointer-events:none; transform:rotate(-5deg);
+      }
+      .nb-book{
+        position:relative; width:100%; aspect-ratio:37/46;
+        background:linear-gradient(105deg,#43302A 0 12%, #5F4632 13% 100%);
+        border-radius:2px 4px 4px 2px;
+        box-shadow:0 2px 5px rgba(20,8,0,.55), inset 0 0 0 1.5px rgba(255,220,150,.35);
+      }
+      .nb-book::before{ /* 栞のリボン */
+        content:""; position:absolute; right:15%; top:0; width:15%; height:36%;
+        background:#A83A32; border-radius:0 0 2px 2px;
+      }
+      .nb-book::after{ /* 表紙の金の留め具 */
+        content:""; position:absolute; left:54%; top:50%; width:32%; height:21%;
+        transform:translate(-50%,-50%);
+        border:1.5px solid rgba(245,197,66,.9); border-radius:2px;
+      }
+      .nb-prop.nb-new .nb-book{ animation:nbGlow 2s ease-in-out infinite; }
+      @keyframes nbGlow{
+        0%,100%{ filter:brightness(1.12) drop-shadow(0 0 3px rgba(255,216,140,.75)); }
+        50%{ filter:brightness(1.4) drop-shadow(0 0 10px rgba(255,205,110,.95)); }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .nb-prop.nb-new .nb-book{ animation:none; filter:brightness(1.3) drop-shadow(0 0 7px rgba(255,205,110,.9)); }
+      }
+      /* 未読の新しい話の数を示す小さなバッジ（掲示板バッジと同系）。
+         手帖は小さいので外側に張り出さず、右上の内側に収める */
+      .nb-badge{
+        position:absolute; top:-9px; right:-9px; min-width:20px; height:20px;
+        padding:0 4px; box-sizing:border-box;
+        border-radius:50%; background:#E4572E; color:#FFF8E7;
+        font-weight:800; font-size:12px; line-height:18px; text-align:center;
+        border:2px solid #FFF3DC; box-shadow:0 2px 5px rgba(0,0,0,.35);
+        animation:boardBadgePulse 1.6s ease-in-out infinite;
+      }
+      @media (prefers-reduced-motion: reduce){ .nb-badge{ animation:none; } }
+      #labRoomNotebook{ left:40.4%; top:60.2%; width:9.6%; height:10.2%; }
+      .lab-room-tag-notebook{ left:38.6%; top:57.3%; }
+      /* ===== 📔 店主の手帖の読書画面（『開店前の手帖』全8話） =====
+         トークUIではなく、マスターの一人語りの読み物専用画面。
+         目次ビューと本文ビューを #nbBody の中身差し替えで切り替える。
+         木枠＋クリーム地は追憶の記憶棚（.recol-panel）と色調を揃える */
+      #notebookOverlay{
+        position:absolute; inset:0; z-index:60;
+        background:rgba(23,14,7,.72);
+        display:none; align-items:center; justify-content:center; padding:14px 10px;
+      }
+      #notebookOverlay.open{ display:flex; }
+      .nb-panel{
+        width:100%; max-width:520px; max-height:94%; display:flex; flex-direction:column;
+        background:#3A2617; border:3px solid #241708; border-radius:18px;
+        box-shadow:0 14px 34px rgba(0,0,0,.55); overflow:hidden;
+        animation:zukanPopIn .24s cubic-bezier(.34,1.3,.64,1) both;
+      }
+      @media (prefers-reduced-motion: reduce){ .nb-panel{ animation:none; } }
+      .nb-head{
+        flex:0 0 auto; display:flex; align-items:center; gap:8px;
+        padding:10px 12px 8px;
+      }
+      .nb-title{
+        flex:1 1 auto; text-align:center; color:#FFE9B8;
+        font-size:17px; font-weight:800; letter-spacing:.05em;
+        background:rgba(255,233,184,.08); border:1.5px solid rgba(255,220,150,.4);
+        border-radius:10px; padding:6px 4px;
+      }
+      .nb-title small{ display:block; font-size:11px; font-weight:700; color:#FFD9A0; letter-spacing:.08em; margin-top:2px; }
+      .nb-close{
+        flex:0 0 auto; cursor:pointer; width:36px; height:36px; border-radius:50%;
+        border:2.5px solid var(--cream); background:transparent; color:var(--cream);
+        font-size:15px; font-weight:800; font-family:inherit; line-height:1;
+      }
+      .nb-body{
+        flex:1 1 auto; min-height:0; overflow-y:auto;
+        background:var(--cream); border-radius:12px 0 0 0;
+        padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+        -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+      }
+      .nb-intro{ font-size:12.5px; font-weight:700; line-height:1.75; color:#6B4E2E; margin:0 2px 12px; }
+      .nb-ep{
+        display:flex; align-items:center; gap:10px; width:100%;
+        background:#FFFBF0; border:2px solid #D8C39A; border-radius:12px;
+        padding:11px 12px; margin-bottom:8px; text-align:left;
+        font-family:inherit; color:var(--ink);
+      }
+      button.nb-ep{ cursor:pointer; }
+      button.nb-ep:active{ transform:scale(.99); }
+      .nb-ep.locked{ background:#EFE7D3; border-color:#C9B992; color:#9A8B74; cursor:default; }
+      .nb-ep-num{ flex:0 0 auto; font-size:12px; font-weight:800; color:#8A5A1E; white-space:nowrap; }
+      .nb-ep.locked .nb-ep-num{ color:#9A8B74; }
+      .nb-ep-main{ flex:1 1 auto; min-width:0; }
+      .nb-ep-name{ font-size:14.5px; font-weight:800; line-height:1.35; }
+      .nb-ep-state{ font-size:11px; font-weight:800; color:#8A6A34; line-height:1.4; margin-top:2px; }
+      .nb-ep-state.new{ color:#C4502B; }
+      .nb-ep-state.read{ color:#6E7F2E; }
+      .nb-read-title{ font-size:17px; font-weight:800; color:#4A2C10; line-height:1.45; text-align:center; }
+      .nb-read-ep{ font-size:11.5px; font-weight:800; color:#8A5A1E; text-align:center; letter-spacing:.1em; margin-bottom:4px; }
+      .nb-read-rule{ text-align:center; color:#C9A24D; font-size:12px; margin:8px 0 14px; letter-spacing:.4em; }
+      .nb-read-body p{
+        font-size:14.5px; font-weight:600; line-height:2; color:#43301E;
+        margin:0 0 1.1em; text-indent:1em;
+      }
+      .nb-read-end{ text-align:center; font-size:12px; font-weight:800; color:#8A6A34; margin:4px 0 2px; letter-spacing:.2em; }
+      .nb-nav{ display:flex; gap:8px; margin-top:14px; }
+      .nb-nav-btn{
+        flex:1 1 0; cursor:pointer; font-family:inherit; font-size:13.5px; font-weight:800;
+        padding:11px 6px; border-radius:12px; min-height:46px;
+        border:2.5px solid var(--ink); color:var(--ink); background:#FFF8E7;
+        box-shadow:0 3px 0 var(--ink);
+      }
+      .nb-nav-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+      .nb-nav-btn.primary{
+        color:#5A3410; background:linear-gradient(180deg,#FFE9B0,#F5C96B); border-color:#8A5A1E;
+        box-shadow:0 3px 0 #8A5A1E;
+      }
+      .nb-nav-btn:disabled{
+        cursor:default; color:#9A8B74; background:#EFE7D3; border-color:#C9B992; box-shadow:none;
+      }
       /* ===== 🍷 追憶の記憶棚（全画面モーダル） =====
          参考レイアウト：左に猫タブ（顔アイコン＋名前＋進行度）、右に
          選択中の猫の試練詳細。木枠＋クリーム地は既存モーダルの色調に合わせる */
@@ -3493,14 +3621,21 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           <div class="lab-room-glow lab-room-glow-memo" aria-hidden="true"><img src="assets/lab-memo-cutout.png" alt="" /></div>
           <div class="lab-room-glow lab-room-glow-shaker" aria-hidden="true"><img src="assets/lab-shaker-set-cutout.png" alt="" /></div>
           <div class="lab-room-glow lab-room-glow-shelf" aria-hidden="true"></div>
+          <!-- 📔 店主の手帖：カウンターの上、メモ帳の右・キャンドルの
+               そばに置く小さな手帖。タップで『開店前の手帖』（全8話）の
+               読書画面が開く。新しい話が解放されると .nb-prop が光り、
+               未読数バッジが出る（updateNotebookProp が切り替える） -->
+          <div class="nb-prop" id="nbProp" aria-hidden="true"><div class="nb-book"></div><span class="nb-badge" id="nbBadge" style="display:none"></span></div>
           <span class="lab-room-tag lab-room-tag-book">📖 伝説カクテル図鑑</span>
           <span class="lab-room-tag lab-room-tag-memo">📝 秘伝レシピ開発</span>
           <span class="lab-room-tag lab-room-tag-shaker">🍸 思い出の調合</span>
           <span class="lab-room-tag lab-room-tag-shelf">🍷 追憶の記憶棚</span>
+          <span class="lab-room-tag lab-room-tag-notebook">📔 店主の手帖</span>
           <button type="button" class="lab-room-hot" id="labRoomBook" aria-label="伝説カクテル図鑑を開く" title="伝説カクテル図鑑"></button>
           <button type="button" class="lab-room-hot" id="labRoomMemo" aria-label="秘伝レシピ開発ノートを開く" title="秘伝レシピ開発ノート"></button>
           <button type="button" class="lab-room-hot" id="labRoomShaker" aria-label="思い出の調合を開く" title="思い出の調合"></button>
           <button type="button" class="lab-room-hot" id="labRoomShelf" aria-label="追憶の記憶棚を開く" title="追憶の記憶棚"></button>
+          <button type="button" class="lab-room-hot" id="labRoomNotebook" aria-label="店主の手帖を開く" title="店主の手帖"></button>
         </div>
         <div class="lab-room-top">
           <button type="button" id="labRoomBack">← BARに戻る</button>
@@ -3521,6 +3656,20 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             <div class="recol-tabs" id="recolTabs"></div>
             <div class="recol-detail" id="recolDetail"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- 📔 店主の手帖（『開店前の手帖』全8話の読書画面）：レシピ
+           開発室のカウンターの手帖をタップすると開く。トークUIでは
+           なく、マスターの一人語りの読み物形式。目次／本文は
+           renderNotebookList()／renderNotebookRead() が #nbBody に描く -->
+      <div id="notebookOverlay">
+        <div class="nb-panel" role="dialog" aria-modal="true" aria-label="店主の手帖">
+          <div class="nb-head">
+            <div class="nb-title">📔 店主の手帖<small>開店前の手帖 ― この店とマスターの話</small></div>
+            <button class="nb-close" id="nbClose" type="button" aria-label="閉じる">✕</button>
+          </div>
+          <div class="nb-body" id="nbBody"></div>
         </div>
       </div>
 
@@ -5522,7 +5671,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         guideManual: false,       // 操作ガイドを設定画面で手動変更したか。falseの間は「第3夜まで表示／第4夜以降は自動で隠す」が効く
         legendary: null,          // 伝説の秘伝レシピ開発（第100夜で解放）の進行（移行処理で初期化）
         memory: null,             // 思い出の調合 { feelings:[catId], developed:[recipeId], fails:失敗回数 }（移行処理で初期化）
-        recollection: null        // 🍷 追憶の記憶棚 { defId: {t2, t3, read, done} }（試練①はフラグから自動判定。移行処理で初期化）
+        recollection: null,       // 🍷 追憶の記憶棚 { defId: {t2, t3, read, done} }（試練①はフラグから自動判定。移行処理で初期化）
+        notebook: null            // 📔 店主の手帖『開店前の手帖』 { read: 読んだ話数, seen: 光る通知を確認済みの解放話数 }（移行処理で初期化）
       };
     }
     function loadState(){
@@ -5652,6 +5802,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          進捗はそのまま引き継ぐ）。各キャラの詳細は recolState() が
          初回アクセス時に初期値で作る */
       if (!state.recollection || typeof state.recollection !== 'object') state.recollection = {};
+      /* 📔 店主の手帖『開店前の手帖』の移行：無いセーブには未読の
+         初期状態を与える。解放は夜数から自動判定するため、既存セーブは
+         読み込み時点の夜数でそのまま解放状況が決まる（例：第156夜の
+         セーブなら全8話が読める）。夜数・コインなどの既存の進捗には
+         一切触れない */
+      if (!state.notebook || typeof state.notebook !== 'object') state.notebook = { read:0, seen:0 };
+      if (typeof state.notebook.read !== 'number' || state.notebook.read < 0) state.notebook.read = 0;
+      if (typeof state.notebook.seen !== 'number' || state.notebook.seen < 0) state.notebook.seen = 0;
       /* 今夜のテーマの移行：テーマが無い／不正な既存セーブには、その夜の
          テーマを抽選して割り当てる（互換維持。夜の途中では変わらない） */
       if (!themeById(state.theme)){ state.theme = drawTheme(); themeFreshDrawn = true; }
@@ -21445,9 +21603,183 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        表示され、タップで全画面の「レシピ開発室」シーンへ移る。
        秘伝レシピ開発ノートと伝説カクテル図鑑は、開発室の中で
        メモ帳／本をタップして開く（BAR画面からの直接の導線はない） */
+    /* ================= 📔 店主の手帖『開店前の手帖』（全8話） =================
+       レシピ開発室のカウンターの上、メモ帳の右・キャンドルのそばに
+       置いた小さな手帖（#labRoomNotebook）から開く読み物。
+       本棚のタブには追加しない（入口は開発室の手帖だけ）。
+       ■ 形式：トークUIではなく、マスターの一人語りの短編読み物。
+         読み返し可能で、進行（read＝読んだ話数／seen＝解放通知を
+         確認済みの話数）は state.notebook に保存する。
+       ■ 解放：夜数で段階解放。第100夜で第1〜3話、以後10夜ごとに
+         1話ずつ（110夜＝第4話／120夜＝第5話／130夜＝第6話／
+         140夜＝第7話／150夜＝第8話）。解放判定は夜数だけから
+         行うため、既存セーブは現在の夜数でそのまま判定される。
+       ■ 新しい話が解放されて未読の間は、手帖のプロップが光り、
+         未読数バッジが出る（updateNotebookProp）。手帖を開くと
+         seen が追いついて光は消える。
+       ■ 内容の柱：①この場所にBARができた経緯 ②大家さんとの出会い
+         ③最初の常連は誰だったのか ④マスターがカクテルを始めた理由。
+         今の常連たちの「若い頃」や「まだ見ぬ繋がり」の伏線を
+         各話に少しずつ混ぜてある */
+    var NOTEBOOK_EPS = [
+      { title:'雨の路地と、空き店舗', paras:[
+        'この手帖を開いてくれたあなたへ。まずは、この店がどうしてこの路地に生まれたのか、その話から始めよう。ずっと昔、私は別の街の、もっと大きな店で働いていた。忙しくて、騒がしくて、グラスの音に自分の声がかき消されるような毎日だった。',
+        '辞める決心をしたのは、ある雨の夜のことだ。傘もささずに路地をさまよっていた私は、小さな空き店舗の前で足を止めた。窓ガラスには埃が積もり、看板は外され、扉には「貸店舗」の札。けれど、その静けさが、妙に心地よかった。',
+        '後から知ったことだが、この場所はもともと時計修理の店だったそうだ。店主の老職人は腕のいい時計師で、街の時計はみんな彼の手で時を刻んでいたという。彼が店を畳んだあと、この場所は十年近く、誰の手にも渡らなかった。',
+        '内見の日、床の隅に小さな歯車がひとつ落ちていた。私はそれを拾って、ポケットに入れた。理由は分からない。ただ、「ここで店をやれ」と言われたような気がしたのだ。今でもその歯車は、開発室の棚の奥に置いてある。……気づいた客は、まだいない。',
+        'あの時計師には、若い弟子がいたと聞く。懐中時計をいつも胸に提げた、几帳面な若者だったとか。もしどこかで店を開いているのなら、いつかこの店の扉も開けてほしい。師匠の店だった場所で、私が一杯を作るのだから。',
+        'こうして私は、この路地の小さな空き店舗と出会った。次は、この場所を貸してくれた大家さんとの、少し怖くて、少し温かい出会いの話をしよう。'
+      ]},
+      { title:'大家さんは、少し怖い', paras:[
+        '空き店舗を借りるには、大家さんの許しが要る。紹介された大家猫は、立派な体格の、声の大きなお方だった。初対面の挨拶もそこそこに、彼は私の履歴書をじっと睨み、こう言った。「夜の店か。……路地の静けさを、壊すなよ」',
+        '条件は三つ。営業は夜だけにすること。騒がしい客は入れないこと。そして、カウンターの隅の席ひとつを、いつも空けておくこと。理由を尋ねると、「気が向いたら、わしが座るかもしれんからな」と、そっぽを向かれた。',
+        '正直、少し怖かった。だが契約の日、彼はぽつりと付け加えた。「あの場所はな、時計屋のじいさんが大事に大事に使っとった。荒らすような真似をしたら、すぐに出て行ってもらう」――この人は、この場所が好きなのだ。そう思うと、怖さより先に、任せてもらえた嬉しさが込み上げた。',
+        '開店の準備に追われていた頃、大家さんは何度も様子を見に来た。いちいち文句を言いながら、帰り際には必ず何か置いていく。棚の修理道具だったり、立派なランタンだったり。あのランタンは今も、店の左上で灯っている。お手入れのたびに、私はあの日を思い出す。',
+        '今では大家さんは、困った店子に黙って差し入れを届ける、情の厚い方だと知っている。掲示板に届く差し入れの包みを見るたび、私は初対面の「路地の静けさを壊すなよ」を思い出して、少し笑ってしまう。',
+        'そして開店の日が近づいた頃、大家さんは私に小さな包みを寄越した。中身は、新しいシェイカーだった。「腕が鈍ったら、追い出すからな」。――そのシェイカーの話は、もう少し先でしよう。まずは、開店初日の話だ。'
+      ]},
+      { title:'最初の常連', paras:[
+        '開店初日。看板も出さず、口コミもない店に、客など来るはずがない。そう思っていた私の予想は、開店から一時間で裏切られた。扉のベルが鳴って、杖をついた老猫が、ゆっくりと入ってきたのだ。',
+        '老猫はカウンターの隅――大家さんに「空けておけ」と言われた、あの席に座った。そして「温かいものを、何か」とだけ注文した。私は緊張で手を震わせながら、ミルクのカクテルを作った。老猫は一口飲んで、目を細めた。「……悪くない。若い頃、港で飲んだ味に似とる」',
+        'それから老猫は、毎晩のように来てくれた。いつも同じ席で、いつも温かいものを一杯だけ。多くを語らなかったが、ぽつりぽつりと昔話を聞かせてくれた。若い頃は森で植物を教えていたこと。弟子たちのこと。香りを学んだ子と、お茶を学んだ子がいて、二人とも今頃は立派な職人だろう、と嬉しそうに笑った。',
+        'ある夜、老猫は私に尋ねた。「あんた、なんでこんな路地の奥で店をやる」。私がうまく答えられずにいると、老猫はグラスを置いて言った。「理由は後からついてくる。続けることが、先だ」。その言葉は、今も私の胸の真ん中にある。',
+        '老猫が来なくなったのは、開店から何年か経った、雪の夜のことだった。理由は分からない。ただ、あの席を見るたびに、私は今でも最初に温かい一杯を用意したくなる。カウンターの隅の席は、今も誰に言われるでもなく、少し特別な場所のままだ。',
+        'ところで――香りを学んだ弟子と、お茶を学んだ弟子。今の常連の中に、森の話をしてくれる猫たちがいる。もしあの老猫の弟子たちなのだとしたら、この店は開店する前から、もう彼らと繋がっていたことになる。確かめる術はない。けれど、そう考えるのは悪くない。'
+      ]},
+      { title:'シェイカーを振る理由', paras:[
+        '私がカクテルを作り始めた理由は、格好いいものではない。若い頃の私は、とにかく口下手だった。言いたいことは山ほどあるのに、言葉はいつも喉の途中で迷子になった。そんな私が港町の小さなBARで洗い場の仕事をもらい、初めてシェイカーの音を聞いた夜のことは、今でも忘れられない。',
+        'その店のマスターは、寡黙な職人だった。注文を受けると無駄のない動きで氷を割り、シェイカーを振る。カシャン、カシャンと氷の音がして、グラスに注がれた一杯は、まるで言葉みたいだった。客はそれを飲んで、笑ったり、泣いたり、黙って頷いたりした。言葉の代わりに、一杯が語る。私はその後ろ姿に、すっかり魅入られてしまった。',
+        '見習いの日々は厳しかった。氷の割り方ひとつで何度もやり直しをさせられた。だが師匠は、私が初めて作った一杯を客に出した夜、閉店後に言った。「お前の氷は、少し優しいな」。褒め言葉かどうか分からなかったけれど、私はその夜、嬉しくて眠れなかった。',
+        '港町には面白い客が多かった。船乗りたち、出稼ぎの職人、旅の商人。まだ若かった頃の船乗り猫が、嵐の話を武勇伝のように語っていたのを覚えている。あの頃の若者たちが、今は立派になって、時々この店にも顔を出してくれる。月日とは、不思議なものだ。',
+        '港の店を離れる日、師匠は自分のシェイカーを私にくれた。「道具はな、使う者の心を映す。迷ったら、振れ。音が教えてくれる」。開店の日、大家さんからもシェイカーをもらった私には、大切なシェイカーが二つある。一つは毎晩の営業に。もう一つ――師匠のシェイカーは、今も開発室で静かに眠っている。百夜を越えた頃、私はあのシェイカーで「伝説のレシピ」に挑み始めた。あれは、師匠への報告のようなものなのだ。',
+        '口下手は、今も治っていない。だが、一杯を作る手は、もう迷子にならない。それで十分だと、私は思っている。'
+      ]},
+      { title:'若い日の常連たち', paras:[
+        '店が軌道に乗り始めた頃の話をしよう。今では立派な常連たちも、あの頃はみんな若くて、少し無茶で、よく笑った。カウンターの向こうから見る若い日々は、思い出すだけで胸が温かくなる。',
+        '絵描きの若者がいた。いつも絵の具の匂いをさせて、代金の代わりに小さなスケッチを置いていくような若者だった。「いつか、この店を描く」と彼は言った。ずいぶん後になって、雨上がりの路地を描いた絵が店に届いたとき、私はその約束を思い出して、しばらく絵の前から動けなかった。――今、その絵は店の左の壁に掛かっている。気づいた人だけが、出会える絵だ。',
+        '宝石に目がない若いお嬢様もいた。初めて来た夜、グラスの輝きを宝石みたいに眺めて、「飲むのがもったいない」と本気で困っていた。今では立派な鑑定の目を持つ彼女が、時々あの夜のことを思い出しては照れたように笑う。私は知らないふりをしている。',
+        '静かに本を読む青年も、常連のひとりだった。注文は決まって温かい飲み物で、閉店まで本の世界に浸っていた。彼の記録魔ぶりは当時からで、私の作る一杯の感想まで、小さな手帳に書き留めていた。……そういえば、この手帖の書き方は、彼に影響されたのかもしれない。',
+        '若い常連たちは、やがてそれぞれの道を歩み、店に来る間隔も空くようになった。それでも、何年かぶりに扉が開いて「久しぶり」と声がするとき、この店を続けてきて良かったと、心から思う。常連とは、時間で育つものなのだ。',
+        'だが、店の歴史はいつも穏やかだったわけではない。次は、この店が一度、看板を下ろしかけた夜の話をしよう。思い出すと、今でも少し胸が痛む。'
+      ]},
+      { title:'看板を下ろしかけた夜', paras:[
+        '開店から数年、店は静かな危機を迎えていた。路地の再開発の噂、上がる材料費、減っていく客足。私は毎晩、カウンターの中で電卓と睨めっこをして、「今月いっぱいで畳もう」と何度も思った。あの頃の手帖は、数字と弱音ばかりで埋まっている。',
+        '決心しかけた夜、ひとりの旅の客が来た。古い革の鞄を持った、職人風の猫だった。その猫は私の一杯を飲み干すと、代金とは別に、ぽんと大きな金貨を置いた。「多いです」と返すと、彼は笑って言った。「昔、この場所で世話になった。そのお礼だ」',
+        '彼が帰ったあと、カウンターには小さなメモが残されていた。「時計は、直せばまた動く。店も、同じだ」――その字を見て、私ははっとした。彼こそ、昔この場所で時計屋を営んでいた、あの老職人だったのだ。十年の時を越えて、彼は自分の店だった場所の危機を、どこかで聞きつけたのだろう。',
+        '大家さんもまた、黙って手を差し伸べてくれた。「家賃は、払えるようになってからでいい。その代わり、店は畳むな」。怖い顔で、そう言った。あとで知ったのだが、時計屋の老職人と大家さんは、若い頃からの腐れ縁だったらしい。最初の常連の老猫のことも、二人はよく知っていたという。',
+        'あの夜の金貨は、今もレジの下にしまってある。使うためではない。困ったときに、あのメモの言葉を思い出すためだ。「直せば、また動く」。店は持ち直し、私は今もこうしてカウンターに立っている。',
+        '余談だが、あの老職人の弟子――懐中時計の若者も、その後一度だけ店に来たことがある。師匠の近況を少しだけ話して、彼は静かに帰っていった。その背中が、今の常連の誰かに重なる気がするのは、私の気のせいだろうか。'
+      ]},
+      { title:'この手帖のこと', paras:[
+        'そもそも、この手帖はいつからあるのか。実は、開店のずっと前――空き店舗の契約をした日から、私はこの手帖に書き始めた。開店前の準備のこと、不安なこと、大家さんの文句まで。だからこの手帖は「開店前の手帖」なのだ。今は、開店前の静かな時間に、少しずつ続きを書いている。',
+        '手帖の最初のページには、開店の心得が三つ書いてある。一つ、客の話は最後まで聞くこと。二つ、一杯に手を抜かないこと。三つ、困ったらシェイカーを振ること。……三つ目は、師匠の言葉の受け売りだ。',
+        '若い鍵師の見習いが、店の扉の鍵を直してくれたのも、開店前のことだった。お礼を渡そうとすると、「お金はいらない。代わりに、大人になったら一杯作って」と笑った。小さな鍵師は今、立派な職人になって、この店の常連のひとりだ。あの約束の一杯は、もう作った。彼は照れながら、それはそれは大事そうに飲んでくれた。',
+        '窓の外から、鼻をガラスにくっつけて店を覗く子猫もいた。チョコレート色の毛の、甘いもの好きな子猫だった。開店の日、私はその子に小さなチョコを渡した。今では立派なショコラティエになった彼が、時々自慢のチョコを届けてくれる。店の甘い香りの秘密は、彼との長い付き合いにある。',
+        '手帖には、レシピの走り書きも多い。常連の好み、その日の失敗、思いついた組み合わせ。開発室のメモ帳に書く秘伝レシピの原型は、だいたいこの手帖から生まれている。手帖は、私にとって二つ目のシェイカーのようなものだ。迷ったら開く。開けば、音がする。',
+        'ページは、まだ半分ほど残っている。この先のページには、どんな話が書かれるのだろう。それはきっと、これから店に来る客たちが決めることだ。'
+      ]},
+      { title:'開店前の手帖', paras:[
+        'さて、最後の話だ。ここまで読んでくれたあなたは、もうお気づきかもしれない。この店の物語は、私ひとりの物語ではない。時計屋の老職人、大家さん、最初の常連の老猫、港の師匠――たくさんの手が、この小さな店を今日まで運んできてくれた。',
+        '最近になって分かったことがある。開店初日に来てくれた、あの老猫。大家さんとは若い頃からの知り合いで、この店の場所を私に勧めたのも、実は裏で老猫の口利きがあったらしい。老猫は私に言ったことがある。「この路地には、いい店が必要だった」。彼は、店の未来を見に来ていたのかもしれない。',
+        '森で植物を教えていたという老猫の弟子たち。時計屋の弟子。鍵師の見習い。窓の外の子猫。彼らが今、この店のカウンターに座っているのだとしたら――この店は、開店する前から、彼らとの約束の場所だったということになる。人生の繋がりとは、後になってから線が引けるものだ。',
+        '私はもう、若くはない。それでも毎晩、開店前の静かな時間にグラスを磨きながら思う。今日は誰が来るだろう。どんな話が聞けるだろう。その気持ちは、開店初日から少しも変わっていない。',
+        'この手帖の最後のページには、まだ何も書いていない。いつか店を畳む日が来たら、その日に書くつもりだ。それまでは、このページは白いままでいい。白いページがある限り、店の物語は続いていくのだから。',
+        '読んでくれて、ありがとう。さあ、そろそろ開店の時間だ。今夜も、路地の奥で灯りを点けて待っている。――マスター'
+      ]}
+    ];
+    var NB_EP_NUMS = ['一','二','三','四','五','六','七','八'];
+    function notebookState(){
+      if (!state.notebook || typeof state.notebook !== 'object') state.notebook = { read:0, seen:0 };
+      if (typeof state.notebook.read !== 'number') state.notebook.read = 0;
+      if (typeof state.notebook.seen !== 'number') state.notebook.seen = 0;
+      return state.notebook;
+    }
+    /* 話数（0始まり）→ 解放される夜数。第1〜3話＝100夜、
+       以後は10夜ごとに1話（第4話＝110夜 … 第8話＝150夜） */
+    function nbUnlockNight(i){ return i < 3 ? 100 : 100 + (i - 2) * 10; }
+    function nbUnlockedCount(){
+      var n = state.night || 1, c = 0;
+      for (var i = 0; i < NOTEBOOK_EPS.length; i++) if (n >= nbUnlockNight(i)) c++;
+      return c;
+    }
+    /* 手帖プロップの光と未読バッジの切り替え：解放済み話数が
+       seen（確認済み）を上回っている間だけ光る */
+    function updateNotebookProp(){
+      var prop = $('nbProp'), badge = $('nbBadge');
+      if (!prop) return;
+      var unseen = Math.max(0, nbUnlockedCount() - (notebookState().seen || 0));
+      prop.classList.toggle('nb-new', unseen > 0);
+      if (badge){
+        badge.style.display = unseen > 0 ? '' : 'none';
+        badge.textContent = unseen;
+      }
+    }
+    function openNotebook(){
+      var st = notebookState();
+      var un = nbUnlockedCount();
+      if ((st.seen || 0) < un){ st.seen = un; save(); }
+      updateNotebookProp();
+      renderNotebookList();
+      $('notebookOverlay').classList.add('open');
+      try { playGlassSound(); } catch(e){}
+    }
+    function closeNotebook(){ $('notebookOverlay').classList.remove('open'); }
+    function renderNotebookList(){
+      var st = notebookState();
+      var night = state.night || 1;
+      var html = '<p class="nb-intro">開店前の静かな時間に、マスターが少しずつ書きためてきた手帖。この店が生まれるまでの話と、マスター自身の話が、全8話に綴られています。</p>';
+      NOTEBOOK_EPS.forEach(function(ep, i){
+        var num = '第' + NB_EP_NUMS[i] + '話';
+        if (night >= nbUnlockNight(i)){
+          var isRead = i < (st.read || 0);
+          html += '<button type="button" class="nb-ep" data-nb-ep="' + i + '">'
+            + '<span class="nb-ep-num">' + num + '</span>'
+            + '<span class="nb-ep-main"><span class="nb-ep-name">『' + ep.title + '』</span>'
+            + '<span class="nb-ep-state ' + (isRead ? 'read' : 'new') + '">' + (isRead ? '読了 ― もう一度読む' : '未読') + '</span></span>'
+            + '</button>';
+        } else {
+          html += '<div class="nb-ep locked">'
+            + '<span class="nb-ep-num">' + num + '</span>'
+            + '<span class="nb-ep-main"><span class="nb-ep-name">？？？</span>'
+            + '<span class="nb-ep-state">🔒 第' + nbUnlockNight(i) + '夜で解放</span></span>'
+            + '</div>';
+        }
+      });
+      $('nbBody').innerHTML = html;
+      Array.prototype.forEach.call($('nbBody').querySelectorAll('[data-nb-ep]'), function(b){
+        b.addEventListener('click', function(){ renderNotebookRead(parseInt(b.getAttribute('data-nb-ep'), 10)); });
+      });
+      $('nbBody').scrollTop = 0;
+    }
+    function renderNotebookRead(i){
+      var ep = NOTEBOOK_EPS[i];
+      if (!ep) return;
+      var st = notebookState();
+      if ((st.read || 0) < i + 1){ st.read = i + 1; save(); }
+      var num = '第' + NB_EP_NUMS[i] + '話';
+      var html = '<div class="nb-read-ep">' + num + '</div>'
+        + '<div class="nb-read-title">『' + ep.title + '』</div>'
+        + '<div class="nb-read-rule">✦ ✦ ✦</div>'
+        + '<div class="nb-read-body">';
+      ep.paras.forEach(function(p){ html += '<p>' + p + '</p>'; });
+      html += '</div><div class="nb-read-end">― ' + num + '　おわり ―</div>'
+        + '<div class="nb-nav">'
+        + '<button class="nb-nav-btn" id="nbBackList" type="button">📑 目次に戻る</button>'
+        + (i > 0 ? '<button class="nb-nav-btn" id="nbPrev" type="button">← 前の話</button>' : '')
+        + ((i + 1 < NOTEBOOK_EPS.length && (state.night || 1) >= nbUnlockNight(i + 1)) ? '<button class="nb-nav-btn primary" id="nbNext" type="button">次の話 →</button>' : '')
+        + '</div>';
+      $('nbBody').innerHTML = html;
+      $('nbBackList').addEventListener('click', renderNotebookList);
+      var pv = $('nbPrev');
+      if (pv) pv.addEventListener('click', function(){ renderNotebookRead(i - 1); });
+      var nx = $('nbNext');
+      if (nx) nx.addEventListener('click', function(){ renderNotebookRead(i + 1); });
+      $('nbBody').scrollTop = 0;
+    }
     function openLabRoom(){
       var ov = $('labRoomOverlay');
       if (ov) ov.classList.add('open');
+      updateNotebookProp();
       try { playGlassSound(); } catch(e){}
     }
     function closeLabRoom(){
@@ -21463,6 +21795,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     $('labRoomShaker').addEventListener('click', function(){ openMemoryMix(); });
     /* レシピ開発室：棚の中央上段の瓶（淡く光る場所）＝🍷 追憶の記憶棚 */
     $('labRoomShelf').addEventListener('click', function(){ openRecolShelf(); });
+    /* レシピ開発室：カウンターの上の手帖（メモ帳の右・キャンドルの
+       そば）＝📔 店主の手帖『開店前の手帖』の読書画面 */
+    $('labRoomNotebook').addEventListener('click', openNotebook);
+    $('nbClose').addEventListener('click', closeNotebook);
+    $('notebookOverlay').addEventListener('click', function(e){ if (e.target === this) closeNotebook(); });
     $('labRoomBack').addEventListener('click', closeLabRoom);
     /* 左上のランタン：磨ける間（3夜に1回）だけ表示され、タップでお手入れ */
     $('lanternProp').addEventListener('click', cleanLantern);
