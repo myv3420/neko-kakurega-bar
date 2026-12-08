@@ -9831,6 +9831,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
 
     /* ---------- トースト ---------- */
     var toastTimer = null;
+    /* トーストはキュー方式：新しいトーストは表示中のトーストの
+       表示時間が終わるまで順番待ちし、上書きで消えることはない。
+       特にランタン掃除の受け取り結果の表示中に来店通知などが
+       割り込んで、受け取ったものを確認できない、ということが
+       起きないようにするための仕組み（案A） */
+    var toastQueue = [];
+    var toastBusy = false;
     /* トーストの行割り：会話吹き出し・トーク画面と同じ文節ベースの
        行割り（breakTextLines）を使い、main／sub それぞれを文節の
        切れ目でのみ折って、箱の幅を一番長い行に合わせる。
@@ -9866,25 +9873,39 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       return true;
     }
     function toast(main, sub){
+      /* 呼び出しはキューに積むだけ。実際の表示は showNextToast が
+         1件ずつ順番に行うので、表示中のトーストが別のトーストで
+         上書きされて消えることはない */
+      toastQueue.push({ main: main, sub: sub });
+      if (!toastBusy) showNextToast();
+    }
+    function showNextToast(){
+      var item = toastQueue.shift();
+      if (!item){ toastBusy = false; return; }
+      toastBusy = true;
       var t = $('toast');
       t.innerHTML = '';
       t.style.width = '';
-      if (!layoutToastText(t, main, sub)){
+      if (!layoutToastText(t, item.main, item.sub)){
         /* フォールバック：文節の切れ目にだけ <wbr> を入れ、
            少なくとも単語の途中では折れないようにする */
         var mainSpan = document.createElement('span');
-        mainSpan.innerHTML = segmentChatText(main).map(escChatHtml).join('<wbr>');
+        mainSpan.innerHTML = segmentChatText(item.main).map(escChatHtml).join('<wbr>');
         t.appendChild(mainSpan);
-        if (sub){
+        if (item.sub){
           var sp = document.createElement('span');
           sp.className = 't-sub';
-          sp.innerHTML = segmentChatText(sub).map(escChatHtml).join('<wbr>');
+          sp.innerHTML = segmentChatText(item.sub).map(escChatHtml).join('<wbr>');
           t.appendChild(sp);
         }
       }
       t.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+      toastTimer = setTimeout(function(){
+        t.classList.remove('show');
+        /* フェードアウト（.3s）が終わってから次のトーストを出す */
+        toastTimer = setTimeout(showNextToast, 350);
+      }, 2600);
     }
 
     /* ---------- ステータス表示 ---------- */
