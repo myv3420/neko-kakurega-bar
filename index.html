@@ -7397,10 +7397,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        専用の /usaves/<uid> に分けて預ける。保存する中身の形式
        （{data, updatedAt, night, coins}）は合言葉側と同一で、
        復元も共通の cloudRestore を使う。
-       ログインは、スマホのブラウザでポップアップが塞がれやすい
-       ため画面遷移式（リダイレクト）を基本にする。Firebaseの
-       compat SDK は必要になった時だけ遅延読み込みし、通常の
-       起動は重くしない。
+       ログインは、まずポップアップ式（signInWithPopup）を試す。
+       Android Chromeではポップアップが別タブ／別画面で開き、そのまま
+       連携できる想定。ポップアップがブロックされた・閉じられた等
+       ポップアップ固有のエラー（auth/popup-blocked、
+       auth/popup-closed-by-user、auth/cancelled-popup-request 等）
+       の場合に限り、従来の画面遷移式（signInWithRedirect）へ自動で
+       フォールバックする。リダイレクト復帰処理とエラーコード表示は
+       従来どおり残す。Firebaseの compat SDK は必要になった時だけ
+       遅延読み込みし、通常の起動は重くしない。
        Firebaseコンソール側の準備（Googleサインインの有効化・
        許可ドメイン登録・Webアプリ登録）がまだの場合や通信に
        失敗した場合でも、ゲーム本体と既存のセーブ機能には一切
@@ -7554,12 +7559,48 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         });
       });
     }
-    /* Googleログイン開始：画面遷移式（リダイレクト）。遷移前に
-       「ログイン処理中」フラグを localStorage に残し（sessionStorage
-       と違いタブ再生成やブラウザ再起動でも残る）、戻ってきた起動で
-       結果（成功／失敗／結果なし）を判定できるようにする。
-       開始に失敗した場合は、Firebaseの実際のエラーコードを診断に
-       残し、呼び出し側が Google連携欄へそのまま表示する */
+    /* ポップアップ固有のエラーかどうか。これに当てはまる場合に
+       限り、リダイレクト方式へフォールバックする。それ以外の
+       エラー（ネットワーク・設定・権限など）はフォールバック
+       せず、実際のエラーコードをそのまま表示する */
+    function googleIsPopupSpecificError(code){
+      return code === 'auth/popup-blocked' ||
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request';
+    }
+    function googleMakeProvider(){
+      try { return new firebase.auth.GoogleAuthProvider(); } catch(e){ return null; }
+    }
+    /* リダイレクト方式でのログイン開始（ポップアップ失敗時の
+       フォールバック専用）。遷移前に「ログイン処理中」フラグを
+       localStorage に残し（sessionStorage と違いタブ再生成や
+       ブラウザ再起動でも残る）、戻ってきた起動で結果（成功／
+       失敗／結果なし）を判定できるようにする */
+    function googleSignInWithRedirectFallback(auth){
+      googleSetPending();
+      var provider = googleMakeProvider();
+      if (!provider){
+        googleClearPending();
+        googleStoreDiag({ kind: 'error', code: 'auth/provider-error', message: '', at: Date.now() });
+        return Promise.resolve(false);
+      }
+      var redirectPromise;
+      try { redirectPromise = auth.signInWithRedirect(provider); }
+      catch(e){ redirectPromise = Promise.reject(e); }
+      return Promise.resolve(redirectPromise).then(function(){ return true; }, function(err){
+        googleClearPending();
+        googleStoreDiag({ kind: 'error', code: (err && err.code) || 'auth/unknown', message: (err && err.message) || '', at: Date.now() });
+        return false;
+      });
+    }
+    /* Googleログイン開始：まずポップアップ式（signInWithPopup）
+       を試す。成功したらその場でログインが確定し、認証状態の
+       購読（onAuthStateChanged）と googleApplyUser で連携欄が
+       ログイン中表示（アカウント表示・保存／読み込みボタン）に
+       切り替わる。ポップアップ固有のエラーの場合に限り、従来の
+       リダイレクト方式へ自動でフォールバックする。それ以外の
+       失敗は、Firebaseの実際のエラーコードを診断に残し、
+       呼び出し側が Google連携欄へそのまま表示する */
     function googleSignIn(){
       googleStoreDiag(null);
       return googleLoadSdk().then(function(auth){
@@ -7567,22 +7608,51 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           googleStoreDiag({ kind: 'error', code: 'auth/sdk-not-loaded', message: 'Firebase SDKを読み込めませんでした', at: Date.now() });
           return false;
         }
-        googleSetPending();
-        var provider = null;
-        try { provider = new firebase.auth.GoogleAuthProvider(); } catch(e){
-          googleClearPending();
-          googleStoreDiag({ kind: 'error', code: (e && e.code) || 'auth/provider-error', message: (e && e.message) || '', at: Date.now() });
-          return false;
-        }
-        if (!provider){
-          googleClearPending();
-          googleStoreDiag({ kind: 'error', code: 'auth/provider-error', message: '', at: Date.now() });
-          return false;
-        }
-        return auth.signInWithRedirect(provider).then(function(){ return true; }, function(err){
-          googleClearPending();
-          googleStoreDiag({ kind: 'error', code: (err && err.code) || 'auth/unknown', message: (err && err.message) || '', at: Date.now() });
-          return false;
+        /* ポップアップ成功時にも onAuthStateChanged が確実に
+           届くよう、購読を張ってから開始する */
+        return googleEnsureWatch().then(function(watchedAuth){
+          var useAuth = watchedAuth || auth;
+          var provider = googleMakeProvider();
+          if (!provider){
+            googleStoreDiag({ kind: 'error', code: 'auth/provider-error', message: '', at: Date.now() });
+            return false;
+          }
+          if (typeof useAuth.signInWithPopup !== 'function'){
+            /* ポップアップが使えない環境は、ポップアップ固有の
+               事情としてリダイレクトへフォールバックする */
+            return googleSignInWithRedirectFallback(useAuth);
+          }
+          var popupPromise;
+          try { popupPromise = useAuth.signInWithPopup(provider); }
+          catch(e){ popupPromise = Promise.reject(e); }
+          return Promise.resolve(popupPromise).then(function(result){
+            if (result && result.user){
+              googleClearPending();
+              googleStoreDiag(null);
+              try { googleApplyUser(result.user); } catch(e){}
+              try { toast('Googleアカウントでログインしました', '設定の「セーブ」タブから、Google連携クラウドセーブが使えます'); } catch(e){}
+              return true;
+            }
+            /* 結果にユーザーが含まれない場合は、認証状態の確定を
+               待ってログイン成否を判定する */
+            return googleWaitUser().then(function(u){
+              if (u){
+                googleClearPending();
+                googleStoreDiag(null);
+                return true;
+              }
+              googleStoreDiag({ kind: 'error', code: 'auth/popup-no-result', message: 'ポップアップでログイン結果が返りませんでした', at: Date.now() });
+              return false;
+            });
+          }, function(err){
+            var code = (err && err.code) || 'auth/unknown';
+            if (googleIsPopupSpecificError(code)){
+              /* ポップアップ固有のエラーの場合に限りリダイレクトへ */
+              return googleSignInWithRedirectFallback(useAuth);
+            }
+            googleStoreDiag({ kind: 'error', code: code, message: (err && err.message) || '', at: Date.now() });
+            return false;
+          });
         });
       });
     }
@@ -7776,7 +7846,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         box.innerHTML = diagHtml +
           '<p class="vol-desc">Googleアカウントでログインすると、そのアカウント専用の保存先にセーブを預けられます（合言葉の保存先とは別です）。</p>' +
           '<div class="backup-btns"><button class="backup-btn" id="googleLoginBtn" type="button">Googleでログイン</button></div>' +
-          '<p class="vol-desc">※ ログインはGoogleの画面へ移動して行います。戻ってくると、そのまま続きから遊べます。</p>';
+          '<p class="vol-desc">※ ログインはGoogleの画面（ポップアップ／別タブ）で行います。ポップアップが開けない場合は、Googleの画面へ移動して行います。終わると、そのまま続きから遊べます。</p>';
         var lb = $('googleLoginBtn');
         if (lb) lb.addEventListener('click', function(){
           if (googleBusy) return;
@@ -7785,7 +7855,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             return;
           }
           googleBusy = true; lb.disabled = true;
-          googleShowMsg('Googleのログイン画面へ移動します…', true);
+          googleShowMsg('Googleのログイン画面を開いています…', true);
           googleSignIn().then(function(started){
             googleBusy = false;
             if (!started){
@@ -7796,8 +7866,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
               googleRenderSection();
               var b2 = $('googleLoginBtn'); if (b2) b2.disabled = false;
               googleShowMsg('ログインを開始できませんでした（' + code + '）。時間をおいて、もう一度お試しください。', false);
+            } else if (googleUser){
+              /* ポップアップでそのままログインできた場合：
+                 連携欄は googleApplyUser でログイン中表示に
+                 切り替わっているので、成功だけ伝える */
+              googleShowMsg('Googleアカウントでログインしました。', true);
             }
-            /* 開始できたら画面遷移するので、ここには戻ってこない */
+            /* リダイレクトへフォールバックした場合は画面遷移
+               するので、ここには実質戻ってこない */
           });
         });
         return;
