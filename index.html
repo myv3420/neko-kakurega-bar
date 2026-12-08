@@ -2554,7 +2554,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       .help-acc-body > div{ overflow:hidden; min-height:0; }
       .help-acc-body p{ font-size:12px; font-weight:700; color:#6B5138; line-height:1.6; margin:0; padding:0 13px 11px; }
       @media (prefers-reduced-motion: reduce){ .help-acc-body, .help-acc-chev{ transition:none; } }
-      /* セーブタブ「3つのセーブ方法」の短い3行リスト */
+      /* セーブタブ「セーブ方法」の短いリスト */
       .help-save-list{ margin:5px 0 2px; padding-left:18px; }
       .help-save-list li{ font-size:12px; font-weight:700; color:#6B5138; line-height:1.6; margin-bottom:4px; }
       .help-save-list li:last-child{ margin-bottom:0; }
@@ -7389,6 +7389,370 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         cloudUpload(prefs.key).then(function(){}, function(){});
       } catch(e){}
     }
+    /* ---------- Google連携（Firebase Authentication） ----------
+       合言葉方式とは別に追加した、任意のログイン手段。ログイン
+       しなくても今まで通り遊べる（端末保存・合言葉・バックアップ
+       コードは従来どおり）。Google側のセーブは合言葉側の保存先
+       （/saves/<合言葉ハッシュ>）には一切触れず、ログインした本人
+       専用の /usaves/<uid> に分けて預ける。保存する中身の形式
+       （{data, updatedAt, night, coins}）は合言葉側と同一で、
+       復元も共通の cloudRestore を使う。
+       ログインは、スマホのブラウザでポップアップが塞がれやすい
+       ため画面遷移式（リダイレクト）を基本にする。Firebaseの
+       compat SDK は必要になった時だけ遅延読み込みし、通常の
+       起動は重くしない。
+       Firebaseコンソール側の準備（Googleサインインの有効化・
+       許可ドメイン登録・Webアプリ登録）がまだの場合や通信に
+       失敗した場合でも、ゲーム本体と既存のセーブ機能には一切
+       影響しない（Google欄に案内が出るだけ） */
+    var GOOGLE_FIREBASE_CONFIG = {
+      /* ★Firebaseコンソール（プロジェクト neko-bar-save）の
+         「プロジェクトの設定 → マイアプリ → Webアプリ」に表示
+         される設定値をそのまま貼る場所。apiKey が空の間は
+         Google連携は無効（設定画面に「準備中」と出るだけ） */
+      apiKey: 'AIzaSyDxowOYupeeKByFvEt_zPlTBU7kl44ERSU',
+      authDomain: 'neko-bar-save.firebaseapp.com',
+      projectId: 'neko-bar-save',
+      databaseURL: CLOUD_BASE,
+      storageBucket: 'neko-bar-save.firebasestorage.app',
+      messagingSenderId: '386992119819',
+      appId: '1:386992119819:web:0578b6a5de5e3cd73ee70e'
+    };
+    var GOOGLE_PREFS_KEY = 'nekoKakuregaBarGoogleV1';
+    var GOOGLE_REDIRECT_FLAG = 'nekoKakuregaBarGoogleRedirect';
+    function googleConfigReady(){
+      return !!(GOOGLE_FIREBASE_CONFIG.apiKey && GOOGLE_FIREBASE_CONFIG.authDomain && GOOGLE_FIREBASE_CONFIG.projectId);
+    }
+    /* Google側の端末設定（自動保存ON/OFFだけ）。合言葉側の
+       設定キーとは別に持ち、互いに干渉しない */
+    function googleLoadPrefs(){
+      var p = null;
+      try { p = JSON.parse(localStorage.getItem(GOOGLE_PREFS_KEY) || 'null'); } catch(e){}
+      if (p && typeof p === 'object') return { auto: !!p.auto };
+      return { auto: false };
+    }
+    function googleStorePrefs(p){
+      try { localStorage.setItem(GOOGLE_PREFS_KEY, JSON.stringify({ auto: !!p.auto })); } catch(e){}
+    }
+    var googleSdkPromise = null;
+    var googleAuthObj = null;
+    var googleUser = null;        /* ログイン中なら {uid, email, name} */
+    var googleAuthKnown = false;  /* 認証状態が一度でも判明したか */
+    var googleSubscribed = false;
+    var googleWaiters = [];
+    function googleApplyUser(u){
+      googleAuthKnown = true;
+      googleUser = u ? { uid: u.uid, email: u.email || '', name: u.displayName || '' } : null;
+      var w = googleWaiters; googleWaiters = [];
+      for (var i = 0; i < w.length; i++){ try { w[i](googleUser); } catch(e){} }
+      googleRenderSection();
+    }
+    /* Firebase compat SDK の遅延読み込み＆初期化。二重読み込み・
+       二重初期化は防ぐ。失敗したら null を返し、呼び出し側は
+       Google欄の表示だけに留める */
+    function googleLoadSdk(){
+      if (!googleConfigReady()) return Promise.resolve(null);
+      if (googleSdkPromise) return googleSdkPromise;
+      googleSdkPromise = new Promise(function(resolve){
+        var done = function(){
+          try {
+            if (typeof firebase === 'undefined' || !firebase.auth){ resolve(null); return; }
+            if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(GOOGLE_FIREBASE_CONFIG);
+            googleAuthObj = firebase.auth();
+            resolve(googleAuthObj);
+          } catch(e){ resolve(null); }
+        };
+        var urls = [
+          'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+          'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js'
+        ];
+        var loadNext = function(i){
+          if (i >= urls.length){ done(); return; }
+          var s = document.createElement('script');
+          s.src = urls[i];
+          s.onload = function(){ loadNext(i + 1); };
+          s.onerror = function(){ resolve(null); };
+          document.head.appendChild(s);
+        };
+        loadNext(0);
+      });
+      return googleSdkPromise;
+    }
+    /* 認証状態の購読を一度だけ張る。判明するたびに設定画面の
+       Google欄を描き直す（欄が開いていなければ何もしない） */
+    function googleEnsureWatch(){
+      return googleLoadSdk().then(function(auth){
+        if (!auth) return null;
+        if (!googleSubscribed){
+          googleSubscribed = true;
+          try { auth.onAuthStateChanged(googleApplyUser); } catch(e){}
+        }
+        return auth;
+      });
+    }
+    /* 認証状態が判明するまで待って、ログイン中ユーザーを返す */
+    function googleWaitUser(){
+      return googleEnsureWatch().then(function(auth){
+        if (!auth) return null;
+        if (googleAuthKnown) return googleUser;
+        return new Promise(function(resolve){
+          googleWaiters.push(resolve);
+          /* 念のための保険：5秒待っても判明しなければ未ログイン扱い */
+          setTimeout(function(){ resolve(googleAuthKnown ? googleUser : null); }, 5000);
+        });
+      });
+    }
+    /* Googleログイン開始：画面遷移式（リダイレクト）。遷移前に
+       印を残し、戻ってきた起動で結果を受け取れるようにする */
+    function googleSignIn(){
+      return googleLoadSdk().then(function(auth){
+        if (!auth) return false;
+        try { sessionStorage.setItem(GOOGLE_REDIRECT_FLAG, '1'); } catch(e){}
+        var provider = null;
+        try { provider = new firebase.auth.GoogleAuthProvider(); } catch(e){}
+        if (!provider){ try { sessionStorage.removeItem(GOOGLE_REDIRECT_FLAG); } catch(e){} return false; }
+        return auth.signInWithRedirect(provider).then(function(){ return true; }, function(){
+          try { sessionStorage.removeItem(GOOGLE_REDIRECT_FLAG); } catch(e){}
+          return false;
+        });
+      });
+    }
+    function googleSignOut(){
+      if (!googleAuthObj) return Promise.resolve();
+      return googleAuthObj.signOut().then(function(){}, function(){});
+    }
+    /* リダイレクトから戻ってきた起動時に、ログイン結果を受け取る。
+       印が無ければ何もしない（通常起動ではSDKも読み込まない） */
+    function googleHandleRedirectReturn(){
+      var pending = false;
+      try { pending = sessionStorage.getItem(GOOGLE_REDIRECT_FLAG) === '1'; } catch(e){}
+      if (!pending || !googleConfigReady()) return;
+      var finish = function(){ try { sessionStorage.removeItem(GOOGLE_REDIRECT_FLAG); } catch(e){} };
+      googleEnsureWatch().then(function(auth){
+        if (!auth){ finish(); return; }
+        try {
+          auth.getRedirectResult().then(function(result){
+            finish();
+            if (result && result.user){
+              toast('Googleアカウントでログインしました', '設定の「セーブ」タブから、Google連携クラウドセーブが使えます');
+            }
+          }, function(){
+            finish();
+            toast('Googleログインが完了しませんでした', '設定の「セーブ」タブから、もう一度お試しください（セーブは無事です）');
+          });
+        } catch(e){ finish(); }
+      });
+    }
+    /* Google側の保存先URL。本人のIDトークンを付けて読み書きする */
+    function googleSaveUrl(uid, token){
+      return CLOUD_BASE + '/usaves/' + encodeURIComponent(uid) + '.json' + (token ? ('?auth=' + encodeURIComponent(token)) : '');
+    }
+    /* 現在のセーブ全体をGoogle側へ PUT する（形式は合言葉側と同一） */
+    function googleUpload(){
+      if (!googleUser || !googleAuthObj || !googleAuthObj.currentUser) return Promise.reject(new Error('noauth'));
+      var uid = googleUser.uid;
+      return googleAuthObj.currentUser.getIdToken().then(function(token){
+        saveNow(); /* 保留中の変更も含め、最新の状態を送る */
+        var payload = { data: state, updatedAt: new Date().toISOString(), night: state.night, coins: state.coins };
+        return cloudFetch(googleSaveUrl(uid, token), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(function(res){
+          if (!res.ok) throw new Error('http ' + res.status);
+          return true;
+        });
+      });
+    }
+    /* Google側のセーブを取得する。検証は合言葉側と同じ基準 */
+    function googleDownload(){
+      if (!googleUser || !googleAuthObj || !googleAuthObj.currentUser) return Promise.reject(new Error('noauth'));
+      var uid = googleUser.uid;
+      return googleAuthObj.currentUser.getIdToken().then(function(token){
+        return cloudFetch(googleSaveUrl(uid, token), { method: 'GET' }).then(function(res){
+          if (!res.ok) throw new Error('http ' + res.status);
+          return res.json();
+        }).then(function(payload){
+          if (!payload || typeof payload !== 'object') return null;
+          var d = payload.data;
+          if (!d || Object.prototype.toString.call(d) !== '[object Object]') return null;
+          if (typeof d.v !== 'number' || typeof d.coins !== 'number' || typeof d.night !== 'number') return null;
+          return payload;
+        });
+      });
+    }
+    /* 夜の精算後の自動保存（Google側）。自動保存ONでログイン中の
+       ときだけ静かに預ける。失敗しても通常プレイは妨げない */
+    function googleAutoSave(){
+      try {
+        var prefs = googleLoadPrefs();
+        if (!prefs.auto || !googleConfigReady()) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        googleWaitUser().then(function(u){
+          if (!u) return;
+          googleUpload().then(function(){}, function(){});
+        });
+      } catch(e){}
+    }
+    /* ---------- 設定「セーブ」タブのGoogle欄の描画 ----------
+       認証状態が変わるたび（ログイン・ログアウト・リダイレクト
+       復帰）にここを呼び直して欄を作り替える。欄が画面に無い
+       ときは何もしない */
+    var googleBusy = false, googleLoadArmed = false, googleLoadTimer = null, googlePending = null;
+    function googleShowMsg(text, ok){
+      var m = $('googleMsg');
+      if (!m) return;
+      m.textContent = text;
+      m.className = 'backup-msg ' + (ok ? 'ok' : 'err');
+    }
+    function googleRenderSection(){
+      var box = $('googleBoxBody');
+      if (!box) return;
+      if (!googleConfigReady()){
+        box.innerHTML = '<p class="vol-desc">Google連携は準備中です。Firebaseコンソールの設定（Googleサインインの有効化・許可ドメイン登録・Webアプリ登録）が終わると、ここからログインできるようになります。合言葉クラウドセーブと端末保存は、今まで通り使えます。</p>';
+        return;
+      }
+      if (!googleAuthKnown){
+        box.innerHTML = '<p class="vol-desc">ログイン状態を確認しています…</p>';
+        googleEnsureWatch();
+        return;
+      }
+      if (!googleUser){
+        box.innerHTML =
+          '<p class="vol-desc">Googleアカウントでログインすると、そのアカウント専用の保存先にセーブを預けられます（合言葉の保存先とは別です）。</p>' +
+          '<div class="backup-btns"><button class="backup-btn" id="googleLoginBtn" type="button">Googleでログイン</button></div>' +
+          '<p class="vol-desc">※ ログインはGoogleの画面へ移動して行います。戻ってくると、そのまま続きから遊べます。</p>';
+        var lb = $('googleLoginBtn');
+        if (lb) lb.addEventListener('click', function(){
+          if (googleBusy) return;
+          if (typeof navigator !== 'undefined' && navigator.onLine === false){
+            googleShowMsg('オフラインのようです。通信できる場所でお試しください（端末のセーブは無事です）。', false);
+            return;
+          }
+          googleBusy = true; lb.disabled = true;
+          googleShowMsg('Googleのログイン画面へ移動します…', true);
+          googleSignIn().then(function(started){
+            googleBusy = false;
+            if (!started){
+              var b2 = $('googleLoginBtn'); if (b2) b2.disabled = false;
+              googleShowMsg('ログインを開始できませんでした。時間をおいて、もう一度お試しください。', false);
+            }
+            /* 開始できたら画面遷移するので、ここには戻ってこない */
+          });
+        });
+        return;
+      }
+      var prefs = googleLoadPrefs();
+      var who = googleUser.name || googleUser.email || '';
+      box.innerHTML =
+        '<p class="vol-desc">✅ ログイン中' + (who ? '：' + escChatHtml(who) : '') + (googleUser.name && googleUser.email ? '（' + escChatHtml(googleUser.email) + '）' : '') + '</p>' +
+        '<div class="backup-btns">' +
+          '<button class="backup-btn" id="googleSaveBtn" type="button">Googleに保存</button>' +
+          '<button class="backup-btn" id="googleLoadBtn" type="button">Googleから読み込み</button>' +
+        '</div>' +
+        '<div class="cloud-auto-row"><span>夜の精算後に自動で保存</span>' +
+        '<button class="vol-toggle' + (prefs.auto ? ' on' : '') + '" id="googleAutoToggle" type="button" aria-pressed="' + (prefs.auto ? 'true' : 'false') + '">' + (prefs.auto ? 'ON' : 'OFF') + '</button></div>' +
+        '<div class="backup-btns">' +
+          '<button class="backup-btn sub" id="googleLogoutBtn" type="button">ログアウト</button>' +
+        '</div>';
+      var gSave = $('googleSaveBtn');
+      if (gSave) gSave.addEventListener('click', function(){
+        if (googleBusy) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false){
+          googleShowMsg('オフラインのようです。通信できる場所で、もう一度お試しください（端末のセーブは無事です）。', false);
+          return;
+        }
+        googleBusy = true; gSave.disabled = true;
+        googleShowMsg('Googleに保存しています…', true);
+        googleUpload().then(function(){
+          googleBusy = false;
+          var b = $('googleSaveBtn'); if (b) b.disabled = false;
+          googleShowMsg('Googleに保存しました（第' + state.night + '夜・コイン' + state.coins + '枚）。', true);
+        }, function(){
+          googleBusy = false;
+          var b = $('googleSaveBtn'); if (b) b.disabled = false;
+          googleShowMsg('Googleへの保存に失敗しました。通信状態を確認してもう一度お試しください（端末のセーブは無事です）。', false);
+        });
+      });
+      var gLoad = $('googleLoadBtn');
+      if (gLoad) gLoad.addEventListener('click', function(){
+        if (googleBusy) return;
+        if (!googleLoadArmed){
+          if (typeof navigator !== 'undefined' && navigator.onLine === false){
+            googleShowMsg('オフラインのようです。通信できる場所で、もう一度お試しください（端末のセーブは無事です）。', false);
+            return;
+          }
+          googleBusy = true; gLoad.disabled = true;
+          googleShowMsg('Googleのセーブを確認しています…', true);
+          googleDownload().then(function(payload){
+            googleBusy = false;
+            var b = $('googleLoadBtn'); if (b) b.disabled = false;
+            if (!payload){
+              googleShowMsg('このアカウントのGoogleセーブは、まだありません。「Googleに保存」を押すと預けられます。', false);
+              return;
+            }
+            googlePending = payload;
+            googleLoadArmed = true;
+            var b2 = $('googleLoadBtn');
+            if (b2){
+              b2.textContent = '本当に読み込みますか？ 今のセーブに上書きされます（もう一度タップで実行）';
+              b2.classList.add('armed');
+            }
+            var night = (typeof payload.night === 'number') ? payload.night : payload.data.night;
+            var coins = (typeof payload.coins === 'number') ? payload.coins : payload.data.coins;
+            var when = cloudFmtDate(payload.updatedAt);
+            googleShowMsg('Googleのセーブを確認しました。第' + night + '夜・コイン' + coins + '枚' + (when ? '（保存日時：' + when + '）' : '') + 'のセーブです。よければ、もう一度ボタンを押してください。', true);
+            googleLoadTimer = setTimeout(function(){
+              googleLoadArmed = false; googlePending = null;
+              var b3 = $('googleLoadBtn');
+              if (b3){ b3.textContent = 'Googleから読み込み'; b3.classList.remove('armed'); }
+            }, 10000);
+          }, function(){
+            googleBusy = false;
+            var b = $('googleLoadBtn'); if (b) b.disabled = false;
+            googleShowMsg('Googleへの接続に失敗しました。通信状態を確認してもう一度お試しください（端末のセーブは無事です）。', false);
+          });
+          return;
+        }
+        clearTimeout(googleLoadTimer);
+        googleLoadArmed = false;
+        var b4 = $('googleLoadBtn');
+        if (b4){ b4.textContent = 'Googleから読み込み'; b4.classList.remove('armed'); }
+        if (!googlePending){
+          googleShowMsg('読み込みを中止しました。今のセーブは変更されていません。', false);
+          return;
+        }
+        if (!cloudRestore(googlePending.data)){
+          googleShowMsg('保存に失敗しました。今のセーブは変更されていません。', false);
+        }
+      });
+      var gAuto = $('googleAutoToggle');
+      if (gAuto) gAuto.addEventListener('click', function(){
+        var p = googleLoadPrefs();
+        p.auto = !p.auto;
+        googleStorePrefs(p);
+        googleRenderSection();
+        googleShowMsg(p.auto
+          ? '自動保存をONにしました。夜の精算が終わるたびに、Googleへ保存します。'
+          : '自動保存をOFFにしました。', true);
+      });
+      var gOut = $('googleLogoutBtn'), gOutArmed = false, gOutTimer = null;
+      if (gOut) gOut.addEventListener('click', function(){
+        if (!gOutArmed){
+          gOutArmed = true;
+          gOut.textContent = '本当にログアウトしますか？（もう一度タップで実行）';
+          gOutTimer = setTimeout(function(){
+            gOutArmed = false;
+            var b = $('googleLogoutBtn'); if (b) b.textContent = 'ログアウト';
+          }, 5000);
+          return;
+        }
+        clearTimeout(gOutTimer);
+        googleSignOut().then(function(){
+          googleShowMsg('ログアウトしました（Google側のセーブは消えていません。同じアカウントでログインすれば、また読み込めます）。', true);
+        });
+      });
+    }
     /* ---------- DOM参照ヘルパー（$）はスクリプト冒頭で定義済み ----------
        migrateState() の掲示板移行（boardRefresh → updateBoardBadge）が
        初期化の早い段階で $ を使うため、$ は state の読み込みより前に
@@ -11624,6 +11988,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       applySoundPrefs(); /* 新しいテーマに合わせて雨音の開始／停止も切り替える（雨の夜だけ流れる） */
       save(); renderStatus();
       cloudAutoSave(); /* 精算が終わったので、自動保存ON＋合言葉設定済みならクラウドにも預ける（失敗しても無言で通常プレイを続ける） */
+      googleAutoSave(); /* Google連携側も同様：自動保存ON＋ログイン中ならGoogle側にも預ける（失敗しても無言） */
       closeModal();
       if (tutExpired && !state.helpSeen){
         setTimeout(function(){ if (!state.helpSeen && !currentModal) openModal('help'); }, 1400);
@@ -15280,7 +15645,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             ['🖼️ モネの絵画', '左端の光る額縁をタップすると見られます', '画面左端の光る額縁が入口です。モネの連続相談を完結させると、「雨上がりの路地」がお店に展示されますよ。']
           ],
           save: [
-            ['💾 3つのセーブ方法', '<p>⚙️設定の「セーブ」タブから使えます。</p><ul class="help-save-list"><li><b>端末へ自動保存</b>：閉じてもそのまま続きから遊べます</li><li><b>クラウド保存</b>：合言葉で別端末でも続きが遊べます（精算後の自動保存ON推奨）</li><li><b>バックアップコード</b>：控えておけば機種変更や消失時に復元できます</li></ul>'],
+            ['💾 4つのセーブ方法', '<p>⚙️設定の「セーブ」タブから使えます。</p><ul class="help-save-list"><li><b>端末へ自動保存</b>：閉じてもそのまま続きから遊べます</li><li><b>クラウド保存</b>：合言葉で別端末でも続きが遊べます（精算後の自動保存ON推奨）</li><li><b>Google連携保存</b>：Googleアカウントでログインすると、そのアカウント専用の保存先にも預けられます（任意・合言葉と併用可）</li><li><b>バックアップコード</b>：控えておけば機種変更や消失時に復元できます</li></ul>'],
             ['⚠️ 合言葉についてのお願い', '<p>合言葉を忘れると、復元も保存もできなくなります。必ず控えておいてくださいね。8文字以上で日本語も使えます。入力は、登録したときとまったく同じ文字でお願いします。</p>']
           ]
         };
@@ -15359,7 +15724,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           '<p class="vol-desc">🎷 ジャズの音量｜60%＝従来と同じ聞こえ方</p></div>';
         html5 += '<p class="modal-note">🎵 ON/OFFは上のボタン</p>';
         } else {
-        /* セーブタブ：上から「☁️ クラウドセーブ」→「💾 バックアップ（コード）」
+        /* セーブタブ：上から「☁️ クラウドセーブ（合言葉）」→
+           「🔑 Google連携クラウドセーブ」→「💾 バックアップ（コード）」
            →「セーブデータをリセット」の順に並べる */
         html5 += '<div class="backup-box">' +
             '<p class="backup-title">☁️ クラウドセーブ</p>' +
@@ -15389,6 +15755,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
               '</div>' +
             '</div>' +
             '<p class="backup-msg" id="cloudMsg" role="status"></p>' +
+          '</div>' +
+          '<div class="backup-box">' +
+            '<p class="backup-title">🔑 Google連携クラウドセーブ</p>' +
+            '<p class="vol-desc">🔑 Googleアカウント専用の保存先｜合言葉とは別々に選べます｜ログインしなくても今まで通り遊べます</p>' +
+            '<div id="googleBoxBody"><p class="vol-desc">読み込み中…</p></div>' +
+            '<p class="backup-msg" id="googleMsg" role="status"></p>' +
           '</div>' +
           '<div class="backup-box">' +
             '<p class="backup-title">💾 バックアップ</p>' +
@@ -15717,6 +16089,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           cloudRender();
           clShowMsg('この端末から合言葉を解除しました（クラウド上のセーブは消えていません。同じ合言葉を入れれば、また読み込めます）。', true);
         });
+        /* Google連携欄：中身の描画とボタン配線は googleRenderSection
+           （クラウドセーブ定義の直後）に集約してある。ここでは
+           初回描画と、認証状態の購読開始だけを行う。コンソール側の
+           設定がまだでも「準備中」の案内が出るだけで、他の欄には
+           一切影響しない */
+        if ($('googleBoxBody')){
+          googleRenderSection();
+          googleEnsureWatch();
+        }
       }
     }
     /* ずかん詳細：カード一覧の下ではなく、画面中央のポップアップに表示する。
@@ -15838,6 +16219,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
 
     /* ---------- 初期化 ---------- */
     function init(){
+      /* Googleログインのリダイレクトから戻ってきた起動なら、結果を
+         受け取ってトーストで知らせる（印が無ければ何もしない） */
+      googleHandleRedirectReturn();
       fitStage();
       applyBgmTheme(); /* 今夜のテーマに合わせたBGMパラメータを反映 */
       guardInterior(); /* 内装画像の読み込み失敗を監視し、自動で再試行する */
