@@ -8367,6 +8367,20 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        「一番長い行」も改行後の各行になり、はみ出す場合は
        × の後で改行した幅にフィットして収まる。材料名そのものは
        nowrap のままなので、名前の途中で割れることはない */
+    /* ドリンク名の HTML 化：名前全体を1つの nowrap で包むと、
+       「星屑ハニー・グラン・ロワイヤル」のような長い名前は最大幅
+       （170px）でも割れず、吹き出しの右端からはみ出して切れてしまう。
+       そこで「・」の直後だけに改行可能ポイント（<wbr>）を置き、
+       「・」を含む断片ごとに nowrap の span に分ける。断片の途中では
+       割れず、収まらない時だけ「・」の後で改行して吹き出しが縦に
+       広がる。短い名前は改行が起きないので見た目は従来どおり */
+    function orderNameHtml(name){
+      var parts = String(name).split('・');
+      if (parts.length === 1) return '<span class="ob-nw">' + name + '</span>';
+      return parts.map(function(p, i){
+        return '<span class="ob-nw">' + p + (i < parts.length - 1 ? '・</span><wbr>' : '</span>');
+      }).join('');
+    }
     function specialOrderHtml(reqs, fallback){
       if (!reqs || !reqs.length) return fallback;
       var raw = reqs.map(function(r){ return ingName(r.kind, r.id); });
@@ -8383,8 +8397,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     }
     /* 吹き出しの表示調整：端の席でステージ外にはみ出しそうなら横位置を
        クランプし、しっぽ（--tx）が猫の真上を指し続けるよう補正する。
-       ドリンク名（通常注文の .ob-nw）が最大幅でも収まらない場合は、
-       名前だけフォントを少し縮めて1行に収める */
+       長いドリンク名は orderNameHtml が「・」の後で改行して収める
+       （単語の途中では割らない）。それでも1断片が収まらない場合だけ、
+       名前のフォントを少し縮めて収める */
     /* 吹き出し内の各行の実描画幅を測り、最長行の幅を返す。
        Range の断片矩形を行（上端位置）ごとにまとめて合計するので、
        nowrap の材料名が並んだ「プラム酒 × はちみつ」のような
@@ -8473,11 +8488,24 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         b.style.left = (clamped / layerW * 100) + '%';
         b.style.setProperty('--tx', ((cxPx - clamped + half) / bw * 100) + '%');
       }
-      var nameEl = b.querySelector('.ob-main .ob-nw');
-      if (nameEl && nameEl.scrollWidth > nameEl.clientWidth + 1){
-        var fs = parseFloat(window.getComputedStyle(nameEl).fontSize) || 10;
-        var shrunk = Math.max(7.5, Math.floor(fs * nameEl.clientWidth / nameEl.scrollWidth * 10) / 10);
-        nameEl.style.fontSize = shrunk + 'px';
+      /* 「・」で割ってもなお1つの断片が内容幅に収まらない場合だけ、
+         名前のフォントを少し縮めて収める。.ob-nw はインライン要素で
+         scrollWidth / clientWidth が 0 になり測れないため、断片ごとに
+         実描画幅（getBoundingClientRect）を測って一番長い断片と比べる */
+      var mainEl = b.querySelector('.ob-main');
+      var nameEls = b.querySelectorAll('.ob-main .ob-nw');
+      if (mainEl && nameEls.length){
+        var availW = b.clientWidth - 24; /* 左右パディング分を差し引いた内容幅 */
+        var widest = 0;
+        for (var ni = 0; ni < nameEls.length; ni++){
+          var nw = nameEls[ni].getBoundingClientRect().width;
+          if (nw > widest) widest = nw;
+        }
+        if (availW > 0 && widest > availW + 1){
+          var fs = parseFloat(window.getComputedStyle(mainEl).fontSize) || 10.5;
+          var shrunk = Math.max(7.5, Math.floor(fs * availW / widest * 10) / 10);
+          mainEl.style.fontSize = shrunk + 'px';
+        }
       }
     }
     /* 文章系の吹き出し（お悩み相談・こだわり・きまぐれ）の横幅は、
@@ -8551,11 +8579,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
            限定カクテル名を出す。作り方は試練③で再現した組み合わせ */
         var recolBubbleDef = (typeof recolDefByCat === 'function') ? recolDefByCat(occ.catId) : null;
         b.className = 'order-bubble recol';
-        b.innerHTML = '<span class="ob-head">' + vipHtml + memoHtml + '<span class="ob-badge">🍷 限定注文</span></span><span class="ob-main"><span class="ob-nw">' + (recolBubbleDef ? recolBubbleDef.cocktail.name : occ.orderText) + '</span></span><span class="ob-sub">' + occ.name + 'の特別注文</span>';
+        b.innerHTML = '<span class="ob-head">' + vipHtml + memoHtml + '<span class="ob-badge">🍷 限定注文</span></span><span class="ob-main">' + orderNameHtml(recolBubbleDef ? recolBubbleDef.cocktail.name : occ.orderText) + '</span><span class="ob-sub">' + occ.name + 'の特別注文</span>';
       } else {
         var order = recipeById(occ.orderId);
         b.className = 'order-bubble';
-        b.innerHTML = ((vipHtml || memoHtml) ? '<span class="ob-head">' + vipHtml + memoHtml + '</span>' : '') + '<span class="ob-main"><span class="ob-nw">' + order.name + '</span></span><span class="ob-sub">' + occ.name + 'の注文</span>';
+        b.innerHTML = ((vipHtml || memoHtml) ? '<span class="ob-head">' + vipHtml + memoHtml + '</span>' : '') + '<span class="ob-main">' + orderNameHtml(order.name) + '</span><span class="ob-sub">' + occ.name + 'の注文</span>';
       }
       /* 全ての席の吹き出しに、横幅を本文に寄せるクラスを付ける
          （幅・パディングの調整は CSS の .order-bubble 本体と
