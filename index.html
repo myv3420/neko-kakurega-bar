@@ -2640,6 +2640,31 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         padding:5px 13px; min-height:30px;
       }
       body.kodawari-tip-on #toast{ bottom:150px; }
+      /* 🔑 Google連携セーブのお知らせバー：チュートリアル完了／スキップ時と、
+         既存プレイヤーの起動時に一度だけ出す小さな案内（シーン下部）。
+         「わかった」を押すまで残り、閉じたら state.googleNewsSeen に
+         記録して二度と出ない。見た目はこだわりバーの同系で、枠色は
+         Google連携の金色に合わせる。表示中はトーストが重ならないよう、
+         トーストの位置を少し上げる（本文が長めなので余裕を持たせる）。
+         本文は単語の途中で改行しないよう keep-all にする */
+      #googleNews{
+        position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
+        z-index:22; width:min(94%,460px);
+        display:flex; align-items:flex-start; gap:8px;
+        background:rgba(46,32,21,.95); color:var(--cream);
+        border:2px solid var(--gold); border-radius:14px;
+        padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.35);
+      }
+      #googleNews .gn-main{ flex:1 1 auto; min-width:0; }
+      #googleNews .gn-title{ font-size:11.5px; font-weight:800; color:#FFD9A0; margin-bottom:2px; }
+      #googleNews .gn-text{ font-size:12.5px; font-weight:700; line-height:1.55; word-break:keep-all; overflow-wrap:break-word; }
+      #googleNews .gn-ok{
+        flex:0 0 auto; cursor:pointer; font-family:inherit;
+        font-size:12px; font-weight:800; color:#3A2413;
+        background:var(--gold); border:none; border-radius:99px;
+        padding:5px 13px; min-height:30px;
+      }
+      body.google-news-on #toast{ bottom:210px; }
       /* レシピ帳 */
       .recipe-row{
         display:flex; gap:9px; align-items:center;
@@ -3528,6 +3553,17 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             <div class="kt-text">🎯 指定材料を全部使用でOK｜未発見レシピでも正解扱い</div>
           </div>
           <button class="kt-ok" id="kodawariTipOk" type="button">わかった</button>
+        </div>
+        <!-- 🔑 Google連携セーブのお知らせバー：チュートリアル完了／
+             スキップ時（新規プレイヤー）と、既存プレイヤーの起動時に
+             一度だけ showGoogleNews() が表示する。「わかった」で閉じ、
+             表示済みはセーブに残るので二度は出ない -->
+        <div id="googleNews" style="display:none" role="status">
+          <div class="gn-main">
+            <div class="gn-title">🔑 お知らせ：Google連携セーブができました</div>
+            <div class="gn-text">ブラウザ版では、設定の「セーブ」タブ一番上からGoogleアカウントと連携して、セーブを預けられるようになりました。ログインしなくても今まで通り遊べて、端末セーブ・合言葉・バックアップコードもそのまま使えます。※スペース版ではドメインの都合でGoogleログインは使えません。</div>
+          </div>
+          <button class="gn-ok" id="googleNewsOk" type="button">わかった</button>
         </div>
       </section>
 
@@ -5868,6 +5904,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         tutorial: { step:0, done:false, skipped:false }, // 🎓 第1夜チュートリアル（新規プレイヤーのみ。既存セーブは loadState で完了扱いにして表示しない）
         tabHintsSeen: {},         // タブを初めて開いた時の一言説明を見たか { モーダル種別: true }（一度だけ表示）
         kodawariTipSeen: false,   // 🔍 こだわり注文の初回説明バーを見たか（こだわり注文の初出時に一度だけ表示）
+        googleNewsSeen: false,    // 🔑 Google連携セーブのお知らせバーを見たか（チュートリアル完了時／既存プレイヤーは起動時に一度だけ表示し、閉じたら二度と出ない）
         showGuide: true,          // 操作ガイド（トレイの案内文など常時表示の説明）の表示ON／OFF。設定画面で切り替え可
         guideManual: false,       // 操作ガイドを設定画面で手動変更したか。falseの間は「第3夜まで表示／第4夜以降は自動で隠す」が効く
         legendary: null,          // 伝説の秘伝レシピ開発（第100夜で解放）の進行（移行処理で初期化）
@@ -5960,6 +5997,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (typeof state.tutorial.step !== 'number') state.tutorial.step = 0;
       if (!state.tabHintsSeen || typeof state.tabHintsSeen !== 'object') state.tabHintsSeen = {};
       if (typeof state.kodawariTipSeen !== 'boolean') state.kodawariTipSeen = false;
+      /* 🔑 Google連携セーブのお知らせ：無いセーブ（既存セーブ含む）は
+         未表示から始める。表示と記録は showGoogleNews／hideGoogleNews が担う */
+      if (typeof state.googleNewsSeen !== 'boolean') state.googleNewsSeen = false;
       /* 操作ガイドの移行：無い・壊れたセーブには夜数からの自動判定を
          与える。手動変更していない（guideManual でない）間は、
          起動時点の夜数でも自動ルールをそっと合わせ直す
@@ -14235,6 +14275,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       save();
       tutRefresh();
       toast('🎓 チュートリアル完了！', '基本の流れはバッチリです。このまま夜のお店を楽しんでね');
+      /* 🔑 チュートリアルの締めに、Google連携セーブの案内を一度だけ出す。
+         ヘルプが後から開く場合はその下に残り、閉じた後に読める。
+         「わかった」で googleNewsSeen が記録され、起動時のお知らせとは
+         二重にならない */
+      showGoogleNews();
       if (!state.helpSeen) tutOpenHelpLater(1500);
     }
     /* スキップ：いつでも止められる。ヘルプは同じく後から開く */
@@ -14246,6 +14291,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       save();
       tutRefresh();
       toast('🎓 チュートリアルをスキップしました', '遊び方は右上の🔔からいつでも見られます');
+      /* 🔑 スキップ直後でも分かるよう、Google連携セーブの案内を
+         一度だけ出す（完了時と同じバー・同じ記録フラグ） */
+      showGoogleNews();
       if (!state.helpSeen) tutOpenHelpLater(900);
     }
     var tutSkipBtn = $('tutSkipBtn');
@@ -14305,6 +14353,37 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     }
     var kodawariTipOkBtn = $('kodawariTipOk');
     if (kodawariTipOkBtn) kodawariTipOkBtn.addEventListener('click', hideKodawariTip);
+
+    /* ---------- 🔑 Google連携セーブのお知らせ（一度だけ） ----------
+       Googleアカウント連携セーブの実装を知らせる小さな案内バー。
+       出すのは次のどちらか一度だけ：
+       ・新規プレイヤー：チュートリアル完了時（tutFinish）／
+         スキップ直後（tutSkip）に、チュートリアルの締めとして出す
+       ・既存プレイヤー（チュートリアル完了済みのセーブ）：次回起動時に
+         init から出す
+       「わかった」を押したら state.googleNewsSeen に記録して保存する
+       ので、二度と出ない。新規プレイヤーはチュートリアル側の案内で
+       済むため、init 側はチュートリアル未完了の間は出さない
+       （tutActive の間は showGoogleNews を呼ばないことで二重表示を防ぐ）。
+       バーは「わかった」を押すまで残るが、ゲーム進行は妨げない */
+    function showGoogleNews(){
+      if (!state || state.googleNewsSeen) return;
+      var el = $('googleNews');
+      if (!el) return;
+      el.style.display = 'flex';
+      document.body.classList.add('google-news-on');
+    }
+    function hideGoogleNews(){
+      if (state && !state.googleNewsSeen){
+        state.googleNewsSeen = true;
+        save();
+      }
+      var el = $('googleNews');
+      if (el) el.style.display = 'none';
+      document.body.classList.remove('google-news-on');
+    }
+    var googleNewsOkBtn = $('googleNewsOk');
+    if (googleNewsOkBtn) googleNewsOkBtn.addEventListener('click', hideGoogleNews);
 
     function openModal(kind){
       /* GA4: 画面（モーダル）切り替えを計測 */
@@ -16534,6 +16613,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         tutRefresh();
       } else if (!state.helpSeen && !state.pendingSettle){
         setTimeout(function(){ if (!state.helpSeen && !currentModal) openModal('help'); }, 500);
+      }
+      /* 🔑 Google連携セーブのお知らせ（既存プレイヤー向け・一度だけ）：
+         チュートリアルを終えた既存セーブにだけ、起動時に一度出す。
+         新規プレイヤーはチュートリアル完了／スキップ時に案内済みに
+         なるので、チュートリアルが有効な間（tutActive）は出さない。
+         精算待ちの再開時は出さず、次回起動に持ち越す（フラグは
+         閉じた時にだけ立つので、見逃しても次回また出る） */
+      if (!tutActive() && state.tutorial && state.tutorial.done && !state.googleNewsSeen && !state.pendingSettle){
+        setTimeout(showGoogleNews, 2500);
       }
       /* テーマが新しく決まった夜（初回起動・既存セーブの移行時）は、
          穏やかな案内トーストを出す（精算待ちの再開時は出さない） */
