@@ -5768,10 +5768,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           1日の終わりに近所のお店が引き取るとコインとお礼が届く。
           掲示板モーダルは「おすそわけ／常連メモ／お礼の張り紙」の
           3タブ構成で、該当タブと掲示板小物に印（バッジ）が出る。
-       ② 常連メモ：通常猫全12種のミニ連続メモ（12種×2シリーズ×3話。
-          第1シリーズは title／eps、第2シリーズは title2／eps2 に定義し、
-          進行は storyNext／storyDone（第1）と storyNext2／storyDone2
-          （第2）でシリーズごとに管理する。メモには ser（1／2）を持たせ、
+       ② 常連メモ：通常猫全12種のミニ連続メモ（12種×3シリーズ×3話。
+          第1シリーズは title／eps、第2シリーズは title2／eps2、
+          第3シリーズは title3／eps3 に定義し、進行は
+          storyNext／storyDone（第1）、storyNext2／storyDone2（第2）、
+          storyNext3／storyDone3（第3）でシリーズごとに管理する。
+          メモには ser（1／2／3）を持たせ、
           ser の無い旧セーブのメモは第1シリーズとして扱う）と1話完結の
           つぶやき（10件）。1件ずつ順に貼られ、タップで読める（既読管理あり）。
           既読のメモがある猫に、メモに合う味の系統（taste、内部のみ）の
@@ -6095,8 +6097,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       return '掲示板の「' + ingLabel + '」×' + qty + '、ありがたく引き取ったにゃ。うちで大事に使うにゃ！';
     }
-    /* 連続メモ（各猫2シリーズ×3話。第1シリーズ＝title／eps、
-       第2シリーズ＝title2／eps2）。taste は解決判定に使う味の系統（表示しない） */
+    /* 連続メモ（各猫3シリーズ×3話。第1シリーズ＝title／eps、
+       第2シリーズ＝title2／eps2、第3シリーズ＝title3／eps3）。
+       taste は解決判定に使う味の系統（表示しない） */
     var MEMO_STORIES = {
       shiro: { catId:'shiro_s', title:'星を見る練習', eps:[
         { title:'ねむれない夜', taste:'warm',
@@ -6131,6 +6134,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           thanks:'観察会、星も友達も集まったにゃ！ゆきの星空日記、これで完結にゃ✦',
           solve:'甘くて、気持ちがふわっと広がるにゃ。観察会、きっと星も来てくれるにゃ',
           after:'観察会の夜、空は快晴だった。友達のノートと見比べると、同じ星に違う名前がついていて、笑いが起きたそうだ。星空日記は今、観察会の交換ノートも兼ねている。' }
+      ],
+        title3:'星空日記、一年目', eps3:[
+        { title:'一年目のページ', taste:'warm',
+          text:'星空日記、気づいたら一年続いたにゃ。最初のページを読み返したら、下手な字で「BARの一杯みたいにキラキラ」って書いてあったにゃ。温かい一杯で、一年分の夜空を振り返りたいにゃ。',
+          thanks:'一年分、振り返れたにゃ。日記はわたしの宝物にゃ',
+          solve:'あったかい…。一年前の自分に、一杯ごちそうしてあげたい気分にゃ',
+          after:'一年目の最後のページには、その日見た星ではなく「続けてこられたこと」へのありがとうが書かれていたそうだ。流れ星への手紙の答えは、星ではなく、続いた日々そのものだったのかもしれない。ゆきは二年目のノートを、もう用意してある。' },
+        { title:'曇りの日の楽しみ', taste:'bitter',
+          text:'星空観察会の日が近づいてるのに、曇りの日が続いてるにゃ…。星が見えない夜は、日記に雲の絵を描くことにしたにゃ。ほろ苦い一杯で、曇り空の楽しみ方を考えたいにゃ。',
+          thanks:'曇りの日も悪くないって思えたにゃ。雲の絵、増えてきたにゃ',
+          solve:'ほろ苦い…。雲の向こうの星を想像するのも、悪くないにゃ',
+          after:'ゆきの星空日記には、雲の絵のページが少しずつ増えていった。晴れの日の星の記録の間に挟まる雲の絵が、かえって一年の移ろいを伝えていると、観察会の友達に褒められたそうだ。「見えない日も、記録にゃ」が、ゆきの新しい合言葉になった。' },
+        { title:'星空カレンダー', taste:'sweet',
+          text:'来年の星空カレンダーを手作りしてるにゃ。流星群の日と、観察会の約束の日を書き込んで、友達に配るにゃ。甘い一杯で、仕上げの気持ちを整えたいにゃ。',
+          thanks:'カレンダー、完成したにゃ！ゆきの星空日記、二年目も続くにゃ✦',
+          solve:'甘くて、気持ちがふわっと広がるにゃ。来年の夜空も、楽しみにゃ',
+          after:'手作りの星空カレンダーは、観察会の友達全員に配られた。一年前に星空ピクニックに誘った友達は、自分の誕生日のページに流星群の印を見つけて大喜びだったそうだ。ゆきの星空日記は今、カレンダーという形で友達の部屋にも広がっている。' }
       ]},
       kuro: { catId:'kuro_s', title:'俳句ノート', eps:[
         { title:'言葉が浮かばない', taste:'bitter',
@@ -6165,6 +6185,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           thanks:'静かに祝えたにゃ。よるの小さな句集、完結にゃ',
           solve:'まろやかで、ほっとするにゃ。完成の余韻に浸れるにゃ',
           after:'句集は句会の仲間に一冊ずつ手渡された。最後の一冊は、BARの本棚の片隅にそっと置かれている。よるは「次は夏の句集にゃ」と、もう新しいノートを開いているそうだ。' }
+      ],
+        title3:'夏の句集', eps3:[
+        { title:'夏の季語さがし', taste:'bitter',
+          text:'約束どおり、夏の句集を作り始めたにゃ。まずは夏の季語さがしに、川辺や夕方の畑を歩いてきたにゃ。ほろ苦い一杯で、集めた言葉を静かに眺めたいにゃ。',
+          thanks:'言葉が並び始めたにゃ。夏の句集、動き出したにゃ',
+          solve:'ほろ苦い…静かに、夏の言葉の輪郭が見えてくるにゃ',
+          after:'川辺で詠んだ「夕涼み 猫の足跡 濡れ縁に」は、よる自身も気に入った一句になったそうだ。夏の季語のメモは一冊目のノートの終わりに貼られ、句集作りは景色を歩くところから始まっていた。' },
+        { title:'一句の贈り物', taste:'floral',
+          text:'夏の句集には、句会の仲間への「贈る一句」を入れたいにゃ。大事な相手を思って詠む句は、難しいにゃ…。花の香りの一杯で、その猫の顔を思い浮かべたいにゃ。',
+          thanks:'贈る一句が詠めたにゃ。相手の顔が浮かんだにゃ',
+          solve:'花の香り…。贈りたい相手の顔が、静かに浮かんできたにゃ',
+          after:'贈る一句は、句集の一番最後のページに置かれることになった。受け取った猫が最後に笑顔になるように——よるの小さな仕掛けだそうだ。句会の仲間はまだ知らない。渡す日のよるの表情が、今から楽しみだという。' },
+        { title:'夏の句集、完成', taste:'warm',
+          text:'夏の句集が刷り上がったにゃ。最初の句集の隣に並べるのが、楽しみにゃ。温かい一杯で、夏の終わりを静かに祝いたいにゃ。',
+          thanks:'静かに祝えたにゃ。よるの句集、二冊目も完結にゃ',
+          solve:'まろやかで、ほっとするにゃ。二冊並ぶ景色が、目に浮かぶにゃ',
+          after:'BARの本棚の片隅には今、深い藍色の句集が二冊並んでいる。一冊目の横に二冊目が加わったのを見て、常連の猫が「続きがあるっていいな」と呟いたそうだ。よるはもう、秋の季語を集め始めているらしい。' }
       ]},
       hachi: { catId:'hachi_s', title:'お散歩チャレンジ', eps:[
         { title:'体が重いにゃ', taste:'fresh',
@@ -6199,6 +6236,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           thanks:'遠足、大成功だったにゃ！お散歩遠足、完結にゃ！',
           solve:'甘くて幸せな味にゃ…。明日の遠足、楽しみが膨らむにゃ',
           after:'遠足の川辺では、散歩仲間とお弁当を広げた。はちの散歩帳には、その日のコースが二重丸で囲んである。次は「夕日コース」の遠足を計画中らしい。' }
+      ],
+        title3:'夕日コース遠足', eps3:[
+        { title:'夕日コースの下見', taste:'fresh',
+          text:'計画してた「夕日コース」の下見に行ってきたにゃ。川辺の橋で見る夕日、すごかったにゃ…。すっきりした一杯で、下見の興奮を落ち着けたいにゃ。',
+          thanks:'落ち着いたにゃ。遠足の計画、立てるにゃ！',
+          solve:'すっきりしたにゃ！橋の上の夕日の色が、まだ目に残ってるにゃ',
+          after:'下見の帰り、はちは散歩帳に夕日の絵を描いた。橋と川と、オレンジ色の空。散歩仲間に見せると「本番が楽しみだ」と目を輝かせたそうだ。遠足の日取りは、次の晴れた週末に決まった。' },
+        { title:'散歩帳がいっぱい', taste:'warm',
+          text:'散歩帳が、ついにいっぱいになったにゃ。公園のベンチから始まって、神社、雨の日コース、川辺まで…。温かい一杯で、最初の一冊を振り返りたいにゃ。',
+          thanks:'振り返れたにゃ。一歩ずつの記録にゃ',
+          solve:'温かい…。最初はベンチまでで精一杯だったのににゃ',
+          after:'散歩帳の最初のページには「ベンチまで歩けた」とだけ書いてある。今のはちは、その何倍もの距離を鼻歌まじりで歩く。一冊目は本棚にしまわれ、二冊目の散歩帳には「夕日コース遠足」の予定が最初のページに書かれたそうだ。' },
+        { title:'夕日コース遠足の日', taste:'sweet',
+          text:'今日は夕日コースの遠足だったにゃ！橋の上から、みんなで夕日を見たにゃ。甘い一杯で、今日の景色を味わいたいにゃ。',
+          thanks:'景色を味わえたにゃ。お散歩遠足・夕日編、完結にゃ！',
+          solve:'甘くて幸せな味にゃ…。夕日の橋の景色が、よみがえるにゃ',
+          after:'橋の上で夕日を見ながら、散歩仲間の一匹が「次は朝日コースにゃ」と言い出した。はちは笑って散歩帳に書き込んだそうだ。「朝日コース、計画中」。体が重くて一歩が出なかった日々は、もう遠い思い出になっている。' }
       ]},
       cha: { catId:'cha_s', title:'仲直りの仕方', eps:[
         { title:'ケンカしちゃった', taste:'umami',
@@ -6233,6 +6287,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           thanks:'嬉しさを味わえたにゃ。ちゃちゃのサプライズ、完結にゃ！',
           solve:'温かくて、ほっとするにゃ。喜んでもらえて、本当に良かったにゃ',
           after:'弟分は新しい首輪を付けて、一日中自慢して回ったそうだ。帰り際、弟分が小さな声で「次は兄貴の番にゃ」と言った。来年のサプライズ合戦が、今から楽しみだという。' }
+      ],
+        title3:'兄貴の番', eps3:[
+        { title:'弟分の様子が変', taste:'umami',
+          text:'最近、弟分の様子が変にゃ…。こそこそ何か隠してるみたいで、目が合うと慌てるにゃ。何かあったのか心配で…。うまみのある一杯で、落ち着いて様子を見たいにゃ。',
+          thanks:'落ち着いたにゃ。もう少し、様子を見てみるにゃ',
+          solve:'うまみが染みるにゃ…。慌てず、見守ってみるにゃ',
+          after:'実は弟分は、ちゃちゃの誕生日に向けた逆サプライズを準備していた。ちゃちゃが首輪のサイズをこっそり測ったように、今度は弟分がちゃちゃの好きなものをこっそり聞き回っていたそうだ。気づいているのは、ご近所の猫たちだけだったという。' },
+        { title:'知らないふり', taste:'sweet',
+          text:'…気づいちゃったにゃ。弟分、誕生日の準備をしてくれてるみたいにゃ。でも、知らないふりが一番の贈り物な気がするにゃ。甘い一杯で、この気持ちを温めたいにゃ。',
+          thanks:'気持ちが温まったにゃ。当日まで、知らないふりにゃ',
+          solve:'甘いにゃ…。驚く練習だけ、こっそりしとくにゃ',
+          after:'ちゃちゃは鏡の前で「驚く顔」の練習を一度だけして、自分で笑ってしまったそうだ。弟分の準備は相変わらずドタバタで、風船の音が聞こえても、ちゃちゃは聞こえないふりを貫いた。その優しさに、ご近所の猫たちは密かに感心していたという。' },
+        { title:'逆サプライズ当日', taste:'warm',
+          text:'今日、弟分からのサプライズだったにゃ！知ってたのに、本当に嬉しかったにゃ。温かい一杯で、兄弟の約束をもう一度祝いたいにゃ。',
+          thanks:'嬉しさを味わえたにゃ。ちゃちゃ兄弟のサプライズ合戦、完結にゃ！',
+          solve:'温かくて、ほっとするにゃ。知らないふり、してよかったにゃ',
+          after:'弟分の贈り物は、兄弟おそろいの小さな鈴の飾りだった。「兄貴とおそろいにゃ」が、弟分の照れたひと言。帰り道、二匹の鈴が並んで小さく鳴っていたそうだ。「ケンカしたらBARで一杯」の約束に、今度は「誕生日はサプライズ合戦」が加わったという。' }
       ]},
       saba: { catId:'saba_s', title:'大物釣り', eps:[
         { title:'釣れない日々', taste:'fresh',
@@ -6267,6 +6338,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           thanks:'振り返れたにゃ。さばの釣り大会、完結にゃ！来年は優勝にゃ',
           solve:'ほろ苦い…でも、静かに誇らしい気持ちにゃ。来年は優勝にゃ',
           after:'3位の賞品は小さなトロフィーだった。さばはそれを棚の真ん中に飾り、横に自己ベストの魚の絵を添えた。来年の大会の日程は、もうカレンダーに書いてあるそうだ。' }
+      ],
+        title3:'優勝への挑戦', eps3:[
+        { title:'今年の大会の知らせ', taste:'fresh',
+          text:'今年も釣り大会の知らせが来たにゃ。去年の3位のトロフィー、毎日眺めてるにゃ。今年の目標は優勝にゃ。すっきりした一杯で、気持ちを決めたいにゃ。',
+          thanks:'気持ちが決まったにゃ。今年こそ優勝にゃ！',
+          solve:'すっきりしたにゃ。目標は優勝。それだけにゃ',
+          after:'参加の申し込みをしたさばは、去年のノートを読み返した。潮の時間、場所取り、作戦の反省点。「今年は去年の自分と戦うにゃ」が、今年の合言葉になったそうだ。トロフィーは、今年も棚の真ん中で見守っている。' },
+        { title:'大物の目撃情報', taste:'umami',
+          text:'港で「沖の岩場に大物がいる」って目撃情報があったにゃ。大会の場所は自由だから、作戦に入れるか迷うにゃ…。うまみたっぷりの一杯で、知恵を絞りたいにゃ。',
+          thanks:'作戦が決まったにゃ。あとは腕次第にゃ',
+          solve:'うまみたっぷりにゃ！目撃情報と潮の流れが、つながった気がするにゃ',
+          after:'さばの作戦は「前半は堅実に、後半に沖の岩場で勝負」になった。釣り仲間の一匹は「さばらしくない大胆さにゃ」と笑ったが、目撃情報を確かめに早朝の岩場へ通うさばの姿は、港の新しい朝の景色になったそうだ。' },
+        { title:'大会の結果', taste:'bitter',
+          text:'大会、結果は2位だったにゃ。優勝はあと一歩…でも、沖の岩場で自己ベストの大物が釣れたにゃ。ほろ苦い一杯で、今年の勝負を振り返りたいにゃ。',
+          thanks:'振り返れたにゃ。さばの挑戦、まだ続くにゃ。来年こそ優勝にゃ',
+          solve:'ほろ苦い…でも、去年より確かに大物に近い気持ちにゃ',
+          after:'2位の賞品と自己ベストの絵は、3位のトロフィーの隣に並んだ。悔しさ半分、誇らしさ半分。優勝した釣り仲間が「来年は岩場の取り合いだな」と笑い、さばも笑い返したそうだ。来年のカレンダーには、もう大会の日程が書き込まれている。' }
       ]},
       mike: { catId:'mike_s', title:'はじめての編み物', eps:[
         { title:'毛糸を買ったにゃ', taste:'floral',
@@ -6301,6 +6389,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           thanks:'贈れたにゃ、喜んでもらえたにゃ！みけこの贈り物、完結にゃ✦',
           solve:'キラキラしてて、気持ちが整ったにゃ。明日、渡してくるにゃ',
           after:'手袋を受け取った猫は、その場ではめて手を広げて見せた。「編み目の温かさが違うにゃ」が感想だったそうだ。みけこは帰り道、もう次の贈り物の毛糸の色を考えていた。' }
+      ],
+        title3:'教える楽しみ', eps3:[
+        { title:'編み方を聞かれた', taste:'floral',
+          text:'この前、子猫に「編み物、教えて？」って聞かれたにゃ。まだ始めたばかりなのに、教えるなんて…。花の香りの一杯で、どきどきを落ち着けたいにゃ。',
+          thanks:'落ち着いたにゃ。知ってる分だけ、教えてみるにゃ',
+          solve:'花の香り…どきどきが、少し楽しみに変わったにゃ',
+          after:'みけこは教える前に、自分の最初のマフラーを引っ張り出してきた。編み始めの波打ちを見せて「最初はみんなこうにゃ」と笑うためだそうだ。失敗作だと思っていた波打ちが、今度は誰かの背中を押す道具になる。' },
+        { title:'初めての生徒さん', taste:'sweet',
+          text:'子猫に編み物を教えたにゃ。目を落として何度もほどいたけど、最後までがんばったにゃ。甘い一杯で、先生の初日をねぎらいたいにゃ。',
+          thanks:'ねぎらえたにゃ。生徒さん、がんばったにゃ',
+          solve:'甘くて、ほっとするにゃ。ほどくのも編み物だって、教えられたにゃ',
+          after:'子猫の編んだ小さなコースターは、目がそろわないけれど、形はちゃんと四角だった。みけこは自分の手袋作りで学んだ「間違えたらほどけばいい」を、そのまま伝えたそうだ。教えることは、自分の歩いてきた道をもう一度歩くことだったという。' },
+        { title:'小さな編み物会', taste:'sparkle',
+          text:'子猫の友達も来るようになって、小さな編み物会になりそうにゃ。キラキラした一杯で、会の名前を考える気合いを入れたいにゃ。',
+          thanks:'名前が決まったにゃ！みけこの編み物会、完結にゃ✦',
+          solve:'キラキラしてて、気合いが入るにゃ。会の看板、作るにゃ',
+          after:'編み物会の名前は「ほどいてもいい会」に決まった。失敗を笑い合える場所、という意味だそうだ。第一回の会では、みけこのマフラーと手袋が「先生の作品」として並べられた。編み物を始めたばかりだった猫が、今は教える側にいる。' }
       ]},
       siam: { catId:'siam_s', title:'おしゃれの研究', eps:[
         { title:'首輪えらび', taste:'floral',
@@ -6335,6 +6440,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           thanks:'自慢の会、楽しかったにゃ！ココアの季節のおしゃれ、完結にゃ✦',
           solve:'キラキラしてて、自信が湧いてきたにゃ。当日、楽しんでくるにゃ',
           after:'おしゃれ自慢の会では、みんなのこだわりが次々に披露された。ココアのバンダナと首輪の組み合わせは「季節感がある」と評判だったそうだ。次回の会のテーマは、もう「秋色」に決まっている。' }
+      ],
+        title3:'秋色コレクション', eps3:[
+        { title:'秋色さがし', taste:'floral',
+          text:'おしゃれ自慢の会の次のテーマ、「秋色」の準備を始めたにゃ。紅葉みたいな深い赤や、実りの色を探してるにゃ。花の香りの一杯で、秋の色のイメージを膨らませたいにゃ。',
+          thanks:'イメージが膨らんだにゃ。秋色、見つけに行くにゃ',
+          solve:'花の香りで、秋の色がふわっと浮かんできたにゃ',
+          after:'ココアが選んだのは、深いえんじ色のバンダナだった。首輪の深い青と重ねると、夕方の紅葉と空みたいな組み合わせになったそうだ。桜色の春のバンダナは、秋の間は引き出しでお休み。季節ごとに衣替えするのが、ココアの流儀になった。' },
+        { title:'おそろいの差し色', taste:'fresh',
+          text:'友達と「差し色だけおそろい」で会に行く約束をしたにゃ。合わせるって、思ったより奥が深いにゃ…。すっきりした一杯で、おそろいのルールを決めたいにゃ。',
+          thanks:'ルールが決まったにゃ。おそろい、楽しみにゃ',
+          solve:'すっきりしたにゃ！全部おそろいじゃなくて、差し色だけが粋にゃ',
+          after:'決まったルールは「基本は自分の似合う色、差し色だけ二人で同じテーマ」。ココアの深い青には金色の差し色が、友達には銀色が選ばれたそうだ。「似合う色さがし」で見つけた自分の色を大事にしながら、友達とつながる。おしゃれの研究は、誰かと合わせる楽しみにまで広がった。' },
+        { title:'秋のおしゃれ自慢の会', taste:'sparkle',
+          text:'今日は秋のおしゃれ自慢の会だったにゃ。みんなの秋色、素敵だったにゃ。キラキラした一杯で、当日の余韻に浸りたいにゃ。',
+          thanks:'余韻に浸れたにゃ。ココアの秋色、完結にゃ✦',
+          solve:'キラキラしてて、自信が湧いてくるにゃ。今日の組み合わせ、正解だったにゃ',
+          after:'秋の会では、ココアと友達の「差し色おそろい」が「二人で一つの景色みたい」と評判だったそうだ。次回のテーマは早くも「冬の白」に決まった。撮影会の写真が飾られたお店の片隅には、秋の会の集合写真も加わる予定だという。' }
       ]},
       ragdo: { catId:'ragdo_l', title:'のんびり庭しごと', eps:[
         { title:'小さな植木鉢', taste:'warm',
@@ -6369,6 +6491,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           thanks:'花と一緒に祝えたにゃ。らぐのふたつめの庭、完結にゃ',
           solve:'甘くて幸せな味にゃ…。花が咲いた夜に、ぴったりにゃ',
           after:'咲いた花は小さくて白く、夕方になるとほのかに香った。らぐは花の横に付箋を貼った。「咲いた日。待ってよかったにゃ」。来年は、みっつめの植木鉢が増える予定だそうだ。' }
+      ],
+        title3:'みっつめの植木鉢', eps3:[
+        { title:'みっつめの種', taste:'warm',
+          text:'予告どおり、みっつめの植木鉢を増やしたにゃ。今度はミニトマトの種にゃ。実がなるのは初めてで、どきどきにゃ…。温かい一杯で、気長に待つ気持ちになりたいにゃ。',
+          thanks:'気長に待てそうにゃ。実がなる日を楽しみにするにゃ',
+          solve:'温かくて、ほっとするにゃ。芽が出るまで、のんびり待つにゃ',
+          after:'三つの植木鉢は、ベランダに一列に並んだ。ハーブと花と、これから芽吹くトマト。らぐの朝の声かけは三鉢分になり、「みんな、おはようにゃ」が新しい日課になったそうだ。付箋の記録も、鉢ごとに色分けされるようになった。' },
+        { title:'背くらべとお客さん', taste:'fresh',
+          text:'トマトの苗が伸びてきたにゃ。ふたつめの花の鉢には、てんとう虫のお客さんが住みついたみたいにゃ。すっきりした一杯で、ベランダの賑わいを祝いたいにゃ。',
+          thanks:'賑わいを祝えたにゃ。ベランダが小さな庭らしくなったにゃ',
+          solve:'すっきりして、嬉しさが広がるにゃ！小さな庭が育ってるにゃ',
+          after:'らぐは苗の背丈を付箋に記録し始めた。一週間で何センチ伸びたか、が最近の楽しみだそうだ。水の小皿にやってくる虫たちも顔ぶれが変わり、てんとう虫は花の守り番のように葉の上にいる。見守る庭は、らぐの手の届く範囲で、静かに世界を広げている。' },
+        { title:'小さな収穫祭', taste:'sweet',
+          text:'ミニトマトが赤くなったにゃ！初めての実の収穫にゃ。甘い一杯で、ベランダの小さな収穫祭を祝いたいにゃ。',
+          thanks:'収穫祭、最高の夜だったにゃ。らぐのベランダ菜園、完結にゃ',
+          solve:'甘くて幸せな味にゃ…。初めての実り、いい夜になったにゃ',
+          after:'収穫したミニトマトは、最初に育てたハーブと一緒に夕ごはんの彩りになった。一粒だけは、ベランダに来る小鳥のために残してあるそうだ。種をまいた小さな植木鉢が、今では生きものたちの集まる場所になっている。' }
       ]},
       odd: { catId:'odd_s', title:'ビー玉コレクション', eps:[
         { title:'ビー玉を拾った', taste:'sparkle',
@@ -6403,6 +6542,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           thanks:'新しい一粒と一緒にくつろげたにゃ。みぞれの交換会、完結にゃ✦',
           solve:'甘くて、ほっとするにゃ。新しい一粒、窓辺に並べるにゃ',
           after:'水玉の一粒は、窓辺の小瓶の真ん中に収まった。交換相手の猫とは「また交換しよう」と約束したそうだ。みぞれのコレクションは、交換の物語ごと少しずつ増えていく。' }
+      ],
+        title3:'ビー玉の小さな展示', eps3:[
+        { title:'展示のお誘い', taste:'sparkle',
+          text:'街の小さな展示スペースから、「ビー玉コレクションを飾りませんか」って誘われたにゃ。窓辺の小瓶が、お店に並ぶなんて…。キラキラの一杯で、どきどきを味わいたいにゃ。',
+          thanks:'どきどきを味わえたにゃ。出してみるにゃ！',
+          solve:'キラキラしてるにゃ…！小瓶が主役になる日が来るなんてにゃ',
+          after:'出品を決めたみぞれは、小瓶のビー玉を一粒ずつ磨き始めた。路地で拾った最初の一粒、なくして見つかった一粒、交換会の水玉の一粒。どの一粒にも小さな物語があることに、磨きながら改めて気づいたそうだ。' },
+        { title:'並べ方に悩む', taste:'bitter',
+          text:'展示の並べ方で悩んでるにゃ…。色順か、拾った順か、物語順か。ほろ苦い一杯で、気持ちに決着をつけたいにゃ。',
+          thanks:'決着がついたにゃ。並べ方は「物語順」にゃ',
+          solve:'ほろ苦い…でも、気持ちに決着がついたにゃ。物語順でいくにゃ',
+          after:'並びは「物語順」に決まった。最初の一粒を先頭に、なくした一粒は「探してた日々」の札と一緒に真ん中へ。一粒ごとに小さな説明札が付いて、コレクションは「みぞれの物語」として並ぶことになったそうだ。手放さなかったお気に入りも、堂々と参加している。' },
+        { title:'展示の日', taste:'sweet',
+          text:'展示の日、窓辺で見た子猫がまた来てくれたにゃ。「やっぱり、ほしみたい」って。甘い一杯で、今日の景色を眺めながらくつろぎたいにゃ。',
+          thanks:'今日の景色と一杯、最高だったにゃ。みぞれの展示、完結にゃ✦',
+          solve:'甘くて、ほっとするにゃ。展示の景色と一緒に味わうにゃ',
+          after:'展示を見た子猫は、自分で拾ったという一粒をみぞれに見せに来たそうだ。「いつか交換会で会おう」という約束が生まれた。みぞれのコレクションは今、展示を経て「物語の並ぶ窓辺」として、街の小さな名所の座を確かなものにしている。' }
       ]},
       kiji: { catId:'kiji_s', title:'畑の当番', eps:[
         { title:'種まきの日', taste:'fresh',
@@ -6437,6 +6593,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           thanks:'冬の収穫、祝えたにゃ。きじの冬の畑、完結にゃ！',
           solve:'うまみたっぷりにゃ！冬の実りの味がするにゃ',
           after:'冬の野菜は、甘みがぎゅっと詰まっていた。きじは収穫した野菜を当番仲間と分け合い、「冬の畑も、悪くないにゃ」と笑ったそうだ。来年の冬の種まきは、もう少し早めに始める計画らしい。' }
+      ],
+        title3:'畑の先輩として', eps3:[
+        { title:'春の種まき、ふたたび', taste:'fresh',
+          text:'春が来て、畑の当番も二年目にゃ。今年は新しい当番の子猫が入ったにゃ。すっきりした一杯で、先輩としての気合いを入れたいにゃ。',
+          thanks:'気合いが入ったにゃ。二年目の当番、始めるにゃ！',
+          solve:'すっきりしたにゃ！今年は教える側の春にゃ',
+          after:'二年目の種まきの日、きじは去年教わった通りに土をならす手本を見せた。新人の子猫の目が輝くのを見て、「筋がいいにゃ」と声をかけたそうだ。その言葉は、去年先輩猫にかけてもらった言葉と、まったく同じだったという。' },
+        { title:'教える当番', taste:'warm',
+          text:'新人の子猫が、見えない成長に不安そうにしてるにゃ。「冬は根が育つ季節」って、先輩の言葉を伝えたにゃ。温かい一杯で、教える側の気持ちを温めたいにゃ。',
+          thanks:'気持ちが温まったにゃ。教えるって、悪くないにゃ',
+          solve:'温かいにゃ…。教える言葉が、自分の中にも根付いてたにゃ',
+          after:'きじが伝えた言葉は、新人の当番日誌に書き写されていたそうだ。霜よけの藁の敷き方も、雨の日の見回りの心構えも、少しずつ受け継がれていく。きじの当番日誌は二冊目に入り、一冊目は「新人の教科書」として畑の小屋に置かれている。' },
+        { title:'二年目の収穫祭', taste:'umami',
+          text:'二年目の収穫祭にゃ。新人の子猫の育てた野菜も並んだにゃ。うまみたっぷりの一杯で、二人分の実りを祝いたいにゃ。',
+          thanks:'収穫祭は大成功だったにゃ。きじの畑当番、二年目も完結にゃ！',
+          solve:'うまみたっぷりにゃ！二人分の実りの味がするにゃ',
+          after:'収穫祭では、新人の子猫が「当番、ありがとうにゃ」と言われて、きじの去年のように照れてしっぽを揺らしていたそうだ。畑の当番は、実りと一緒に、言葉と仕草まで受け継いでいく。来年の春も、きじは立候補済みだという。' }
       ]},
       chashiro: { catId:'chashiro_s', title:'まるい石あつめ', eps:[
         { title:'まるい石', taste:'fresh',
@@ -6471,6 +6644,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           thanks:'標本展、にぎわったにゃ！ちゃしろの標本箱、完結にゃ✦',
           solve:'キラキラしてて、気合いが入るにゃ。標本展、成功させるにゃ',
           after:'標本展では、名前の付いた石たちが来場者の話題になった。「この石、うちの近くの川のだ」と盛り上がる場面もあったそうだ。ちゃしろの標本箱は二箱目に突入し、川辺通いはまだ続いている。' }
+      ],
+        title3:'二箱目の標本箱', eps3:[
+        { title:'二箱目のはじまり', taste:'fresh',
+          text:'標本箱の二箱目を始めたにゃ。今度のテーマは「海の石」にゃ。海辺で拾う石は、川の石と手ざわりが違うにゃ。すっきりした一杯で、海の風を思い出したいにゃ。',
+          thanks:'海の風を思い出したにゃ。二箱目、始めるにゃ！',
+          solve:'すっきりしたにゃ。海辺の風みたいにゃ',
+          after:'二箱目の最初の石は、海辺で拾った白くて平たい一粒だった。標本箱の蓋には、川の地図の隣に海の地図が貼られたそうだ。ちゃしろの「石の旅」は、川から海へと広がり始めている。' },
+        { title:'石の交換便', taste:'sweet',
+          text:'標本展で知り合った遠くの猫と、石の交換便をすることになったにゃ。甘い一杯で、送る一粒を選ぶ気持ちを整えたいにゃ。',
+          thanks:'送る一粒が決まったにゃ。小包、出すにゃ',
+          solve:'甘くて、気持ちがほぐれたにゃ。遠くの川の石に会えるのが楽しみにゃ',
+          after:'送ったのは、川辺の展示会で人気だった夕日に透ける薄い石とおそろいの、もう一粒の薄い石。代わりに届いたのは、遠くの川の、少し青みがかったまるい石だったそうだ。石は旅をして、物語を連れて帰ってくる。標本箱の名札には「交換便の石」と書き加えられた。' },
+        { title:'川と海の標本展', taste:'sparkle',
+          text:'二箱目が完成したから、川辺で「川と海の標本展」を開くにゃ。キラキラした一杯で、準備の気合いを入れたいにゃ。',
+          thanks:'標本展、にぎわったにゃ！ちゃしろの二箱目、完結にゃ✦',
+          solve:'キラキラしてて、気合いが入るにゃ。川と海の展、成功させるにゃ',
+          after:'標本展では、川の石と海の石を並べた二箱が「旅の記録みたい」と評判だったそうだ。交換便の相手の猫も、遠くから小さな手紙を寄せてくれた。ちゃしろのポケットは今日も少し重い。三箱目のテーマは、もう「山の石」に決まっているという。' }
       ]},
       sabashiro: { catId:'sabashiro_s', title:'読みかけの本', eps:[
         { title:'読みかけの本', taste:'bitter',
@@ -6505,6 +6695,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           thanks:'交換会、盛り上がったにゃ。さばしろの貸し借り、完結にゃ',
           solve:'温かくて、ほっとするにゃ。交換会、楽しみになったにゃ',
           after:'交換会でさばしろが持ち帰ったのは、旅の記録の本だった。積んである本の山は相変わらず高いけれど、今度は「貸したり借りたりで回る山」になったそうだ。読書の輪は、少しずつ広がっている。' }
+      ],
+        title3:'小さな書評ノート', eps3:[
+        { title:'書評を書いてみた', taste:'bitter',
+          text:'読書会のために、初めて書評を書いてみたにゃ。面白かった、だけじゃ足りない気がして難しいにゃ…。ほろ苦い一杯で、言葉を探す集中力を取り戻したいにゃ。',
+          thanks:'集中できたにゃ。書評、書いてみるにゃ！',
+          solve:'ほろ苦くて、頭が澄むにゃ。面白さの理由が、見えてきたにゃ',
+          after:'さばしろの書評は、貸した本の感想に付箋が貼られていた、あの体験から生まれた。「泣いた場面には理由がある」——その一文から書き始めたそうだ。感想をもらう側から、感想を言葉にする側へ。読書の楽しみが、また一つ増えたという。' },
+        { title:'感想の伝え方', taste:'soursweet',
+          text:'おすすめしたい気持ちが強すぎて、友達に少し引かれちゃったにゃ…。甘酸っぱい一杯で、感想のちょうどいい伝え方を考えたいにゃ。',
+          thanks:'伝え方が見えてきたにゃ。手紙で書いてみるにゃ',
+          solve:'甘酸っぱくて、元気が出たにゃ。押し売りじゃなく、手紙にゃ',
+          after:'さばしろは、おすすめの本に短い手紙を挟んで渡すことにした。書評ノートの文章を少しだけ写した、静かなおすすめ。友達はその手紙をきっかけに本を読み、「あの場面で泣いた」と感想を返してくれたそうだ。貸し借りの輪は、手紙と一緒に回っていく。' },
+        { title:'回る書評ノート', taste:'warm',
+          text:'書評ノートが、読書会で回し読みされることになったにゃ。温かい一杯で、会の前に気持ちをほぐしたいにゃ。',
+          thanks:'読書会、盛り上がったにゃ。さばしろの書評ノート、完結にゃ',
+          solve:'温かくて、ほっとするにゃ。感想が回るの、楽しみになったにゃ',
+          after:'回し読みされた書評ノートには、仲間たちの感想が余白に書き足されていた。一冊の本に、読んだ猫の数だけ物語が増える。さばしろが貸し借りで感じたことが、今度はノートの中で起きているそうだ。積んである本の山は相変わらず高いけれど、その横に書評ノートの場所ができた。' }
       ]}
     };
     /* 1話完結のつぶやきメモ */
@@ -6555,7 +6762,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        unreadThanks＝お礼タブの未読件数。旧セーブには移行で補う */
     function boardState(){
       if (!state.board || typeof state.board !== 'object'){
-        state.board = { requests:[], memos:[], storyNext:{}, storyDone:{}, storyNext2:{}, storyDone2:{}, tweetsUsed:[], thanks:[], rot:0, postCount:0, offers:[], unreadThanks:0, giftNight:0 };
+        state.board = { requests:[], memos:[], storyNext:{}, storyDone:{}, storyNext2:{}, storyDone2:{}, storyNext3:{}, storyDone3:{}, tweetsUsed:[], thanks:[], rot:0, postCount:0, offers:[], unreadThanks:0, giftNight:0 };
       }
       var b = state.board;
       if (!Array.isArray(b.requests)) b.requests = [];
@@ -6578,6 +6785,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          旧セーブでは第2シリーズは未着手として空マップから始まる */
       if (!b.storyNext2 || typeof b.storyNext2 !== 'object') b.storyNext2 = {};
       if (!b.storyDone2 || typeof b.storyDone2 !== 'object') b.storyDone2 = {};
+      /* 第3シリーズ（title3／eps3）も同様に別マップで管理し、既存の
+         第1・第2シリーズの進行には一切触れない。旧セーブでは
+         第3シリーズは未着手として空マップから始まる */
+      if (!b.storyNext3 || typeof b.storyNext3 !== 'object') b.storyNext3 = {};
+      if (!b.storyDone3 || typeof b.storyDone3 !== 'object') b.storyDone3 = {};
       if (!Array.isArray(b.tweetsUsed)) b.tweetsUsed = [];
       if (!Array.isArray(b.thanks)) b.thanks = [];
       if (!Array.isArray(b.offers)) b.offers = [];
@@ -6824,7 +7036,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     }
     /* 次のメモを1件貼る。未解決のメモが貼ってある間は貼り替えない。
        連続メモはシリーズをローテーションし、3件に1件はつぶやきを挟む。
-       候補は「猫×シリーズ」の単位（第1・第2シリーズを別々に扱う）で
+       候補は「猫×シリーズ」の単位（第1〜第3シリーズを別々に扱う）で
        ローテーションする。未完のシリーズが1つも無いときは、第3話まで
        完走したシリーズが第1話から再出現する（再スタート）。未完シリーズ
        が候補にいる間はそちらが優先され、再出現が出現を妨げることはない */
@@ -6842,12 +7054,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         b.postCount++;
         return;
       }
-      /* 候補ユニット：猫ごとに第1シリーズ、第2シリーズ（定義がある場合）
-         の順。進行マップはシリーズごとに別（storyNext／storyNext2） */
+      /* 候補ユニット：猫ごとに第1シリーズ、第2シリーズ、第3シリーズ
+         （定義がある場合）の順。進行マップはシリーズごとに別
+         （storyNext／storyNext2／storyNext3） */
       var units = [];
       Object.keys(MEMO_STORIES).forEach(function(key){
         units.push({ key:key, ser:1 });
         if (MEMO_STORIES[key].eps2) units.push({ key:key, ser:2 });
+        if (MEMO_STORIES[key].eps3) units.push({ key:key, ser:3 });
       });
       var start = b.rot % units.length;
       for (var i = 0; i < units.length; i++){
@@ -6918,19 +7132,35 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       return { name: '常連さん', breed: '' };
     }
     /* 連載メモのシリーズ定義（ser＝1：第1シリーズ title／eps、
-       ser＝2：第2シリーズ title2／eps2）。第2シリーズの定義が無い猫は
-       null を返す */
+       ser＝2：第2シリーズ title2／eps2、ser＝3：第3シリーズ
+       title3／eps3）。そのシリーズの定義が無い猫は null を返す */
     function memoSeriesDef(st, ser){
       if (!st) return null;
       if (ser === 2) return st.eps2 ? { title: st.title2, eps: st.eps2 } : null;
+      if (ser === 3) return st.eps3 ? { title: st.title3, eps: st.eps3 } : null;
       return { title: st.title, eps: st.eps };
     }
     /* シリーズごとの進行マップ（次話番号／完走記録）。第1シリーズは
-       従来の storyNext／storyDone、第2シリーズは storyNext2／storyDone2 */
-    function memoNextMap(b, ser){ return ser === 2 ? (b.storyNext2 || {}) : (b.storyNext || {}); }
-    function memoDoneMap(b, ser){ return ser === 2 ? (b.storyDone2 || {}) : (b.storyDone || {}); }
+       従来の storyNext／storyDone、第2シリーズは storyNext2／storyDone2、
+       第3シリーズは storyNext3／storyDone3 */
+    function memoNextMap(b, ser){
+      if (ser === 2) return b.storyNext2 || {};
+      if (ser === 3) return b.storyNext3 || {};
+      return b.storyNext || {};
+    }
+    function memoDoneMap(b, ser){
+      if (ser === 2) return b.storyDone2 || {};
+      if (ser === 3) return b.storyDone3 || {};
+      return b.storyDone || {};
+    }
     /* メモのシリーズ番号（ser の無い旧セーブのメモは第1シリーズ） */
-    function memoSer(m){ return (m && m.ser === 2) ? 2 : 1; }
+    function memoSer(m){
+      if (m && m.ser === 2) return 2;
+      if (m && m.ser === 3) return 3;
+      return 1;
+    }
+    /* 呼び出し側が渡すシリーズ番号を 1／2／3 に正規化する */
+    function memoSerNum(ser){ return (ser === 2 || ser === 3) ? ser : 1; }
     /* 貼ってあるメモの表示用データ（猫・タイトル・本文・解決用の味・お礼文） */
     function boardMemoData(m){
       if (!m) return null;
@@ -7143,21 +7373,20 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         }
         if (m.type === 'story'){
           /* 進行はシリーズごとのマップに記録する（第1＝storyNext、
-             第2＝storyNext2）。ser の無い旧メモは第1シリーズ扱い */
+             第2＝storyNext2、第3＝storyNext3）。ser の無い旧メモは
+             第1シリーズ扱い */
           var serS = memoSer(m);
-          var nextMapS = serS === 2 ? (b.storyNext2 || (b.storyNext2 = {})) : b.storyNext;
+          if (serS === 3 && (!b.storyNext3 || typeof b.storyNext3 !== 'object')) b.storyNext3 = {};
+          if (serS === 2 && (!b.storyNext2 || typeof b.storyNext2 !== 'object')) b.storyNext2 = {};
+          var nextMapS = memoNextMap(b, serS);
           nextMapS[m.key] = m.ep + 1;
           /* 最終話を解いたら完走として記録する（再出現しても、ずかんの
              後日談読み返しが巻き戻らないようにするため） */
           var stDef = memoSeriesDef(MEMO_STORIES[m.key], serS);
           if (stDef && m.ep >= stDef.eps.length){
-            if (serS === 2){
-              if (!b.storyDone2 || typeof b.storyDone2 !== 'object') b.storyDone2 = {};
-              b.storyDone2[m.key] = true;
-            } else {
-              if (!b.storyDone || typeof b.storyDone !== 'object') b.storyDone = {};
-              b.storyDone[m.key] = true;
-            }
+            if (serS === 3 && (!b.storyDone3 || typeof b.storyDone3 !== 'object')) b.storyDone3 = {};
+            if (serS === 2 && (!b.storyDone2 || typeof b.storyDone2 !== 'object')) b.storyDone2 = {};
+            memoDoneMap(b, serS)[m.key] = true;
           }
         }
         boardAddThanks(md.catName + '（' + md.breed + '）', md.thanks,
@@ -13977,18 +14206,19 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     }
     /* ---------- 常連メモ（通常猫の連載）の後日談の読み返し ----------
        解決済み話数は掲示板の次話マップ（第1シリーズ＝storyNext、
-       第2シリーズ＝storyNext2）から復元する。完走済みシリーズは
-       再出現で次話マップが 1 に戻るため、完走の記録（storyDone／
-       storyDone2）がある場合は全話解決扱いにする（ずかん詳細の
-       後日談表示と同じ判定）。進行データの形式は従来どおり */
+       第2シリーズ＝storyNext2、第3シリーズ＝storyNext3）から復元する。
+       完走済みシリーズは再出現で次話マップが 1 に戻るため、完走の記録
+       （storyDone／storyDone2／storyDone3）がある場合は全話解決扱いに
+       する（ずかん詳細の後日談表示と同じ判定）。進行データの形式は
+       従来どおり */
     function memoSolvedEps(key, ser){
       var mst = (typeof MEMO_STORIES !== 'undefined') ? MEMO_STORIES[key] : null;
       if (!mst) return 0;
-      var sDef = memoSeriesDef(mst, ser === 2 ? 2 : 1);
+      var sDef = memoSeriesDef(mst, memoSerNum(ser));
       if (!sDef) return 0;
       var b = boardState();
-      var n = Math.min((memoNextMap(b, ser === 2 ? 2 : 1)[key] || 1) - 1, sDef.eps.length);
-      if (memoDoneMap(b, ser === 2 ? 2 : 1)[key]) n = sDef.eps.length;
+      var n = Math.min((memoNextMap(b, memoSerNum(ser))[key] || 1) - 1, sDef.eps.length);
+      if (memoDoneMap(b, memoSerNum(ser))[key]) n = sDef.eps.length;
       return Math.max(0, n);
     }
     /* 解決済みの話だけ、VIP連続相談と同じ読み返し画面（トークUI）で
@@ -13997,11 +14227,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     function openMemoReread(key, epIdx, ser){
       var mst = (typeof MEMO_STORIES !== 'undefined') ? MEMO_STORIES[key] : null;
       if (!mst) return;
-      var sDef = memoSeriesDef(mst, ser === 2 ? 2 : 1);
+      var sDef = memoSeriesDef(mst, memoSerNum(ser));
       if (!sDef) return;
       var ep = sDef.eps[epIdx];
       if (!ep) return;
-      if (epIdx >= memoSolvedEps(key, ser === 2 ? 2 : 1)) return; /* 未解決の話は読めない */
+      if (epIdx >= memoSolvedEps(key, memoSerNum(ser))) return; /* 未解決の話は読めない */
       var cat = catById(mst.catId);
       var lab = memoCatLabel(mst.catId);
       var entries = [
@@ -21714,9 +21944,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           var anyMemoStory = false;
           Object.keys(MEMO_STORIES).forEach(function(key){
             var mst = MEMO_STORIES[key];
-            /* 第1・第2シリーズを別ブロックで並べる（解決済みの話だけ） */
+            /* 第1・第2・第3シリーズを別ブロックで並べる（解決済みの話だけ） */
             var blocks = '';
-            [1, 2].forEach(function(ser){
+            [1, 2, 3].forEach(function(ser){
               var sDef = memoSeriesDef(mst, ser);
               if (!sDef) return;
               var solved = memoSolvedEps(key, ser);
@@ -22914,12 +23144,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         Object.keys(MEMO_STORIES).forEach(function(k){ if (MEMO_STORIES[k].catId === c.id) memoKey = k; });
         if (memoKey){
           var mst = MEMO_STORIES[memoKey];
-          /* 第1・第2シリーズとも、解決済みの話の後日談をシリーズごとに
-             並べる。解決状況はシリーズごとの次話マップ（storyNext／
-             storyNext2）と完走記録から復元する（memoSolvedEps と同じ
-             判定）。完走済みシリーズは再出現で次話マップが 1 に戻るが、
-             一度完走した分の後日談は読み返せるままになる */
-          [1, 2].forEach(function(ser){
+          /* 第1・第2・第3シリーズとも、解決済みの話の後日談をシリーズ
+             ごとに並べる。解決状況はシリーズごとの次話マップ
+             （storyNext／storyNext2／storyNext3）と完走記録から復元する
+             （memoSolvedEps と同じ判定）。完走済みシリーズは再出現で
+             次話マップが 1 に戻るが、一度完走した分の後日談は
+             読み返せるままになる */
+          [1, 2, 3].forEach(function(ser){
             var sDef = memoSeriesDef(mst, ser);
             if (!sDef) return;
             var solvedEps = memoSolvedEps(memoKey, ser);
