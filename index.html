@@ -2646,7 +2646,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          記録して二度と出ない。見た目はこだわりバーの同系で、枠色は
          Google連携の金色に合わせる。表示中はトーストが重ならないよう、
          トーストの位置を少し上げる（本文が長めなので余裕を持たせる）。
-         本文は単語の途中で改行しないよう keep-all にする */
+         本文の改行位置は文節の切れ目で <br> により明示指定し、
+         行頭に句読点が来ないようにする（※は必ず行頭）。
+         line-break:strict は、万一ブラウザが折る場合の禁則処理の保険 */
       #googleNews{
         position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
         z-index:22; width:min(94%,460px);
@@ -2657,7 +2659,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       #googleNews .gn-main{ flex:1 1 auto; min-width:0; }
       #googleNews .gn-title{ font-size:11.5px; font-weight:800; color:#FFD9A0; margin-bottom:2px; }
-      #googleNews .gn-text{ font-size:12.5px; font-weight:700; line-height:1.55; word-break:keep-all; overflow-wrap:break-word; }
+      #googleNews .gn-text{ font-size:12.5px; font-weight:700; line-height:1.55; line-break:strict; overflow-wrap:break-word; }
       #googleNews .gn-ok{
         flex:0 0 auto; cursor:pointer; font-family:inherit;
         font-size:12px; font-weight:800; color:#3A2413;
@@ -3561,7 +3563,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         <div id="googleNews" style="display:none" role="status">
           <div class="gn-main">
             <div class="gn-title">🔑 お知らせ：Google連携セーブができました</div>
-            <div class="gn-text">ブラウザ版では、設定の「セーブ」タブ一番上からGoogleアカウントと連携して、セーブを預けられるようになりました。ログインしなくても今まで通り遊べて、端末セーブ・合言葉・バックアップコードもそのまま使えます。※スペース版ではドメインの都合でGoogleログインは使えません。</div>
+            <div class="gn-text">ブラウザ版では、設定の「セーブ」タブ<br />一番上からGoogleアカウントと連携して、<br />セーブを預けられるようになりました。<br />ログインしなくても今まで通り遊べて、<br />端末セーブ・合言葉・バックアップコードも<br />そのまま使えます。<br />※スペース版ではドメインの都合で<br />Googleログインは使えません。</div>
           </div>
           <button class="gn-ok" id="googleNewsOk" type="button">わかった</button>
         </div>
