@@ -9786,6 +9786,22 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
 
     /* ---------- 吹き出し・演出 ---------- */
     var speechTimers = {};
+    /* タップ時のセリフ吹き出しが「表示中（表示待ちのリトライ中を含む）」
+       な席の記録：seatIdx → その猫の occupant。
+       この記録がある間、その猫が関わる猫同士の雑談は開始しない
+       （startChat のペア選定で除外する）。吹き出しが消えた時点で
+       say() のタイマーが記録を消し、以後は通常どおり雑談が始まる。
+       他の席同士の雑談や雑談全体の発生頻度には影響しない */
+    var tapSpeechOcc = {};
+    function tapSpeechBlocking(seatIdx){
+      var occ = occupants[seatIdx];
+      if (!occ || tapSpeechOcc[seatIdx] !== occ) return false;
+      if (!occ.el || !occ.el.querySelector('.speech')){
+        delete tapSpeechOcc[seatIdx];
+        return false;
+      }
+      return true;
+    }
     /* 表示中の注文吹き出し（ストーリー＝連続相談を含む）のうち、
        rect（ステージ座標）と重なるものの下端＋余白までの「下げ幅」を返す。
        重なりが無ければ 0。注文・ストーリー側には一切触れず、
@@ -9845,10 +9861,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         }
       }
     }
-    function say(seatIdx, text, ms, _retry){
+    function say(seatIdx, text, ms, _retry, isTap){
       var occ = occupants[seatIdx];
       if (!occ) return;
       var sp = occ.el.querySelector('.speech');
+      /* タップ由来のセリフなら、消えるまで雑談開始を止める対象として記録する。
+         タップ以外のセリフが上書きした場合は、タップ吹き出しは
+         もう表示されていないので記録を外す */
+      if (isTap) tapSpeechOcc[seatIdx] = occ;
+      else if (tapSpeechOcc[seatIdx] === occ) delete tapSpeechOcc[seatIdx];
       sp.textContent = text;
       /* 横位置のクランプ（会話吹き出し nextChatLine と同じ考え方）：
          吹き出し全体がステージ幅の中に収まるよう、猫の中心からの
@@ -9891,14 +9912,17 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         sp.classList.remove('show');
         clearTimeout(speechTimers[seatIdx]);
         speechTimers[seatIdx] = setTimeout(function(){
-          if (occupants[seatIdx] === occ) say(seatIdx, text, ms, (_retry || 0) + 1);
+          if (occupants[seatIdx] === occ) say(seatIdx, text, ms, (_retry || 0) + 1, isTap);
         }, 700);
         return;
       }
       if (dy > 0) sp.style.setProperty('--dy', Math.min(dy, maxDy) + 'px');
       sp.classList.add('show');
       clearTimeout(speechTimers[seatIdx]);
-      speechTimers[seatIdx] = setTimeout(function(){ sp.classList.remove('show'); }, ms || 1700);
+      speechTimers[seatIdx] = setTimeout(function(){
+        sp.classList.remove('show');
+        if (tapSpeechOcc[seatIdx] === occ) delete tapSpeechOcc[seatIdx];
+      }, ms || 1700);
     }
 
     /* ---------- 猫同士の会話 ----------
@@ -10324,7 +10348,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var pairs = [];
       [[0,1],[1,2]].forEach(function(p){
         var a = occupants[p[0]], b = occupants[p[1]];
-        if (a && b && a.phase === 'seated' && b.phase === 'seated' && !a.busy && !b.busy) pairs.push(p);
+        if (a && b && a.phase === 'seated' && b.phase === 'seated' && !a.busy && !b.busy &&
+            !tapSpeechBlocking(p[0]) && !tapSpeechBlocking(p[1])) pairs.push(p);
       });
       if (!pairs.length) return;
       var pair = pairs[Math.floor(Math.random()*pairs.length)];
@@ -11400,7 +11425,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         /* タップ時のセリフは少し長めに表示する（2500ms。say() の既定
            1700ms の約1.47倍）。提供後の一言など他の say() 呼び出しには
            影響しない */
-        say(seatIdx, lines[Math.floor(Math.random()*lines.length)], 2500);
+        say(seatIdx, lines[Math.floor(Math.random()*lines.length)], 2500, 0, true);
         occ.el.classList.remove('headshake'); void occ.el.offsetWidth; occ.el.classList.add('headshake');
         return;
       }
