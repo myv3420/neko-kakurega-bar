@@ -307,7 +307,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          収まらない場合は2行目へ折り返す（text-overflow で切らない） */
       .quota-line{
         margin-top:2px; font-size:9.5px; font-weight:700; color:#FFD9A0;
-        line-height:1.3; overflow-wrap:anywhere;
+        line-height:1.3; line-break:strict;
       }
       /* 今夜のテーマチップ：賑わいラベルの右に小さく出す。
          地色・文字色はテーマごとに JS（renderThemeChip）が差し替える */
@@ -2040,9 +2040,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          でも縦の段差で互いに重ならないようにする。会話吹き出しと
          お礼の吹き出し（猫の頭のすぐ上）とは別レイヤー・別位置で、
          そちらは頭上のまま変わらない。
-         きまぐれのヒント文のような文章の改行は text-wrap:balance で
-         行の長さを均し、末尾1文字だけが次行に落ちる不自然な改行を
-         避ける */
+         きまぐれのヒント文・お悩み相談の本文のような文章は、
+         orderTextHtml が文節ごとに .ob-nw の span へ分け、切れ目に
+         だけ <wbr> を置くので、改行は文節単位でのみ起きる
+         （「目が覚め／る一杯にゃ」のような単語途中の割れを防ぐ）。
+         text-wrap:balance は、その切れ目の中で行の長さを均す役割 */
       .order-bubble{
         position:absolute; transform:translateX(-50%);
         background:#fff; border:2.5px solid var(--ink); border-radius:12px;
@@ -2071,6 +2073,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       .order-bubble .ob-head{ display:block; }
       .order-bubble .ob-nw{ white-space:nowrap; }
+      /* 文節単位の改行（汎用）：JS（segWbrHtml／segWrapTree）が文節ごとに
+         この span へ分け、span の切れ目にだけ <wbr> を置く。改行は文節の
+         切れ目でのみ起き、単語の途中では割れない */
+      .seg-nw{ white-space:nowrap; }
       .order-bubble .ob-sub{ display:block; font-size:9px; font-weight:700; color:var(--wood); }
       /* 注文タイプの見分け：きまぐれ＝青系の枠＋バッジ、こだわり＝橙系の枠＋バッジ。
          通常注文は従来の白い吹き出しのまま */
@@ -2078,7 +2084,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         display:inline-block; font-size:8px; font-weight:800; line-height:1.5;
         border-radius:99px; padding:0 5px; margin-bottom:1px; color:#fff;
       }
-      .order-bubble .ob-main{ display:block; font-size:10.5px; line-height:1.25; text-wrap:balance; }
+      .order-bubble .ob-main{ display:block; font-size:10.5px; line-height:1.25; text-wrap:balance; line-break:strict; }
       /* VIP猫の印：金色の小さなピル。注文タイプのバッジと並べても
          喧嘩しないよう、淡い金の地に濃い金の文字にする */
       .order-bubble .ob-vip{
@@ -2135,7 +2141,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         width:max-content; max-width:min(190px, calc(100vw - 16px));
         background:var(--cream); border:2.5px solid var(--ink); border-radius:14px;
         padding:8px 13px; font-size:12.5px; font-weight:800; line-height:1.5; color:var(--ink);
-        text-align:center; text-wrap:balance; opacity:0; pointer-events:none; z-index:7;
+        text-align:center; text-wrap:balance; line-break:strict; opacity:0; pointer-events:none; z-index:7;
         transition:opacity .18s ease, transform .18s cubic-bezier(.34,1.5,.64,1);
         box-shadow:0 3px 0 rgba(74,53,37,.25);
       }
@@ -2390,7 +2396,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         font-size:12px; box-shadow:0 1px 3px rgba(74,53,37,.18);
       }
       .pick-item svg{ width:34px; height:34px; }
-      .pick-item .pick-name{ font-size:11.5px; font-weight:800; line-height:1.25; text-align:center; }
+      .pick-item .pick-name{ display:block; max-width:100%; font-size:11.5px; font-weight:800; line-height:1.25; text-align:center; }
       /* レシピ帳：ベース選択ボタンの発見数表示＆一覧から戻るボタン */
       .pick-item .pick-count{ font-size:10px; font-weight:800; color:var(--accent-deep); line-height:1.3; }
       .menu-back{
@@ -2595,7 +2601,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       #tutBanner .tut-main{ flex:1 1 auto; min-width:0; }
       #tutBanner .tut-step{ font-size:11px; font-weight:800; color:#FFD9A0; margin-bottom:1px; }
-      #tutBanner .tut-text{ font-size:12.5px; font-weight:700; line-height:1.5; }
+      #tutBanner .tut-text{ font-size:12.5px; font-weight:700; line-height:1.5; line-break:strict; }
       #tutBanner .tut-skip{
         flex:0 0 auto; cursor:pointer; font-family:inherit;
         font-size:11px; font-weight:800; color:var(--cream);
@@ -4495,7 +4501,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         ? '🏆 称号『隠れ家BARの伝説のマスター』を獲得しました！'
         : '伝説の隠れ家マスターに一歩近づきました！';
       var ov = $('lgDoneOverlay');
-      if (ov) ov.classList.add('open');
+      if (ov){ segWrapTree(ov); ov.classList.add('open'); }
     }
     function closeLegendaryDone(){
       var ov = $('lgDoneOverlay');
@@ -4550,6 +4556,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (!pageEl) return;
       var body = pageEl.querySelector('.lg-page-body');
       if (!body) return;
+      /* ページ内の文章は文節単位でのみ折り返す（単語の途中で割れない）。
+         寸法の実測は span 化の前後で変わらない */
+      segWrapTree(pageEl);
       body.scrollTop = 0;
       var fit = 1;
       body.style.setProperty('--lg-fit', '1');
@@ -5350,6 +5359,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         btn.textContent = j.state === 'done' ? '調合済み' : '調合する';
       }
       renderMemInventory();
+      segWrapTree($('memoryOverlay'));
     }
     /* 素材ピッカー：所持している素材だけを並べる（未所持は出さない）。
        もう一方のスロットで選択中の素材は選べない（同じ素材は2つ使えない） */
@@ -5379,6 +5389,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         if (memSel[target]) html += '<button type="button" class="mem-picker-clear" data-memclear="1">このスロットを空にする</button>';
       }
       pk.innerHTML = html;
+      segWrapTree(pk);
       pk.classList.add('open');
       pk.querySelectorAll('[data-mempick]').forEach(function(b){
         b.addEventListener('click', function(){
@@ -5442,7 +5453,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       closeMemoryMix();
       var ov = $('memDoneOverlay');
-      if (ov) ov.classList.add('open');
+      if (ov){ segWrapTree(ov); ov.classList.add('open'); }
     }
     function closeMemoryDone(){
       var ov = $('memDoneOverlay');
@@ -7285,6 +7296,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       list.innerHTML = missing.map(function(n){
         return '<div class="sa-item">' + n + 'の在庫がありません</div>';
       }).join('');
+      segWrapTree(pop);
       pop.style.display = 'flex';
       pop.classList.remove('show');
       void pop.offsetWidth;
@@ -8149,7 +8161,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     function googleShowMsg(text, ok){
       var m = $('googleMsg');
       if (!m) return;
-      m.textContent = text;
+      m.innerHTML = segWbrHtml(text);
       m.className = 'backup-msg ' + (ok ? 'ok' : 'err');
     }
     function googleRenderSection(){
@@ -9372,6 +9384,16 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        「・」を含む断片ごとに nowrap の span に分ける。断片の途中では
        割れず、収まらない時だけ「・」の後で改行して吹き出しが縦に
        広がる。短い名前は改行が起きないので見た目は従来どおり */
+    /* 文章系の注文本文（きまぐれのヒント文・お悩み相談の本文）の HTML 化：
+       そのまま入れるとブラウザが日本語のどこでも折り返し、「目が覚め／
+       る一杯にゃ」のように単語の途中で割れてしまう。文節ごとに
+       nowrap の span（.ob-nw）へ分け、切れ目にだけ <wbr> を置くことで、
+       改行は文節単位でのみ起きるようにする（材料名・ドリンク名と
+       同じ作法）。幅フィット（fitTextBubbleWidth）やフォント縮小
+       （fitOrderBubble の .ob-nw 実測）は span 化後もそのまま効く */
+    function orderTextHtml(text){
+      return segWbrHtml(text == null ? '' : text, 'ob-nw');
+    }
     function orderNameHtml(name){
       var parts = String(name).split('・');
       if (parts.length === 1) return '<span class="ob-nw">' + name + '</span>';
@@ -9557,7 +9579,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (occ.orderType === 'whim'){
         /* きまぐれ注文：青系の枠＋🎲バッジで、味のヒント文を出す */
         b.className = 'order-bubble whim';
-        b.innerHTML = '<span class="ob-head">' + vipHtml + memoHtml + '<span class="ob-badge">🎲 きまぐれ</span></span><span class="ob-main">' + occ.orderText + '</span><span class="ob-sub">' + occ.name + 'の注文</span>';
+        b.innerHTML = '<span class="ob-head">' + vipHtml + memoHtml + '<span class="ob-badge">🎲 きまぐれ</span></span><span class="ob-main">' + orderTextHtml(occ.orderText) + '</span><span class="ob-sub">' + occ.name + 'の注文</span>';
       } else if (occ.orderType === 'special'){
         /* こだわり注文：橙系の枠＋🔍バッジで、指定材料を出す */
         b.className = 'order-bubble special';
@@ -9566,7 +9588,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         /* お悩み相談：やさしいローズ色の枠＋💭バッジで、悩みの本文を出す。
            気分に合う味の正解は書かず、推測する楽しさを保つ */
         b.className = 'order-bubble consult';
-        b.innerHTML = '<span class="ob-head">' + vipHtml + memoHtml + '<span class="ob-badge">💭 お悩み相談</span></span><span class="ob-main">' + occ.orderText + '</span><span class="ob-sub">' + occ.name + 'の相談</span>';
+        b.innerHTML = '<span class="ob-head">' + vipHtml + memoHtml + '<span class="ob-badge">💭 お悩み相談</span></span><span class="ob-main">' + orderTextHtml(occ.orderText) + '</span><span class="ob-sub">' + occ.name + 'の相談</span>';
       } else if (occ.orderType === 'story'){
         /* 連続相談（VIP猫の物語）：金の枠＋📖バッジで「第○話」を出す。
            猫をタップするとトーク画面が開く */
@@ -10176,7 +10198,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          もう表示されていないので記録を外す */
       if (isTap) tapSpeechOcc[seatIdx] = occ;
       else if (tapSpeechOcc[seatIdx] === occ) delete tapSpeechOcc[seatIdx];
-      sp.textContent = text;
+      sp.innerHTML = segWbrHtml(text);
       /* 横位置のクランプ（会話吹き出し nextChatLine と同じ考え方）：
          吹き出し全体がステージ幅の中に収まるよう、猫の中心からの
          ずらし量 --dx を計算する。left:50% 基準のまま --dx だけを
@@ -10438,6 +10460,146 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     var CHAT_NO_LINE_END = '（「『【〈';
     function escChatHtml(s){
       return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+    /* ---------- 文節単位の改行（汎用） ----------
+       テキストを文節（segmentChatText）ごとに nowrap の span へ分け、
+       文節の切れ目にだけ <wbr>（改行可能ポイント）を置いた HTML を返す。
+       ブラウザの通常の折り返しは日本語のどこでも割れてしまうため、
+       そのまま表示すると「目が覚め／る一杯にゃ」のように単語の途中で
+       割れる。span の内側では割れず、切れ目でのみ割れるので、改行は
+       必ず文節単位になる（こだわり注文の specialOrderHtml／ドリンク名の
+       orderNameHtml と同じ作法を、文章全般へ広げたもの）。
+       1文節自体が表示幅より長い場合だけ、その文節の内側でブラウザが
+       折ることがある（文節分割できない一語が箱より長いケースで、
+       はみ出すよりは割る方が読めるための保険） */
+    /* 文節の後処理（<wbr> 方式専用）：<wbr> の位置がそのまま改行候補に
+       なるため、改行してはいけない位置の候補を文節の段階で消す。
+       ・行頭に来てはいけない文字（句読点・閉じ括弧・小さい仮名など、
+         CHAT_NO_LINE_START）で始まる文節は前の文節へ
+       ・開き括弧（CHAT_NO_LINE_END）で終わる文節は次の文節と結合
+         （＝開き括弧の直後に改行候補を置かない）
+       ・数字だけの文節は前の文節へ、数字の直後の単位（コイン・夜・
+         杯など）も前の文節へ（「第／175／夜」「350／コイン」のような
+         割れを防ぐ） */
+    var SEG_UNIT_SEGS = ['コイン', '円', '夜', '杯', '個', '%', '％', '人', '匹', '話', 'つ', '枚', '日', '月', '年', '時', '分', '秒', '回', '冊', '本', '段', '階', '番', '位', '名'];
+    function mergeSegBreaks(segs){
+      var out = [];
+      for (var i = 0; i < segs.length; i++){
+        var s = segs[i];
+        var prev = out.length ? out[out.length - 1] : '';
+        if (prev && CHAT_NO_LINE_START.indexOf(s.charAt(0)) !== -1){
+          out[out.length - 1] += s; /* 行頭禁則：前の文節へ */
+        } else if (prev && /^[0-9０-９]+$/.test(s)){
+          out[out.length - 1] += s; /* 数字は前の文節へ */
+        } else if (prev && /[0-9０-９]$/.test(prev) && SEG_UNIT_SEGS.indexOf(s) !== -1){
+          out[out.length - 1] += s; /* 数字の直後の単位は前の文節へ */
+        } else if (prev && CHAT_NO_LINE_END.indexOf(prev.charAt(prev.length - 1)) !== -1){
+          out[out.length - 1] += s; /* 開き括弧の直後では割らない */
+        } else {
+          out.push(s);
+        }
+      }
+      return out.length ? out : segs;
+    }
+    function segWbrHtml(text, cls){
+      var segs = mergeSegBreaks(segmentChatText(String(text == null ? '' : text)));
+      var c = cls || 'seg-nw';
+      var out = [];
+      for (var i = 0; i < segs.length; i++) out.push('<span class="' + c + '">' + escChatHtml(segs[i]) + '</span>');
+      return out.join('<wbr>');
+    }
+    /* DOM 一括版：root 以下の全テキストノードを上と同じ文節単位の
+       span＋<wbr> に置き換える。モーダル・カード・本棚・掲示板など
+       「innerHTML で組み立てた表示」に描画後の一手間で効かせるための
+       もの。すでに専用の行割り・折り返し禁止で処理済みの要素
+       （会話吹き出し、ストーリー見出し、タイトル単位の .ttl-nw、
+       コード表示、入力欄など）は対象外にする。textContent としての
+       読み取り結果は変わらない（span と wbr は文字を足さない） */
+    var SEG_SKIP_TAGS = { SCRIPT:1, STYLE:1, TEXTAREA:1, INPUT:1, SELECT:1, OPTION:1, BR:1, WBR:1, IMG:1, SVG:1 };
+    var SEG_SKIP_CLASSES = ['seg-nw', 'ob-nw', 'sh-title', 'sh-label', 'ttl-nw', 'tk-nw', 'chat-bubble', 'backup-code', 'mem-mat-name'];
+    function segSkipEl(el){
+      if (!el || el.nodeType !== 1) return true;
+      if (SEG_SKIP_TAGS[el.tagName]) return true;
+      if (el.hasAttribute && el.hasAttribute('data-noseg')) return true;
+      if (el.classList){
+        for (var i = 0; i < SEG_SKIP_CLASSES.length; i++) if (el.classList.contains(SEG_SKIP_CLASSES[i])) return true;
+      }
+      if (el.style && el.style.whiteSpace === 'nowrap') return true;
+      return false;
+    }
+    function segWrapTree(root){
+      if (!root || !document.createTreeWalker) return;
+      try{
+        /* flex／grid コンテナの直下にある素のテキストは、分割すると
+           匿名のレイアウトアイテムが複数に増えて並びが崩れるため
+           対象外にする（子要素の中のテキストは通常どおり処理する）。
+           判定は親要素ごとにキャッシュする */
+        var flexCache = new Map();
+        function parentIsLayoutBox(el){
+          if (!flexCache.has(el)){
+            var d = '';
+            try{ d = window.getComputedStyle(el).display; }catch(e){}
+            flexCache.set(el, d === 'flex' || d === 'inline-flex' || d === 'grid' || d === 'inline-grid');
+          }
+          return flexCache.get(el);
+        }
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode: function(node){
+            var parentEl = node.parentElement;
+            if (parentEl && parentIsLayoutBox(parentEl)) return NodeFilter.FILTER_REJECT;
+            if (!node.nodeValue || !/[^\s ]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+            var el = node.parentElement;
+            while (el){
+              if (segSkipEl(el)) return NodeFilter.FILTER_REJECT;
+              if (el === root) break;
+              el = el.parentElement;
+            }
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        var nodes = [], n;
+        while ((n = walker.nextNode())) nodes.push(n);
+        for (var i = 0; i < nodes.length; i++){
+          var node = nodes[i];
+          if (!node.parentNode) continue;
+          var segs = mergeSegBreaks(segmentChatText(node.nodeValue));
+          if (!segs || segs.length <= 1) continue;
+          var frag = document.createDocumentFragment();
+          for (var j = 0; j < segs.length; j++){
+            var sp = document.createElement('span');
+            sp.className = 'seg-nw';
+            sp.textContent = segs[j];
+            frag.appendChild(sp);
+            if (j < segs.length - 1) frag.appendChild(document.createElement('wbr'));
+          }
+          node.parentNode.replaceChild(frag, node);
+        }
+      }catch(e){}
+    }
+    /* 材料ピッカーの名前フィット：文節単位にした結果、1文節（カタカナの
+       複合名など）がセルの幅より長い場合は、注文吹き出しの名前と同じ
+       考え方でフォントを少しだけ縮めて収める。幅が測れない時
+       （モーダルがまだ開いていない等）は何もしない */
+    function fitPickNames(root){
+      var body = root || $('modalBody');
+      if (!body) return;
+      var names = body.querySelectorAll('.pick-item .pick-name');
+      if (!names.length) return;
+      var run = function(){
+        for (var i = 0; i < names.length; i++){
+          var el = names[i];
+          if (!el.clientWidth) continue;
+          var spans = el.querySelectorAll('.seg-nw');
+          var widest = 0;
+          for (var j = 0; j < spans.length; j++) widest = Math.max(widest, spans[j].getBoundingClientRect().width);
+          if (!spans.length) widest = el.scrollWidth;
+          if (widest > el.clientWidth + 1){
+            var fs = parseFloat(window.getComputedStyle(el).fontSize) || 11.5;
+            el.style.fontSize = Math.max(8.5, Math.floor(fs * el.clientWidth / widest * 10) / 10) + 'px';
+          }
+        }
+      };
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run); else run();
     }
     function layoutChatBubble(b, text, stageW){
       var PADX = 28; /* padding 12px×2 ＋ border 2px×2（border-box 前提） */
@@ -11097,7 +11259,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var qLeft = Math.max(0, q - state.nightStats.coins);
         /* 初めての夜（第1夜）だけ末尾に「ノルマは目標です」の注記を
            添え、未達＝失敗ではないことを最初から伝える */
-        ql.textContent = '第' + (state.night || 1) + '夜 🎯 ノルマ ' + q + 'コイン' + (qLeft > 0 ? '（あと ' + qLeft + '）' : '（達成！）') + ((state.night || 1) === 1 ? '（ノルマは目標です）' : '');
+        ql.innerHTML = segWbrHtml('第' + (state.night || 1) + '夜 🎯 ノルマ ' + q + 'コイン' + (qLeft > 0 ? '（あと ' + qLeft + '）' : '（達成！）') + ((state.night || 1) === 1 ? '（ノルマは目標です）' : ''));
       }
     }
     /* コイン・星の獲得は今夜の集計にも積み上げる（精算画面で表示する） */
@@ -11171,7 +11333,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
            隠れている間は文ごと出さない（「慣れたら消える」仕様） */
         var emptyHint = $('trayHint');
         if (guideVisible()){
-          emptyHint.textContent = '3つ選んで「作る！」→ 猫をタップで提供';
+          emptyHint.innerHTML = segWbrHtml('3つ選んで「作る！」→ 猫をタップで提供');
           emptyHint.style.display = '';
         } else {
           emptyHint.textContent = '';
@@ -11191,7 +11353,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
            だけを操作ガイドとして扱う（ガイドOFF時は内訳のみ） */
         var filledHint = $('trayHint');
         filledHint.style.display = '';
-        filledHint.textContent = ingName('base', tray.combo.base) + '＋' + ingName('mixer', tray.combo.mixer) + '＋' + ingName('snack', tray.combo.snack) + (guideVisible() ? ' ／ 猫をタップで提供' : '');
+        filledHint.innerHTML = segWbrHtml(ingName('base', tray.combo.base) + '＋' + ingName('mixer', tray.combo.mixer) + '＋' + ingName('snack', tray.combo.snack) + (guideVisible() ? ' ／ 猫をタップで提供' : ''));
         $('makeBtn').disabled = true;
         $('makeBtn').textContent = '提供まち…';
       }
@@ -11522,6 +11684,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           : '👑 ' + cat.fixedName + '（' + cat.breed + '）／連続相談' + (ch === 2 ? ' 第2章' : '') + '<span class="ttl-nw">「' + def.title + '」</span>の思い出バッジ') + '</div>' +
         '<div class="bh-sec"><div class="bh-sec-t">💡 このバッジへの近づき方</div><p>' + (BADGE_HINT_ENDINGS[key] || '') + '</p></div>';
       $('badgeHintBody').innerHTML = html;
+      segWrapTree($('badgeHintBody'));
       $('badgeHintOverlay').classList.add('open');
     }
     /* ②バッジ全体の説明：本棚見出しの🔔（VIP猫タブの時だけ表示）から開く。
@@ -11531,6 +11694,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         '<div class="bh-sec"><div class="bh-sec-t">🎁 入手条件</div><p>👑 物語・完結で結末バッジ｜🔁 第1話から再挑戦可（バッジは保持）</p></div>' +
         '<div class="bh-sec"><div class="bh-sec-t">🌡 結末の決まり方</div><p>🌡️ 温かさポイント（最大10）で決定｜2択＋ドリンクの味で変動｜多い＝華やか／少ない＝穏やか</p></div>';
       $('badgeHintBody').innerHTML = html;
+      segWrapTree($('badgeHintBody'));
       $('badgeHintOverlay').classList.add('open');
     }
     function closeBadgeHint(){ $('badgeHintOverlay').classList.remove('open'); }
@@ -13035,6 +13199,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         html += '<button class="recol-read-btn" type="button" disabled>📖 過去編（試練3つで解放）</button>';
       }
       detail.innerHTML = html;
+      segWrapTree(tabs);
+      segWrapTree(detail);
       detail.querySelectorAll('[data-recol-trial]').forEach(function(b){
         b.addEventListener('click', function(){
           var n = b.getAttribute('data-recol-trial');
@@ -13262,6 +13428,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           '<br>ほろ苦くて温かい、あの日の味です。</div>' +
           '<button class="rm-make" type="button" id="recolMixBack">🍷 記憶棚に戻る</button>';
         body.innerHTML = html;
+        segWrapTree(body);
         $('recolMixBack').addEventListener('click', function(){ closeRecolMix(); openRecolShelf(); });
         return;
       }
@@ -13284,6 +13451,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       html += '<div class="rm-msg">' + (recolMix.msg || '') + '</div>' +
         '<button class="rm-make" type="button" id="recolMixMake"' + (allSel ? '' : ' disabled') + '>作る！</button>';
       body.innerHTML = html;
+      segWrapTree(body);
+      fitPickNames(body);
       body.querySelectorAll('[data-recolmix-kind]').forEach(function(b){
         b.addEventListener('click', function(){
           var k = b.getAttribute('data-recolmix-kind');
@@ -13333,8 +13502,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     function showRecolServePop(def){
       $('recolServeImg').src = def.cocktail.imgA;
       $('recolServeImg').alt = def.cocktail.name;
-      $('recolServeName').textContent = '『' + def.cocktail.name + '』';
-      $('recolServeFlavor').textContent = def.cocktail.flavor;
+      $('recolServeName').innerHTML = segWbrHtml('『' + def.cocktail.name + '』');
+      $('recolServeFlavor').innerHTML = segWbrHtml(def.cocktail.flavor);
       $('recolServeOverlay').classList.add('open');
     }
     $('recolServeBtn').addEventListener('click', function(){ $('recolServeOverlay').classList.remove('open'); });
@@ -13978,10 +14147,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var ready = !!tray;
       bar.style.display = 'flex';
       bar.classList.toggle('ready', ready);
-      $('storyReturnTitle').textContent = ready ? '🍸 ドリンクができました！' : '📖 特別ストーリーの途中です';
-      $('storyReturnSub').textContent = ready
+      $('storyReturnTitle').innerHTML = segWbrHtml(ready ? '🍸 ドリンクができました！' : '📖 特別ストーリーの途中です');
+      $('storyReturnSub').innerHTML = segWbrHtml(ready
         ? '「' + (tray.recipe ? tray.recipe.name : 'なぞの実験カクテル') + '」を持って『' + p.def.title + '』第' + p.ep + '話へ戻れます'
-        : '『' + p.def.title + '』第' + p.ep + '話がドリンク待ちです。作り終わったらここから戻れます';
+        : '『' + p.def.title + '』第' + p.ep + '話がドリンク待ちです。作り終わったらここから戻れます');
       /* 一杯が完成した瞬間だけ、迷わず戻れるよう案内を出す
          （renderTray 経由で何度も呼ばれても、完成への遷移時に1回だけ） */
       if (ready && !storyReturnWasReady){
@@ -14031,6 +14200,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       $('stillImg').src = def.still;
       $('stillImg').alt = def.stillName + '（『' + def.title + '』の記念スチル）';
       $('stillCaption').innerHTML = '🖼️ ' + escChatHtml(def.stillName) + '　― <span class="ttl-nw">『' + escChatHtml(def.title) + '』</span>より ―';
+      segWrapTree($('stillCaption'));
       ov.classList.toggle('new', !!isNew);
       ov.classList.add('open');
     }
@@ -14645,6 +14815,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         note.className = 'tut-note';
         note.innerHTML = '🎓 <b>ヒント確認</b>：『ホットミルク割』＝<b>ミルク＋はちみつ＋ミント</b>｜未発見レシピはメニューで作れないので、閉じて材料ボタンで3つ選択';
         body.insertBefore(note, body.firstChild);
+        segWrapTree(note);
       }
       if (body && currentModal === 'menu' && t.step <= 2){
         /* ベース選択では「ミルク」、ミルクのページでは未発見の先頭行
@@ -14660,6 +14831,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         note2.className = 'tut-note';
         note2.textContent = '🎓 『ホットミルク割』の' + CAT_LABEL[pickKind] + 'は「' + ingName(pickKind, rec[pickKind]) + '」だよ。';
         body.insertBefore(note2, body.firstChild);
+        segWrapTree(note2);
       }
       /* 🎓 ステップ5（補充）：補充タブを開いたら、買い方を注記で伝え、
          「まとめて補充」を光らせる。完了は実際に1回補充するか、
@@ -14671,6 +14843,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         note3.className = 'tut-note';
         note3.innerHTML = '🎓 <b>補充はここ！</b> コインで買い足し｜「まとめて補充」＝全材料+5・<b>2割引</b>｜1回補充or下のボタンで次へ<br><button class="tut-ok-btn" id="tutRestockOk" type="button">わかった！</button>';
         body.insertBefore(note3, body.firstChild);
+        segWrapTree(note3);
         var okBtn = note3.querySelector('#tutRestockOk');
         if (okBtn) okBtn.addEventListener('click', function(){
           if (note3.parentNode) note3.parentNode.removeChild(note3);
@@ -14695,6 +14868,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           '💌 <b>お礼の張り紙</b>：お礼メッセージ集<br>' +
           '営業を続けると少しずつ増加<br><button class="tut-ok-btn" id="tutBoardOk" type="button">わかった！</button>';
         body.insertBefore(note4, body.firstChild);
+        segWrapTree(note4);
         var boardOkBtn = note4.querySelector('#tutBoardOk');
         if (boardOkBtn) boardOkBtn.addEventListener('click', function(){
           if (note4.parentNode) note4.parentNode.removeChild(note4);
@@ -14755,7 +14929,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          最終的なステップでステップ6専用の幅を付け直す */
       banner.classList.toggle('tut-step6', t.step >= 6);
       $('tutStepLabel').textContent = label;
-      $('tutText').textContent = text;
+      $('tutText').innerHTML = segWbrHtml(text);
       /* モーダル表示中はバー自体が覆いの下になるので出さない
          （案内はモーダル内の注記が担う） */
       banner.style.display = currentModal ? 'none' : 'flex';
@@ -14856,7 +15030,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (!body) return;
       var hint = document.createElement('div');
       hint.className = 'tab-hint';
-      hint.textContent = msg;
+      hint.innerHTML = segWbrHtml(msg);
       body.insertBefore(hint, body.firstChild);
     }
 
@@ -14876,6 +15050,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       save();
       var el = $('kodawariTip');
       if (!el) return;
+      segWrapTree(el);
       el.style.display = 'flex';
       document.body.classList.add('kodawari-tip-on');
     }
@@ -15039,6 +15214,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           '<div class="paint-locked"><span class="paint-lock-ico" aria-hidden="true">🖼</span>' +
           '🖼️ 未展示｜モネの連続相談・完結で展示</div>';
       }
+      segWrapTree(body);
       $('paintOverlay').classList.add('open');
     }
     function closePainting(){ $('paintOverlay').classList.remove('open'); }
@@ -15173,6 +15349,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         }
       });
       $('nbBody').innerHTML = html;
+      segWrapTree($('nbBody'));
       Array.prototype.forEach.call($('nbBody').querySelectorAll('[data-nb-ep]'), function(b){
         b.addEventListener('click', function(){ renderNotebookRead(parseInt(b.getAttribute('data-nb-ep'), 10)); });
       });
@@ -15197,6 +15374,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         + ((i + 1 < NOTEBOOK_EPS.length && (state.night || 1) >= nbUnlockNight(i + 1)) ? '<button class="nb-nav-btn primary" id="nbNext" type="button">次の話 →</button>' : '')
         + '</div>';
       $('nbBody').innerHTML = html;
+      segWrapTree($('nbBody'));
       fitNbTitles();
       $('nbBackList').addEventListener('click', renderNotebookList);
       var pv = $('nbPrev');
@@ -15298,6 +15476,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       });
       html += '<p class="nb-intro" style="margin:4px 2px 0">手紙はこれからも、少しずつ届くようです。</p>';
       $('nbBody').innerHTML = html;
+      segWrapTree($('nbBody'));
       Array.prototype.forEach.call($('nbBody').querySelectorAll('[data-nb-letter]'), function(b){
         b.addEventListener('click', function(){ renderLetterRead(b.getAttribute('data-nb-letter')); });
       });
@@ -15327,6 +15506,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         + (nextL ? '<button class="nb-nav-btn primary" id="nbLetterNext" type="button">次の手紙 →</button>' : '')
         + '</div>';
       $('nbBody').innerHTML = html;
+      segWrapTree($('nbBody'));
       fitNbTitles();
       $('nbBackLetters').addEventListener('click', renderLettersList);
       var pv = $('nbLetterPrev');
@@ -15404,6 +15584,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         html += '<div class="lt-env"><div class="lt-env-to">マスターへ</div><div class="lt-env-from">差出人：' + L.from + ' ― ずいぶん前の日付</div></div>';
       }
       body.innerHTML = html;
+      segWrapTree(body);
       $('letterPopOverlay').classList.add('open');
       try { playGlassSound(); } catch(e){}
     }
@@ -15419,7 +15600,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
 
     function openLabRoom(){
       var ov = $('labRoomOverlay');
-      if (ov) ov.classList.add('open');
+      if (ov){ segWrapTree(ov); ov.classList.add('open'); }
       updateNotebookProp();
       try { playGlassSound(); } catch(e){}
     }
@@ -15455,7 +15636,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     $('paintPopClose').addEventListener('click', closePainting);
     $('paintOverlay').addEventListener('click', function(e){ if (e.target === this) closePainting(); });
     /* ずかん詳細ポップアップの開閉：枠外（暗い背景）タップ or ✕ で閉じる */
-    function openZukanPop(){ $('zukanPopOverlay').classList.add('open'); }
+    function openZukanPop(){ segWrapTree($('zukanPopBody')); $('zukanPopOverlay').classList.add('open'); }
     function closeZukanPop(){ $('zukanPopOverlay').classList.remove('open'); }
     $('zukanPopClose').addEventListener('click', closeZukanPop);
     $('zukanPopOverlay').addEventListener('click', function(e){ if (e.target === this) closeZukanPop(); });
@@ -16919,7 +17100,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var clMsg = $('cloudMsg'), clEditing = false, clBusy = false;
         var clShowMsg = function(text, ok){
           if (!clMsg) return;
-          clMsg.textContent = text;
+          clMsg.innerHTML = segWbrHtml(text);
           clMsg.className = 'backup-msg ' + (ok ? 'ok' : 'err');
         };
         var clOffline = function(){
@@ -17073,6 +17254,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           googleEnsureWatch();
         }
       }
+      /* 表示テキスト全般の改行対策：モーダル内の本文・見出し・カード類は
+         文節単位でのみ折り返す（単語の途中で割れない）。専用の行割り・
+         折り返し禁止で処理済みの要素は segWrapTree 側で対象外になる。
+         材料ピッカーは、文節化で割れなくなった長い材料名だけ
+         フォントを少し縮めてセルに収める */
+      segWrapTree(body);
+      if (currentModal === 'pick') fitPickNames();
     }
     /* ずかん詳細：カード一覧の下ではなく、画面中央のポップアップに表示する。
        内容は従来の詳細と同一（名前・説明・仲良し度・お届け回数・
