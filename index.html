@@ -2820,6 +2820,19 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       #talkHeadText{ flex:1 1 auto; min-width:0; }
       #talkName{ font-size:15px; font-weight:800; line-height:1.25; line-break:strict; }
       #talkEp{ font-size:11px; font-weight:700; color:#FFD9A0; line-height:1.3; line-break:strict; }
+      /* ===== ストーリー系ヘッダーの固定レイアウト（全ストーリー画面共通） =====
+         見出しは「1行目＝種別・話数ラベル（.sh-label）／2行目＝タイトル
+         全文（.sh-title）」の2行固定にする。タイトルは2行目に丸ごと
+         1行で収め、単語の途中で絶対に折らない。幅に収まらない場合は
+         JS（setStoryHead）がフォントサイズを落として1行に収める。
+         今後ストーリー画面を追加するときも、見出しは必ずこの2行構成
+         ＋ setStoryHead で描くこと（ラベルとタイトルを1行に流し込まない） */
+      .sh-label{ font-size:11px; font-weight:700; color:#FFD9A0; line-height:1.3; white-space:nowrap; }
+      .sh-title{ font-size:13px; font-weight:800; color:var(--cream); line-height:1.32; white-space:nowrap; margin-top:1px; }
+      /* 文中に埋め込まれるタイトル（本棚の記録行・カード見出しなど）は、
+         タイトル部分だけを折り返し禁止の単位にし、行の残りの部分は
+         通常どおり折り返せるようにする（タイトルの途中では割れない） */
+      .ttl-nw{ white-space:nowrap; }
       /* 名前行の「（種・毛）」「👑VIP」はまとまり単位でしか折れないようにする */
       .tk-nw{ white-space:nowrap; }
       #talkClose{
@@ -3007,9 +3020,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       .reread-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center; }
       /* 本棚「常連猫」タブ：後日談カード内の各話タイトル */
-      .memo-ep-title{ font-size:12.5px; font-weight:800; color:var(--wood-dark); }
+      .memo-ep-title{ font-size:12.5px; font-weight:800; color:var(--wood-dark); white-space:nowrap; }
       .reread-btn{
-        cursor:pointer; font-family:inherit; font-weight:800; font-size:12px;
+        cursor:pointer; font-family:inherit; font-weight:800; font-size:12px; white-space:nowrap;
         border-radius:999px; padding:5px 12px; min-height:34px;
         border:2px solid var(--ink); background:#fff; color:var(--ink);
       }
@@ -4681,7 +4694,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           + '<div class="lg-page-status-sub">（営業中、' + catName + 'だけがごくまれに特別注文します）</div></div>'
           + '<div class="lg-page-sec">【入手方法 / How to get】</div>'
           + '<div class="lg-page-rows">'
-          + '・🍷 追憶の記憶棚の過去編『' + def.pastTitle + '』（全' + def.story.length + '話）を読了<br>'
+          + '・🍷 追憶の記憶棚の過去編<span class="ttl-nw">『' + def.pastTitle + '』</span>（全' + def.story.length + '話）を読了<br>'
           + '・過去編は、レシピ開発室の棚の瓶から開く「🍷 追憶の記憶棚」で、' + catName + 'の試練を3つ達成すると読めます'
           + '</div>'
           + '<div class="lg-page-sec">【マスターの覚え書き】</div>'
@@ -10877,6 +10890,41 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        ========================================================= */
     /* STORIES2 は大規模テキストデータ：起動時のパースを避けるため
        JSONブロック（id="lz-stories2"）へ分離し、初回アクセス時に遅延復元する */
+    /* ---------- ストーリー系ヘッダーの共通描画 ----------
+       ストーリー画面の見出しは「1行目＝種別・話数ラベル／2行目＝
+       タイトル全文」の固定レイアウトにする（CSS .sh-label／.sh-title）。
+       タイトルは2行目に丸ごと1行で収め、単語の途中で絶対に折らない。
+       幅に収まらない場合はフォントサイズを落として収める。
+       呼び出すときは対象のオーバーレイが表示状態（.open 付与後）で
+       あること（幅の実測が必要なため）。今後ストーリー画面を増やす
+       ときも、見出しは必ずこの関数で描くこと */
+    function fitOneLine(el, base, min){
+      if (!el || el.clientWidth <= 0) return;
+      el.style.whiteSpace = 'nowrap';
+      var size = base;
+      el.style.fontSize = size + 'px';
+      var guard = 0;
+      while (size > min && el.scrollWidth > el.clientWidth + 1 && guard++ < 40){
+        size -= 0.5;
+        el.style.fontSize = size + 'px';
+      }
+    }
+    function setStoryHead(epEl, label, title){
+      if (!epEl) return;
+      epEl.innerHTML = '';
+      var lab = document.createElement('div');
+      lab.className = 'sh-label';
+      lab.textContent = label;
+      epEl.appendChild(lab);
+      fitOneLine(lab, 11, 8.5);
+      if (title){
+        var t = document.createElement('div');
+        t.className = 'sh-title';
+        t.textContent = title;
+        epEl.appendChild(t);
+        fitOneLine(t, 13, 8.5);
+      }
+    }
     /* ---------- 連続相談トーク画面の制御 ----------
        進行状態は章ごとの記録（第1章＝state.stories[catId]／第2章＝
        state.stories2[catId]）の session に保存される：
@@ -10909,17 +10957,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       $('talkAva').src = cat.frame1;
       $('talkOverlay').classList.add('open');
       /* 名前行は「名前／（種・毛）／👑VIP」のまとまり単位でだけ折れる
-         ようにし、タイトル行はセリフと同じ行割り（文節単位で実測し、
-         読点などの自然な切れ目で改行）にする。どちらも単語や文節の
-         途中で割れないようにするための処理 */
+         ようにする。見出し行は共通の固定レイアウト（1行目＝種別・
+         話数ラベル、2行目＝タイトル全文）で描き、タイトルを単語の
+         途中で割らない（setStoryHead） */
       $('talkName').innerHTML = escChatHtml(cat.fixedName) +
         '<span class="tk-nw">（' + escChatHtml(cat.breed) + '・' + escChatHtml(cat.furLabel) + '）</span>' +
         '<span class="tk-nw">👑VIP</span>';
-      var epText = '📖 連続相談' + (ch === 2 ? ' 第2章' : '') + ' 第' + st.session.ep + '話 ／ ' + def.title;
-      var headW = $('talkHeadText').clientWidth;
-      $('talkEp').innerHTML = headW > 40
-        ? talkTextHtml(epText, headW - 2, '11px', '700')
-        : escChatHtml(epText);
+      setStoryHead($('talkEp'),
+        '📖 連続相談' + (ch === 2 ? ' 第2章' : '') + ' 第' + st.session.ep + '話',
+        def.title);
       renderTalk();
       /* 開いた直後は、止まっているステップを1つ進めて表示する */
       if (st.session.waiting === 'tap') talkProcess();
@@ -11013,8 +11059,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       $('rereadName').innerHTML = escChatHtml(cat.fixedName) +
         '<span class="tk-nw">（' + escChatHtml(cat.breed) + '・' + escChatHtml(cat.furLabel) + '）</span>' +
         '<span class="tk-nw">👑VIP</span>';
-      $('rereadEp').textContent = '📖 読み返し' + (ch === 2 ? ' 第2章' : '') + ' 第' + ep + '話 ／ ' + def.title;
       $('rereadOverlay').classList.add('open');
+      setStoryHead($('rereadEp'),
+        '📖 読み返し' + (ch === 2 ? ' 第2章' : '') + ' 第' + ep + '話',
+        def.title);
       var log = $('rereadLog');
       var rowW = log.clientWidth - 20;
       var bubCap = (rowW > 40 ? rowW * 0.76 : 250) - 30;
@@ -11065,7 +11113,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         '<div class="bh-title">バッジ入手のヒント</div>' +
         '<div class="bh-sub">' + (hidden || !cat
           ? 'まだ出会っていないVIPの思い出バッジ'
-          : '👑 ' + cat.fixedName + '（' + cat.breed + '）／連続相談' + (ch === 2 ? ' 第2章' : '') + '「' + def.title + '」の思い出バッジ') + '</div>' +
+          : '👑 ' + cat.fixedName + '（' + cat.breed + '）／連続相談' + (ch === 2 ? ' 第2章' : '') + '<span class="ttl-nw">「' + def.title + '」</span>の思い出バッジ') + '</div>' +
         '<div class="bh-sec"><div class="bh-sec-t">💡 このバッジへの近づき方</div><p>' + (BADGE_HINT_ENDINGS[key] || '') + '</p></div>';
       $('badgeHintBody').innerHTML = html;
       $('badgeHintOverlay').classList.add('open');
@@ -11103,7 +11151,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var stb = (ch === 2 ? (state.stories2 && state.stories2[cat.id]) : (state.stories && state.stories[cat.id])) || { ep:1, done:false, badges:[], endings:[] };
       var reached = hidden ? 0 : storyReachedEp(cat.id, ch);
       var status = lockedNote || (stb.done ? '／全5話 完結！' : (reached > 0 ? '／第' + reached + '話まで到達' : '／まだ始まっていません'));
-      var h = '<div class="badge-cat-sub">📖 連続相談' + (ch === 2 ? ' 第2章' : '') + '「' + (hidden ? '？？？' : def.title) + '」' + status + '</div>' +
+      var h = '<div class="badge-cat-sub">📖 連続相談' + (ch === 2 ? ' 第2章' : '') + '<span class="ttl-nw">「' + (hidden ? '？？？' : def.title) + '」</span>' + status + '</div>' +
         '<div class="badge-chips">' + ['great','cozy','calm'].map(function(k){
           var ed = def.endings[k];
           if (!ed) return '';
@@ -11168,8 +11216,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       $('rereadAva').src = cat ? cat.frame1 : '';
       $('rereadName').innerHTML = escChatHtml(lab.name) +
         (lab.breed ? '<span class="tk-nw">（' + escChatHtml(lab.breed) + '）</span>' : '');
-      $('rereadEp').textContent = '📖 読み返し 常連メモ「' + sDef.title + '」第' + (epIdx + 1) + '話「' + ep.title + '」';
       $('rereadOverlay').classList.add('open');
+      setStoryHead($('rereadEp'),
+        '📖 読み返し 常連メモ 第' + (epIdx + 1) + '話',
+        sDef.title + '「' + ep.title + '」');
       var log = $('rereadLog');
       var rowW = log.clientWidth - 20;
       var bubCap = (rowW > 40 ? rowW * 0.76 : 250) - 30;
@@ -12506,7 +12556,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         'これまでの対話から、記憶を紐解く言葉を思い出す',
         '記憶の片隅にある『原点の一杯』を再現する'
       ];
-      var html = '<div class="recol-past-title">【過去編】' + def.pastTitle + '</div>' +
+      var html = '<div class="recol-past-title">【過去編】<span class="ttl-nw">' + def.pastTitle + '</span></div>' +
         '<div class="recol-past-sub">' + cat.fixedName + '（' + cat.breed + '・' + cat.furLabel + '）の過去編（全' + def.story.length + '話）｜試練3つ達成で解放</div>';
       for (var i = 0; i < 3; i++){
         var stateLabel = done3[i] ? '✔ 達成済み' : (i === 0 ? '自動で判定されます' : '挑戦できます');
@@ -12522,7 +12572,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           html += '<div class="recol-trial-detail">' +
             (p1.advice ? '✔' : '・') + ' ' + cat.fixedName + 'の連続相談を完結<br>' +
             (p1.hearts >= 5 ? '✔' : '・') + ' 仲良し度ハートMAX（いま ' + hearts(p1.hearts) + '）<br>' +
-            (p1.pair ? '✔' : '・') + ' ペアストーリー『' + p1.pairTitle + '』を読了</div>';
+            (p1.pair ? '✔' : '・') + ' ペアストーリー<span class="ttl-nw">『' + p1.pairTitle + '』</span>を読了</div>';
         }
       }
       var allDone = done3[0] && done3[1] && done3[2];
@@ -12532,7 +12582,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             return '<button class="reread-btn" type="button" data-recol-ep="' + def.id + ':' + (ei + 1) + '">📖 第' + (ei + 1) + '話</button>';
           }).join('') + '</div>' +
           '<div class="recol-cocktail"><img src="' + def.cocktail.imgA + '" alt="' + def.cocktail.name + '">' +
-          '<div><div class="recol-cocktail-name">🍷 限定カクテル『' + def.cocktail.name + '』解放済み</div>' +
+          '<div><div class="recol-cocktail-name">🍷 限定カクテル<span class="ttl-nw">『' + def.cocktail.name + '』</span>解放済み</div>' +
           '<div class="recol-cocktail-flavor">' + def.cocktail.flavor + '<br>営業中、' + cat.fixedName + 'がごくまれに特別注文します（' + ingName('base', def.combo.base) + '＋' + ingName('mixer', def.combo.mixer) + '＋' + ingName('snack', def.combo.snack) + '）。</div></div></div>';
       } else if (allDone){
         html += '<button class="recol-read-btn" type="button" id="recolReadBtn">📖 過去編ストーリーを読む（第' + (rst.read + 1) + '話／全' + def.story.length + '話）</button>';
@@ -12564,12 +12614,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        recolTalk = { mode:'quiz'|'story', def, qIdx, ep, playMode, lines, idx,
                      log:[{w:'c'|'m'|'n', t}], waiting:'choice'|'tap'|'end'|'done' } */
     var recolTalk = null;
-    function recolTalkOpen(def, nameText, epText){
+    /* 見出しは共通の固定レイアウト（1行目＝ラベル、2行目＝タイトル
+       全文）で描くため、ラベルとタイトルを分けて受け取る（setStoryHead） */
+    function recolTalkOpen(def, nameText, labelText, titleText){
       var cat = catById(def.catId);
       $('recolTalkAva').src = cat.frame1;
       $('recolTalkName').textContent = nameText;
-      $('recolTalkEp').textContent = epText;
       $('recolTalkOverlay').classList.add('open');
+      setStoryHead($('recolTalkEp'), labelText, titleText);
     }
     function closeRecolTalk(){
       $('recolTalkOverlay').classList.remove('open');
@@ -12653,7 +12705,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     function startRecolQuiz(def){
       closeRecolShelf();
       recolTalk = { mode:'quiz', def:def, qIdx:0, log:[{ w:'n', t:'🍷 試練② 記憶の鍵 ― ' + catById(def.catId).fixedName + 'との記憶を辿ります' }], waiting:'choice' };
-      recolTalkOpen(def, 'マスターの回想', '🍷 試練② 記憶の鍵 ／ ' + catById(def.catId).fixedName);
+      recolTalkOpen(def, 'マスターの回想', '🍷 試練② 記憶の鍵', catById(def.catId).fixedName);
       recolQuizPushQuestion();
       renderRecolTalk();
     }
@@ -12703,7 +12755,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var cat = catById(def.catId);
       recolTalkOpen(def,
         cat.fixedName + '（' + cat.breed + '・' + cat.furLabel + '）',
-        '📖 過去編『' + def.pastTitle + '』第' + ep + '話「' + def.pastEpTitles[ep - 1] + '」／ 全' + def.story.length + '話');
+        '📖 過去編 第' + ep + '話 ／ 全' + def.story.length + '話',
+        '『' + def.pastTitle + '』「' + def.pastEpTitles[ep - 1] + '」');
       recolStoryAdvance();
     }
     function recolStoryAdvance(){
@@ -12864,12 +12917,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           '<button class="badge-cat-head shelf-acc-head face-head" type="button" data-shelf-acc="' + key + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span class="shelf-acc-head-text with-face"><img class="pair-ava' + (locked ? ' locked' : '') + '" src="' + cat.frame1 + '" alt=""><span class="face-name">' + (locked ? '🍷 ？？？' : '🍷 ' + cat.fixedName + '（' + cat.breed + '）') + '</span></span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
           '<div class="shelf-acc-body"' + (open ? '' : ' hidden') + '>';
         if (rst.done){
-          html += '<div class="badge-cat-sub">📖 過去編『' + def.pastTitle + '』全' + def.story.length + '話 読了</div>' +
+          html += '<div class="badge-cat-sub">📖 過去編<span class="ttl-nw">『' + def.pastTitle + '』</span>全' + def.story.length + '話 読了</div>' +
             '<div class="reread-row">' + def.story.map(function(_, ei){
               return '<button class="reread-btn" type="button" data-recol-reread="' + def.id + ':' + (ei + 1) + '">📖 第' + (ei + 1) + '話「' + def.pastEpTitles[ei] + '」</button>';
             }).join('') + '</div>' +
             '<div class="recol-cocktail"><img src="' + def.cocktail.imgA + '" alt="' + def.cocktail.name + '">' +
-            '<div><div class="recol-cocktail-name">🍷 限定カクテル『' + def.cocktail.name + '』</div>' +
+            '<div><div class="recol-cocktail-name">🍷 限定カクテル<span class="ttl-nw">『' + def.cocktail.name + '』</span></div>' +
             '<div class="recol-cocktail-flavor">' + def.cocktail.flavor + '<br>営業中、' + cat.fixedName + 'がごくまれに特別注文します。</div></div></div>';
         } else {
           html += '<div class="badge-cat-sub">🔒 過去編は、まだ解放されていません</div>' +
@@ -13050,7 +13103,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var accOpen = inShelf && shelfIsOpen(accKey);
       var headInner = '<img class="pair-ava' + (pairCatLocked(ca) ? ' locked' : '') + '" src="' + ca.frame1 + '" alt=""><img class="pair-ava pair-ava-b' + (pairCatLocked(cb) ? ' locked' : '') + '" src="' + cb.frame1 + '" alt="">' +
         '<div class="pair-titles"><div class="pair-names">👑 ' + ca.fixedName + ' × ' + cb.fixedName + '</div>' +
-        '<div class="pair-story-title">『' + def.title + '』（全7話）</div></div>';
+        '<div class="pair-story-title"><span class="ttl-nw">『' + def.title + '』</span>（全7話）</div></div>';
       var html = inShelf
         ? '<div class="pair-card shelf-card' + (accOpen ? ' open' : '') + '" data-shelf-card>' +
           '<button class="pair-head shelf-acc-head" type="button" data-shelf-acc="' + accKey + '" aria-expanded="' + (accOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text" style="display:flex;align-items:center">' + headInner + '</span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
@@ -13145,7 +13198,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var dispBlurb = dev ? def.blurb : '？？？';
       var headInner = '<img class="pair-ava' + (lockA ? ' locked' : '') + '" src="' + ca.frame1 + '" alt=""><img class="pair-ava pair-ava-b' + (lockB ? ' locked' : '') + '" src="' + cb.frame1 + '" alt="">' +
         '<div class="pair-titles"><div class="pair-names">💌 ' + dispNames + '</div>' +
-        '<div class="pair-story-title">『' + dispTitle + '』（全7話）</div></div>';
+        '<div class="pair-story-title"><span class="ttl-nw">『' + dispTitle + '』</span>（全7話）</div></div>';
       var html = inShelf
         ? '<div class="pair-card shelf-card' + (accOpen ? ' open' : '') + '" data-shelf-card>' +
           '<button class="pair-head shelf-acc-head" type="button" data-shelf-acc="' + accKey + '" aria-expanded="' + (accOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text" style="display:flex;align-items:center">' + headInner + '</span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
@@ -13271,13 +13324,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var endView = !ss && pairEnd && pairEnd.pairId === pairView;
       var log = endView ? pairEnd.log : (ss ? ss.log : []);
       var epNow = ss ? ss.ep : (endView ? pairEnd.ep : 1);
-      /* タイトル行も連続相談と同じ行割り（文節単位で実測し、自然な
-         切れ目で改行）にする。ブラウザ任せだと題名の途中で割れる */
-      var epText = (def.recipeId ? '💌 思い出ストーリー 第' : '📚 ペアストーリー 第') + epNow + '話 ／ 『' + def.title + '』';
-      var headW = $('pairHeadText').clientWidth;
-      $('pairEp').innerHTML = headW > 40
-        ? talkTextHtml(epText, headW - 2, '11px', '700')
-        : escChatHtml(epText);
+      /* 見出しは共通の固定レイアウト（1行目＝種別・話数ラベル、
+         2行目＝タイトル全文）で描き、タイトルを単語の途中で
+         割らない（setStoryHead） */
+      setStoryHead($('pairEp'),
+        (def.recipeId ? '💌 思い出ストーリー 第' : '📚 ペアストーリー 第') + epNow + '話',
+        '『' + def.title + '』');
       var logEl = $('pairLog');
       var rowW = logEl.clientWidth - 20;
       /* 吹き出しの幅上限は、測定に使った上限（行幅の76%）を px で
@@ -13533,7 +13585,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var ov = $('stillOverlay');
       $('stillImg').src = def.still;
       $('stillImg').alt = def.stillName + '（『' + def.title + '』の記念スチル）';
-      $('stillCaption').textContent = '🖼️ ' + def.stillName + '　― 『' + def.title + '』より ―';
+      $('stillCaption').innerHTML = '🖼️ ' + escChatHtml(def.stillName) + '　― <span class="ttl-nw">『' + escChatHtml(def.title) + '』</span>より ―';
       ov.classList.toggle('new', !!isNew);
       ov.classList.add('open');
     }
@@ -13590,7 +13642,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           return '<img class="pair-ava' + (i > 0 ? ' pair-ava-b' : '') + (pairCatLocked(c) ? ' locked' : '') + '" src="' + c.frame1 + '" alt="">';
         }).join('') +
         '<div class="pair-titles"><div class="pair-names">👑 ' + cats.map(function(c){ return c.fixedName; }).join(' × ') + '</div>' +
-        '<div class="pair-story-title">『' + def.title + '』（全' + epTotal + '話）</div></div>';
+        '<div class="pair-story-title"><span class="ttl-nw">『' + def.title + '』</span>（全' + epTotal + '話）</div></div>';
       var html = inShelf
         ? '<div class="pair-card shelf-card' + (accOpen ? ' open' : '') + '" data-shelf-card>' +
           '<button class="pair-head shelf-acc-head" type="button" data-shelf-acc="' + accKey + '" aria-expanded="' + (accOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text" style="display:flex;align-items:center">' + headInner + '</span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
@@ -13745,11 +13797,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var endView = !ss && trioEnd && trioEnd.trioId === trioView;
       var log = endView ? trioEnd.log : (ss ? ss.log : []);
       var epNow = ss ? ss.ep : (endView ? trioEnd.ep : 1);
-      var epText = '🍸 3匹特別ストーリー 第' + epNow + '話 ／ 『' + def.title + '』';
-      var headW = $('pairHeadText').clientWidth;
-      $('pairEp').innerHTML = headW > 40
-        ? talkTextHtml(epText, headW - 2, '11px', '700')
-        : escChatHtml(epText);
+      setStoryHead($('pairEp'),
+        '🍸 3匹特別ストーリー 第' + epNow + '話',
+        '『' + def.title + '』');
       var logEl = $('pairLog');
       var rowW = logEl.clientWidth - 20;
       var bubMaxPx = Math.round(rowW > 40 ? rowW * 0.76 : 250);
@@ -14589,9 +14639,22 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       updateNotebookProp();
       if (nbTab === 'letters') renderLettersList(); else renderNotebookList();
       $('notebookOverlay').classList.add('open');
+      fitNbTitles();
       try { playGlassSound(); } catch(e){}
     }
     function closeNotebook(){ $('notebookOverlay').classList.remove('open'); }
+    /* 手帖・手紙のタイトル行（目次・読書画面とも）を1行に収める。
+       タイトルは自分の行に丸ごと収め、単語の途中で折らない。長い
+       タイトルが増えても、フォントを落として1行に収める（fitOneLine）。
+       描画のたびに基準サイズから測り直すので、呼び出しは nbBody の
+       中身を差し替えた直後（表示中）に行うこと */
+    function fitNbTitles(){
+      var body = $('nbBody');
+      if (!body) return;
+      body.querySelectorAll('.nb-ep-name').forEach(function(el){ fitOneLine(el, 14.5, 10); });
+      body.querySelectorAll('.nb-read-title').forEach(function(el){ fitOneLine(el, 17, 11); });
+      body.querySelectorAll('.nb-letter-title').forEach(function(el){ fitOneLine(el, 16.5, 11); });
+    }
     function renderNotebookList(){
       syncNbTabs();
       var st = notebookState();
@@ -14618,6 +14681,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       Array.prototype.forEach.call($('nbBody').querySelectorAll('[data-nb-ep]'), function(b){
         b.addEventListener('click', function(){ renderNotebookRead(parseInt(b.getAttribute('data-nb-ep'), 10)); });
       });
+      fitNbTitles();
       $('nbBody').scrollTop = 0;
     }
     function renderNotebookRead(i){
@@ -14638,6 +14702,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         + ((i + 1 < NOTEBOOK_EPS.length && (state.night || 1) >= nbUnlockNight(i + 1)) ? '<button class="nb-nav-btn primary" id="nbNext" type="button">次の話 →</button>' : '')
         + '</div>';
       $('nbBody').innerHTML = html;
+      fitNbTitles();
       $('nbBackList').addEventListener('click', renderNotebookList);
       var pv = $('nbPrev');
       if (pv) pv.addEventListener('click', function(){ renderNotebookRead(i - 1); });
@@ -14741,6 +14806,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       Array.prototype.forEach.call($('nbBody').querySelectorAll('[data-nb-letter]'), function(b){
         b.addEventListener('click', function(){ renderLetterRead(b.getAttribute('data-nb-letter')); });
       });
+      fitNbTitles();
       $('nbBody').scrollTop = 0;
     }
     function renderLetterRead(id){
@@ -14766,6 +14832,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         + (nextL ? '<button class="nb-nav-btn primary" id="nbLetterNext" type="button">次の手紙 →</button>' : '')
         + '</div>';
       $('nbBody').innerHTML = html;
+      fitNbTitles();
       $('nbBackLetters').addEventListener('click', renderLettersList);
       var pv = $('nbLetterPrev');
       if (pv) pv.addEventListener('click', function(){ renderLetterRead(prevL.id); });
@@ -15370,7 +15437,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
               var solved = memoSolvedEps(key, ser);
               if (solved <= 0) return;
               anyMemoStory = true;
-              blocks += '<div class="badge-cat-sub">📖 常連メモ「' + sDef.title + '」／' + solved + '／' + sDef.eps.length + '話 解決' + (solved >= sDef.eps.length ? '・完結！' : '') + '</div>' +
+              blocks += '<div class="badge-cat-sub">📖 常連メモ<span class="ttl-nw">「' + sDef.title + '」</span>／' + solved + '／' + sDef.eps.length + '話 解決' + (solved >= sDef.eps.length ? '・完結！' : '') + '</div>' +
                 sDef.eps.slice(0, solved).map(function(ep, i){
                   return '<div class="reread-row"><span class="memo-ep-title">第' + (i + 1) + '話「' + ep.title + '」</span>' +
                     '<button class="reread-btn" data-memo-reread="' + key + ':' + ser + ':' + i + '" type="button">📖 読み返す</button></div>';
@@ -15458,15 +15525,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             htmlBk += '<div class="badge-cat shelf-card' + (nbOpen ? ' open' : '') + '" data-shelf-card>' +
               '<button class="badge-cat-head shelf-acc-head" type="button" data-shelf-acc="' + nbKey + '" aria-expanded="' + (nbOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text"><span style="display:block">' + shop.emoji + ' ' + shop.name + (shopNewCount ? '<span class="shop-head-badge" aria-label="未読の新しいお話 ' + shopNewCount + '件">' + shopNewCount + '</span>' : '') + '</span><span class="badge-cat-sub" style="display:block">店主：' + shop.owner + '（' + shop.breed + '）／' + shop.trait + '</span></span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
               '<div class="shelf-acc-body"' + (nbOpen ? '' : ' hidden') + '>' +
-              '<div class="shop-deliver-count">🚶 配達 ' + delivered + ' 回 ／ 📖 物語「' + st.title + '」' + unlocked + '／' + st.eps.length + '話 解放' + (unlocked >= st.eps.length ? '・完結！' : '') + '</div>' +
+              '<div class="shop-deliver-count">🚶 配達 ' + delivered + ' 回 ／ 📖 物語<span class="ttl-nw">「' + st.title + '」</span>' + unlocked + '／' + st.eps.length + '話 解放' + (unlocked >= st.eps.length ? '・完結！' : '') + '</div>' +
               st.eps.map(function(ep, i){
                 var need = SHOP_STORY_NEED[i];
                 var key = shop.id + ':' + i;
                 var isNew = nb.shopStoryNew.indexOf(key) !== -1;
                 /* 章の区切り：第1話の前に第1章、第4話の前に第2章の見出し */
                 var head = '';
-                if (i === 0) head = '<div class="shop-chapter-head">📖 第1章「' + st.title + '」</div>';
-                if (i === 3) head = '<div class="shop-chapter-head">📖 第2章「' + (st.title2 || '') + '」</div>';
+                if (i === 0) head = '<div class="shop-chapter-head">📖 第1章<span class="ttl-nw">「' + st.title + '」</span></div>';
+                if (i === 3) head = '<div class="shop-chapter-head">📖 第2章<span class="ttl-nw">「' + (st.title2 || '') + '」</span></div>';
                 if (delivered >= need){
                   var row = '<div class="reread-row"><span class="memo-ep-title">第' + (i + 1) + '話「' + ep.title + '」</span>' +
                     '<button class="reread-btn' + (isNew ? ' has-new' : '') + '" data-shop-story="' + key + '" type="button">' + (shopStoryOpen === key ? '📖 閉じる' : '📖 読む') + (isNew ? '<span class="read-btn-badge" aria-hidden="true">NEW</span>' : '') + '</button></div>';
@@ -15937,7 +16004,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             var md = boardMemoData(m);
             if (!md) return;
             htmlB += '<button class="note-card memo' + (m.solved ? ' done' : '') + '" data-memo="' + i + '" type="button">' +
-              '<div class="note-from">' + md.catName + '（' + md.breed + '）のメモ' + (md.seriesTitle ? '「' + md.seriesTitle + '」' : '') + (!m.read && !m.solved ? '<span class="note-new">NEW</span>' : '') + '</div>' +
+              '<div class="note-from">' + md.catName + '（' + md.breed + '）のメモ' + (md.seriesTitle ? '<span class="ttl-nw">「' + md.seriesTitle + '」</span>' : '') + (!m.read && !m.solved ? '<span class="note-new">NEW</span>' : '') + '</div>' +
               '<div class="note-title">' + md.title + '</div>';
             if (m.solved){
               htmlB += '<p class="note-text">' + md.text + '</p>' +
@@ -15959,13 +16026,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           }
           bb.thanks.forEach(function(t){
             htmlB += '<div class="note-card thanks"><div class="note-from">' + t.from + '</div><p class="note-text">' + t.text + '</p>' +
-              (t.after && t.after.text ? '<p class="note-after">📖 後日談' + (t.after.label ? '「' + t.after.label + '」' : '') + '<br>' + t.after.text + '</p>' : '') +
+              (t.after && t.after.text ? '<p class="note-after">📖 後日談' + (t.after.label ? '<span class="ttl-nw">「' + t.after.label + '」</span>' : '') + '<br>' + t.after.text + '</p>' : '') +
               '</div>';
           });
           if (bb.thanks.length) htmlB += '<p class="note-meta" style="color:#FFF3DC">📌 新しい順（最新10件まで保持）</p>';
         }
         htmlB += '</div>';
         body.innerHTML = htmlB;
+        /* メモのタイトル行は1行に丸ごと収め、途中で割らない */
+        body.querySelectorAll('.note-title').forEach(function(el){ fitOneLine(el, 15, 11); });
         body.querySelectorAll('[data-btab]').forEach(function(btn){
           btn.addEventListener('click', function(){
             boardTab = btn.getAttribute('data-btab');
@@ -16592,9 +16661,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             if (!sDef) return;
             var solvedEps = memoSolvedEps(memoKey, ser);
             if (solvedEps <= 0) return;
-            memoHtml += '<div class="zukan-after"><div class="za-title">📖 常連メモ「' + sDef.title + '」の後日談（' + solvedEps + '／' + sDef.eps.length + '話 解決）</div>' +
+            memoHtml += '<div class="zukan-after"><div class="za-title">📖 常連メモ<span class="ttl-nw">「' + sDef.title + '」</span>の後日談（' + solvedEps + '／' + sDef.eps.length + '話 解決）</div>' +
               sDef.eps.slice(0, solvedEps).map(function(ep, i){
-                return ep.after ? '<p>第' + (i + 1) + '話「' + ep.title + '」<br>' + ep.after + '</p>' : '';
+                return ep.after ? '<p>第' + (i + 1) + '話<span class="ttl-nw">「' + ep.title + '」</span><br>' + ep.after + '</p>' : '';
               }).join('') + '</div>';
           });
         }
