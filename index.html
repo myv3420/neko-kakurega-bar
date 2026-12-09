@@ -454,7 +454,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          （左0.41%・上28.4%）の上端付近、開発室＝シェイカー一式の光
          （上65.12%〜82.1%）のすぐ下のカウンター前面。
          表示条件：本棚は常時、額縁はモネの連続相談を一度でも完結した
-         後だけ、開発室は第100夜達成後だけ（切り替えは updateBarTags） */
+         後だけ、開発室は第100夜達成後（第30夜からは「？？？」の
+         チラ見せ表示。切り替えは updateBarTags） */
       .bar-tag{
         position:absolute; z-index:5; pointer-events:none;
         background:rgba(30,19,10,.78); color:#FFE9B8;
@@ -468,6 +469,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          #shelfProp（z-index:8）が受ける */
       .bar-tag-shelf{ left:55.5%; top:22.8%; z-index:1; }
       .bar-tag-lab{ left:3%; top:83%; }
+      /* 第30夜からのチラ見せ状態：名前を伏せて「？？？」にし、
+         淡く静かに佇ませる（解放後は通常表示に戻る） */
+      .bar-tag-lab.teaser{
+        background:rgba(20,12,8,.62); color:rgba(255,233,184,.55);
+        border-color:rgba(255,220,150,.28); letter-spacing:.3em;
+      }
       /* レシピ開発室ラベルの未読バッジ：店主の手帖の未読（新しい話＋
          届いた手紙の未読）がある間だけ、ラベルの右上角に手帖プロップ
          側のバッジ（.nb-badge）と同数・同系デザインの赤バッジを出す。
@@ -2675,6 +2682,28 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         padding:5px 13px; min-height:30px;
       }
       body.google-news-on #toast{ bottom:210px; }
+      /* 📖 更新のお知らせバー：大きな更新の時だけ一度出す案内。
+         見た目は Google お知らせと同系で、枠色は物語のプラム色。
+         表示中はトーストの位置を少し上げる。本文の改行位置は
+         文節の切れ目で <br> により明示指定する（UPDATE_NEWS 側） */
+      #updateNews{
+        position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
+        z-index:22; width:min(94%,460px);
+        display:flex; align-items:flex-start; gap:8px;
+        background:rgba(46,32,21,.95); color:var(--cream);
+        border:2px solid #B07A9B; border-radius:14px;
+        padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.35);
+      }
+      #updateNews .un-main{ flex:1 1 auto; min-width:0; }
+      #updateNews .un-title{ font-size:11.5px; font-weight:800; color:#F3C6DC; margin-bottom:2px; }
+      #updateNews .un-text{ font-size:12.5px; font-weight:700; line-height:1.55; line-break:strict; overflow-wrap:break-word; }
+      #updateNews .un-ok{
+        flex:0 0 auto; cursor:pointer; font-family:inherit;
+        font-size:12px; font-weight:800; color:#3A2413;
+        background:#B07A9B; border:none; border-radius:99px;
+        padding:5px 13px; min-height:30px;
+      }
+      body.update-news-on #toast{ bottom:190px; }
       /* レシピ帳 */
       .recipe-row{
         display:flex; gap:9px; align-items:center;
@@ -3293,6 +3322,21 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       .settle-quota.ok{ background:#EFF7E8; border-color:#8FBC7A; color:#3E6128; }
       .settle-quota.ng{ background:#F7F1E3; border-color:#D8C39A; color:var(--wood-dark); }
+      /* 🌙 精算の「次の楽しみ」チラ見せ：直近の未解放要素がある時
+         だけ、シルエットと予告を1つ添える。表示する対象が無い
+         夜は何も出さない（既存の行・ノルマ表示には触らない） */
+      .settle-next{
+        display:flex; align-items:center; gap:11px;
+        background:#FBF3DF; border:2px dashed #D8C39A; border-radius:12px;
+        padding:8px 12px; margin:8px 0 10px;
+      }
+      .settle-next-img{
+        width:54px; height:54px; flex:0 0 auto; object-fit:contain;
+        filter:brightness(0) opacity(.3);
+      }
+      .settle-next-main{ flex:1 1 auto; min-width:0; }
+      .settle-next-title{ font-size:11px; font-weight:800; color:#A08050; margin-bottom:1px; }
+      .settle-next-text{ font-size:13.5px; font-weight:800; color:var(--wood-dark); line-height:1.5; }
       .next-night-btn{
         width:100%; cursor:pointer; font-family:inherit; font-weight:800; font-size:16px;
         border-radius:14px; padding:11px 12px; min-height:50px;
@@ -3530,16 +3574,18 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
                タップすると全画面の「レシピ開発室」シーンへ移る（開発
                ノートと図鑑は開発室の中で開く。通常のBAR画面からは
                シェイカーが唯一の入口）。
-               第100夜未満は光・タップ判定とも display:none で一切現れない。
+               第100夜未満は光は現れない。第30夜からはチラ見せとして
+               タップ判定だけ出し、タップしても鍵がかかっていて開かない。
                表示の切り替えは updateLegendaryProps() が担当する。
                光の要素（#shakerGlow）だけは、カウンター前面レイヤー
                （#counterFgLayer）より手前・着席中の猫より後ろに描く
                ため、上の #catsLayer の中に置いてある -->
           <button id="shakerProp" type="button" aria-label="レシピ開発室を開く" title="レシピ開発室" style="display:none"></button>
-          <!-- シェイカーの小物ラベル：シェイカーと同じく第100夜達成後
-               だけ、シェイカー一式のすぐ下のカウンター前面に表示する
-               （切り替えは updateBarTags）。タップは下の #shakerProp
-               に通す（pointer-events:none） -->
+          <!-- シェイカーの小物ラベル：シェイカー一式のすぐ下の
+               カウンター前面に表示する。第100夜達成後は名前を表示し、
+               第30夜からは未解放でも「？？？」のシルエット表示で
+               存在だけ見せる（切り替えは updateBarTags）。タップは
+               下の #shakerProp に通す（pointer-events:none） -->
           <span class="bar-tag bar-tag-lab" id="labTag" aria-hidden="true" style="display:none">🔬 レシピ開発室<span class="lab-tag-badge" id="labTagBadge" style="display:none"></span></span>
           <!-- 左上のランタン（お手入れ）：第100夜以降、3夜に1回だけ淡く
                光り、タップでお掃除できる。お掃除のたびにコインや通常素材が
@@ -3587,6 +3633,18 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             <div class="gn-text">ブラウザ版では、設定の「セーブ」タブ<br />一番上からGoogleアカウントと連携して、<br />セーブを預けられるようになりました。<br />ログインしなくても今まで通り遊べて、<br />端末セーブ・合言葉・バックアップコードも<br />そのまま使えます。<br />※スペース版ではドメインの都合で<br />Googleログインは使えません。</div>
           </div>
           <button class="gn-ok" id="googleNewsOk" type="button">わかった</button>
+        </div>
+        <!-- 📖 更新のお知らせバー：大きな更新（新キャラ追加・
+             ストーリー追加など）の時だけ、未読のお知らせを一度だけ
+             showUpdateNews() が表示する。「わかった」で閉じ、見た
+             版数はセーブの newsVer に残るので二度は出ない。
+             タイトルと本文は UPDATE_NEWS のデータから差し込む -->
+        <div id="updateNews" style="display:none" role="status">
+          <div class="un-main">
+            <div class="un-title" id="updateNewsTitle"></div>
+            <div class="un-text" id="updateNewsText"></div>
+          </div>
+          <button class="un-ok" id="updateNewsOk" type="button">わかった</button>
         </div>
       </section>
 
@@ -4911,11 +4969,17 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
     }
     /* シェイカー／ランタンの光とタップ判定の表示切り替え。
-       第100夜未満では両方とも一切現れない */
+       光は第100夜の解放後だけ。第30夜からは「チラ見せ」として
+       扉のタップ判定だけ先に出す（タップしても鍵がかかっていて
+       開かない。実際の解放は従来どおり第100夜） */
     function updateLegendaryProps(){
       var L = legendaryState();
       var shaker = $('shakerProp'), sGlow = $('shakerGlow');
-      if (shaker) shaker.style.display = L.unlocked ? '' : 'none';
+      var teaserProp = !L.unlocked && state && (state.night || 1) >= 30;
+      if (shaker){
+        shaker.style.display = (L.unlocked || teaserProp) ? '' : 'none';
+        shaker.setAttribute('aria-label', L.unlocked ? 'レシピ開発室を開く' : 'まだ開かない場所');
+      }
       if (sGlow) sGlow.style.display = L.unlocked ? '' : 'none';
       /* メモ帳・本は通常のBAR画面には出さない（開発室の中でのみ
          タップできる。導線はシェイカー→開発室に一本化） */
@@ -4932,12 +4996,21 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     /* メイン画面の小物ラベル（吹き出しピル）の表示切り替え。
        本棚ラベルは常時表示なので対象外。額縁にはラベルを付けない
        （気づいた人だけの要素）。開発室ラベルは第100夜の解放
-       （シェイカーと同じ legendaryState().unlocked）後だけ出す。
+       （シェイカーと同じ legendaryState().unlocked）後だけ名前を
+       出すが、第30夜からは未解放でも「？？？」のシルエット表示で
+       存在だけ見せる（チラ見せ）。
        updateLegendaryProps（初期化・夜の開始時など）と、連続相談の
        完結直後（finishEpisode）から呼ばれる */
     function updateBarTags(){
       var lt = $('labTag');
-      if (lt) lt.style.display = legendaryState().unlocked ? '' : 'none';
+      if (lt){
+        var unlocked = legendaryState().unlocked;
+        var teaser = !unlocked && state && (state.night || 1) >= 30;
+        lt.style.display = (unlocked || teaser) ? '' : 'none';
+        lt.classList.toggle('teaser', teaser);
+        if (lt.firstChild && lt.firstChild.nodeType === 3)
+          lt.firstChild.textContent = teaser ? '？？？' : '🔬 レシピ開発室';
+      }
       /* レシピ開発室ラベルの未読バッジも現在の手帖未読に合わせる
          （起動時・夜の開始時など、開発室を開く前でも BAR 画面で
          気づけるように。実体は updateLabTagBadge が担当） */
@@ -5846,12 +5919,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       return null;
     }
 
-    var MOOD_GOAL = 8; /* 提供8杯で今夜の賑わいが満タン → お疲れさま精算へ */
+    var MOOD_GOAL = 5; /* 提供5杯で今夜の賑わいが満タン → お疲れさま精算へ（1夜の軽量化で8杯から変更） */
     /* 1夜分の集計（精算画面で表示し、「次の夜へ」でリセットする） */
     function freshNightStats(){ return { coins:0, stars:0, orders:0, bigSuccess:0, newRecipes:0, consult:0, consultSolved:0 }; }
     /* 今夜の売上ノルマ：夜が進むごとに少しずつ上がるが、序盤はゆるめ
-       （1晩＝提供8杯。ノルマ初日220コインは、ぴったり提供4〜5杯分ほど） */
-    function quotaFor(night){ return Math.min(700, 220 + (night - 1) * 40); }
+       （1晩＝提供5杯。1夜の軽量化に合わせて従来の約半分に変更：
+       初日120コインは、ぴったり提供2〜3杯分ほど） */
+    function quotaFor(night){ return Math.min(350, 120 + (night - 1) * 20); }
 
     /* ---------- 今夜のテーマ ----------
        夜の開始時（初回起動時と、精算モーダルの「次の夜へ」を押した時）に
@@ -5928,6 +6002,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         tabHintsSeen: {},         // タブを初めて開いた時の一言説明を見たか { モーダル種別: true }（一度だけ表示）
         kodawariTipSeen: false,   // 🔍 こだわり注文の初回説明バーを見たか（こだわり注文の初出時に一度だけ表示）
         googleNewsSeen: false,    // 🔑 Google連携セーブのお知らせバーを見たか（チュートリアル完了時／既存プレイヤーは起動時に一度だけ表示し、閉じたら二度と出ない）
+        events: null,             // 🌙 物語イベントの記録 { promiseNight, bringDue, bringDone, rumorsHeard }（猫同士の小さな約束・噂の猫。移行処理で初期化）
+        nightEvent: null,         // 🌙 「昨夜の続き」用：その夜の印象的な出来事 { night, prio, text }（次の夜の始まりに一度だけ表示して消す）
+        newsVer: 1,               // 📖 更新のお知らせをどこまで見たか（新規セーブは現行版まで既読扱い。既存セーブは loadState で 0 から始める。お知らせを足したら UPDATE_NEWS の最大 ver と同じ数に上げる）
         showGuide: true,          // 操作ガイド（トレイの案内文など常時表示の説明）の表示ON／OFF。設定画面で切り替え可
         guideManual: false,       // 操作ガイドを設定画面で手動変更したか。falseの間は「第3夜まで表示／第4夜以降は自動で隠す」が効く
         legendary: null,          // 伝説の秘伝レシピ開発（第100夜で解放）の進行（移行処理で初期化）
@@ -5957,6 +6034,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           /* こだわり注文の初回説明も新機能なので、既存セーブでも
              未表示から始める（こだわり注文の初出時に一度だけ出る） */
           if (parsed.kodawariTipSeen === undefined) d.kodawariTipSeen = false;
+          /* 📖 更新のお知らせ：この項目を持たない既存セーブは未読（0）
+             から始める。新規セーブは defaultState の現行版数が入り、
+             過去のお知らせは表示されない */
+          if (parsed.newsVer === undefined) d.newsVer = 0;
           /* 操作ガイドは新機能：この項目を持たない既存セーブは、
              その時点の夜数で自動判定する（第3夜まで＝表示、
              第4夜以降＝隠す）。手動変更はしていない扱いにする */
@@ -6082,6 +6163,16 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (!state.letters || typeof state.letters !== 'object') state.letters = { got:[], read:[] };
       if (!Array.isArray(state.letters.got)) state.letters.got = [];
       if (!Array.isArray(state.letters.read)) state.letters.read = [];
+      /* 🌙 物語イベント（小さな約束・噂の猫）の移行：無いセーブには
+         未発生の初期状態を与える。すでに先の夜まで進んでいるセーブ
+         でも、これから発生してよい（既存の進行には一切触れない） */
+      eventsState();
+      /* 🌙 「昨夜の続き」の移行：壊れた記録は捨てて null に戻す */
+      if (state.nightEvent !== null && (typeof state.nightEvent !== 'object' || typeof state.nightEvent.text !== 'string'))
+        state.nightEvent = null;
+      /* 📖 更新のお知らせの移行：数値でなければ未読（0）にする。
+         新規セーブは defaultState で現行版数が入っているので対象外 */
+      if (typeof state.newsVer !== 'number' || state.newsVer < 0) state.newsVer = 0;
       /* 今夜のテーマの移行：テーマが無い／不正な既存セーブには、その夜の
          テーマを抽選して割り当てる（互換維持。夜の途中では変わらない） */
       if (!themeById(state.theme)){ state.theme = drawTheme(); themeFreshDrawn = true; }
@@ -6097,6 +6188,33 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* 掲示板の初期化で万一失敗しても、お店の営業（本体の初期化）まで
          道連れに止めないよう、ここだけ例外を隔離する */
       if (boardWasEmpty){ try { boardRefresh(); } catch(e){} }
+    }
+    /* 🌙 物語イベント（小さな約束／噂の猫）の記録を取得する
+       （無ければ初期値で作る）。promiseNight＝さばが「友達を連れて
+       くる」と約束した夜（0＝まだ）、bringDue＝きじを連れてくる夜
+       （約束の2〜3夜後）、bringDone＝特別な会話が済んだか、
+       rumorsHeard＝噂を聞いたVIPの catId 配列 */
+    function eventsState(){
+      if (!state.events || typeof state.events !== 'object')
+        state.events = { promiseNight: 0, bringDue: 0, bringDone: false, rumorsHeard: [] };
+      var ev = state.events;
+      if (typeof ev.promiseNight !== 'number' || ev.promiseNight < 0) ev.promiseNight = 0;
+      if (typeof ev.bringDue !== 'number' || ev.bringDue < 0) ev.bringDue = 0;
+      if (typeof ev.bringDone !== 'boolean') ev.bringDone = false;
+      if (!Array.isArray(ev.rumorsHeard)) ev.rumorsHeard = [];
+      return ev;
+    }
+    /* 🌙 「昨夜の続き」：その夜の印象的な出来事を、優先度つきで
+       記録する（優先度の高いものだけが残り、同点なら後の出来事が
+       残る）。表示は次の夜の始まり（startNextNight）に一度だけ。
+       優先度：連続相談の進行5＞お悩み相談の解決4＞常連メモの
+       解決3＞大成功2＞新レシピ発見1 */
+    function recordNightEvent(prio, text){
+      if (!state || !text) return;
+      var cur = state.nightEvent;
+      if (!cur || typeof cur !== 'object' || cur.night !== state.night || prio >= (cur.prio || 0)){
+        state.nightEvent = { night: state.night, prio: prio, text: text };
+      }
     }
     /* VIP猫の連続相談の進行記録を取得する（無ければ初期値で作る）。
        ep＝次に進む話数（1〜5）、done＝全5話完結済みか、
@@ -6191,7 +6309,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           コイン＋★ボーナス）が出る。在庫から納品するとお礼が入り、
           「後日談つきお礼の張り紙」がお礼タブに届く（最新10件まで）。
           完了した依頼はその場で取り除かれ、空いた枠は精算時（次の
-          夜へ）と8杯提供ごとの更新で、新しい依頼に替わることがある
+          夜へ）と1夜分提供ごとの更新で、新しい依頼に替わることがある
           （更新時は空き枠1つごとに70%の確率で新規依頼が載る）。
           逆おすそわけ：余った素材を最大2枠まで出品でき（出品時に
           在庫を取り置き、引き取り価格は仕入れ値の8割）、提供ごと・
@@ -6654,7 +6772,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     }
     /* 掲示板のゆるい更新：完了済みの依頼を剥がし、空き枠は1枠ごとに
        70%の確率で新しい依頼を補充する（毎回必ず満枠にはならない）。
-       メモも（未解決が無ければ）次を貼る。精算時と8杯提供ごとに呼ぶ
+       メモも（未解決が無ければ）次を貼る。精算時と1夜分提供ごとに呼ぶ
        （精算時も同じ70%ルールを適用する） */
     function boardRefresh(){
       var b = boardState();
@@ -6850,7 +6968,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     }
     /* 依頼の納品：在庫を減らし、お礼（コイン／星）を渡す。単品・急ぎは
        1素材、セットは全素材をまとめて納品する。完了した依頼はその場で
-       取り除き、空いた枠は通常の更新タイミング（精算時・8杯提供ごと、
+       取り除き、空いた枠は通常の更新タイミング（精算時・1夜分提供ごと、
        空き枠ごとに70%の確率）で新しい依頼に差し替わることがある。
        お礼として「後日談つきの張り紙」が
        お礼タブに届く（保持は最新10件まで） */
@@ -6964,6 +7082,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         (function(nm){
           setTimeout(function(){ toast('📌 掲示板のメモが解決！', nm + 'からお礼の張り紙が届きました（コイン +30／⭐ +1）'); }, 1000);
         })(md.catName);
+        /* 🌙 「昨夜の続き」：常連メモの解決（進行）を記録する */
+        recordNightEvent(3, '掲示板の' + md.catName + 'のメモ、昨夜は力になれたみたいだ');
         updateBoardBadge();
         return md;
       }
@@ -8649,6 +8769,19 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           }
         }
       }
+      /* 🌙 猫同士の小さな約束：約束から2〜3夜が過ぎたら、さばが
+         きじを連れてくる。両方が店内にそろうまで、いない方を優先
+         して来店させる（特別な会話は startChat 側で一度だけ行う。
+         履行が終われば、この優先は一切働かない） */
+      var evBring = eventsState();
+      if (evBring.promiseNight > 0 && !evBring.bringDone && (state.night || 1) >= evBring.bringDue){
+        var sabaIn = occupants.some(function(o){ return !!o && o.catId === 'saba_s'; });
+        var kijiIn = occupants.some(function(o){ return !!o && o.catId === 'kiji_s'; });
+        if (!sabaIn || !kijiIn){
+          var bringType = catById(!sabaIn ? 'saba_s' : 'kiji_s');
+          if (bringType) return bringType;
+        }
+      }
       /* VIP猫は固有名を持つ唯一の存在：現在店内にいるVIP種（occupants に
          残っている間＝入店中・着席中・退店中のすべて）は候補から外し、
          同一個体が同時に複数来店しないようにする。通常種の柄重複は
@@ -9645,7 +9778,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         state.zukan[type.id] = { met: true, served: 0, favServed: 0, lastLine: '', consult: 0, consultMemo: '' };
         /* 初来店でも、メモの子本人（品種＋名前の両方が一致）なら📌も出す */
         toast((type.vip ? '👑VIP猫 ' : '') + visitName + '（' + type.breed + '・' + type.furLabel + '）が来店！',
-          isBoardMemoVisit(type.id, visitName) ? '📌 掲示板にこの子のメモが貼ってあります（ずかんに登録されました）' : 'ずかんに登録されました');
+          eventsState().rumorsHeard.indexOf(type.id) !== -1
+            ? '🐾 あの噂の猫だ……！（ずかんに登録されました）'
+            : (isBoardMemoVisit(type.id, visitName) ? '📌 掲示板にこの子のメモが貼ってあります（ずかんに登録されました）' : 'ずかんに登録されました'));
         updateZukanBadge();
       } else if (isBoardMemoVisit(type.id, visitName)) {
         /* 掲示板メモの対象猫本人（品種＋名前の両方が一致）の来店は、
@@ -10357,6 +10492,57 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     function stopChatFor(seatIdx){
       if (chat.busy && chat.pair && chat.pair.indexOf(seatIdx) !== -1) endChat();
     }
+    /* 🌙 猫同士の小さな約束（さば→きじ）の専用台本。
+       約束編は話者0＝さばで固定し、履行編は話者0＝さば・話者1＝
+       きじで固定する（startChat が当事者をその順に割り当ててから
+       使う）。どちらも一度きりの特別な会話 */
+    var PROMISE_SCRIPT = [
+      [0, 'ねえ{n1}、聞いて聞いて'],
+      [0, '今度、友達を連れてくるね'],
+      [1, 'ほんと？　どんな子？'],
+      [0, 'キジトラの子。ちょっと人見知りだけど、いい子だよ'],
+      [1, '楽しみだね、待ってるよ']
+    ];
+    var BRING_SCRIPT = [
+      [0, 'ほら、言ってたでしょ。連れてきたよ'],
+      [1, 'は、はじめまして…{n1}です'],
+      [0, 'ここの一杯、ほんとに美味しいんだよ'],
+      [1, 'うん…いい匂い。なんだか、落ち着くね'],
+      [0, 'ね、マスターにも挨拶しなよ'],
+      [1, 'あの…また、来てもいいですか？']
+    ];
+    /* 🌙 噂の猫：まだ解放されていないVIPの噂話。対象はルカ・
+       セシル・カイ・モネ・メリー・ローレルの6匹で、解放前の
+       雑談に一度だけ出る。台本は「らしい」調の伝聞で書き、
+       誰が話しても不自然にならない文面にしてある */
+    var RUMOR_SCRIPTS = {
+      russ_s: [[0,'ねえ、聞いた？　ギターを背負った猫がいるらしいよ'],[1,'ギター？　猫が？'],[0,'ロシアンブルーのルカって名前だって。歌も歌うんだって'],[1,'へえ…いつか聞いてみたいな']],
+      pers_l: [[0,'路地の向こうに、すごく優雅な猫がいるらしいよ'],[1,'優雅な猫？'],[0,'ペルシャのセシルさん。ふわふわの長毛で、歩き方までお嬢様なんだって'],[1,'この店にも来てくれるといいな']],
+      main_l: [[0,'港の方から来た、大きな船長猫の噂、聞いた？'],[1,'船長？'],[0,'メインクーンのカイ船長。体は大きいけど、静かで頼りがいのある猫だって'],[1,'どんな旅をしてきたんだろう…']],
+      sabi_s: [[0,'ねえ、絵を描く猫がいるらしいよ'],[1,'絵を描く猫？'],[0,'サビ猫のモネさん。路地の夕暮れを描くのが好きなんだって'],[1,'いつかこの店の壁にも描いてほしいな']],
+      bomb_s: [[0,'映画に出てる猫が、この街に来てるらしいよ'],[1,'映画！？　すごいね'],[0,'ボンベイのメリーさん。ジャズも歌う、舞台の花だって'],[1,'本物を見てみたいなあ…']],
+      abys_s: [[0,'花の香りを調合する猫がいるらしいよ'],[1,'調合？　お酒じゃなくて？'],[0,'アビシニアンのローレルさん。植物の香りの研究をしてるんだって'],[1,'この店の香りも、見てもらいたいね']]
+    };
+    /* 噂の候補を1件返す（無ければ null）。解放が近い順に優先し、
+       聞いた噂は二度出さない。物語の継続性ガード：出し手・聞き手が
+       そのVIP本人になる組み合わせでは絶対に出さない（未解放の間は
+       本人は来店しないが二重に防ぐ）。ローレルの幼なじみのカシアが
+       居合わせた場では、ローレルの噂は出さない */
+    function pickRumorScript(oa, ob){
+      if (Math.random() >= 0.5) return null;
+      var ev = eventsState();
+      var best = null;
+      for (var id in RUMOR_SCRIPTS){
+        if (ev.rumorsHeard.indexOf(id) !== -1) continue;
+        var c = catById(id);
+        if (!c || isVipNightUnlocked(c)) continue;
+        if (oa.catId === id || ob.catId === id) continue;
+        if (id === 'abys_s' && (oa.catId === 'soma_l' || ob.catId === 'soma_l')) continue;
+        if (!best || c.unlockNight < best.unlockNight) best = c;
+      }
+      if (!best) return null;
+      return { catId: best.id, script: RUMOR_SCRIPTS[best.id] };
+    }
     function startChat(){
       var pairs = [];
       [[0,1],[1,2]].forEach(function(p){
@@ -10366,12 +10552,58 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       });
       if (!pairs.length) return;
       var pair = pairs[Math.floor(Math.random()*pairs.length)];
+      /* 🌙 約束の履行待ちで、さば×きじのペアが隣り合っていたら
+         そのペアを優先する（特別な会話を確実に聞けるように） */
+      var evPair = eventsState();
+      if (evPair.promiseNight > 0 && !evPair.bringDone && (state.night || 1) >= evPair.bringDue){
+        for (var pi = 0; pi < pairs.length; pi++){
+          var pa = occupants[pairs[pi][0]], pb = occupants[pairs[pi][1]];
+          if (pa && pb && ((pa.catId === 'saba_s' && pb.catId === 'kiji_s') || (pa.catId === 'kiji_s' && pb.catId === 'saba_s'))){ pair = pairs[pi]; break; }
+        }
+      }
       var first = Math.random() < 0.5 ? pair[0] : pair[1];
       var second = (first === pair[0]) ? pair[1] : pair[0];
       chat.busy = true;
       chat.pair = pair;
       chat.a = occupants[first];   /* 台本の話者0 */
       chat.b = occupants[second];  /* 台本の話者1 */
+      /* 🌙 物語イベントの特別な雑談（通常プールより優先し、一度だけ）：
+         ①約束の履行（さば×きじ）②さばの約束 ③未解放VIPの噂。
+         記録は state.events に残し、同じ内容は二度出ない。
+         約束は、連れてくる相手（きじ）が同席している場では言わない
+         （物語の継続性のため。その場合は通常の雑談に譲る） */
+      var evChat = eventsState();
+      var specialScript = null;
+      var sabaOcc = chat.a.catId === 'saba_s' ? chat.a : (chat.b.catId === 'saba_s' ? chat.b : null);
+      var kijiOcc = chat.a.catId === 'kiji_s' ? chat.a : (chat.b.catId === 'kiji_s' ? chat.b : null);
+      if (sabaOcc && kijiOcc && evChat.promiseNight > 0 && !evChat.bringDone && (state.night || 1) >= evChat.bringDue){
+        chat.a = sabaOcc; chat.b = kijiOcc;
+        specialScript = BRING_SCRIPT;
+        evChat.bringDone = true;
+        save();
+      } else if (sabaOcc && !kijiOcc && !evChat.promiseNight){
+        var otherOcc = (sabaOcc === chat.a) ? chat.b : chat.a;
+        chat.a = sabaOcc; chat.b = otherOcc;
+        specialScript = PROMISE_SCRIPT;
+        evChat.promiseNight = state.night || 1;
+        evChat.bringDue = evChat.promiseNight + (Math.random() < 0.5 ? 2 : 3);
+        save();
+      } else {
+        var rumorPick = pickRumorScript(chat.a, chat.b);
+        if (rumorPick){
+          specialScript = rumorPick.script;
+          evChat.rumorsHeard.push(rumorPick.catId);
+          save();
+        }
+      }
+      if (specialScript){
+        chat.script = specialScript;
+        chat.step = 0;
+        chat.waitSince = 0;
+        faceChatPartners(); /* 会話中はペア同士が向かい合う */
+        nextChatLine();
+        return;
+      }
       /* テーマ専用台本は、その夜のテーマの時だけ選ばれる。
          雨の話題は雨の夜だけ、雪の話題は寒波の夜だけ（他の夜では絶対に出ない）。
          静かな夜は従来通り、穏やかな専用台本が多め（60%）に出る */
@@ -10845,6 +11077,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         if (recipe && state.discovered.indexOf(recipe.id) === -1){
           state.discovered.push(recipe.id);
           state.nightStats.newRecipes++; /* 今夜の新発見として精算に数える */
+          /* 🌙 「昨夜の続き」：新レシピの発見を記録する */
+          recordNightEvent(1, '昨夜見つけた新しいレシピ「' + recipe.name + '」、今夜は誰が飲んでくれるかな');
           addStars(2);
           toast('新しいレシピ発見！「' + recipe.name + '」', '評判ポイント +2 ／ メニューに登録されました');
         } else if (recipe){
@@ -11424,6 +11658,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         st.ep = ep + 1;
       }
       st.session = null;
+      /* 🌙 「昨夜の続き」：連続相談の進行は最優先で記録する */
+      recordNightEvent(5, isFinal
+        ? '昨夜、' + cat.fixedName + 'の連続相談が完結した。いい話を聞かせてもらったなあ'
+        : '昨夜の' + cat.fixedName + 'の相談、' + (ch === 2 ? '第2章 ' : '') + '第' + ep + '話まで進んだ。続きが気になるところだ');
       var z = state.zukan[occ.catId] || (state.zukan[occ.catId] = { met:true, served:0, favServed:0, lastLine:'', consult:0, consultMemo:'' });
       z.served++;
       occ.busy = true;
@@ -11599,7 +11837,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           if (matched && occ.consultData) z.consultMemo = occ.consultData.memo;
           if (state.nightStats){
             state.nightStats.consult = (state.nightStats.consult || 0) + 1;
-            if (matched) state.nightStats.consultSolved = (state.nightStats.consultSolved || 0) + 1;
+            if (matched){
+              state.nightStats.consultSolved = (state.nightStats.consultSolved || 0) + 1;
+              /* 🌙 「昨夜の続き」：お悩み相談の解決を記録する */
+              recordNightEvent(4, '昨夜、' + occ.name + 'の悩みを聞いてあげられた。少しは軽くなったかな');
+            }
           }
         }
         /* 掲示板メモの連動解決：メモの子本人（品種＋名前一致）にメモの
@@ -11618,6 +11860,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
               gain = Math.round(priceBase * 1.5); /* 大成功ボーナス：コイン+50% */
               starGain = 2;                        /* 大成功ボーナス：星+2 */
               state.nightStats.bigSuccess++;
+              /* 🌙 「昨夜の続き」：大成功を記録する */
+              recordNightEvent(2, '昨夜の「' + (drink.recipe ? drink.recipe.name : '一杯') + '」の大成功、今夜も作れるかな');
             }
           }
           /* お悩み相談の解決ボーナス：通常報酬にコイン+20・星+1。
@@ -11709,10 +11953,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         /* 掲示板メモの連動解決はセリフ選択の前に処理済み。
            ここでは掲示板まわりの提供ごとの処理を行う：急ぎ依頼の
            残り杯数を減らす（0で静かに消える）、逆おすそわけの
-           引き取り判定、8杯提供ごとの掲示板のゆるい更新 */
+           引き取り判定、1夜分（MOOD_GOAL杯）提供ごとの掲示板のゆるい更新 */
         boardTickUrgent();
         boardPickupOffers(false);
-        if (state.nightStats.orders % 8 === 0) boardRefresh();
+        if (state.nightStats.orders % MOOD_GOAL === 0) boardRefresh();
         if (state.mood >= MOOD_GOAL && !state.pendingSettle){
           state.pendingSettle = true;
           setTimeout(showSettlement, 1700);
@@ -12355,6 +12599,24 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        ノルマ達成ボーナス⭐+3は表示前に一度だけ付ける。
        精算モーダルは「次の夜へ」を押すまで閉じられない */
     var settleView = null;
+    /* 🌙 精算の「次の楽しみ」：いちばん近い未解放要素を1つだけ返す。
+       対象は夜数で解放される家猫VIPと、レシピ開発室（第100夜）。
+       どちらも無ければ null を返し、精算画面には何も出さない。
+       night＝精算した夜（あと○夜＝解放の夜 − その夜） */
+    function nextUnlockTeaser(night){
+      var best = null;
+      CAT_MASTER.forEach(function(c){
+        if (!c.unlockNight || c.inviteOnly) return;
+        if (state.zukan[c.id]) return;      /* 出会い済みは対象外 */
+        if (night >= c.unlockNight) return; /* 解放済みは対象外 */
+        if (!best || c.unlockNight < best.night)
+          best = { night: c.unlockNight, img: c.frame1, text: 'あと' + (c.unlockNight - night) + '夜で、新しい常連さんが来そうです' };
+      });
+      if (!legendaryState().unlocked && night < 100 && (!best || 100 < best.night)){
+        best = { night: 100, img: 'assets/shaker-set-cutout.png', text: 'あと' + (100 - night) + '夜で、レシピ開発室が開きそうです' };
+      }
+      return best;
+    }
     function showSettlement(){
       if (currentModal === 'settle' || !state.pendingSettle) return;
       var ns = state.nightStats;
@@ -12391,6 +12653,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       state.nightStats = freshNightStats();
       boardPickupOffers(true); /* 1日の終わり：逆おすそわけの引き取り判定（高確率） */
       boardRefresh(); /* 新しい夜のはじめに、掲示板の依頼・メモもゆるく更新する */
+      /* 🌙 「昨夜の続き」：前の夜に記録された印象的な出来事があれば、
+         開店トーストの少しあとに一度だけ思い出す。記録はここで
+         消すので、同じ内容が二度出ることはない（目立った出来事が
+         無い夜は何も出さない） */
+      var yEvent = (state.nightEvent && typeof state.nightEvent === 'object' && state.nightEvent.night === state.night - 1)
+        ? state.nightEvent.text : null;
+      state.nightEvent = null;
       settleView = null;
       applyBgmTheme(); /* BGMを新しいテーマの音に切り替える */
       applySoundPrefs(); /* 新しいテーマに合わせて雨音の開始／停止も切り替える（雨の夜だけ流れる） */
@@ -12403,6 +12672,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       var th = currentTheme();
       toast('第' + state.night + '夜、開店です！', th.icon + ' 今夜は' + th.name + 'です（ノルマ ' + quotaFor(state.night) + 'コイン）');
+      /* 🌙 「昨夜の続き」：開店の少しあと、店主のつぶやきとして一度だけ */
+      if (yEvent){
+        setTimeout(function(){ toast(yEvent, '🌙 昨夜の続き'); }, 3600);
+      }
       /* 第100夜到達：試作室（伝説の秘伝レシピ開発）が解放され、
          マスターの独り言とともにシェイカーが光りはじめる。
          レシピ書の獲得条件を満たしていれば、ここで静かに反映する
@@ -14469,9 +14742,55 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var el = $('googleNews');
       if (el) el.style.display = 'none';
       document.body.classList.remove('google-news-on');
+      /* 未読の更新お知らせがあれば、重ならないよう少し遅れて続ける */
+      setTimeout(showUpdateNews, 900);
     }
     var googleNewsOkBtn = $('googleNewsOk');
     if (googleNewsOkBtn) googleNewsOkBtn.addEventListener('click', hideGoogleNews);
+
+    /* ---------- 📖 更新のお知らせ（一度だけ・大きな更新の時だけ） ----------
+       新キャラ追加・ストーリー追加など大きな更新の時だけ、未読の
+       お知らせを一度だけ出す仕組み（細かい修正では出さない）。
+       お知らせは UPDATE_NEWS に ver の昇順で並べ、見た版数は
+       state.newsVer に記録する（「わかった」で、その ver まで既読化
+       して保存するので二度と出ない）。
+       ・既存プレイヤー：起動時に一度だけ出す（チュートリアル中と
+         精算待ちの再開時は出さない。init 側で条件を絞る）
+       ・新規プレイヤー：newsVer が現行版数から始まるため対象外
+         （チュートリアルとも重ならない）
+       ・Googleお知らせと両方未読の場合は、Google側が先に出て、
+         閉じた直後にこちらが続く（showUpdateNews 内で重なり回避） */
+    var UPDATE_NEWS = [
+      { ver: 1, icon: '📖', title: 'お知らせ：新しい物語が増えました',
+        text: '猫同士の小さな約束や、<br />まだ見ぬ常連さんの噂話など、<br />夜の雑談に新しいお話が加わりました。<br />精算画面では、次の楽しみも<br />そっと予告するようになりました。<br />いつもの夜に、耳を澄ましてみてください。' }
+    ];
+    function pendingUpdateNews(){
+      if (!state || typeof state.newsVer !== 'number') return null;
+      for (var i = 0; i < UPDATE_NEWS.length; i++)
+        if (UPDATE_NEWS[i].ver > state.newsVer) return UPDATE_NEWS[i];
+      return null;
+    }
+    function showUpdateNews(){
+      var news = pendingUpdateNews();
+      if (!news) return;
+      var gn = $('googleNews');
+      if (gn && gn.style.display !== 'none') return; /* Googleお知らせが先（閉じたら hideGoogleNews が改めて呼ぶ） */
+      var el = $('updateNews');
+      if (!el) return;
+      $('updateNewsTitle').textContent = news.icon + ' ' + news.title;
+      $('updateNewsText').innerHTML = news.text;
+      el.style.display = 'flex';
+      document.body.classList.add('update-news-on');
+    }
+    function hideUpdateNews(){
+      var news = pendingUpdateNews();
+      if (state && news){ state.newsVer = news.ver; save(); }
+      var el = $('updateNews');
+      if (el) el.style.display = 'none';
+      document.body.classList.remove('update-news-on');
+    }
+    var updateNewsOkBtn = $('updateNewsOk');
+    if (updateNewsOkBtn) updateNewsOkBtn.addEventListener('click', hideUpdateNews);
 
     function openModal(kind){
       /* GA4: 画面（モーダル）切り替えを計測 */
@@ -14610,6 +14929,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     function updateLabTagBadge(){
       var b = $('labTagBadge');
       if (!b) return;
+      /* 未解放の間はバッジを出さない（第30夜からの「？？？」チラ
+         見せ期間も含む。中身の手帖は開発室の中で読むものなので、
+         未解放のうちは未読数も伏せておく） */
+      if (!legendaryState().unlocked){ b.style.display = 'none'; return; }
       var n = notebookUnreadCount();
       b.style.display = n > 0 ? '' : 'none';
       b.textContent = n;
@@ -14932,7 +15255,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var ov = $('labRoomOverlay');
       if (ov) ov.classList.remove('open');
     }
-    $('shakerProp').addEventListener('click', openLabRoom);
+    $('shakerProp').addEventListener('click', function(){
+      if (legendaryState().unlocked){ openLabRoom(); return; }
+      /* 第30夜からのチラ見せ期間：扉はあるが、まだ鍵がかかっている */
+      toast('🔒 まだ鍵がかかっているみたい…', 'カウンターの隅の扉。いつか開く場所、かも');
+    });
     /* レシピ開発室：カウンター中央のメモ帳＝秘伝レシピ開発ノート、
        カウンター左端の本＝伝説カクテル図鑑、「← BARに戻る」で帰る */
     $('labRoomMemo').addEventListener('click', function(){ openModal('lab'); });
@@ -15896,6 +16223,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         /* ノルマはあくまで今夜の「目標」で、届かなくても罰はない
            ことを、達成・未達を問わず常時小さく添えて不安を和らげる */
         htmlS += '<p class="modal-note" style="margin:7px 0 0">🎯 ノルマ＝目標｜未達でもペナルティなし</p>';
+        /* 🌙 次の楽しみ：直近の未解放要素がある時だけ、シルエット
+           つきで1つだけチラ見せする（無い夜は何も出さない） */
+        var nxTeaser = nextUnlockTeaser(sv.night);
+        if (nxTeaser){
+          htmlS += '<div class="settle-next"><img class="settle-next-img" src="' + nxTeaser.img + '" alt="">' +
+            '<div class="settle-next-main"><div class="settle-next-title">🌙 次の楽しみ</div>' +
+            '<div class="settle-next-text">' + nxTeaser.text + '</div></div></div>';
+        }
         htmlS += '<button class="next-night-btn" id="nextNightBtn" type="button">次の夜へ（第' + (sv.night + 1) + '夜）</button>';
         htmlS += '<p class="modal-note" style="margin-top:10px">💾 記録は次夜へ引き継ぎ</p>';
         body.innerHTML = htmlS;
@@ -16096,7 +16431,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var helpSecsByTab = {
           basic: [
             ['📝 注文の種類とレシピ発見', '注文は4種類。組み合わせ次第で新しいレシピも見つかります', '通常のほか、ヒント付きの「きまぐれ」、材料指定の「こだわり」、悩みを聞く「お悩み相談」があります。ぴったり合えば猫が光って大成功。味の系統は、ずかんの「素材」タブで確認できますよ。'],
-            ['🪙 コイン・⭐とノルマ・精算', '8杯出すと精算。ノルマ未達でもペナルティはありません', '提供するとコインと⭐がもらえます。8杯で精算になり、売上や新レシピが表示されます。ノルマ達成で⭐が3つ増えますよ。「次の夜へ」で新しい夜が始まります。'],
+            ['🪙 コイン・⭐とノルマ・精算', '5杯出すと精算。ノルマ未達でもペナルティはありません', '提供するとコインと⭐がもらえます。5杯で精算になり、売上や新レシピが表示されます。ノルマ達成で⭐が3つ増えますよ。「次の夜へ」で新しい夜が始まります。'],
             ['🔘 下の4つのボタンと図鑑', 'メニュー・補充・ずかん・ショップの入口です', '「メニュー」はレシピ帳、「補充」は材料の購入やレア素材の解放に。「ずかん」で猫の好物や仲良し度が見られ、「ショップ」では招待やストーリーを扱います。好物で仲良し度が上がりますよ。'],
             ['🎁 大家さんの差し入れと、猫からのお返し', '困ったときは掲示板へ。猫からのお返しもあります', '作れる一杯がなくコインも足りないとき、掲示板に大家さんから基本素材3種が3つずつ届きます（1夜1回まで・無料）。満足した猫から、コインや素材、⭐のお返しが届くこともありますよ。']
           ],
@@ -16728,6 +17063,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (!tutActive() && state.tutorial && state.tutorial.done && !state.googleNewsSeen && !state.pendingSettle){
         setTimeout(showGoogleNews, 2500);
       }
+      /* 📖 更新のお知らせ（既存プレイヤー向け・一度だけ）：出す条件は
+         Googleお知らせと同じ。両方とも未読の場合は Google 側が先に
+         出て、閉じた直後にこちらが続く（showUpdateNews が重なりを
+         避け、hideGoogleNews が改めて呼ぶ） */
+      if (!tutActive() && state.tutorial && state.tutorial.done && pendingUpdateNews() && !state.pendingSettle){
+        setTimeout(showUpdateNews, 3400);
+      }
       /* テーマが新しく決まった夜（初回起動・既存セーブの移行時）は、
          穏やかな案内トーストを出す（精算待ちの再開時は出さない） */
       if (themeFreshDrawn && !state.pendingSettle){
@@ -16765,8 +17107,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          チャンスでだけ隣同士のおしゃべりを始める（うるさくならない頻度） */
       setInterval(function(){
         if (document.hidden || chat.busy) return;
-        if (Date.now() - chatLastEnd < 16000) return;
-        if (Math.random() < (state.theme === 'jazz' ? 0.45 : 0.3)) startChat(); /* ジャズの夜は会話イベントがやや多め */
+        if (Date.now() - chatLastEnd < 10000) return;
+        /* 1夜の軽量化（提供5杯）で夜が短くなった分、発生率を上げて
+           間隔を詰め、1夜あたりの会話量が従来と同程度に保たれる
+           ように調整している */
+        if (Math.random() < (state.theme === 'jazz' ? 0.7 : 0.5)) startChat(); /* ジャズの夜は会話イベントがやや多め */
       }, 5000);
     }
     init();
