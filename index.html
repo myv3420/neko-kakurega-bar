@@ -15757,7 +15757,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     /* メニューの発見済みレシピをタップ：その組み合わせをそのまま作る。
        調合パネルの3つの選択をレシピに合わせ、トレイに完成状態で載せる
        （猫をタップすれば渡せる）。すでに完成したドリンクがある場合は
-       確認なしで上書きし、トーストで作り替えたことを知らせる */
+       確認なしで上書きする（作り替え時のトースト表示はなし） */
     function makeFromRecipe(recipe){
       if (!recipe) return;
       if (!comboInStock(recipe)){
@@ -15772,8 +15772,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       renderTray();
       save();
       closeModal();
-      if (hadTray) toast('トレイのドリンクを作り替えました', '「' + recipe.name + '」完成！');
-      else toast('「' + recipe.name + '」を作りました！');
+      if (!hadTray) toast('「' + recipe.name + '」を作りました！');
     }
     /* 店内の猫がそのレシピを通常注文しているか（orderType==='normal'
        かつ orderId が一致）。特別レシピ（伝説カクテル／思い出の一杯）は
@@ -15810,8 +15809,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       renderTray();
       save();
       closeModal();
-      if (hadTray) toast('トレイのドリンクを作り替えました', '「' + recipe.name + '」完成！');
-      else toast('「' + recipe.name + '」を作りました！');
+      if (!hadTray) toast('「' + recipe.name + '」を作りました！');
     }
     /* 特別レシピ（伝説カクテル／思い出の一杯）かどうか。
        提供時のグラスは、伝説カクテル図鑑で使っている各カクテル専用の
