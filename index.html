@@ -445,7 +445,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          表示順は z-index:5 で、猫レイヤー（#catsLayer＝4）より手前だが、
          注文吹き出し（#orderLayer＝7）・会話吹き出し（#chatLayer＝9）の
          どちらよりも後ろに置く（吹き出しと重なった時は吹き出し側が
-         読めるようにするため）。位置は小物のそばに寄せる：本棚＝棚の
+         読めるようにするため）。ただし本棚ラベル（.bar-tag-shelf）だけは
+         例外で、猫をタップした時の発話吹き出し（.speech、#catsLayer の
+         中）にも被らないよう z-index:1 でステージ内の最背面に置く
+         （棚の光 #shelfGlow と同じ階層。内装画像よりは手前なので
+         ラベル自体は常時見える）。位置は小物のそばに寄せる：本棚＝棚の
          光（左54%・上26%・幅22%・高さ16.5%）の下寄り、額縁＝額縁の光
          （左0.41%・上28.4%）の上端付近、開発室＝シェイカー一式の光
          （上65.12%〜82.1%）のすぐ下のカウンター前面。
@@ -458,7 +462,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         font-size:clamp(10px,2.8vw,12px); font-weight:800; line-height:1;
         padding:6px 11px; white-space:nowrap;
       }
-      .bar-tag-shelf{ left:55.5%; top:22.8%; }
+      /* 本棚ラベルは最背面（z-index:1）：猫の発話・注文・会話すべての
+         吹き出しより後ろに置き、重なっても吹き出しが読めるようにする。
+         タップは従来どおり pointer-events:none で透過し、前面の
+         #shelfProp（z-index:8）が受ける */
+      .bar-tag-shelf{ left:55.5%; top:22.8%; z-index:1; }
       .bar-tag-lab{ left:3%; top:83%; }
       /* レシピ開発室ラベルの未読バッジ：店主の手帖の未読（新しい話＋
          届いた手紙の未読）がある間だけ、ラベルの右上角に手帖プロップ
