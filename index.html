@@ -6002,7 +6002,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         tabHintsSeen: {},         // タブを初めて開いた時の一言説明を見たか { モーダル種別: true }（一度だけ表示）
         kodawariTipSeen: false,   // 🔍 こだわり注文の初回説明バーを見たか（こだわり注文の初出時に一度だけ表示）
         googleNewsSeen: false,    // 🔑 Google連携セーブのお知らせバーを見たか（チュートリアル完了時／既存プレイヤーは起動時に一度だけ表示し、閉じたら二度と出ない）
-        events: null,             // 🌙 物語イベントの記録 { promiseNight, bringDue, bringDone, rumorsHeard }（猫同士の小さな約束・噂の猫。移行処理で初期化）
+        events: null,             // 🌙 物語イベントの記録 { promiseNight, bringDue, bringDone, rumorsHeard, pairs }（猫同士の小さな約束・噂の猫。pairs は約束ペアごとの記録で、トップレベルの3フィールドはさば→きじの旧形式互換。移行処理で初期化）
         nightEvent: null,         // 🌙 「昨夜の続き」用：その夜の印象的な出来事 { night, prio, text }（次の夜の始まりに一度だけ表示して消す）
         newsVer: 1,               // 📖 更新のお知らせをどこまで見たか（新規セーブは現行版まで既読扱い。既存セーブは loadState で 0 から始める。お知らせを足したら UPDATE_NEWS の最大 ver と同じ数に上げる）
         showGuide: true,          // 操作ガイド（トレイの案内文など常時表示の説明）の表示ON／OFF。設定画面で切り替え可
@@ -6189,20 +6189,176 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          道連れに止めないよう、ここだけ例外を隔離する */
       if (boardWasEmpty){ try { boardRefresh(); } catch(e){} }
     }
+    /* 🌙 猫同士の小さな約束のペア定義（全6組）。bringer＝友達を
+       連れてくる側、friend＝連れてこられる側。promise＝約束編の
+       台本（話者0＝bringer で固定）、bring＝履行編の台本（話者0＝
+       bringer・話者1＝friend で固定）。台本内の {n0}／{n1} は
+       表示時に話者0／話者1の来店名へ置換されるため、固有の名前は
+       書かず、相手は品種の特徴で紹介する。さば→きじの台本は
+       従来の PROMISE_SCRIPT／BRING_SCRIPT と同一の内容 */
+    var PROMISE_PAIRS = [
+      { bringer:'saba_s', friend:'kiji_s',
+        promise: [
+          [0, 'ねえ{n1}、聞いて聞いて'],
+          [0, '今度、友達を連れてくるね'],
+          [1, 'ほんと？　どんな子？'],
+          [0, 'キジトラの子。ちょっと人見知りだけど、いい子だよ'],
+          [1, '楽しみだね、待ってるよ']
+        ],
+        bring: [
+          [0, 'ほら、言ってたでしょ。連れてきたよ'],
+          [1, 'は、はじめまして…{n1}です'],
+          [0, 'ここの一杯、ほんとに美味しいんだよ'],
+          [1, 'うん…いい匂い。なんだか、落ち着くね'],
+          [0, 'ね、マスターにも挨拶しなよ'],
+          [1, 'あの…また、来てもいいですか？']
+        ] },
+      { bringer:'shiro_s', friend:'odd_s',
+        promise: [
+          [0, 'ねえ{n1}、今度ね'],
+          [0, '目がとってもきれいな友達を、連れてきてもいい？'],
+          [1, '目がきれいな友達？'],
+          [0, '白オッドアイの子。左右で色が違う瞳が、雪と夕日みたいで素敵なんだ'],
+          [1, '会えるの、楽しみにしてるね']
+        ],
+        bring: [
+          [0, '連れてきたよ。この子が、言ってた友達'],
+          [1, 'あの…{n1}です。目が左右違うけど、よろしくね'],
+          [0, 'その瞳、素敵でしょ。ね、マスター'],
+          [1, '…ありがとう。ここの灯り、目にも優しいね'],
+          [0, 'ね、落ち着くでしょ。ゆっくりしてって'],
+          [1, 'うん…今日は、隣に座ってもいい？']
+        ] },
+      { bringer:'cha_s', friend:'chashiro_s',
+        promise: [
+          [0, 'ねえ{n1}、聞いて聞いて！'],
+          [0, '今度、模様がそっくりな友達を連れてくるね！'],
+          [1, 'そっくり？　どんな子？'],
+          [0, '茶シロの子！　茶色と白の模様まで似てるんだよ'],
+          [1, '並んだら見てみたいな']
+        ],
+        bring: [
+          [0, 'じゃーん！　連れてきたよ、ほら、似てるでしょ！'],
+          [1, '{n1}です！　並ぶと兄弟みたいって、よく言われるの'],
+          [0, '今日は二人で並んで座るんだ。特等席だね！'],
+          [1, '{n0}のおすすめ、飲んでみたいな'],
+          [0, '任せて！　美味しいの、ちゃんと教えるから'],
+          [1, 'やった！　乾杯が楽しみだね']
+        ] },
+      { bringer:'hachi_s', friend:'mike_s',
+        promise: [
+          [0, 'ねえ{n1}、今度さ'],
+          [0, '三毛の友達を、連れてきてもいい？'],
+          [1, '三毛の子？　どんな子なの？'],
+          [0, '明るくて、いるだけで運が良くなりそうな子だよ'],
+          [1, 'それは楽しみだね']
+        ],
+        bring: [
+          [0, 'ほら、連れてきたよ。三毛の友達！'],
+          [1, '{n1}です。{n0}に誘われて、一緒に来ちゃいました'],
+          [0, 'この店、一杯がほんとに美味しいんだ'],
+          [1, 'ほんとだ、いい香り…。なんだか良いことありそう'],
+          [0, 'ね、でしょ。マスターにも挨拶してって'],
+          [1, 'はい！　今日はよろしくお願いします']
+        ] },
+      { bringer:'kuro_s', friend:'ragdo_l',
+        promise: [
+          [0, '…ねえ{n1}、今度'],
+          [0, 'ふわふわの友達を、連れてきてもいいかな'],
+          [1, 'ふわふわの友達？'],
+          [0, 'ラグドールの子。のんびり屋で、毛並みが雲みたいなんだ'],
+          [1, '会ってみたいな、待ってるよ']
+        ],
+        bring: [
+          [0, '…連れてきたよ。ほら、この子'],
+          [1, '{n1}です〜。{n0}に誘われて、のんびり来ちゃった'],
+          [0, 'ここは静かで落ち着くから、合うと思って'],
+          [1, 'うん…灯りがやわらかくて、眠くなっちゃうくらい'],
+          [0, '寝ちゃう前に、一杯だけ飲んでって'],
+          [1, 'ふふ、じゃあ一杯だけ…のつもりでね']
+        ] },
+      { bringer:'siam_s', friend:'sabashiro_s',
+        promise: [
+          [0, 'ねえ{n1}、聞いてちょうだい'],
+          [0, '今度、とっても素敵な友達を紹介するわ'],
+          [1, '素敵な友達？　どんな子？'],
+          [0, 'サバ白の子よ。涼しげな模様で、ちょっと照れ屋なの'],
+          [1, '紹介、楽しみにしてるね']
+        ],
+        bring: [
+          [0, '約束どおり、連れてきたわよ'],
+          [1, '…{n1}です。{n0}に連れられて来ました'],
+          [0, 'この店の一杯、センスがいいのよ。きっと気に入るわ'],
+          [1, '…うん、香りがいい。静かなのも、好きかも'],
+          [0, 'でしょ？　マスター、よろしくね'],
+          [1, '…また、{n0}と一緒に来てもいいですか？']
+        ] }
+    ];
     /* 🌙 物語イベント（小さな約束／噂の猫）の記録を取得する
-       （無ければ初期値で作る）。promiseNight＝さばが「友達を連れて
-       くる」と約束した夜（0＝まだ）、bringDue＝きじを連れてくる夜
-       （約束の2〜3夜後）、bringDone＝特別な会話が済んだか、
-       rumorsHeard＝噂を聞いたVIPの catId 配列 */
+       （無ければ初期値で作る）。pairs＝約束ペアごとの記録
+       （bringer の catId をキーに { promiseNight, bringDue,
+       bringDone }。promiseNight＝「友達を連れてくる」と約束した
+       夜（0＝まだ）、bringDue＝連れてくる夜（約束の2〜3夜後）、
+       bringDone＝特別な会話が済んだか）。トップレベルの
+       promiseNight／bringDue／bringDone は、さば→きじの旧形式
+       記録で、pairs.saba_s と常時同期させる（旧セーブの引き継ぎ
+       と、旧形式で読む経路への互換のため）。rumorsHeard＝噂を
+       聞いたVIPの catId 配列 */
     function eventsState(){
       if (!state.events || typeof state.events !== 'object')
-        state.events = { promiseNight: 0, bringDue: 0, bringDone: false, rumorsHeard: [] };
+        state.events = { promiseNight: 0, bringDue: 0, bringDone: false, rumorsHeard: [], pairs: {} };
       var ev = state.events;
       if (typeof ev.promiseNight !== 'number' || ev.promiseNight < 0) ev.promiseNight = 0;
       if (typeof ev.bringDue !== 'number' || ev.bringDue < 0) ev.bringDue = 0;
       if (typeof ev.bringDone !== 'boolean') ev.bringDone = false;
       if (!Array.isArray(ev.rumorsHeard)) ev.rumorsHeard = [];
+      if (!ev.pairs || typeof ev.pairs !== 'object') ev.pairs = {};
+      PROMISE_PAIRS.forEach(function(def){
+        var rec = ev.pairs[def.bringer];
+        if (!rec || typeof rec !== 'object') rec = ev.pairs[def.bringer] = { promiseNight: 0, bringDue: 0, bringDone: false };
+        if (typeof rec.promiseNight !== 'number' || rec.promiseNight < 0) rec.promiseNight = 0;
+        if (typeof rec.bringDue !== 'number' || rec.bringDue < 0) rec.bringDue = 0;
+        if (typeof rec.bringDone !== 'boolean') rec.bringDone = false;
+      });
+      /* さば→きじの旧形式との同期：旧セーブに約束の途中経過が
+         あればペア記録へ引き継ぎ、以後はペア記録の内容を旧
+         フィールドにも写して、どちらから読んでも同じ状態が
+         見えるようにする */
+      var sabaRec = ev.pairs.saba_s;
+      if (sabaRec){
+        if (!sabaRec.promiseNight && !sabaRec.bringDone && (ev.promiseNight > 0 || ev.bringDone)){
+          sabaRec.promiseNight = ev.promiseNight;
+          sabaRec.bringDue = ev.bringDue;
+          sabaRec.bringDone = ev.bringDone;
+        }
+        ev.promiseNight = sabaRec.promiseNight;
+        ev.bringDue = sabaRec.bringDue;
+        ev.bringDone = sabaRec.bringDone;
+      }
       return ev;
+    }
+    /* 約束ペア1組分の記録を返す（eventsState 取得後の ev を渡す） */
+    function promiseRecord(ev, bringerId){
+      return (ev && ev.pairs) ? (ev.pairs[bringerId] || null) : null;
+    }
+    /* 履行待ち（約束済み・未履行）の約束が1件でもあるか。
+       新しい約束は、履行待ちが1件も無い時だけ発生させる
+       （約束同士が重ならないための制御） */
+    function promiseHasPending(ev){
+      for (var i = 0; i < PROMISE_PAIRS.length; i++){
+        var r = ev.pairs[PROMISE_PAIRS[i].bringer];
+        if (r && r.promiseNight > 0 && !r.bringDone) return true;
+      }
+      return false;
+    }
+    /* 履行期限が来ている約束のペア定義を返す（無ければ null）。
+       履行待ちは常に最大1件なので、最初に見つかったものが対象 */
+    function promiseDueDef(ev, night){
+      for (var i = 0; i < PROMISE_PAIRS.length; i++){
+        var r = ev.pairs[PROMISE_PAIRS[i].bringer];
+        if (r && r.promiseNight > 0 && !r.bringDone && night >= r.bringDue) return PROMISE_PAIRS[i];
+      }
+      return null;
     }
     /* 🌙 「昨夜の続き」：その夜の印象的な出来事を、優先度つきで
        記録する（優先度の高いものだけが残り、同点なら後の出来事が
@@ -8769,16 +8925,18 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           }
         }
       }
-      /* 🌙 猫同士の小さな約束：約束から2〜3夜が過ぎたら、さばが
-         きじを連れてくる。両方が店内にそろうまで、いない方を優先
-         して来店させる（特別な会話は startChat 側で一度だけ行う。
+      /* 🌙 猫同士の小さな約束：約束から2〜3夜が過ぎたら、約束した
+         子が友達を連れてくる。履行期限が来ている約束（常に最大
+         1件）の当事者同士が店内にそろうまで、いない方を優先して
+         来店させる（特別な会話は startChat 側で一度だけ行う。
          履行が終われば、この優先は一切働かない） */
       var evBring = eventsState();
-      if (evBring.promiseNight > 0 && !evBring.bringDone && (state.night || 1) >= evBring.bringDue){
-        var sabaIn = occupants.some(function(o){ return !!o && o.catId === 'saba_s'; });
-        var kijiIn = occupants.some(function(o){ return !!o && o.catId === 'kiji_s'; });
-        if (!sabaIn || !kijiIn){
-          var bringType = catById(!sabaIn ? 'saba_s' : 'kiji_s');
+      var dueDefBring = promiseDueDef(evBring, state.night || 1);
+      if (dueDefBring){
+        var bringerIn = occupants.some(function(o){ return !!o && o.catId === dueDefBring.bringer; });
+        var friendIn = occupants.some(function(o){ return !!o && o.catId === dueDefBring.friend; });
+        if (!bringerIn || !friendIn){
+          var bringType = catById(!bringerIn ? dueDefBring.bringer : dueDefBring.friend);
           if (bringType) return bringType;
         }
       }
@@ -10492,25 +10650,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     function stopChatFor(seatIdx){
       if (chat.busy && chat.pair && chat.pair.indexOf(seatIdx) !== -1) endChat();
     }
-    /* 🌙 猫同士の小さな約束（さば→きじ）の専用台本。
-       約束編は話者0＝さばで固定し、履行編は話者0＝さば・話者1＝
-       きじで固定する（startChat が当事者をその順に割り当ててから
-       使う）。どちらも一度きりの特別な会話 */
-    var PROMISE_SCRIPT = [
-      [0, 'ねえ{n1}、聞いて聞いて'],
-      [0, '今度、友達を連れてくるね'],
-      [1, 'ほんと？　どんな子？'],
-      [0, 'キジトラの子。ちょっと人見知りだけど、いい子だよ'],
-      [1, '楽しみだね、待ってるよ']
-    ];
-    var BRING_SCRIPT = [
-      [0, 'ほら、言ってたでしょ。連れてきたよ'],
-      [1, 'は、はじめまして…{n1}です'],
-      [0, 'ここの一杯、ほんとに美味しいんだよ'],
-      [1, 'うん…いい匂い。なんだか、落ち着くね'],
-      [0, 'ね、マスターにも挨拶しなよ'],
-      [1, 'あの…また、来てもいいですか？']
-    ];
+    /* 🌙 猫同士の小さな約束の専用台本は、ペア定義 PROMISE_PAIRS
+       （物語イベント記録の定義付近）に6組分まとめてある。
+       約束編は話者0＝連れてくる側で固定し、履行編は話者0＝
+       連れてくる側・話者1＝友達で固定する（startChat が当事者を
+       その順に割り当ててから使う）。どれも一度きりの特別な会話 */
     /* 🌙 噂の猫：まだ解放されていないVIPの噂話。対象はルカ・
        セシル・カイ・モネ・メリー・ローレルの6匹で、解放前の
        雑談に一度だけ出る。台本は「らしい」調の伝聞で書き、
@@ -10552,13 +10696,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       });
       if (!pairs.length) return;
       var pair = pairs[Math.floor(Math.random()*pairs.length)];
-      /* 🌙 約束の履行待ちで、さば×きじのペアが隣り合っていたら
+      /* 🌙 約束の履行待ちで、そのペアが隣り合っていたら
          そのペアを優先する（特別な会話を確実に聞けるように） */
       var evPair = eventsState();
-      if (evPair.promiseNight > 0 && !evPair.bringDone && (state.night || 1) >= evPair.bringDue){
+      var dueDefPair = promiseDueDef(evPair, state.night || 1);
+      if (dueDefPair){
         for (var pi = 0; pi < pairs.length; pi++){
           var pa = occupants[pairs[pi][0]], pb = occupants[pairs[pi][1]];
-          if (pa && pb && ((pa.catId === 'saba_s' && pb.catId === 'kiji_s') || (pa.catId === 'kiji_s' && pb.catId === 'saba_s'))){ pair = pairs[pi]; break; }
+          if (pa && pb && ((pa.catId === dueDefPair.bringer && pb.catId === dueDefPair.friend) || (pa.catId === dueDefPair.friend && pb.catId === dueDefPair.bringer))){ pair = pairs[pi]; break; }
         }
       }
       var first = Math.random() < 0.5 ? pair[0] : pair[1];
@@ -10568,25 +10713,52 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       chat.a = occupants[first];   /* 台本の話者0 */
       chat.b = occupants[second];  /* 台本の話者1 */
       /* 🌙 物語イベントの特別な雑談（通常プールより優先し、一度だけ）：
-         ①約束の履行（さば×きじ）②さばの約束 ③未解放VIPの噂。
-         記録は state.events に残し、同じ内容は二度出ない。
-         約束は、連れてくる相手（きじ）が同席している場では言わない
-         （物語の継続性のため。その場合は通常の雑談に譲る） */
+         ①約束の履行（期限が来たペア）②新しい約束 ③未解放VIPの噂。
+         記録は state.events.pairs に残し、同じ内容は二度出ない。
+         新しい約束は、履行待ちの約束が1件も無い時だけ発生させる
+         （約束同士が重ならないようにするため）。約束は、連れて
+         くる相手（友達）が同席している場では言わない（物語の
+         継続性のため。その場合は通常の雑談に譲る） */
       var evChat = eventsState();
       var specialScript = null;
-      var sabaOcc = chat.a.catId === 'saba_s' ? chat.a : (chat.b.catId === 'saba_s' ? chat.b : null);
-      var kijiOcc = chat.a.catId === 'kiji_s' ? chat.a : (chat.b.catId === 'kiji_s' ? chat.b : null);
-      if (sabaOcc && kijiOcc && evChat.promiseNight > 0 && !evChat.bringDone && (state.night || 1) >= evChat.bringDue){
-        chat.a = sabaOcc; chat.b = kijiOcc;
-        specialScript = BRING_SCRIPT;
-        evChat.bringDone = true;
+      var occA = chat.a, occB = chat.b;
+      var dueDefChat = promiseDueDef(evChat, state.night || 1);
+      var bringDef = null, promiseDefHit = null;
+      if (dueDefChat &&
+          ((occA.catId === dueDefChat.bringer && occB.catId === dueDefChat.friend) ||
+           (occA.catId === dueDefChat.friend && occB.catId === dueDefChat.bringer))){
+        bringDef = dueDefChat;
+      }
+      if (!bringDef && !promiseHasPending(evChat)){
+        for (var pdi = 0; pdi < PROMISE_PAIRS.length; pdi++){
+          var candDef = PROMISE_PAIRS[pdi];
+          var candRec = promiseRecord(evChat, candDef.bringer);
+          if (!candRec || candRec.promiseNight) continue;
+          var hasBringer = occA.catId === candDef.bringer || occB.catId === candDef.bringer;
+          var hasFriend = occA.catId === candDef.friend || occB.catId === candDef.friend;
+          if (hasBringer && !hasFriend){ promiseDefHit = candDef; break; }
+        }
+      }
+      if (bringDef){
+        chat.a = occA.catId === bringDef.bringer ? occA : occB;
+        chat.b = occA.catId === bringDef.friend ? occA : occB;
+        specialScript = bringDef.bring;
+        promiseRecord(evChat, bringDef.bringer).bringDone = true;
+        if (bringDef.bringer === 'saba_s') evChat.bringDone = true;
         save();
-      } else if (sabaOcc && !kijiOcc && !evChat.promiseNight){
-        var otherOcc = (sabaOcc === chat.a) ? chat.b : chat.a;
-        chat.a = sabaOcc; chat.b = otherOcc;
-        specialScript = PROMISE_SCRIPT;
-        evChat.promiseNight = state.night || 1;
-        evChat.bringDue = evChat.promiseNight + (Math.random() < 0.5 ? 2 : 3);
+      } else if (promiseDefHit){
+        var bringerOcc = occA.catId === promiseDefHit.bringer ? occA : occB;
+        var otherOcc = (bringerOcc === occA) ? occB : occA;
+        chat.a = bringerOcc; chat.b = otherOcc;
+        specialScript = promiseDefHit.promise;
+        var hitRec = promiseRecord(evChat, promiseDefHit.bringer);
+        hitRec.promiseNight = state.night || 1;
+        hitRec.bringDue = hitRec.promiseNight + (Math.random() < 0.5 ? 2 : 3);
+        if (promiseDefHit.bringer === 'saba_s'){
+          evChat.promiseNight = hitRec.promiseNight;
+          evChat.bringDue = hitRec.bringDue;
+          evChat.bringDone = false;
+        }
         save();
       } else {
         var rumorPick = pickRumorScript(chat.a, chat.b);
