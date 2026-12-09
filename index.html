@@ -11389,7 +11389,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         } else if (occ.orderText){
           lines.push(occ.orderText);
         }
-        say(seatIdx, lines[Math.floor(Math.random()*lines.length)]);
+        /* タップ時のセリフは少し長めに表示する（2500ms。say() の既定
+           1700ms の約1.47倍）。提供後の一言など他の say() 呼び出しには
+           影響しない */
+        say(seatIdx, lines[Math.floor(Math.random()*lines.length)], 2500);
         occ.el.classList.remove('headshake'); void occ.el.offsetWidth; occ.el.classList.add('headshake');
         return;
       }
