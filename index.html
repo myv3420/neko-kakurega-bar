@@ -9883,9 +9883,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var type = pickCatType();
       if (!type) return;
       /* VIP猫の連続相談：そのVIPの物語が未完結なら、低確率（約32%）で
-         通常注文の代わりに「📖 連続相談 第○話」が発生する。話の途中で
-         閉じたセッションが残っている来店では、続きを再開できるよう
-         必ず連続相談になる。完結済みのVIPは、別の結末を目指して
+         通常注文の代わりに「📖 連続相談 第○話」が発生する。ただし
+         初来店（図鑑に未登録＝その種の初めての来店）のVIPは、抽選では
+         なく第1章・第1話が確定で発生する（第2話以降は従来どおり抽選）。
+         話の途中で閉じたセッションが残っている来店では、続きを再開
+         できるよう必ず連続相談になる。完結済みのVIPは、別の結末を目指して
          最初から再走できる（集めた結末・バッジは保持される）
          第2章（STORIES2）は、第1章を完走（everDone）した猫だけに発生
          する。章の優先順位は常に第1章が先で、第1章が未完の間は第2章は
@@ -9914,6 +9916,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
              通常の来店（ふつうの注文）として扱う */
           if (!st1.done){ storyCh = 1; storyEp = st1.ep; }
           else if (st1.everDone && !st2.done){ storyCh = 2; storyEp = st2.ep; }
+        }
+        else if (!st1.done && st1.ep === 1 && !(state.zukan && state.zukan[type.id])){
+          /* 初来店の確定発生：図鑑への登録はこの後の来店処理で行われる
+             ため、この時点で未登録ならその種の初めての来店と判定できる。
+             家猫VIP・招待ネコ科VIPのどちらも、第1章・第1話を抽選なしで
+             必ず読めるようにする */
+          storyCh = 1; storyEp = 1;
         }
         else if (Math.random() < 0.32){
           if (!st1.done){ storyCh = 1; storyEp = st1.ep; }
