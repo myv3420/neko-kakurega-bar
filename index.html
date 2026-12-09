@@ -1529,6 +1529,38 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         border:2.5px solid #8A5A1E; box-shadow:0 3px 0 #8A5A1E;
       }
       .lt-pop-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 #8A5A1E; }
+      /* ===== 🌙 夜の開始カード（「昨夜の続き」） =====
+         前の夜に記録すべき出来事があった時だけ、夜の開始時（お客さん
+         が来る前）に小さなカードを1枚出す。自動では消えず、カード
+         全体のどこをタップしても閉じられて、閉じたらそのまま夜が
+         始まる。毎夜は出ないので、夜のテンポは崩れない */
+      #nightCardOverlay{
+        position:absolute; inset:0; z-index:65;
+        background:rgba(23,14,7,.55);
+        display:none; align-items:center; justify-content:center; padding:16px 14px;
+      }
+      #nightCardOverlay.open{ display:flex; }
+      .nc-card{
+        width:100%; max-width:330px; cursor:pointer;
+        background:linear-gradient(180deg,#3A2617,#2C1D11);
+        border:2.5px solid var(--accent); border-radius:16px;
+        box-shadow:0 14px 34px rgba(0,0,0,.55);
+        padding:16px 18px calc(13px + env(safe-area-inset-bottom));
+        text-align:center;
+        animation:zukanPopIn .24s cubic-bezier(.34,1.3,.64,1) both;
+      }
+      @media (prefers-reduced-motion: reduce){ .nc-card{ animation:none; } }
+      .nc-title{
+        font-size:13px; font-weight:800; letter-spacing:.14em;
+        color:#FFD9A0; margin-bottom:10px;
+      }
+      .nc-text{
+        font-size:14.5px; font-weight:700; line-height:1.85; color:var(--cream);
+      }
+      .nc-hint{
+        margin-top:12px; font-size:11px; font-weight:700;
+        letter-spacing:.08em; color:rgba(255,243,224,.55);
+      }
       /* ===== 🍷 追憶の記憶棚（全画面モーダル） =====
          参考レイアウト：左に猫タブ（顔アイコン＋名前＋進行度）、右に
          選択中の猫の試練詳細。木枠＋クリーム地は既存モーダルの色調に合わせる */
@@ -3935,6 +3967,19 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           <div class="lt-pop-head" id="ltPopHead">✉️ 手紙が届きました</div>
           <div id="ltPopBody"></div>
           <button class="lt-pop-btn" id="ltPopBtn" type="button">受け取る</button>
+        </div>
+      </div>
+
+      <!-- 🌙 夜の開始カード（「昨夜の続き」）：前の夜に記録すべき出来事が
+           あった時だけ、夜の開始時（お客さんが来る前）に小さなカードを
+           1枚出す。自動では消えず、全体のどこをタップしても閉じられて、
+           閉じたらそのまま夜が始まる。文面は showNightCard() が
+           #nightCardText に描く（旧トースト表示と同じ文面） -->
+      <div id="nightCardOverlay">
+        <div class="nc-card" role="dialog" aria-modal="true" aria-label="昨夜の続き">
+          <div class="nc-title">🌙 昨夜の続き</div>
+          <div class="nc-text" id="nightCardText"></div>
+          <div class="nc-hint">タップで閉じる</div>
         </div>
       </div>
 
@@ -9820,6 +9865,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        席まで歩く → 座りポーズになって注文吹き出しが出る */
     function spawnCat(seatIdx){
       if (occupants[seatIdx]) return;
+      /* 🌙 夜の開始カード（「昨夜の続き」）表示中は来店させない。
+         カードはお客さんが来る前に出すものなので、閉じられるまで
+         夜は始まらない。閉じたあとは通常の来店チェック（空席確認の
+         定期処理・退店後の補充）で自然に来店が再開する */
+      if (nightCardOpenFlag) return;
       /* 🎓 チュートリアル中（第1夜・未完了）は、最初の1匹に提供し終わり、
          続く補充ステップ（5）・掲示板ステップ（6）が完了するまで
          他の猫を来店させない。
@@ -11164,6 +11214,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        起きないようにするための仕組み（案A） */
     var toastQueue = [];
     var toastBusy = false;
+    /* 🌙 夜の開始カード（「昨夜の続き」）表示中かどうか。表示中は
+       トーストを後ろで流さず、猫も来店させない（閉じたら再開する） */
+    var nightCardOpenFlag = false;
     /* トーストの行割り：会話吹き出し・トーク画面と同じ文節ベースの
        行割り（breakTextLines）を使い、main／sub それぞれを文節の
        切れ目でのみ折って、箱の幅を一番長い行に合わせる。
@@ -11209,6 +11262,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var item = toastQueue.shift();
       if (!item){ toastBusy = false; return; }
       toastBusy = true;
+      if (nightCardOpenFlag){
+        /* 🌙 夜の開始カード表示中はトーストを出さない（カードの後ろで
+           流れて読めなくなるのを防ぐ）。キューに戻して、カードが
+           閉じてから改めて出す */
+        toastQueue.unshift(item);
+        setTimeout(showNextToast, 500);
+        return;
+      }
       var t = $('toast');
       t.innerHTML = '';
       t.style.width = '';
@@ -11233,6 +11294,30 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         toastTimer = setTimeout(showNextToast, 350);
       }, 2600);
     }
+
+    /* ---------- 🌙 夜の開始カード（「昨夜の続き」） ----------
+       前の夜に記録すべき出来事があった時だけ、夜の開始時（お客さん
+       が来る前）に小さなカードを1枚出す。自動では消えず、カード
+       全体のどこをタップしても閉じられる。閉じたら、待っていた
+       開店トーストと来店が再開して、そのまま夜が始まる。
+       文面は旧トースト表示のつぶやきとまったく同じものを使う */
+    function showNightCard(text){
+      var body = $('nightCardText');
+      var overlay = $('nightCardOverlay');
+      if (!body || !overlay) return;
+      body.textContent = text;
+      segWrapTree(body); /* 文節単位の改行（単語の途中で割らない） */
+      nightCardOpenFlag = true;
+      overlay.classList.add('open');
+    }
+    function closeNightCard(){
+      if (!nightCardOpenFlag) return;
+      nightCardOpenFlag = false;
+      $('nightCardOverlay').classList.remove('open');
+      /* 閉じた直後から、待っていたトーストが流れ始める */
+      if (!toastBusy && toastQueue.length) showNextToast();
+    }
+    $('nightCardOverlay').addEventListener('click', closeNightCard);
 
     /* ---------- ステータス表示 ---------- */
     function bump(el){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
@@ -12990,9 +13075,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       boardPickupOffers(true); /* 1日の終わり：逆おすそわけの引き取り判定（高確率） */
       boardRefresh(); /* 新しい夜のはじめに、掲示板の依頼・メモもゆるく更新する */
       /* 🌙 「昨夜の続き」：前の夜に記録された印象的な出来事があれば、
-         開店トーストの少しあとに一度だけ思い出す。記録はここで
-         消すので、同じ内容が二度出ることはない（目立った出来事が
-         無い夜は何も出さない） */
+         夜の開始カードとして1枚だけ出す。記録はここで消すので、
+         同じ内容が二度出ることはない（目立った出来事が無い夜は
+         カードも出ない） */
       var yEvent = (state.nightEvent && typeof state.nightEvent === 'object' && state.nightEvent.night === state.night - 1)
         ? state.nightEvent.text : null;
       state.nightEvent = null;
@@ -13003,15 +13088,20 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       cloudAutoSave(); /* 精算が終わったので、自動保存ON＋合言葉設定済みならクラウドにも預ける（失敗しても無言で通常プレイを続ける） */
       googleAutoSave(); /* Google連携側も同様：自動保存ON＋ログイン中ならGoogle側にも預ける（失敗しても無言） */
       closeModal();
+      /* 🌙 「昨夜の続き」：記録すべき出来事があった翌夜だけ、夜の
+         開始時（お客さんが来る前）に小さなカードを1枚出す。自動
+         では消えず、タップ1回で閉じたらそのまま夜が始まる。
+         開店トーストはカードが閉じるまでトースト側で待つので、
+         カードの後ろで流れて読めなくなることはない（トーストでの
+         表示は廃止） */
+      if (yEvent){
+        showNightCard(yEvent);
+      }
       if (tutExpired && !state.helpSeen){
         setTimeout(function(){ if (!state.helpSeen && !currentModal) openModal('help'); }, 1400);
       }
       var th = currentTheme();
       toast('第' + state.night + '夜、開店です！', th.icon + ' 今夜は' + th.name + 'です（ノルマ ' + quotaFor(state.night) + 'コイン）');
-      /* 🌙 「昨夜の続き」：開店の少しあと、店主のつぶやきとして一度だけ */
-      if (yEvent){
-        setTimeout(function(){ toast(yEvent, '🌙 昨夜の続き'); }, 3600);
-      }
       /* 第100夜到達：試作室（伝説の秘伝レシピ開発）が解放され、
          マスターの独り言とともにシェイカーが光りはじめる。
          レシピ書の獲得条件を満たしていれば、ここで静かに反映する
@@ -15525,7 +15615,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var ids = ['notebookOverlay','labRoomOverlay','lgBookOverlay','recolOverlay','recolTalkOverlay',
                  'recolMixOverlay','recolServeOverlay','memoryOverlay','memDoneOverlay','stillOverlay',
                  'talkOverlay','rereadOverlay','pairOverlay','paintOverlay','badgeHintOverlay',
-                 'zukanPopOverlay','lgShakeOverlay','lgDoneOverlay','letterPopOverlay'];
+                 'zukanPopOverlay','lgShakeOverlay','lgDoneOverlay','letterPopOverlay','nightCardOverlay'];
       for (var i = 0; i < ids.length; i++){
         var el = document.getElementById(ids[i]);
         if (el && el.classList.contains('open')) return true;
