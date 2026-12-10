@@ -1561,47 +1561,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         margin-top:12px; font-size:11px; font-weight:700;
         letter-spacing:.08em; color:rgba(255,243,224,.55);
       }
-      /* ===== 🐾 新キャラ追加のお知らせポップ（ベルク） =====
-         新VIP「ベルク」の追加を知らせるシンプルなお知らせポップ。
-         文面は主文＋補足1行だけに留め、顔アイコンや詳しい紹介文は
-         載せない。今後の新キャラ・ストーリー・レシピ追加の
-         お知らせポップも、この程度のシンプルな文面を標準にする。
-         ボタンでもカード全体のタップでも閉じられ、閉じたら二度と出ない */
-      #bergPopOverlay{
-        position:absolute; inset:0; z-index:67;
-        background:rgba(23,14,7,.66);
-        display:none; align-items:center; justify-content:center; padding:16px 14px;
-      }
-      #bergPopOverlay.open{ display:flex; }
-      .bg-pop{
-        position:relative; width:100%; max-width:320px; text-align:center;
-        background:var(--cream); border:3px solid #8A5A1E; border-radius:16px;
-        box-shadow:0 14px 34px rgba(0,0,0,.55);
-        padding:20px 18px calc(14px + env(safe-area-inset-bottom));
-        animation:zukanPopIn .24s cubic-bezier(.34,1.3,.64,1) both;
-        cursor:pointer;
-      }
-      @media (prefers-reduced-motion: reduce){ .bg-pop{ animation:none; } }
-      .bg-pop-head{
-        font-size:17px; font-weight:800; color:#5A3410;
-        letter-spacing:.04em; line-height:1.5;
-      }
-      .bg-pop-text{
-        font-size:13.5px; font-weight:700; line-height:1.7; color:#43301E;
-        margin:8px 0 16px; text-align:center;
-      }
-      .bg-pop-btn{
-        display:block; width:100%; cursor:pointer; font-family:inherit;
-        font-size:14.5px; font-weight:800; min-height:48px; padding:11px 6px;
-        border-radius:12px; color:#5A3410;
-        background:linear-gradient(180deg,#FFE9B0,#F5C96B);
-        border:2.5px solid #8A5A1E; box-shadow:0 3px 0 #8A5A1E;
-      }
-      .bg-pop-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 #8A5A1E; }
-      .bg-pop-hint{
-        margin-top:10px; font-size:11px; font-weight:700;
-        letter-spacing:.08em; color:rgba(90,52,16,.55);
-      }
       /* ===== 🍷 追憶の記憶棚（全画面モーダル） =====
          参考レイアウト：左に猫タブ（顔アイコン＋名前＋進行度）、右に
          選択中の猫の試練詳細。木枠＋クリーム地は既存モーダルの色調に合わせる */
@@ -4024,23 +3983,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         </div>
       </div>
 
-      <!-- 🐾 新キャラ追加のお知らせポップ（ベルク）：新VIP「ベルク」の
-           追加を知らせるシンプルなお知らせ。既存セーブでは次回起動時に
-           1回だけ、新規セーブでは第135夜の開始時に出す。文面は主文
-           「新しい常連さんを追加しました！」＋補足1行だけに留め、
-           顔アイコンや詳しい紹介文は載せない（今後の新キャラ・
-           ストーリー・レシピ追加のお知らせもこの形式を標準にする）。
-           ボタンでもカード全体のタップでも閉じられ、閉じたら
-           state.bergNews='done' になって二度と出ない -->
-      <div id="bergPopOverlay">
-        <div class="bg-pop" id="bergPopCard" role="dialog" aria-modal="true" aria-label="新しい常連さんのお知らせ">
-          <div class="bg-pop-head">新しい常連さんを追加しました！</div>
-          <div class="bg-pop-text" id="bergPopText">トイガーのベルクが仲間入りしました</div>
-          <button class="bg-pop-btn" id="bergPopBtn" type="button">わかった</button>
-          <div class="bg-pop-hint">タップでも閉じられます</div>
-        </div>
-      </div>
-
       <!-- 試練②クイズ／過去編ストーリーの再生画面：連続相談トーク画面と
            同じ見た目（吹き出し・選択肢ボタン）を流用した専用オーバーレイ。
            中身は renderRecolTalk() が描く -->
@@ -6132,7 +6074,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         events: null,             // 🌙 物語イベントの記録 { promiseNight, bringDue, bringDone, rumorsHeard, pairs }（猫同士の小さな約束・噂の猫。pairs は約束ペアごとの記録で、トップレベルの3フィールドはさば→きじの旧形式互換。移行処理で初期化）
         nightEvent: null,         // 🌙 「昨夜の続き」用：その夜の印象的な出来事 { night, prio, text }（次の夜の始まりに一度だけ表示して消す）
         newsVer: 3,               // 📖 更新のお知らせをどこまで見たか（新規セーブは現行版まで既読扱い。既存セーブは loadState で 0 から始める。お知らせを足したら UPDATE_NEWS の最大 ver と同じ数に上げる）
-        bergNews: 'night',        // 🐯 ベルク追加のお知らせポップの状態：'night'＝新規セーブ用（第135夜の開始時に出す）／'launch'＝既存セーブ用（次回起動時に1回だけ出す。loadState で未保持のセーブに付与する）／'done'＝表示済み（閉じたら二度と出ない）
+        bergNews: 'done',         // 🐯【移行専用・廃止済み】旧ベルク専用ポップを見たかの記録。専用ポップは廃止し、お知らせは UPDATE_NEWS（ver:2）一本に統一した。'done' のセーブにはベルク分の UPDATE_NEWS を再表示しない（pendingUpdateNews が ver:2 を読み飛ばす）。新規セーブは newsVer が現行版数から始まるため 'done' でよい。新規のお知らせ表示には使わないこと
         showGuide: true,          // 操作ガイド（トレイの案内文など常時表示の説明）の表示ON／OFF。設定画面で切り替え可
         guideManual: false,       // 操作ガイドを設定画面で手動変更したか。falseの間は「第3夜まで表示／第4夜以降は自動で隠す」が効く
         legendary: null,          // 伝説の秘伝レシピ開発（第100夜で解放）の進行（移行処理で初期化）
@@ -6166,12 +6108,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
              から始める。新規セーブは defaultState の現行版数が入り、
              過去のお知らせは表示されない */
           if (parsed.newsVer === undefined) d.newsVer = 0;
-          /* 🐯 ベルク追加のお知らせポップ：この項目を持たない既存セーブは
-             「次回起動時に1回だけ出す」対象にする。更新お知らせ
-             （newsVer）を既に見たセーブでも、このポップは改めて
-             1回出す。新規セーブは defaultState の 'night' が入り、
-             第135夜の開始時に出す対象になる */
-          if (parsed.bergNews === undefined) d.bergNews = 'launch';
+          /* 🐯【移行】旧ベルク専用ポップの記録を持たない既存セーブは
+             「専用ポップは未表示」として扱う（'pending'）。ベルク分の
+             お知らせは UPDATE_NEWS（ver:2）として1回だけ表示される。
+             すでに 'done' のセーブは、そのまま保持され、ver:2 は
+             二度と表示されない（pendingUpdateNews の読み飛ばし） */
+          if (parsed.bergNews === undefined) d.bergNews = 'pending';
           /* 操作ガイドは新機能：この項目を持たない既存セーブは、
              その時点の夜数で自動判定する（第3夜まで＝表示、
              第4夜以降＝隠す）。手動変更はしていない扱いにする */
@@ -6307,11 +6249,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* 📖 更新のお知らせの移行：数値でなければ未読（0）にする。
          新規セーブは defaultState で現行版数が入っているので対象外 */
       if (typeof state.newsVer !== 'number' || state.newsVer < 0) state.newsVer = 0;
-      /* 🐯 ベルク追加のお知らせポップの移行：不正な値のセーブには、
-         現在の夜数から安全側の初期値を与える（第135夜を過ぎて
-         いれば起動時の紹介として、まだなら第135夜の開始時に） */
-      if (state.bergNews !== 'launch' && state.bergNews !== 'night' && state.bergNews !== 'done')
-        state.bergNews = (state.night >= 135) ? 'launch' : 'night';
+      /* 🐯【移行】旧ベルク専用ポップの記録の正規化：'done'（旧ポップを
+         見た）だけを保持し、それ以外（'launch'／'night'／不正値）は
+         すべて「未表示（'pending'）」に寄せる。'done' のセーブには
+         ベルク分の UPDATE_NEWS（ver:2）を再表示せず、'pending' の
+         セーブには UPDATE_NEWS として1回だけ表示する
+         （判定は pendingUpdateNews が行う） */
+      if (state.bergNews !== 'done') state.bergNews = 'pending';
       /* 今夜のテーマの移行：テーマが無い／不正な既存セーブには、その夜の
          テーマを抽選して割り当てる（互換維持。夜の途中では変わらない） */
       if (!themeById(state.theme)){ state.theme = drawTheme(); themeFreshDrawn = true; }
@@ -9961,9 +9905,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          夜は始まらない。閉じたあとは通常の来店チェック（空席確認の
          定期処理・退店後の補充）で自然に来店が再開する */
       if (nightCardOpenFlag) return;
-      /* 🐯 ベルクのお知らせポップ表示中も来店させない（夜の開始カードと
-         同じ扱い。閉じたあとは通常の来店チェックで自然に再開する） */
-      if (bergPopOpenFlag) return;
       /* 🎓 チュートリアル中（第1夜・未完了）は、最初の1匹に提供し終わり、
          続く補充ステップ（5）・掲示板ステップ（6）が完了するまで
          他の猫を来店させない。
@@ -11320,10 +11261,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     /* 🌙 夜の開始カード（「昨夜の続き」）表示中かどうか。表示中は
        トーストを後ろで流さず、猫も来店させない（閉じたら再開する） */
     var nightCardOpenFlag = false;
-    /* 🐯 ベルク追加のお知らせポップ表示中かどうか。夜の開始カードと
-       同じく、表示中はトーストを後ろで流さず、猫も来店させない
-       （閉じたら再開する）。実体は showBergPop／closeBergPop */
-    var bergPopOpenFlag = false;
     /* トーストの行割り：会話吹き出し・トーク画面と同じ文節ベースの
        行割り（breakTextLines）を使い、main／sub それぞれを文節の
        切れ目でのみ折って、箱の幅を一番長い行に合わせる。
@@ -11369,10 +11306,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var item = toastQueue.shift();
       if (!item){ toastBusy = false; return; }
       toastBusy = true;
-      if (nightCardOpenFlag || bergPopOpenFlag){
-        /* 🌙 夜の開始カード／🐯 ベルクのお知らせポップ表示中はトーストを
-           出さない（後ろで流れて読めなくなるのを防ぐ）。キューに
-           戻して、閉じてから改めて出す */
+      if (nightCardOpenFlag){
+        /* 🌙 夜の開始カード表示中はトーストを出さない（後ろで流れて
+           読めなくなるのを防ぐ）。キューに戻して、閉じてから改めて出す */
         toastQueue.unshift(item);
         setTimeout(showNextToast, 500);
         return;
@@ -13203,13 +13139,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          表示は廃止） */
       if (yEvent){
         showNightCard(yEvent);
-      }
-      /* 🐯 ベルク追加のお知らせポップ（新規セーブ向け）：第135夜の開始時に
-         1回だけ出す。夜の開始カードと重なる場合はお知らせポップが上に
-         出て、閉じると下の開始カードが読める。表示中はトーストと
-         来店が止まるので、開店トーストの後ろで流れることはない */
-      if (state.bergNews === 'night' && state.night === 135){
-        showBergPop(true);
       }
       if (tutExpired && !state.helpSeen){
         setTimeout(function(){ if (!state.helpSeen && !currentModal) openModal('help'); }, 1400);
@@ -15300,21 +15229,35 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     if (googleNewsOkBtn) googleNewsOkBtn.addEventListener('click', hideGoogleNews);
 
     /* ---------- 📖 更新のお知らせ（一度だけ・大きな更新の時だけ） ----------
-       新キャラ追加・ストーリー追加など大きな更新の時だけ、未読の
-       お知らせを一度だけ出す仕組み（細かい修正では出さない）。
+       【お知らせはこの UPDATE_NEWS 方式に一本化する（重要）】
+       新キャラ追加・ストーリー追加・レシピ追加など大きな更新の
+       お知らせは、必ずこの「📖 お知らせ」カード（UPDATE_NEWS＋
+       「わかった」ボタン）だけで出すこと。キャラ専用ポップなど
+       別の形式のお知らせを新規に作らないこと（種類が増えると
+       ごちゃつくため。旧ベルク専用ポップ bergPop はこの方式への
+       一本化に伴い廃止済み）。
        お知らせは UPDATE_NEWS に ver の昇順で並べ、見た版数は
        state.newsVer に記録する（「わかった」で、その ver まで既読化
-       して保存するので二度と出ない）。
+       して保存するので二度と出ない）。新しいお知らせを足す時は
+       UPDATE_NEWS に1件追加し、defaultState の newsVer を最大 ver
+       と同じ数に上げること。
        ・既存プレイヤー：起動時に一度だけ出す（チュートリアル中と
          精算待ちの再開時は出さない。init 側で条件を絞る）
        ・新規プレイヤー：newsVer が現行版数から始まるため対象外
          （チュートリアルとも重ならない）
        ・Googleお知らせと両方未読の場合は、Google側が先に出て、
-         閉じた直後にこちらが続く（showUpdateNews 内で重なり回避） */
+         閉じた直後にこちらが続く（showUpdateNews 内で重なり回避）
+       ・【移行】旧ベルク専用ポップを既に見たセーブ
+         （state.bergNews==='done'）には、ベルク分の ver:2 を
+         再表示しない（pendingUpdateNews が読み飛ばす）。どちらも
+         見ていないセーブには、ver:2 が UPDATE_NEWS として
+         1回だけ表示される */
     /* お知らせの文面はシンプルを標準にする：主文（例「新しい
-       常連さんを追加しました！」）＋補足は短く1行だけ。顔アイコンや
-       詳しい紹介文は載せない。今後の新キャラ・ストーリー・レシピ
-       追加のお知らせも、この程度の文面で追加すること */
+       常連さんを追加しました！」）＋補足は短く1行まで。キャラの
+       画像は絶対に載せない（図鑑でシルエットにしている意味が
+       なくなるため）。詳しい紹介文も載せない。今後の新キャラ・
+       ストーリー・レシピ追加のお知らせも、この程度の文面で
+       UPDATE_NEWS に追加すること */
     var UPDATE_NEWS = [
       { ver: 1, icon: '📖', title: 'お知らせ：新しい物語が増えました',
         text: '猫同士の小さな約束や、<br />まだ見ぬ常連さんの噂話など、<br />夜の雑談に新しいお話が加わりました。<br />精算画面では、次の楽しみも<br />そっと予告するようになりました。<br />いつもの夜に、耳を澄ましてみてください。' },
@@ -15325,8 +15268,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     ];
     function pendingUpdateNews(){
       if (!state || typeof state.newsVer !== 'number') return null;
-      for (var i = 0; i < UPDATE_NEWS.length; i++)
-        if (UPDATE_NEWS[i].ver > state.newsVer) return UPDATE_NEWS[i];
+      for (var i = 0; i < UPDATE_NEWS.length; i++){
+        if (UPDATE_NEWS[i].ver <= state.newsVer) continue;
+        /* 【移行】旧ベルク専用ポップを既に見たセーブには、ベルク分の
+           ver:2 を再表示しない（他の ver は通常どおり表示する） */
+        if (UPDATE_NEWS[i].ver === 2 && state.bergNews === 'done') continue;
+        return UPDATE_NEWS[i];
+      }
       return null;
     }
     function showUpdateNews(){
@@ -15343,65 +15291,18 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     }
     function hideUpdateNews(){
       var news = pendingUpdateNews();
-      if (state && news){ state.newsVer = news.ver; save(); }
+      if (state && news){
+        state.newsVer = news.ver;
+        /* ベルク分（ver:2）を読んだら移行マーカーも既読に揃える */
+        if (news.ver === 2) state.bergNews = 'done';
+        save();
+      }
       var el = $('updateNews');
       if (el) el.style.display = 'none';
       document.body.classList.remove('update-news-on');
     }
     var updateNewsOkBtn = $('updateNewsOk');
     if (updateNewsOkBtn) updateNewsOkBtn.addEventListener('click', hideUpdateNews);
-
-    /* ---------- 🐾 新キャラ追加のお知らせポップ（ベルク・一度だけ） ----------
-       新VIP「ベルク」の追加を知らせるシンプルなお知らせポップ。
-       更新お知らせ（UPDATE_NEWS）とは独立した仕組みで、見たか
-       どうかは state.bergNews に記録する（閉じた時に 'done' に
-       して保存するので二度と出ない）。
-       文面は主文「新しい常連さんを追加しました！」＋補足1行だけ。
-       顔アイコンや詳しい紹介文は載せない。今後の新キャラ・
-       ストーリー・レシピ追加のお知らせもこの形式を標準にする。
-       ・既存セーブ（bergNews='launch'）：次回起動時に1回だけ必ず
-         出す。更新お知らせを既に見たセーブでも、改めて1回出す
-       ・新規セーブ（bergNews='night'）：第135夜の開始時に出す
-         （startNextNight から呼ばれる）
-       表示中はトーストと来店を止める（夜の開始カードと同じ扱い。
-       bergPopOpenFlag を showNextToast／spawnCat が見る）。
-       閉じ方は通常のポップ形式：ボタンでも、カードや背景の
-       タップでも閉じられる */
-    function bergPopDueAtLaunch(){
-      if (!state) return false;
-      if (state.bergNews === 'launch') return true;
-      /* 念のための保険：'night' のまま第135夜を過ぎているセーブは、
-         起動時に紹介として出す（通常は第135夜の開始時に出て
-         'done' になっている） */
-      if (state.bergNews === 'night' && state.night >= 135) return true;
-      return false;
-    }
-    function showBergPop(fromNightStart){
-      if (!state || state.bergNews === 'done' || bergPopOpenFlag) return;
-      var overlay = $('bergPopOverlay');
-      if (!overlay) return;
-      var textEl = $('bergPopText');
-      if (textEl) textEl.textContent = 'トイガーのベルクが仲間入りしました';
-      /* 文節単位の改行（単語の途中で割らない）をカード全体に効かせる */
-      segWrapTree($('bergPopCard'));
-      bergPopOpenFlag = true;
-      overlay.classList.add('open');
-    }
-    function closeBergPop(){
-      if (!bergPopOpenFlag) return;
-      bergPopOpenFlag = false;
-      var overlay = $('bergPopOverlay');
-      if (overlay) overlay.classList.remove('open');
-      /* 閉じた時点で「表示済み」を記録して保存する（アプリを
-         閉じても二度と出ない） */
-      if (state && state.bergNews !== 'done'){ state.bergNews = 'done'; save(); }
-      /* 閉じた直後から、待っていたトーストが流れ始める */
-      if (!toastBusy && toastQueue.length) showNextToast();
-    }
-    var bergPopOverlayEl = $('bergPopOverlay');
-    if (bergPopOverlayEl) bergPopOverlayEl.addEventListener('click', closeBergPop);
-    var bergPopBtnEl = $('bergPopBtn');
-    if (bergPopBtnEl) bergPopBtnEl.addEventListener('click', closeBergPop);
 
     function openModal(kind){
       /* GA4: 画面（モーダル）切り替えを計測 */
@@ -15789,7 +15690,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var ids = ['notebookOverlay','labRoomOverlay','lgBookOverlay','recolOverlay','recolTalkOverlay',
                  'recolMixOverlay','recolServeOverlay','memoryOverlay','memDoneOverlay','stillOverlay',
                  'talkOverlay','rereadOverlay','pairOverlay','paintOverlay','badgeHintOverlay',
-                 'zukanPopOverlay','lgShakeOverlay','lgDoneOverlay','letterPopOverlay','nightCardOverlay','bergPopOverlay'];
+                 'zukanPopOverlay','lgShakeOverlay','lgDoneOverlay','letterPopOverlay','nightCardOverlay'];
       for (var i = 0; i < ids.length; i++){
         var el = document.getElementById(ids[i]);
         if (el && el.classList.contains('open')) return true;
@@ -17691,16 +17592,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          避け、hideGoogleNews が改めて呼ぶ） */
       if (!tutActive() && state.tutorial && state.tutorial.done && pendingUpdateNews() && !state.pendingSettle){
         setTimeout(showUpdateNews, 3400);
-      }
-      /* 🐯 ベルク追加のお知らせポップ（既存セーブ向け・一度だけ）：出す条件は
-         更新お知らせと同じ。更新お知らせを既に見たセーブでも、この
-         ポップは改めて1回出す（bergNews='launch' のセーブが対象。
-         判定は bergPopDueAtLaunch）。お知らせバー（Google／更新）が
-         出る場合はその後ろに重ねて出し、バーは閉じたあとも残るので
-         読み逃しにはならない。精算待ちの再開時は出さず、次回起動に
-         持ち越す（フラグは閉じた時にだけ変わる） */
-      if (!tutActive() && state.tutorial && state.tutorial.done && bergPopDueAtLaunch() && !state.pendingSettle){
-        setTimeout(function(){ showBergPop(false); }, 4400);
       }
       /* テーマが新しく決まった夜（初回起動・既存セーブの移行時）は、
          穏やかな案内トーストを出す（精算待ちの再開時は出さない） */
