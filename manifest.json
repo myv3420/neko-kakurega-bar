@@ -1,0 +1,12 @@
+{
+  "name": "ねこ隠れ家BAR",
+  "short_name": "ねこ隠れ家BAR",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#4A3525",
+  "theme_color": "#4A3525",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
