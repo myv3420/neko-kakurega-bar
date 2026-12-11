@@ -2228,10 +2228,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          横位置は left:50%（猫の中心）を基準に、say() が計算する --dx だけ
          ずらしてステージ内にクランプする。しっぽ（::after）は --tx で
          猫の真上を指し続けるので、端の席で吹き出しが寄っても誰の
-         セリフか分かる。幅は内容に合わせ、最大幅（say() がステージ幅
-         から設定）を超える長い文は折り返して全文読めるようにする。
-         最大幅は隣の席の吹き出しエリアへ大きくはみ出さないよう
-         控えめにしてある（say() 側の上限と揃える）。
+         セリフか分かる。幅は fitSpeechBubble が文の長さと一番長い
+         文節の実寸を測って決める：短い文はコンパクトに、長い文は
+         ステージ幅の56%（最大228px）まで広がり、それでも収まらない
+         分は文節の切れ目で折り返して縦に伸びる。一番長い文節が
+         その上限より広い場合（端末の文節分割が粗い場合など）は、
+         文節が収まるまで吹き出し自体を広げ（上限はステージ幅の
+         72%）、それでも収まらなければフォントを少し縮めるので、
+         文字が吹き出しの外へはみ出すことはない。
          縦位置は猫の要素の上端の 3px 上：頭のすぐ上に寄せ、右奥の
          飾り棚の帯（ステージ座標で y≒26〜45%）からできるだけ遠ざける。
          ただし注文吹き出し（中央席の段＝ステージ上部20%〜、特に連続相談
@@ -2244,7 +2248,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       .speech{
         position:absolute; left:50%; bottom:calc(100% + 3px);
         transform:translateX(calc(-50% + var(--dx,0px))) translateY(var(--dy,0px)) scale(.6);
-        width:max-content; max-width:min(190px, calc(100vw - 16px));
+        width:max-content; max-width:min(228px, calc(100vw - 12px));
         background:var(--cream); border:2.5px solid var(--ink); border-radius:14px;
         padding:8px 13px; font-size:12.5px; font-weight:800; line-height:1.5; color:var(--ink);
         text-align:center; text-wrap:balance; line-break:strict; opacity:0; pointer-events:none; z-index:7;
@@ -10054,7 +10058,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         }
         if (availW > 0 && widest > availW + 1){
           var fs = parseFloat(window.getComputedStyle(mainEl).fontSize) || 10.5;
-          var shrunk = Math.max(7.5, Math.floor(fs * availW / widest * 10) / 10);
+          var shrunk = Math.max(6.5, Math.floor(fs * availW / widest * 10) / 10);
           mainEl.style.fontSize = shrunk + 'px';
         }
       }
@@ -10801,6 +10805,69 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         }
       }
     }
+    /* セリフ吹き出しの幅フィット：文節（nowrap の span）ごとの実寸を
+       測り、文章の長さに応じて吹き出し自体を広げる。
+       以前は最大幅がステージ幅の38%（最大165px）固定で、文節分割の
+       結果次第では一番長い文節が内容幅を超え、nowrap の文節が
+       吹き出しの右端からはみ出してしまうことがあった（常連メモ
+       ゆき第1話の解決セリフ等、長い提供後セリフで実機確認）。
+       ここでは上限をステージ幅の56%（最大228px）まで広げたうえで、
+       一番長い文節が収まらない場合はその文節が収まる幅まで
+       吹き出しを広げる（上限はステージ幅−12px）。それでも収まらない
+       極端な文節だけ、フォントを少し縮める。幅は「上限幅で割った
+       ときの行数で均した幅＋文節の切れ目の都合分の余裕」に寄せる
+       ので、短い文が上限いっぱいに横長になることはなく、長い文は
+       広がって行数が減る。改行は従来どおり文節の切れ目だけ
+       （segWbrHtml の span＋<wbr>）で起きる */
+    function fitSpeechBubble(sp, text, stageW){
+      var PADX = 31; /* padding 13px×2 ＋ border 2.5px×2（border-box 前提） */
+      sp.innerHTML = segWbrHtml(text, null, 9); /* 狭い吹き出し用に文節の上限を小さく */
+      sp.style.width = '';
+      sp.style.fontSize = '';
+      var stageCap = Math.max(120, stageW - 12);
+      var cap = Math.min(228, Math.max(186, stageW * 0.56), stageCap);
+      var total = 0, widest = 0;
+      try{
+        var spans = sp.querySelectorAll('.seg-nw');
+        for (var i = 0; i < spans.length; i++){
+          var w = measureTalkText(spans[i].textContent, '12.5px', '800');
+          total += w;
+          if (w > widest) widest = w;
+        }
+      }catch(e){ total = 0; widest = 0; }
+      if (!total){
+        sp.style.maxWidth = cap + 'px';
+        return;
+      }
+      /* 一番長い文節が必ず収まる幅まで上限を引き上げる。ただし
+         猫を大きく隠さないよう、引き上げはステージ幅の72%までとし、
+         それでも収まらない文節は下のフォント縮小で受ける */
+      var hardCap = Math.min(stageCap, 300, Math.max(cap, stageW * 0.72));
+      cap = Math.max(cap, Math.min(widest + PADX + 4, hardCap));
+      if (widest > cap - PADX){
+        /* 上限まで広げても文節が収まらない場合だけフォントを縮める */
+        var fs = Math.max(10, Math.floor(12.5 * (cap - PADX) / widest * 10) / 10);
+        sp.style.fontSize = fs + 'px';
+        total *= fs / 12.5;
+        widest *= fs / 12.5;
+      }
+      if (widest > cap - PADX){
+        /* それでも割れない一文節が残る場合の最後の保険：nowrap を外し、
+           はみ出さずに折り返して全文読めるようにする（通常の文では
+           ここには来ない） */
+        sp.innerHTML = escChatHtml(text);
+        sp.style.width = cap + 'px';
+        sp.style.maxWidth = cap + 'px';
+        return;
+      }
+      var lines = Math.max(1, Math.ceil(total / (cap - PADX)));
+      var target = total / lines;
+      if (lines > 1) target = target * 1.12 + 6; /* 文節の切れ目で均し切れない分の余裕 */
+      var width = Math.min(cap, Math.max(Math.ceil(widest) + PADX + 4,
+                                         Math.ceil(target) + PADX));
+      sp.style.width = width + 'px';
+      sp.style.maxWidth = cap + 'px';
+    }
     function say(seatIdx, text, ms, _retry, isTap){
       var occ = occupants[seatIdx];
       if (!occ) return;
@@ -10810,19 +10877,17 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          もう表示されていないので記録を外す */
       if (isTap) tapSpeechOcc[seatIdx] = occ;
       else if (tapSpeechOcc[seatIdx] === occ) delete tapSpeechOcc[seatIdx];
-      sp.innerHTML = segWbrHtml(text, null, 9); /* 狭い吹き出し用に上限を小さく */
       /* 横位置のクランプ（会話吹き出し nextChatLine と同じ考え方）：
          吹き出し全体がステージ幅の中に収まるよう、猫の中心からの
          ずらし量 --dx を計算する。left:50% 基準のまま --dx だけを
          動かすので、提供後のお辞儀などで猫の矩形が変わっても吹き出しの
          中心は席の中心に追随する。しっぽ位置 --tx はずらした分だけ
-         逆向きに寄せ、常に猫の真上を指す。最大幅は隣の席の
-         吹き出しエリアへ大きくはみ出さないよう、ステージ幅の
-         38%（最大165px）までに抑え、超える文は折り返す */
+         逆向きに寄せ、常に猫の真上を指す。吹き出しの幅自体は
+         fitSpeechBubble が文章の長さと一番長い文節に合わせて決める */
       var stageEl = $('stage');
       var sw = stageEl.clientWidth;
       var sh = stageEl.clientHeight;
-      sp.style.maxWidth = Math.max(110, Math.min(sw * 0.38, 165)) + 'px';
+      fitSpeechBubble(sp, text, sw);
       sp.style.setProperty('--dy', '0px');
       var bw = sp.offsetWidth;
       var bh = sp.offsetHeight;
@@ -11477,9 +11542,28 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           b.style.width = Math.ceil(bestMax + PADX + 4) + 'px';
           return;
         }
-        /* それでも長い文：上限幅で固定し、文節の切れ目でのみ折る */
-        b.innerHTML = segs.map(escChatHtml).join('<wbr>');
-        b.style.width = Math.ceil(capText + PADX) + 'px';
+        /* それでも長い文：文節（nowrap の span）の切れ目でのみ折る。
+           以前は素のテキスト＋<wbr> だったため、ブラウザが文節の
+           途中でも折ってしまう余地があった。一番長い文節が上限幅の
+           内容幅を超える場合は、その文節が収まるまで吹き出しを
+           広げる（上限はステージ幅−12px）ので、はみ出しも起きない。
+           ステージ幅いっぱいでも収まらない文節だけは素のテキストに
+           戻し、はみ出さずに折り返して全文読めるようにする */
+        var merged = mergeSegBreaks(segs);
+        var widestSeg = 0;
+        for (var mi = 0; mi < merged.length; mi++)
+          widestSeg = Math.max(widestSeg, measureChatText(merged[mi]));
+        var chatCap = Math.max(Math.ceil(capText + PADX),
+                               Math.min(stageW - 12, Math.ceil(widestSeg) + PADX + 4));
+        if (widestSeg > chatCap - PADX + 1){
+          b.textContent = text;
+        } else {
+          b.innerHTML = merged.map(function(s){
+            return '<span class="seg-nw">' + escChatHtml(s) + '</span>';
+          }).join('<wbr>');
+        }
+        b.style.width = chatCap + 'px';
+        b.style.maxWidth = chatCap + 'px'; /* CSS の max-width:70% で箱だけ縮まないように */
       }catch(e){
         b.textContent = text;
         b.style.width = '';
@@ -11982,9 +12066,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var s = document.createElement('span');
       s.className = 'reward-pop';
       s.textContent = text;
-      s.style.left = Math.max(4, rect.left - stageRect.left + rect.width/2 - 48) + 'px';
       s.style.top = (rect.top - stageRect.top - 8) + 'px';
       fxLayer.appendChild(s);
+      /* 1行固定（nowrap）のピルなので、実幅を測ってステージ内に
+         クランプする（長い文言が右端の席で画面外へはみ出さないように） */
+      var popW = s.offsetWidth;
+      var popCx = rect.left - stageRect.left + rect.width / 2;
+      s.style.left = Math.max(4, Math.min(stageRect.width - popW - 4, popCx - popW / 2)) + 'px';
       setTimeout(function(){ if (s.parentNode) s.parentNode.removeChild(s); }, 1700);
     }
 
