@@ -244,7 +244,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* ===== アプリ全体（スマホ縦画面 9:16 最適化） ===== */
       #app{
         width:min(480px,100vw);
+        /* 高さは「実際に見えている範囲」に合わせる。100dvh は端末や
+           アプリ内ブラウザによってステータスバー／ナビバーの裏側まで
+           含んだ高さを返すことがあり、その分だけ下部パネル（メニュー等の
+           ナビ）が画面外へ押し出されてしまう（チュートリアル第1夜で
+           光るメニューボタン自体が見えなくなった実機報告）。
+           CSS では小さい方の svh を優先し、JS（fitAppHeight）が
+           visualViewport の実測値で上書きして常に画面内に収める */
         height:100dvh;
+        height:100svh;
         display:flex; flex-direction:column;
         background:var(--cream);
         box-shadow:0 0 60px rgba(0,0,0,.55);
@@ -2131,15 +2139,25 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         padding:6px 12px;
       }
       /* 🎓 チュートリアル第1夜・最初の客の注文吹き出し：説明文では
-         なく、猫がセリフで頼む形にするため、通常注文より少しだけ
-         横に広げて文章を読みやすくする（店内はこの1匹だけなので、
-         他の吹き出しと重なる心配はない）。本文は orderTextHtml が
-         文節単位で改行し、単語の途中では割れない */
+         なく、猫がセリフで頼む形にするため、通常注文（最大170px）とは
+         別に、この長いセリフ専用で横に広く取る（店内はこの1匹だけ
+         なので、他の吹き出しと重なる心配はない）。
+         幅は fit-content にしない：内容幅＋text-wrap:balance の
+         組み合わせだと箱が細く縮み、短い行が何行も積み上がって
+         中央揃えで読みづらくなった（実機報告）。幅を明示して
+         1行あたりの文字数を増やし、本文は左揃え・行間広めにする。
+         改行は文節単位（tutFirstLineHtml の .ob-nw＋<wbr>）のままで、
+         単語の途中では割れない。署名行（○○の注文）は従来どおり
+         中央揃えのまま */
       .order-bubble.tut-order{
-        max-width:min(238px, 78%);
-        padding:7px 13px;
+        width:min(288px, 84%);
+        max-width:min(288px, 84%);
+        padding:9px 14px;
+        text-align:left;
+        text-wrap:pretty;
       }
-      .order-bubble.tut-order .ob-main{ font-size:11px; line-height:1.45; }
+      .order-bubble.tut-order .ob-main{ font-size:12px; line-height:1.55; text-wrap:pretty; }
+      .order-bubble.tut-order .ob-sub{ text-align:center; margin-top:3px; }
       .order-bubble .ob-head{ display:block; }
       .order-bubble .ob-nw{ white-space:nowrap; }
       /* 文節単位の改行（汎用）：JS（segWbrHtml／segWrapTree）が文節ごとに
@@ -2351,7 +2369,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         background:linear-gradient(180deg,rgba(255,248,231,.96) 0%,rgba(247,233,207,.97) 100%);
         border-top:4px solid var(--wood);
         box-shadow:var(--panel-shadow);
-        padding:5px 8px calc(5px + env(safe-area-inset-bottom));
+        /* 下端の余白：セーフエリアが 0 を返す Android でも、シェル側の
+           下部バー分（--bottom-padding）があればその分だけナビを持ち上げ、
+           メニュー等のタブがバーに隠れないようにする */
+        padding:5px 8px calc(5px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       }
       #trayRow{ display:flex; gap:7px; align-items:stretch; }
       /* ストーリーに戻るバー：ペア／3匹特別ストーリーの「ドリンクを出す」
@@ -2609,7 +2630,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         width:100%; max-height:82%; overflow-y:auto;
         background:var(--cream);
         border-top:4px solid var(--ink); border-radius:22px 22px 0 0;
-        padding:8px 14px calc(16px + env(safe-area-inset-bottom));
+        padding:8px 14px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         animation:modalUp .28s cubic-bezier(.34,1.3,.64,1) both;
       }
       /* 秘伝レシピ開発ノート（lab）だけは画面上部までガッツリ大きく：
@@ -8932,6 +8953,32 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       stage.style.top = '0px';
     }
     window.addEventListener('resize', fitStage);
+
+    /* ---------- アプリ高さのフィット（見えている範囲に合わせる） ---------- */
+    /* #app の高さを、実際に見えている範囲（visualViewport）の高さに
+       合わせる。100dvh／100svh は端末やアプリ内ブラウザによって
+       ステータスバー／ナビバーの裏側まで含んだ値を返すことがあり、
+       その分だけ下部パネル（メニュー／ずかん／補充／ショップのナビ）が
+       画面外へ押し出されてしまう（チュートリアル第1夜ステップ1で
+       光る「メニュー」が見えずタップできなかった実機報告）。
+       visualViewport.height は実際に見えている高さなので、これに
+       合わせれば案内バー表示中でもナビは常に画面内に残る。
+       高さの変化はシーン（flex で伸縮する店内エリア）が吸収し、
+       ステージの構図は幅基準のまま変わらない（fitStage 参照）。
+       ピンチズーム中（scale≠1）は visualViewport の高さがズーム倍率で
+       変わるため、その間は高さをいじらない */
+    function fitAppHeight(){
+      var app = $('app');
+      if (!app) return;
+      var vv = window.visualViewport;
+      if (vv && vv.scale && Math.abs(vv.scale - 1) > 0.01) return;
+      var h = window.innerHeight;
+      if (vv && vv.height) h = Math.min(h, vv.height);
+      if (h > 0) app.style.height = h + 'px';
+    }
+    window.addEventListener('resize', fitAppHeight);
+    window.addEventListener('orientationchange', fitAppHeight);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fitAppHeight);
 
     /* ---------- 内装画像の読み込みガード ----------
        店内の一番大きな画像（bar-interior.webp）が、端末側の
@@ -18507,6 +18554,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          無い通常起動では、失敗表示は出ない */
       googleHandleRedirectReturn();
       googleEnsureWatch();
+      fitAppHeight(); /* 見えている高さに合わせ、下部ナビを画面内に収める */
       fitStage();
       applyBgmTheme(); /* 今夜のテーマに合わせたBGMパラメータを反映 */
       guardInterior(); /* 内装画像の読み込み失敗を監視し、自動で再試行する */
@@ -18574,6 +18622,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       setTimeout(function(){ spawnCat(Math.floor(Math.random() * SEATS.length)); }, 600);
       /* 空席チェック（ゆるやか来店：店内は最大3匹まで） */
       setInterval(function(){
+        fitAppHeight();
         fitStage();
         var seatedCount = occupants.filter(function(o){ return !!o; }).length;
         if (seatedCount < 3 && Math.random() < 0.5){
