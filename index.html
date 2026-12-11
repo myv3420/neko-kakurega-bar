@@ -2454,6 +2454,22 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* 在庫0の材料もタップ自体は受け付け、押すと在庫不足ポップで
          材料名を知らせる（選ぶことはできない） */
       .pick-item.out{ opacity:.45; filter:grayscale(.7); cursor:pointer; }
+      /* 材料ピッカー内のその場補充（A）：在庫0の材料だけ、セルの下に
+         「+5補充 ○○コイン」ボタンを添える。補充ボタン自体は
+         グレーアウトさせず、コイン不足の時だけ無効表示にする */
+      .pick-cell{ display:flex; flex-direction:column; gap:5px; min-width:0; }
+      .pick-cell .pick-item{ flex:1 1 auto; width:100%; }
+      .pick-restock-btn{
+        cursor:pointer; font-family:inherit; font-weight:800; font-size:10.5px; line-height:1.3;
+        border-radius:999px; padding:5px 4px; min-height:34px; width:100%;
+        border:2.5px solid var(--ink); color:#fff;
+        background:linear-gradient(180deg,#F2B26B,var(--accent-deep));
+        text-shadow:0 1px 0 rgba(74,53,37,.4); box-shadow:0 2.5px 0 var(--ink);
+        transition:transform .08s ease, box-shadow .08s ease;
+      }
+      .pick-restock-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+      .pick-restock-btn:disabled{ filter:grayscale(.7) opacity(.55); box-shadow:none; cursor:default; }
+      .pick-restock-btn:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
       .stock-num{ font-weight:800; font-variant-numeric:tabular-nums; }
       .stock-num.low{ color:#E4572E; }
       .cat-btn .cat-stock{ font-size:10px; font-weight:800; color:var(--wood); white-space:nowrap; }
@@ -2471,6 +2487,29 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       .restock-bulk .price{ font-size:11.5px; }
       .restock-cat{ font-size:13px; font-weight:800; color:var(--wood-dark); margin:12px 0 6px; }
       .restock-cat:first-of-type{ margin-top:2px; }
+      /* 補充タブ上部の設定（C：補充量の切り替え／E：自動補充スイッチ）。
+         どちらもセーブに保存され、次回もそのまま維持される */
+      .restock-opts{
+        background:#fff; border:2px solid #E4D2AC; border-radius:13px;
+        padding:9px 11px; margin-bottom:10px;
+      }
+      .restock-opt-row{ display:flex; align-items:center; gap:8px; }
+      .restock-opt-row + .restock-opt-row{ margin-top:8px; }
+      .restock-opt-label{ font-size:12.5px; font-weight:800; color:var(--wood-dark); white-space:nowrap; }
+      .restock-qty-seg{ display:flex; gap:5px; margin-left:auto; }
+      .restock-qty-btn{
+        cursor:pointer; font-family:inherit; font-weight:800; font-size:12px;
+        min-height:34px; min-width:52px; border-radius:999px; padding:5px 12px; white-space:nowrap;
+        background:#fff; color:var(--wood-dark); border:2.5px solid #E4D2AC;
+        transition:transform .08s ease, box-shadow .08s ease;
+      }
+      .restock-qty-btn.on{
+        background:linear-gradient(180deg,#F2B26B,var(--accent-deep)); color:#fff;
+        border-color:var(--ink); text-shadow:0 1px 0 rgba(74,53,37,.4); box-shadow:0 2.5px 0 var(--ink);
+      }
+      .restock-qty-btn:active{ transform:translateY(2px); }
+      .restock-qty-btn:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+      .restock-opt-desc{ font-size:11px; font-weight:700; color:var(--wood-dark); line-height:1.5; margin-top:7px; }
       /* ナビゲーションタブ */
       #tabs{ display:flex; gap:6px; margin-top:5px; }
       .tab-btn{
@@ -3380,6 +3419,18 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       .settle-next-main{ flex:1 1 auto; min-width:0; }
       .settle-next-title{ font-size:11px; font-weight:800; color:#A08050; margin-bottom:1px; }
       .settle-next-text{ font-size:13.5px; font-weight:800; color:var(--wood-dark); line-height:1.5; }
+      /* 🧺 精算の在庫お知らせ（D）：残り2個以下の材料がある夜だけ、
+         一行＋「補充する」ボタンを添える（精算画面以外には出さない）。
+         材料名と残り数は途中で割れないよう1かたまりにする */
+      .settle-lowstock{
+        display:flex; align-items:center; gap:9px;
+        background:#FFF6DE; border:2px solid #D9A82E; border-radius:12px;
+        padding:8px 11px; margin:8px 0 10px;
+        font-size:12.5px; font-weight:800; color:var(--wood-dark); line-height:1.55;
+      }
+      .settle-lowstock-main{ flex:1 1 auto; min-width:0; }
+      .settle-lowstock .ls-item{ display:inline-block; white-space:nowrap; }
+      .settle-lowstock .buy-btn{ flex:0 0 auto; }
       .next-night-btn{
         width:100%; cursor:pointer; font-family:inherit; font-weight:800; font-size:16px;
         border-radius:14px; padding:11px 12px; min-height:50px;
@@ -5995,7 +6046,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
 
     var MOOD_GOAL = 5; /* 提供5杯で今夜の賑わいが満タン → お疲れさま精算へ（1夜の軽量化で8杯から変更） */
     /* 1夜分の集計（精算画面で表示し、「次の夜へ」でリセットする） */
-    function freshNightStats(){ return { coins:0, stars:0, orders:0, bigSuccess:0, newRecipes:0, consult:0, consultSolved:0 }; }
+    function freshNightStats(){ return { coins:0, stars:0, orders:0, bigSuccess:0, newRecipes:0, consult:0, consultSolved:0, autoRestockCount:0, autoRestockCoins:0 }; }
     /* 今夜の売上ノルマ：夜が進むごとに少しずつ上がるが、序盤はゆるめ
        （1晩＝提供5杯。1夜の軽量化に合わせて従来の約半分に変更：
        初日120コインは、ぴったり提供2〜3杯分ほど） */
@@ -6058,9 +6109,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         mood: 0,                  // 今夜の賑わい（提供数）
         night: 1,                 // 何夜目の営業か
         theme: null,              // 今夜のテーマID（夜の開始時に抽選し、その夜の間は固定）
-        nightStats: { coins:0, stars:0, orders:0, bigSuccess:0, newRecipes:0, consult:0, consultSolved:0 }, // 今夜の集計（精算用）
+        nightStats: { coins:0, stars:0, orders:0, bigSuccess:0, newRecipes:0, consult:0, consultSolved:0, autoRestockCount:0, autoRestockCoins:0 }, // 今夜の集計（精算用。autoRestock* は今夜の自動補充の回数と合計コイン）
         pendingSettle: false,     // 賑わい満タンで精算待ちのままかどうか
         stock: null,              // 材料在庫 { 'kind:id': 個数 }（移行処理で初期化）
+        restockQty: 5,            // 補充タブの補充量（5／10／20。価格は量に比例、割引なし）
+        autoRestock: false,       // 自動補充（E）：在庫が残り2個以下になった材料を+5買い足す（初期はオフ）
         unlockedIng: [],          // 補充タブで解放した素材の id
         specialOwned: [],         // ショップで解放した特別レシピの id
         stories: {},              // VIP猫の連続相談（第1章）の進行 { catId: {ep, done, choices, trends, endings, badges, session} }
@@ -6171,10 +6224,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          途中で閉じても、夜の途中（または精算待ち）から再開できる */
       if (typeof state.night !== 'number' || state.night < 1) state.night = 1;
       if (!state.nightStats || typeof state.nightStats !== 'object') state.nightStats = freshNightStats();
-      ['coins','stars','orders','bigSuccess','newRecipes','consult','consultSolved'].forEach(function(k){
+      ['coins','stars','orders','bigSuccess','newRecipes','consult','consultSolved','autoRestockCount','autoRestockCoins'].forEach(function(k){
         if (typeof state.nightStats[k] !== 'number') state.nightStats[k] = 0;
       });
       if (typeof state.pendingSettle !== 'boolean') state.pendingSettle = false;
+      /* 補充まわりの設定の移行：無い・不正なセーブには初期値
+         （補充量5／自動補充オフ）を与える。既存の進捗には触れない */
+      if ([5,10,20].indexOf(state.restockQty) === -1) state.restockQty = 5;
+      if (typeof state.autoRestock !== 'boolean') state.autoRestock = false;
       /* 🎓 チュートリアル／タブ初回説明の移行：無い・壊れたセーブには
          安全側の初期値を与える（チュートリアルは完了扱い＝表示しない） */
       if (!state.tutorial || typeof state.tutorial !== 'object') state.tutorial = { step:0, done:true, skipped:true };
@@ -6911,6 +6968,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (qty < 1) return false;
       state.stock[stockKey(kind, ingId)] = stockOf(kind, ingId) - qty;
       b.offers.push({ kind:kind, ingId:ingId, qty:qty, coins: boardOfferUnitPrice(kind, ingId) * qty });
+      autoRestockCheck(kind, ingId); /* 🧺 自動補充（E）：出品の取り置きで減った分も対象 */
       save();
       return true;
     }
@@ -7228,6 +7286,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       b.requests.splice(idx, 1);
       addCoins(r.coins);
       if (r.stars) addStars(r.stars);
+      /* 🧺 自動補充（E）：納品で減った材料が残り2個以下なら+5買い足す
+         （お礼のコインを受け取った後なので、その分も使える） */
+      items.forEach(function(it){ autoRestockCheck(it.kind, it.ingId); });
       /* 伝説の秘伝レシピ開発：お急ぎ依頼の達成カウントと『森の朝露
          ハーブ』の抽選（第100夜未満・未解放では何も起きない） */
       if (r.type === 'urgent') legendaryOnUrgent();
@@ -7348,7 +7409,45 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       ['base','mixer','snack'].forEach(function(kind){
         var k = stockKey(kind, c[kind]);
         state.stock[k] = Math.max(0, stockOf(kind, c[kind]) - 1);
+        autoRestockCheck(kind, c[kind]); /* 🧺 自動補充（E） */
       });
+    }
+    /* 🧺 自動補充（E）：設定がONの間、在庫が減って残り2個以下に
+       なった材料を、その場で通常価格の+5買い足す。呼び出しは
+       在庫が減る場所（調合 consumeStock／掲示板の納品・出品）だけ。
+       コインが足りなければ何もしない（マイナスにしない）。
+       未解放の材料とチュートリアル中は対象外。
+       買い足しの吹き出しは出さず、今夜の回数と合計コインを
+       nightStats に積んで精算画面の内訳で知らせる。
+       保存は呼び出し側の save() に任せる（各所で直後に保存される） */
+    function autoRestockCheck(kind, id){
+      if (!state || !state.autoRestock) return;
+      if (typeof tutActive === 'function' && tutActive()) return;
+      if (!ingAvailable(kind, id)) return;
+      if (stockOf(kind, id) > 2) return;
+      var it = ingItem(kind, id);
+      if (!it || state.coins < it.restock) return;
+      state.coins -= it.restock;
+      state.stock[stockKey(kind, id)] = stockOf(kind, id) + 5;
+      if (state.nightStats){
+        state.nightStats.autoRestockCount = (state.nightStats.autoRestockCount || 0) + 1;
+        state.nightStats.autoRestockCoins = (state.nightStats.autoRestockCoins || 0) + it.restock;
+      }
+      if (typeof renderStatus === 'function') renderStatus();
+      if (typeof buildCatButtons === 'function') buildCatButtons();
+    }
+    /* 🧺 在庫が少ない材料（D）：残り2個以下の解放済み材料を、
+       残りが少ない順に集める。精算画面のお知らせ専用 */
+    function lowStockIngs(){
+      var list = [];
+      ['base','mixer','snack'].forEach(function(kind){
+        availableIng(kind).forEach(function(it){
+          var n = stockOf(kind, it.id);
+          if (n <= 2) list.push({ kind:kind, id:it.id, name:it.name, n:n });
+        });
+      });
+      list.sort(function(a, b){ return a.n - b.n; });
+      return list;
     }
     /* 在庫が足りない材料の名前を全て集める（レシピ／手動調合共通） */
     function missingStockNames(c){
@@ -13068,6 +13167,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        ノルマ達成ボーナス⭐+3は表示前に一度だけ付ける。
        精算モーダルは「次の夜へ」を押すまで閉じられない */
     var settleView = null;
+    /* 精算画面の「補充する」（D）から補充タブを開いている間だけ true。
+       補充タブを閉じたら精算画面に戻し、夜の進行は「次の夜へ」だけに保つ */
+    var settleRestockReturn = false;
     /* 🌙 精算の「次の楽しみ」：いちばん近い未解放要素を1つだけ返す。
        対象は夜数で解放される家猫VIPと、レシピ開発室（第100夜）。
        どちらも無ければ null を返し、精算画面には何も出さない。
@@ -13094,6 +13196,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       settleView = { night: state.night, coins: ns.coins, stars: ns.stars, orders: ns.orders,
                      bigSuccess: ns.bigSuccess, newRecipes: ns.newRecipes,
                      consult: ns.consult || 0, consultSolved: ns.consultSolved || 0,
+                     autoRestockCount: ns.autoRestockCount || 0,
+                     autoRestockCoins: ns.autoRestockCoins || 0,
                      quota: quota, achieved: achieved };
       if (achieved) addStars(3); /* ノルマ達成ボーナス（未達でもペナルティなし） */
       save();
@@ -15340,6 +15444,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* 🎓 チュートリアル：モーダルを閉じたことで進むステップ
          （例：メニューを閉じる＝ヒント確認済み）を反映する */
       tutRefresh();
+      /* 🧺 精算画面の「補充する」から補充タブを開いていた場合は、
+         閉じたら精算画面に戻す（夜の進行は「次の夜へ」だけ。
+         精算の実績表示は settleView のスナップショットのまま） */
+      if (settleRestockReturn){
+        settleRestockReturn = false;
+        if (state && state.pendingSettle) openModal('settle');
+      }
     }
     $('modalClose').addEventListener('click', closeModal);
     /* 見出し帯の特別レシピ切替ボタン：通常メニュー⇔特別レシピページを
@@ -15943,15 +16054,22 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (currentModal === 'pick'){
         var pk = pickKind || 'base';
         var consultTastesPick = activeConsultTastes();
-        var phtml = '<p class="modal-note">' + CAT_LABEL[pk] + '｜👆 1つ選択｜⚠️ 在庫0は不可（補充で仕入れ）</p><div class="pick-grid">';
+        /* 材料ピッカー：在庫0の材料には、その場で買える「+5補充」
+           ボタンをセルの下に添える（A）。買ってもピッカーは開いた
+           まま在庫表示だけが更新され、そのまま選んで調合を続け
+           られる。未解放の材料は availableIng に含まれないため、
+           ボタンも出ない。コイン不足の時はボタンを無効にする */
+        var phtml = '<p class="modal-note">' + CAT_LABEL[pk] + '｜👆 1つ選択｜⚠️ 在庫0はその場補充OK</p><div class="pick-grid">';
         availableIng(pk).forEach(function(item){
           var n = stockOf(pk, item.id);
           var out = n <= 0;
-          phtml += '<button class="pick-item' + (sel[pk] === item.id ? ' sel' : '') + (out ? ' out' : '') + '" data-pick="' + item.id + '" type="button"' + (out ? ' aria-label="' + item.name + '（在庫なし）"' : '') + '>' +
+          phtml += '<div class="pick-cell"><button class="pick-item' + (sel[pk] === item.id ? ' sel' : '') + (out ? ' out' : '') + '" data-pick="' + item.id + '" type="button"' + (out ? ' aria-label="' + item.name + '（在庫なし）"' : '') + '>' +
             (ingMatchesConsult(pk, item.id, consultTastesPick) ? '<span class="consult-hint" title="お悩み相談に合いそう">💭</span>' : '') +
             chipIcon(pk, item.id) +
             '<span class="pick-name">' + item.name + '</span>' +
-            '<span class="pick-stock' + (!out && n <= 3 ? ' low' : '') + '">' + (out ? '在庫なし' : 'のこり ' + n + (n <= 3 ? '（わずか）' : '')) + '</span></button>';
+            '<span class="pick-stock' + (!out && n <= 3 ? ' low' : '') + '">' + (out ? '在庫なし' : 'のこり ' + n + (n <= 3 ? '（わずか）' : '')) + '</span></button>' +
+            (out ? '<button class="pick-restock-btn" data-pick-restock="' + item.id + '" type="button"' + (state.coins < item.restock ? ' disabled' : '') + '>+5補充 ' + item.restock + 'コイン</button>' : '') +
+            '</div>';
         });
         phtml += '</div>';
         body.innerHTML = phtml;
@@ -15966,6 +16084,19 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             sel[pk] = pickId;
             buildCatButtons();
             closeModal();
+          });
+        });
+        /* その場補充：コインを引いて在庫+5し、ピッカーを開いたまま
+           再描画する。補充の吹き出しは出さない（在庫の数字が
+           増えるので分かる） */
+        body.querySelectorAll('[data-pick-restock]').forEach(function(b){
+          b.addEventListener('click', function(){
+            var rid = b.getAttribute('data-pick-restock');
+            var it = ingItem(pk, rid);
+            if (!it || stockOf(pk, rid) > 0 || state.coins < it.restock) return;
+            state.coins -= it.restock;
+            state.stock[stockKey(pk, rid)] = stockOf(pk, rid) + 5;
+            save(); renderStatus(); buildCatButtons(); renderModalBody();
           });
         });
       }
@@ -16187,7 +16318,20 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           availableIng(kind).forEach(function(it){ bulkSum += it.restock; bulkCount++; });
         });
         var bulkPrice = Math.floor(bulkSum * 0.8);
+        /* 補充量（C）：5／10／20から選べ、価格は量に比例するだけ
+           （割引なし）。全体補充（全部+5・2割引）は従来どおり */
+        var restockQty = ([5,10,20].indexOf(state.restockQty) !== -1) ? state.restockQty : 5;
         var html3 = '<p class="modal-note">🪙 ' + state.coins + '｜📦 材料の仕入れ｜調合で3種×1消費</p>';
+        html3 += '<div class="restock-opts">' +
+          '<div class="restock-opt-row"><span class="restock-opt-label">補充量</span>' +
+          '<span class="restock-qty-seg" role="group" aria-label="補充量の選択">' +
+          [5,10,20].map(function(q){
+            return '<button class="restock-qty-btn' + (restockQty === q ? ' on' : '') + '" data-restock-qty="' + q + '" type="button" aria-pressed="' + (restockQty === q ? 'true' : 'false') + '">+' + q + '</button>';
+          }).join('') + '</span></div>' +
+          '<div class="restock-opt-row"><span class="restock-opt-label">🧺 自動補充</span>' +
+          '<button class="vol-toggle' + (state.autoRestock ? ' on' : '') + '" id="autoRestockToggle" type="button" aria-pressed="' + (state.autoRestock ? 'true' : 'false') + '">' + (state.autoRestock ? 'ON' : 'OFF') + '</button></div>' +
+          '<div class="restock-opt-desc">自動補充がONの間は、残り2個以下になった材料を<br>+5買い足します（通常価格）。コイン不足の時は買いません。<br>今夜の分は精算画面に内訳が出ます。</div>' +
+          '</div>';
         html3 += '<button class="restock-bulk" id="bulkBtn" type="button"' + (state.coins < bulkPrice ? ' disabled' : '') + '>まとめて補充（全材料 +5）<br><span class="price">通常 ' + bulkSum + 'コイン → ' + bulkPrice + 'コイン（2割引）</span></button>';
         ['base','mixer','snack'].forEach(function(kind){
           html3 += '<div class="restock-cat">' + CAT_LABEL[kind] + '</div>';
@@ -16201,9 +16345,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
               return;
             }
             var n = stockOf(kind, it.id);
+            var qtyPrice = it.restock * restockQty / 5; /* 補充量に比例（割引なし） */
             html3 += '<div class="shop-row"><div class="s-icon">' + chipIcon(kind, it.id) + '</div>' +
               '<div><div class="s-name">' + it.name + '</div><div class="s-desc">在庫：<span class="stock-num' + (n <= 3 ? ' low' : '') + '">' + n + ' 個</span>' + (n <= 0 ? '（在庫切れ！）' : (n <= 3 ? '（残りわずか）' : '')) + '</div></div>' +
-              '<div class="s-act"><button class="buy-btn" data-restock="' + kind + ':' + it.id + '"' + (state.coins < it.restock ? ' disabled' : '') + '>+5 補充 <span class="price">' + it.restock + 'コイン</span></button></div></div>';
+              '<div class="s-act"><button class="buy-btn" data-restock="' + kind + ':' + it.id + '"' + (state.coins < qtyPrice ? ' disabled' : '') + '>+' + restockQty + ' 補充 <span class="price">' + qtyPrice + 'コイン</span></button></div></div>';
           });
         });
         body.innerHTML = html3;
@@ -16219,13 +16364,30 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           save(); renderStatus(); buildCatButtons(); renderModalBody();
           tutOnRestock(); /* 🎓 チュートリアル補充ステップ：実際に補充できたら完了 */
         });
+        /* 補充量の切り替え（C）と自動補充スイッチ（E）：どちらも
+           セーブに保存して次回も維持する。補充の吹き出しは出さない */
+        body.querySelectorAll('[data-restock-qty]').forEach(function(b){
+          b.addEventListener('click', function(){
+            var q = parseInt(b.getAttribute('data-restock-qty'), 10);
+            if ([5,10,20].indexOf(q) === -1) return;
+            state.restockQty = q;
+            save(); renderModalBody();
+          });
+        });
+        var autoToggle = $('autoRestockToggle');
+        if (autoToggle) autoToggle.addEventListener('click', function(){
+          state.autoRestock = !state.autoRestock;
+          save(); renderModalBody();
+        });
         body.querySelectorAll('[data-restock]').forEach(function(b){
           b.addEventListener('click', function(){
             var parts = b.getAttribute('data-restock').split(':');
             var it = ingItem(parts[0], parts[1]);
-            if (!it || state.coins < it.restock) return;
-            state.coins -= it.restock;
-            state.stock[stockKey(parts[0], parts[1])] = stockOf(parts[0], parts[1]) + 5;
+            var q = ([5,10,20].indexOf(state.restockQty) !== -1) ? state.restockQty : 5;
+            var price = it ? it.restock * q / 5 : 0;
+            if (!it || state.coins < price) return;
+            state.coins -= price;
+            state.stock[stockKey(parts[0], parts[1])] = stockOf(parts[0], parts[1]) + q;
             save(); renderStatus(); buildCatButtons(); renderModalBody();
             tutOnRestock(); /* 🎓 チュートリアル補充ステップ：実際に補充できたら完了 */
           });
@@ -16730,6 +16892,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var sv = settleView || { night: state.night, coins: state.nightStats.coins, stars: state.nightStats.stars,
           orders: state.nightStats.orders, bigSuccess: state.nightStats.bigSuccess, newRecipes: state.nightStats.newRecipes,
           consult: state.nightStats.consult || 0, consultSolved: state.nightStats.consultSolved || 0,
+          autoRestockCount: state.nightStats.autoRestockCount || 0,
+          autoRestockCoins: state.nightStats.autoRestockCoins || 0,
           quota: quotaFor(state.night), achieved: state.nightStats.coins >= quotaFor(state.night) };
         var htmlS = '<p class="modal-note">第' + sv.night + '夜 お疲れさま！｜今夜の実績</p>';
         htmlS += '<div class="settle-row"><span>獲得コイン</span><span class="sv">' + sv.coins + ' コイン</span></div>';
@@ -16738,6 +16902,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         htmlS += '<div class="settle-row"><span>大成功！</span><span class="sv">' + sv.bigSuccess + ' 回</span></div>';
         htmlS += '<div class="settle-row"><span>新発見レシピ</span><span class="sv">' + sv.newRecipes + ' 種類</span></div>';
         if (sv.consult > 0) htmlS += '<div class="settle-row"><span>💭 お悩み相談</span><span class="sv">' + sv.consult + ' 件（解決 ' + sv.consultSolved + ' 件）</span></div>';
+        /* 🧺 今夜の自動補充（E）の内訳：0回の夜は出さない */
+        if (sv.autoRestockCount > 0) htmlS += '<div class="settle-row"><span>🧺 今夜の自動補充</span><span class="sv">' + sv.autoRestockCount + '回（-' + sv.autoRestockCoins + 'コイン）</span></div>';
         htmlS += '<div class="settle-quota ' + (sv.achieved ? 'ok' : 'ng') + '">' + (sv.achieved
           ? '🎯 今夜のノルマ ' + sv.quota + 'コイン、達成です！<br>達成ボーナス ⭐+3 を受け取りました'
           : '🎯 今夜のノルマは ' + sv.quota + 'コイン（あと ' + (sv.quota - sv.coins) + 'コインで未達でした）<br>ペナルティはありません。次の夜にまた挑戦しましょう') + '</div>';
@@ -16752,10 +16918,32 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             '<div class="settle-next-main"><div class="settle-next-title">🌙 次の楽しみ</div>' +
             '<div class="settle-next-text">' + nxTeaser.text + '</div></div></div>';
         }
+        /* 🧺 在庫が少ない材料のお知らせ（D）：残り2個以下の解放済み
+           材料がある夜だけ、精算画面に一行と「補充する」を添える
+           （夜の始まりや下部メニューなど、精算画面以外には出さない）。
+           最大4種まで並べ、残りは「他○種」にまとめる。在庫は
+           表示時点の実数なので、補充して戻れば減った分が消える */
+        var lowIngs = lowStockIngs();
+        if (lowIngs.length){
+          var lowShown = lowIngs.slice(0, 4).map(function(x){
+            return '<span class="ls-item">' + x.name + '（残り' + x.n + '）</span>';
+          }).join('、');
+          if (lowIngs.length > 4) lowShown += '、他' + (lowIngs.length - 4) + '種';
+          htmlS += '<div class="settle-lowstock"><div class="settle-lowstock-main">🧺 在庫が少ない材料：' + lowShown + '</div>' +
+            '<button class="buy-btn" id="settleRestockBtn" type="button">補充する</button></div>';
+        }
         htmlS += '<button class="next-night-btn" id="nextNightBtn" type="button">次の夜へ（第' + (sv.night + 1) + '夜）</button>';
         htmlS += '<p class="modal-note" style="margin-top:10px">💾 記録は次夜へ引き継ぎ</p>';
         body.innerHTML = htmlS;
         $('nextNightBtn').addEventListener('click', startNextNight);
+        var settleRestockBtn = $('settleRestockBtn');
+        if (settleRestockBtn) settleRestockBtn.addEventListener('click', function(){
+          /* 精算画面を閉じて補充タブを開く。夜はまだ進めず、
+             補充タブを閉じたら精算画面に戻る（closeModal 側で戻す）
+             ため、「次の夜へ」の通常の流れはそのまま保たれる */
+          settleRestockReturn = true;
+          openModal('restock');
+        });
       }
       if (currentModal === 'board'){
         /* お店の掲示板：コルクボード風の枠の中に、メモ用紙風のカードを貼る。
@@ -16953,7 +17141,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           basic: [
             ['📝 注文の種類とレシピ発見', '注文は4種類。組み合わせ次第で新しいレシピも見つかります', '通常のほか、ヒント付きの「きまぐれ」、材料指定の「こだわり」、悩みを聞く「お悩み相談」があります。ぴったり合えば猫が光って大成功。味の系統は、ずかんの「素材」タブで確認できますよ。'],
             ['🪙 コイン・⭐とノルマ・精算', '5杯出すと精算。ノルマ未達でもペナルティはありません', '提供するとコインと⭐がもらえます。5杯で精算になり、売上や新レシピが表示されます。ノルマ達成で⭐が3つ増えますよ。「次の夜へ」で新しい夜が始まります。'],
-            ['🔘 下の4つのボタンと図鑑', 'メニュー・補充・ずかん・ショップの入口です', '「メニュー」はレシピ帳、「補充」は材料の購入やレア素材の解放に。「ずかん」で猫の好物や仲良し度が見られ、「ショップ」では招待やストーリーを扱います。好物で仲良し度が上がりますよ。'],
+            ['🔘 下の4つのボタンと図鑑', 'メニュー・補充・ずかん・ショップの入口です', '「メニュー」はレシピ帳、「補充」は材料の購入やレア素材の解放に。補充は量（+5／+10／+20）を選べて、在庫が残り2個以下になった材料を自動で買い足す「自動補充」も補充画面で切り替えられます。材料を選ぶ画面でも、在庫0の材料はその場で補充できますよ。「ずかん」で猫の好物や仲良し度が見られ、「ショップ」では招待やストーリーを扱います。好物で仲良し度が上がりますよ。'],
             ['🎁 大家さんの差し入れと、猫からのお返し', '困ったときは掲示板へ。猫からのお返しもあります', '作れる一杯がなくコインも足りないとき、掲示板に大家さんから基本素材3種が3つずつ届きます（1夜1回まで・無料）。満足した猫から、コインや素材、⭐のお返しが届くこともありますよ。']
           ],
           shop: [
