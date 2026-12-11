@@ -157,6 +157,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          trackEvent(name, params) … 任意のカスタムイベントを安全に送信する
          trackPlayStart(extra)    … play_start をセッション内で1回だけ送信する
          離脱時は play_end（プレイ時間つき）を beacon 送信し、重複送信を防ぐ。
+         他のカスタムイベント（night_start／screen_view／night_complete
+         ＝精算表示・夜数つき／vip_unlock＝VIP初登録・名前つき）は
+         各発生箇所から trackEvent 経由で送る。
          計測に失敗してもゲーム本体へは一切影響しない */
       (function(){
         var playStarted = false;
@@ -2849,6 +2852,33 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         padding:5px 13px; min-height:30px;
       }
       body.update-news-on #toast{ bottom:190px; }
+      /* 🐾 ホーム画面追加の案内カード：第2夜の精算を閉じた直後に
+         一度だけ出す小さな案内（シーン下部）。見た目は他の案内バー
+         と同系で、主文（猫のひとこと）を大きめ、説明を小さめの字で
+         添える。「わかった」を押すまで残り、表示済みは
+         state.homeGuideShown に記録して二度と出ない。表示中は
+         トーストが重ならないよう、トーストの位置を少し上げる。
+         改行は表示時に segWrapTree で文節単位に処理する */
+      #homeGuide{
+        position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
+        z-index:22; width:min(94%,460px);
+        display:flex; align-items:flex-start; gap:8px;
+        background:rgba(46,32,21,.95); color:var(--cream);
+        border:2px solid var(--accent); border-radius:14px;
+        padding:10px 12px; box-shadow:0 4px 14px rgba(0,0,0,.35);
+      }
+      #homeGuide .hg-main{ flex:1 1 auto; min-width:0; }
+      /* overflow-wrap:break-word は付けない（文節spanの途中でも
+         割れてしまうため。改行は segWrapTree の文節境界だけで起きる） */
+      #homeGuide .hg-text{ font-size:14.5px; font-weight:800; line-height:1.6; line-break:strict; }
+      #homeGuide .hg-sub{ font-size:11.5px; font-weight:700; line-height:1.55; color:rgba(255,248,231,.78); margin-top:3px; line-break:strict; }
+      #homeGuide .hg-ok{
+        flex:0 0 auto; cursor:pointer; font-family:inherit;
+        font-size:12px; font-weight:800; color:#3A2413;
+        background:var(--accent); border:none; border-radius:99px;
+        padding:5px 13px; min-height:30px;
+      }
+      body.home-guide-on #toast{ bottom:175px; }
       /* レシピ帳 */
       .recipe-row{
         display:flex; gap:9px; align-items:center;
@@ -3482,6 +3512,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       .settle-next-main{ flex:1 1 auto; min-width:0; }
       .settle-next-title{ font-size:11px; font-weight:800; color:#A08050; margin-bottom:1px; }
       .settle-next-text{ font-size:13.5px; font-weight:800; color:var(--wood-dark); line-height:1.5; }
+      /* 最初の家猫VIP（オリバー）が次の楽しみの時だけ添える噂の一言。
+         名前は出さず、雰囲気だけをそっと伝える。改行はモーダル共通の
+         文節単位処理（segWrapTree）に任せるので nowrap は付けない */
+      .settle-next-rumor{ font-size:12px; font-weight:700; color:#7A5C38; line-height:1.55; margin-top:2px; }
       /* 🧺 精算の在庫お知らせ（D）：残り2個以下の材料がある夜だけ、
          一行＋「補充する」ボタンを添える（精算画面以外には出さない）。
          材料名と残り数は途中で割れないよう1かたまりにする */
@@ -3685,7 +3719,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       #stockAlert .sa-btn, #storyReturnBtn, #trayDiscard, #makeBtn,
       #labRoomBack, #menuSpecialBtn, #modalClose, #shelfVipHelp,
       .restock-help-btn, .tut-note .tut-ok-btn, #tutBanner .tut-skip,
-      #kodawariTip .kt-ok, #googleNews .gn-ok, #updateNews .un-ok,
+      #kodawariTip .kt-ok, #googleNews .gn-ok, #updateNews .un-ok, #homeGuide .hg-ok,
       .recol-close, .rt-close, #talkClose, #rereadClose, #pairClose,
       .nb-close, .lg-book-close, .lg-done-close, #paintPopClose,
       #stillClose, #zukanPopClose, #badgeHintClose,
@@ -3886,6 +3920,18 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             <div class="un-text" id="updateNewsText"></div>
           </div>
           <button class="un-ok" id="updateNewsOk" type="button">わかった</button>
+        </div>
+        <!-- 🐾 ホーム画面追加の案内カード：第2夜の精算画面を閉じた
+             直後に一度だけ showHomeGuide() が表示する。「わかった」で
+             閉じ、表示済みはセーブに残るので二度は出ない。既に第3夜
+             以上まで進んだ既存セーブには表示されない（移行処理で
+             表示済み扱い）。文面は確定済みの原文そのまま -->
+        <div id="homeGuide" style="display:none" role="status">
+          <div class="hg-main">
+            <div class="hg-text">また来るにゃ。道に迷わないよう、目印を付けておくにゃ</div>
+            <div class="hg-sub">スマホのホーム画面に追加すると、アイコンからすぐ開けます</div>
+          </div>
+          <button class="hg-ok" id="homeGuideOk" type="button">わかった</button>
         </div>
       </section>
 
@@ -6277,6 +6323,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         tabHintsSeen: {},         // タブを初めて開いた時の一言説明を見たか { モーダル種別: true }（一度だけ表示）
         kodawariTipSeen: false,   // 🔍 こだわり注文の初回説明バーを見たか（こだわり注文の初出時に一度だけ表示）
         googleNewsSeen: false,    // 🔑 Google連携セーブのお知らせバーを見たか（チュートリアル完了時／既存プレイヤーは起動時に一度だけ表示し、閉じたら二度と出ない）
+        homeGuideShown: false,    // 🐾 ホーム画面追加の案内カードを表示したか（第2夜の精算を閉じた直後に一度だけ表示。既に第3夜以上まで進んだ既存セーブは移行処理で表示済み扱いにして出さない）
         events: null,             // 🌙 物語イベントの記録 { promiseNight, bringDue, bringDone, rumorsHeard, pairs }（猫同士の小さな約束・噂の猫。pairs は約束ペアごとの記録で、トップレベルの3フィールドはさば→きじの旧形式互換。移行処理で初期化）
         nightEvent: null,         // 🌙 「昨夜の続き」用：その夜の印象的な出来事 { night, prio, text }（次の夜の始まりに一度だけ表示して消す）
         newsVer: 3,               // 📖 更新のお知らせをどこまで見たか（新規セーブは現行版まで既読扱い。既存セーブは loadState で 0 から始める。お知らせを足したら UPDATE_NEWS の最大 ver と同じ数に上げる）
@@ -6310,6 +6357,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           /* こだわり注文の初回説明も新機能なので、既存セーブでも
              未表示から始める（こだわり注文の初出時に一度だけ出る） */
           if (parsed.kodawariTipSeen === undefined) d.kodawariTipSeen = false;
+          /* 🐾 ホーム画面追加の案内：この項目を持たない既存セーブの
+             うち、既に第3夜を終えて進んでいるもの（第4夜以降）は
+             表示済み扱いにして出さない。第2夜以前のセーブは未表示
+             から始め、第2夜の精算を閉じた直後に一度だけ出す
+             （第3夜ちょうどのセーブは遷移を過ぎているため表示
+             経路に入らず、そのまま出ない） */
+          if (parsed.homeGuideShown === undefined) d.homeGuideShown = ((parsed.night || 1) >= 4);
           /* 📖 更新のお知らせ：この項目を持たない既存セーブは未読（0）
              から始める。新規セーブは defaultState の現行版数が入り、
              過去のお知らせは表示されない */
@@ -6390,6 +6444,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* 🔑 Google連携セーブのお知らせ：無いセーブ（既存セーブ含む）は
          未表示から始める。表示と記録は showGoogleNews／hideGoogleNews が担う */
       if (typeof state.googleNewsSeen !== 'boolean') state.googleNewsSeen = false;
+      /* 🐾 ホーム画面追加の案内：無い・壊れたセーブ（クラウド／
+         バックアップ復元含む）は、既に第3夜を終えて進んでいれば
+         表示済み扱い、それ以前なら未表示から始める */
+      if (typeof state.homeGuideShown !== 'boolean') state.homeGuideShown = ((state.night || 1) >= 4);
       /* 操作ガイドの移行：無い・壊れたセーブには夜数からの自動判定を
          与える。手動変更していない（guideManual でない）間は、
          起動時点の夜数でも自動ルールをそっと合わせ直す
@@ -10306,6 +10364,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       updatePropsFg();
       if (!state.zukan[type.id]){
         state.zukan[type.id] = { met: true, served: 0, favServed: 0, lastLine: '', consult: 0, consultMemo: '' };
+        /* GA4: VIP猫（家猫VIP・招待ネコ科VIPとも）が初めてずかんに
+           登録された時だけ vip_unlock を送る。登録済みの再来店では
+           この分岐に入らないので発火しない */
+        if (type.vip && typeof trackEvent === 'function')
+          trackEvent('vip_unlock', { vip_name: type.fixedName || visitName });
         /* 初来店でも、メモの子本人（品種＋名前の両方が一致）なら📌も出す */
         toast((type.vip ? '👑VIP猫 ' : '') + visitName + '（' + type.breed + '・' + type.furLabel + '）が来店！',
           eventsState().rumorsHeard.indexOf(type.id) !== -1
@@ -13544,6 +13607,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        ノルマ達成ボーナス⭐+3は表示前に一度だけ付ける。
        精算モーダルは「次の夜へ」を押すまで閉じられない */
     var settleView = null;
+    /* GA4 night_complete の二重送信防止：同じ夜の精算表示では1回だけ
+       送る（補充タブから精算へ戻る再表示は openModal 経由なので
+       ここを通らず、そもそも再送されない） */
+    var nightCompleteSentNight = 0;
     /* 精算画面の「補充する」（D）から補充タブを開いている間だけ true。
        補充タブを閉じたら精算画面に戻し、夜の進行は「次の夜へ」だけに保つ */
     var settleRestockReturn = false;
@@ -13558,7 +13625,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         if (state.zukan[c.id]) return;      /* 出会い済みは対象外 */
         if (night >= c.unlockNight) return; /* 解放済みは対象外 */
         if (!best || c.unlockNight < best.night)
-          best = { night: c.unlockNight, img: c.frame1, text: 'あと' + (c.unlockNight - night) + '夜で、新しい常連さんが来そうです' };
+          best = { night: c.unlockNight, img: c.frame1, text: 'あと' + (c.unlockNight - night) + '夜で、新しい常連さんが来そうです',
+            /* 最初の家猫VIP（第3夜解放のオリバー＝scot_s）が対象の
+               時だけ、名前を出さずに噂の一言を添える。他の解放対象
+               （他のVIP・レシピ開発室）には付けない */
+            rumor: c.id === 'scot_s' ? '旅の紳士が、この店の噂を聞いて向かっているらしい…' : null };
       });
       if (!legendaryState().unlocked && night < 100 && (!best || 100 < best.night)){
         best = { night: 100, img: 'assets/shaker-set-cutout.png', text: 'あと' + (100 - night) + '夜で、レシピ開発室が開きそうです' };
@@ -13578,6 +13649,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
                      quota: quota, achieved: achieved };
       if (achieved) addStars(3); /* ノルマ達成ボーナス（未達でもペナルティなし） */
       save();
+      /* GA4: 精算画面が表示される＝その夜を完走したタイミングで
+         night_complete を夜数つきで送る。同じ夜では1回だけ */
+      if (nightCompleteSentNight !== state.night && typeof trackEvent === 'function'){
+        nightCompleteSentNight = state.night;
+        trackEvent('night_complete', { night_number: state.night });
+      }
       openModal('settle');
     }
     function startNextNight(){
@@ -13625,6 +13702,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          表示は廃止） */
       if (yEvent){
         showNightCard(yEvent);
+      }
+      /* 🐾 ホーム画面追加の案内：第2夜の精算を閉じて第3夜へ進んだ
+         直後に一度だけ出す（表示済みフラグは showHomeGuide 側で
+         記録する。「昨夜の続き」カードが出ている時はその後ろに
+         控え、カードを閉じたら見える形になる） */
+      if (state.night === 3 && !state.homeGuideShown){
+        setTimeout(showHomeGuide, 700);
       }
       if (tutExpired && !state.helpSeen){
         setTimeout(function(){ if (!state.helpSeen && !currentModal) openModal('help'); }, 1400);
@@ -15667,6 +15751,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     function maybeShowKodawariTip(){
       if (!state || state.kodawariTipSeen) return;
       if (typeof tutActive === 'function' && tutActive()) return;
+      /* 🐾 ホーム画面追加の案内カードが出ている間は重ねない
+         （フラグも立てず、次のこだわり注文で改めて出す） */
+      var hg = $('homeGuide');
+      if (hg && hg.style.display !== 'none') return;
       state.kodawariTipSeen = true;
       save();
       var el = $('kodawariTip');
@@ -15793,6 +15881,59 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     }
     var updateNewsOkBtn = $('updateNewsOk');
     if (updateNewsOkBtn) updateNewsOkBtn.addEventListener('click', hideUpdateNews);
+
+    /* ---------- 🐾 ホーム画面追加の案内（一度だけ） ----------
+       第2夜の精算画面を閉じた直後（startNextNight で第3夜へ
+       進んだ時）に一度だけ小さなカードで案内する。文面は確定済み
+       の原文そのまま（主文＝猫のひとこと、説明は小さめの字）。
+       インストールプロンプトの自動表示はせず、実際の追加操作は
+       プレイヤーがブラウザ側で行う。
+       表示した時点で state.homeGuideShown に記録して保存するので、
+       「わかった」で閉じたあとは二度と出ない。既に第3夜以上まで
+       進んだ既存セーブは、表示経路（第2夜→第3夜の遷移）を
+       過ぎているうえ移行処理で表示済み扱いになるため出ない。
+       他の案内バー（こだわり説明／Googleお知らせ／更新お知らせ）
+       が出ている間は重ならないよう、閉じるまで少し待ってから
+       出す（待っている間に夜が進んでしまったら、遅れて出さずに
+       表示済み扱いにして終える） */
+    var homeGuideTimer = null;
+    function showHomeGuide(){
+      if (!state || state.homeGuideShown) return;
+      if ((state.night || 1) !== 3){
+        /* 第3夜のうちに出せなかったら、後から遅れては出さない */
+        state.homeGuideShown = true;
+        save();
+        return;
+      }
+      var blockers = ['kodawariTip', 'googleNews', 'updateNews'];
+      for (var i = 0; i < blockers.length; i++){
+        var b = $(blockers[i]);
+        if (b && b.style.display !== 'none'){
+          if (!homeGuideTimer)
+            homeGuideTimer = setTimeout(function(){ homeGuideTimer = null; showHomeGuide(); }, 2000);
+          return;
+        }
+      }
+      var el = $('homeGuide');
+      if (!el) return;
+      state.homeGuideShown = true;
+      save();
+      /* 文節単位の改行（静的HTMLの本文にも効かせる）。上限を16に
+         広げるのは、既定の11だと説明文の「アイコンからすぐ
+         開けます」（13文字）が長すぎる文節として「アイコ／ンから…」
+         と単語の途中で割れてしまうため。このカードの幅なら
+         13文字の文節も1行に収まる */
+      segWrapTree(el, 16);
+      el.style.display = 'flex';
+      document.body.classList.add('home-guide-on');
+    }
+    function hideHomeGuide(){
+      var el = $('homeGuide');
+      if (el) el.style.display = 'none';
+      document.body.classList.remove('home-guide-on');
+    }
+    var homeGuideOkBtn = $('homeGuideOk');
+    if (homeGuideOkBtn) homeGuideOkBtn.addEventListener('click', hideHomeGuide);
 
     function openModal(kind){
       /* GA4: 画面（モーダル）切り替えを計測 */
@@ -17325,7 +17466,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         if (nxTeaser){
           htmlS += '<div class="settle-next"><img class="settle-next-img" src="' + nxTeaser.img + '" alt="">' +
             '<div class="settle-next-main"><div class="settle-next-title">🌙 次の楽しみ</div>' +
-            '<div class="settle-next-text">' + nxTeaser.text + '</div></div></div>';
+            '<div class="settle-next-text">' + nxTeaser.text + '</div>' +
+            /* オリバーが対象の時だけ付く噂の一言（名前・画像は出さず
+               シルエットのまま。改行は renderModalBody 末尾の
+               segWrapTree が文節単位で処理する） */
+            (nxTeaser.rumor ? '<div class="settle-next-rumor">' + nxTeaser.rumor + '</div>' : '') +
+            '</div></div>';
         }
         /* 🧺 在庫が少ない材料のお知らせ（D）：残り2個以下の解放済み
            材料がある夜だけ、精算画面に一行と「補充する」を添える
