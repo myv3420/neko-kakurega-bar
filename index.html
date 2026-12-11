@@ -2488,18 +2488,20 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       .restock-cat{ font-size:13px; font-weight:800; color:var(--wood-dark); margin:12px 0 6px; }
       .restock-cat:first-of-type{ margin-top:2px; }
       /* 補充タブ上部の設定（C：補充量の切り替え／E：自動補充スイッチ）。
-         どちらもセーブに保存され、次回もそのまま維持される */
+         1行の細いバーに圧縮し、自動補充の説明は「？」をタップした
+         時だけ吹き出しで出す（常時表示しない）。どちらもセーブに
+         保存され、次回もそのまま維持される */
       .restock-opts{
-        background:#fff; border:2px solid #E4D2AC; border-radius:13px;
-        padding:9px 11px; margin-bottom:10px;
+        position:relative; display:flex; align-items:center; gap:6px;
+        background:#fff; border:2px solid #E4D2AC; border-radius:16px;
+        padding:5px 7px; margin-bottom:10px;
       }
-      .restock-opt-row{ display:flex; align-items:center; gap:8px; }
-      .restock-opt-row + .restock-opt-row{ margin-top:8px; }
-      .restock-opt-label{ font-size:12.5px; font-weight:800; color:var(--wood-dark); white-space:nowrap; }
-      .restock-qty-seg{ display:flex; gap:5px; margin-left:auto; }
+      .restock-opt-label{ font-size:11.5px; font-weight:800; color:var(--wood-dark); white-space:nowrap; flex:0 0 auto; }
+      .restock-opt-label.auto{ margin-left:auto; }
+      .restock-qty-seg{ display:flex; gap:4px; flex:1 1 auto; min-width:0; max-width:168px; }
       .restock-qty-btn{
-        cursor:pointer; font-family:inherit; font-weight:800; font-size:12px;
-        min-height:34px; min-width:52px; border-radius:999px; padding:5px 12px; white-space:nowrap;
+        flex:1 1 0; min-width:0; cursor:pointer; font-family:inherit; font-weight:800; font-size:12px;
+        min-height:36px; border-radius:999px; padding:5px 4px; white-space:nowrap;
         background:#fff; color:var(--wood-dark); border:2.5px solid #E4D2AC;
         transition:transform .08s ease, box-shadow .08s ease;
       }
@@ -2509,7 +2511,42 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       .restock-qty-btn:active{ transform:translateY(2px); }
       .restock-qty-btn:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
-      .restock-opt-desc{ font-size:11px; font-weight:700; color:var(--wood-dark); line-height:1.5; margin-top:7px; }
+      .restock-opts .vol-toggle{ margin-left:0; flex:0 0 auto; min-height:36px; min-width:48px; padding:4px 9px; }
+      .restock-help-btn{
+        flex:0 0 auto; width:32px; height:32px; border-radius:50%; cursor:pointer;
+        font-family:inherit; font-weight:800; font-size:14px; line-height:1; padding:0;
+        background:#FFF8E7; color:var(--wood-dark); border:2px solid #E4D2AC;
+      }
+      .restock-help-btn[aria-expanded="true"]{
+        background:linear-gradient(180deg,#F2B26B,var(--accent-deep)); color:#fff; border-color:var(--ink);
+      }
+      .restock-help-btn:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+      /* 自動補充の説明吹き出し：「？」の真下に重ねて出し、下の
+         「まとめて補充」ボタン等は押し下げない */
+      .restock-help-pop{
+        position:absolute; top:calc(100% + 8px); right:0; z-index:6;
+        width:min(276px,100%); display:none;
+        background:#fff; border:2.5px solid var(--ink); border-radius:14px;
+        padding:10px 12px; font-size:11.5px; font-weight:700; color:var(--wood-dark); line-height:1.6;
+        box-shadow:0 6px 16px rgba(74,53,37,.25);
+      }
+      .restock-help-pop::before{
+        content:''; position:absolute; top:-8px; right:16px; width:12px; height:12px;
+        background:#fff; border-left:2.5px solid var(--ink); border-top:2.5px solid var(--ink);
+        border-top-left-radius:3px; transform:rotate(45deg);
+      }
+      .restock-help-pop.open{ display:block; animation:stillIn .18s ease both; transform-origin:top right; }
+      @media (prefers-reduced-motion: reduce){ .restock-help-pop.open{ animation:none; } }
+      /* 狭い画面でも1行に収める：ラベルとボタンを少しだけ詰め、
+         自動補充の🧺は省く（タップできる高さは維持する） */
+      @media (max-width:390px){
+        .restock-opts{ gap:4px; padding:5px 6px; }
+        .restock-opt-label{ font-size:11px; }
+        .restock-opt-emoji{ display:none; }
+        .restock-qty-btn{ font-size:11.5px; }
+        .restock-opts .vol-toggle{ min-width:44px; padding:4px 7px; }
+        .restock-help-btn{ width:30px; height:30px; }
+      }
       /* ナビゲーションタブ */
       #tabs{ display:flex; gap:6px; margin-top:5px; }
       .tab-btn{
@@ -16322,15 +16359,18 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
            （割引なし）。全体補充（全部+5・2割引）は従来どおり */
         var restockQty = ([5,10,20].indexOf(state.restockQty) !== -1) ? state.restockQty : 5;
         var html3 = '<p class="modal-note">🪙 ' + state.coins + '｜📦 材料の仕入れ｜調合で3種×1消費</p>';
+        /* 設定は1行バー：補充量の切り替え＋自動補充スイッチ＋「？」。
+           自動補充の説明は常時表示せず、「？」タップ時の吹き出しだけ */
         html3 += '<div class="restock-opts">' +
-          '<div class="restock-opt-row"><span class="restock-opt-label">補充量</span>' +
+          '<span class="restock-opt-label">補充量</span>' +
           '<span class="restock-qty-seg" role="group" aria-label="補充量の選択">' +
           [5,10,20].map(function(q){
             return '<button class="restock-qty-btn' + (restockQty === q ? ' on' : '') + '" data-restock-qty="' + q + '" type="button" aria-pressed="' + (restockQty === q ? 'true' : 'false') + '">+' + q + '</button>';
-          }).join('') + '</span></div>' +
-          '<div class="restock-opt-row"><span class="restock-opt-label">🧺 自動補充</span>' +
-          '<button class="vol-toggle' + (state.autoRestock ? ' on' : '') + '" id="autoRestockToggle" type="button" aria-pressed="' + (state.autoRestock ? 'true' : 'false') + '">' + (state.autoRestock ? 'ON' : 'OFF') + '</button></div>' +
-          '<div class="restock-opt-desc">自動補充がONの間は、残り2個以下になった材料を<br>+5買い足します（通常価格）。コイン不足の時は買いません。<br>今夜の分は精算画面に内訳が出ます。</div>' +
+          }).join('') + '</span>' +
+          '<span class="restock-opt-label auto"><span class="restock-opt-emoji">🧺 </span>自動補充</span>' +
+          '<button class="vol-toggle' + (state.autoRestock ? ' on' : '') + '" id="autoRestockToggle" type="button" aria-pressed="' + (state.autoRestock ? 'true' : 'false') + '">' + (state.autoRestock ? 'ON' : 'OFF') + '</button>' +
+          '<button class="restock-help-btn" id="autoRestockHelpBtn" type="button" aria-expanded="false" aria-controls="autoRestockHelpPop" aria-label="自動補充の説明">？</button>' +
+          '<div class="restock-help-pop" id="autoRestockHelpPop" role="note">自動補充がONの間は、残り2個以下になった材料を+5買い足します（通常価格）。コイン不足の時は買いません。今夜の分は精算画面に内訳が出ます。</div>' +
           '</div>';
         html3 += '<button class="restock-bulk" id="bulkBtn" type="button"' + (state.coins < bulkPrice ? ' disabled' : '') + '>まとめて補充（全材料 +5）<br><span class="price">通常 ' + bulkSum + 'コイン → ' + bulkPrice + 'コイン（2割引）</span></button>';
         ['base','mixer','snack'].forEach(function(kind){
@@ -16379,6 +16419,29 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           state.autoRestock = !state.autoRestock;
           save(); renderModalBody();
         });
+        /* 自動補充の説明（？）：タップで吹き出しを開閉し、外側タップでも
+           閉じる。補充量やスイッチの操作で再描画されると要素ごと
+           差し替わって閉じた状態に戻る（古い外側タップ監視は、
+           要素が画面から消えた時点で自分で外れる） */
+        var helpBtn = $('autoRestockHelpBtn'), helpPop = $('autoRestockHelpPop');
+        if (helpBtn && helpPop){
+          var closeHelp = function(){
+            helpPop.classList.remove('open');
+            helpBtn.setAttribute('aria-expanded', 'false');
+            document.removeEventListener('click', onDocClick, true);
+          };
+          var onDocClick = function(ev){
+            if (!helpPop.isConnected){ document.removeEventListener('click', onDocClick, true); return; }
+            if (ev.target && ev.target.closest && ev.target.closest('.restock-opts')) return;
+            closeHelp();
+          };
+          helpBtn.addEventListener('click', function(){
+            if (helpPop.classList.contains('open')){ closeHelp(); return; }
+            helpPop.classList.add('open');
+            helpBtn.setAttribute('aria-expanded', 'true');
+            document.addEventListener('click', onDocClick, true);
+          });
+        }
         body.querySelectorAll('[data-restock]').forEach(function(b){
           b.addEventListener('click', function(){
             var parts = b.getAttribute('data-restock').split(':');
