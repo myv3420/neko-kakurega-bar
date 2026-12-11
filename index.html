@@ -2441,7 +2441,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         font-size:12px; box-shadow:0 1px 3px rgba(74,53,37,.18);
       }
       .pick-item svg{ width:34px; height:34px; }
-      .pick-item .pick-name{ display:block; max-width:100%; font-size:11.5px; font-weight:800; line-height:1.25; text-align:center; }
+      /* 材料名は1行固定。セル幅に収まらない長い名前
+         （キャラメルポップコーン等）は単語の途中で折り返さず、
+         fitPickNames がフォントを少し縮めて1行に収める */
+      .pick-item .pick-name{ display:block; max-width:100%; font-size:11.5px; font-weight:800; line-height:1.25; text-align:center; white-space:nowrap; }
       /* レシピ帳：ベース選択ボタンの発見数表示＆一覧から戻るボタン */
       .pick-item .pick-count{ font-size:10px; font-weight:800; color:var(--accent-deep); line-height:1.3; }
       .menu-back{
@@ -2608,7 +2611,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         margin-bottom:4px; padding:6px 0;
         background:var(--cream);
       }
-      #modalTitle{ font-size:18px; font-weight:800; display:flex; align-items:center; gap:7px; }
+      /* タイトルは通常のブロック表示。長いベース名（メニュー：
+         コーヒーリキュール等）でも文節単位で折り返せるよう、
+         flex にはしない（flex 直下のテキストは文節分割の対象外に
+         なり、単語の途中で割れてしまうため） */
+      #modalTitle{ font-size:18px; font-weight:800; line-height:1.3; }
       #modalClose{
         cursor:pointer; width:40px; height:40px; border-radius:50%;
         border:2.5px solid var(--ink); background:#fff; color:var(--ink);
@@ -3629,6 +3636,90 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         .sparkle{ animation:none; }
         #bigBanner.show{ animation:none; opacity:1; }
         .tut-glow{ animation:none; }
+      }
+      /* ============================================================
+         ボタン・ラベルの崩れ防止ルール（2026/12/11 全体監査）
+         ------------------------------------------------------------
+         ボタンやラベルは1行固定、長いテキスト側を折り返す。
+         材料名・レシピ名・キャラ名などが長い行でも、ボタンや
+         ラベルの文字が2行に割れて楕円形に潰れないための共通ルール。
+
+         1. 短いボタン・ピル型ラベル・バッジ・チップは
+            white-space:nowrap ＋ flex-shrink:0 で内容幅を確保する。
+            新しく追加する時は .btn-1line / .label-1line を付けるか、
+            下のセレクタ一覧へクラス名を足すこと。
+         2. 等分タブ（flex:1 のタブ列）だけは例外で、
+            flex:1 1 0 ＋ min-width:0 ＋ nowrap の組み合わせにする
+            （shrink:0 にすると等分が崩れるため）。
+         3. 隣のテキスト側は flex:1 1 auto ＋ min-width:0 にして、
+            そちらが縮んで文節単位で折り返す（.text-shrink）。
+            min-width:0 が無いと最長文節の幅で押し広げられ、
+            ボタン側が潰れる。
+         4. 絶対配置のピル型ラベルは width:max-content で内容幅を
+            確保する（右端近くに置くと shrink-to-fit の上限で
+            幅が潰れて2行に割れるため。「店主の手帖」で発生）。
+         5. 文節分割（segWrapTree）は nowrap の要素の中には
+            <wbr> を入れない。<wbr> は nowrap をすり抜けて
+            改行候補になるため（「タップで／作る」で発生）。
+            JS 側で計算済み white-space を見て除外している。
+         全幅ボタン（.talk-act / .board-deliver / .restock-bulk 等）
+         とカード型ボタン（.pick-item / .zukan-cell / .nb-ep 等）は
+         中の文章が折り返すのが正しい姿なので対象外。
+         ============================================================ */
+      .btn-1line, .label-1line{ white-space:nowrap; flex-shrink:0; }
+      .text-shrink{ flex:1 1 auto; min-width:0; }
+      /* --- 1. 短いボタン・ラベル・バッジ・チップ：1行固定 --- */
+      .buy-btn, .toggle-btn, .vol-toggle, .backup-btn, .menu-back,
+      .pick-restock-btn, .board-cancel, .reread-btn,
+      #stockAlert .sa-btn, #storyReturnBtn, #trayDiscard, #makeBtn,
+      #labRoomBack, #menuSpecialBtn, #modalClose, #shelfVipHelp,
+      .restock-help-btn, .tut-note .tut-ok-btn, #tutBanner .tut-skip,
+      #kodawariTip .kt-ok, #googleNews .gn-ok, #updateNews .un-ok,
+      .recol-close, .rt-close, #talkClose, #rereadClose, #pairClose,
+      .nb-close, .lg-book-close, .lg-done-close, #paintPopClose,
+      #stillClose, #zukanPopClose, #badgeHintClose,
+      .recipe-row .r-make, .recipe-row .r-locked-tag, .recipe-row .r-price,
+      .badge-chip, .taste-chip, .ing-locked-tag, .note-new, .req-kind,
+      .lg-done-tag, .owned-tag, .star-tag, .consult-hint,
+      .cat-btn .cat-label, .cat-btn .cat-open, .cat-btn .cat-stock,
+      .stat, .theme-chip, .mood-label, .mood-state, .sound-btn,
+      .order-bubble .ob-badge, .order-bubble .ob-vip, .order-bubble .ob-memo,
+      .tab-btn .badge, .shop-head-badge, .read-btn-badge,
+      .nb-tab-badge, .board-badge, .shelf-badge, .lab-tag-badge, .nb-badge,
+      .board-tab .tab-dot, .zukan-tab .tab-dot,
+      .pick-item .pick-stock, .pick-item .pick-count,
+      .zukan-cell .z-breed, .zukan-cell .z-vip,
+      .nb-ep-num, .lg-sel-st, .settle-row .sv,
+      .settle-lowstock .ls-item, .restock-opt-label,
+      .vol-slider-row .vol-min, .vol-slider-row .vol-max, .vol-value,
+      .mem-inventory-chevron, .shelf-acc-chevron, .help-acc-chev,
+      .recol-tab-prog, .mem-glow-tag{
+        white-space:nowrap; flex-shrink:0;
+      }
+      /* --- 2. 等分タブ：等分のまま1行固定 --- */
+      .board-tab, .help-tab, .zukan-tab, .settings-tab,
+      .nb-nav-btn, .restock-qty-btn, .tab-btn{
+        white-space:nowrap; min-width:0;
+      }
+      .tab-btn > span{ white-space:nowrap; }
+      /* --- 3. テキスト側：縮んで文節単位で折り返す --- */
+      .recipe-row .r-main, .shop-row .s-main,
+      .lg-sel-name, .recol-trial-desc,
+      .settle-row > span:first-child, .cloud-auto-row > span,
+      .vol-title, #modalTitle,
+      .lg-card-head > div, .recol-cocktail > div{
+        flex:1 1 auto; min-width:0;
+      }
+      .cat-btn .cat-name{ min-width:0; } /* ellipsis が効くように */
+      .pick-item, .mem-picker-item, .lg-mat2{ min-width:0; }
+      /* 材料ピッカーの列幅は固定（長い材料名で列が押し広がらない） */
+      .pick-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+      /* 確認ボタンの並び：潰さず、収まらなければ次の行へ回す */
+      .invite-confirm .ic-btns{ flex-wrap:wrap; }
+      /* --- 4. 絶対配置のピル型ラベル：内容幅を確保 --- */
+      .bar-tag, .lab-room-tag, #stillBanner, .reward-pop,
+      .lg-page-more, #bigBanner{
+        width:max-content; max-width:none; white-space:nowrap;
       }
     </style>
   </head>
@@ -10786,6 +10877,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           }
           return flexCache.get(el);
         }
+        /* 1行固定（white-space:nowrap）の要素の中は対象外にする。
+           <wbr> は nowrap をすり抜けて改行候補になるため、ボタンや
+           ラベル（.r-make / .buy-btn / .lab-room-tag 等、CSS の
+           「ボタン・ラベルの崩れ防止ルール」参照）の中へ入れると、
+           幅が足りない時に文節の切れ目で2行に割れて楕円形に
+           潰れてしまう。クラス名の列挙ではなく計算済みスタイルで
+           判定するので、今後 nowrap で追加したボタン・ラベルにも
+           自動で効く。判定は要素ごとにキャッシュする */
+        var nowrapCache = new Map();
+        function isNowrapEl(el){
+          if (!nowrapCache.has(el)){
+            var ws = '';
+            try{ ws = window.getComputedStyle(el).whiteSpace; }catch(e){}
+            nowrapCache.set(el, ws === 'nowrap');
+          }
+          return nowrapCache.get(el);
+        }
         var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
           acceptNode: function(node){
             var parentEl = node.parentElement;
@@ -10793,7 +10901,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             if (!node.nodeValue || !/[^\s ]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
             var el = node.parentElement;
             while (el){
-              if (segSkipEl(el)) return NodeFilter.FILTER_REJECT;
+              if (segSkipEl(el) || isNowrapEl(el)) return NodeFilter.FILTER_REJECT;
               if (el === root) break;
               el = el.parentElement;
             }
@@ -10819,10 +10927,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         }
       }catch(e){}
     }
-    /* 材料ピッカーの名前フィット：文節単位にした結果、1文節（カタカナの
-       複合名など）がセルの幅より長い場合は、注文吹き出しの名前と同じ
-       考え方でフォントを少しだけ縮めて収める。幅が測れない時
-       （モーダルがまだ開いていない等）は何もしない */
+    /* 材料ピッカーの名前フィット：材料名は1行固定（.pick-name の
+       nowrap）なので、セルの幅より長い名前は単語の途中で折り返さず、
+       注文吹き出しの名前と同じ考え方でフォントを少しだけ縮めて
+       1行に収める。幅が測れない時（モーダルがまだ開いていない等）は
+       何もしない */
     function fitPickNames(root){
       var body = root || $('modalBody');
       if (!body) return;
@@ -10832,10 +10941,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         for (var i = 0; i < names.length; i++){
           var el = names[i];
           if (!el.clientWidth) continue;
-          var spans = el.querySelectorAll('.seg-nw');
-          var widest = 0;
-          for (var j = 0; j < spans.length; j++) widest = Math.max(widest, spans[j].getBoundingClientRect().width);
-          if (!spans.length) widest = el.scrollWidth;
+          var widest = el.scrollWidth; /* nowrap なので名前全体の幅 */
           if (widest > el.clientWidth + 1){
             var fs = parseFloat(window.getComputedStyle(el).fontSize) || 11.5;
             el.style.fontSize = Math.max(8.5, Math.floor(fs * el.clientWidth / widest * 10) / 10) + 'px';
@@ -11565,8 +11671,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         b.className = 'cat-btn';
         b.type = 'button';
         b.setAttribute('aria-label', CAT_LABEL[kind] + 'を選ぶ（現在：' + item.name + '、在庫' + n + '）');
+        /* 長い材料名（キャラメルポップコーン等）は省略表示にせず、
+           名前だけフォントを少し縮めて全文を1行で出す */
+        var nameFs = item.name.length >= 11 ? ' style="font-size:9px"'
+          : (item.name.length >= 10 ? ' style="font-size:10px"' : '');
         b.innerHTML = '<span class="cat-label">' + CAT_LABEL[kind] + '</span>' +
-          '<span class="cat-main">' + chipIcon(kind, item.id) + '<span class="cat-name">' + item.name + '</span>' +
+          '<span class="cat-main">' + chipIcon(kind, item.id) + '<span class="cat-name"' + nameFs + '>' + item.name + '</span>' +
           '<span class="cat-stock' + (n <= 3 ? ' low' : '') + '">のこり' + n + '</span></span>' +
           '<span class="cat-open">選ぶ ▾</span>';
         b.addEventListener('click', function(){ openPicker(kind); });
@@ -14004,7 +14114,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var accOpen = inShelf && shelfIsOpen(accKey);
       var headInner = '<img class="pair-ava' + (pairCatLocked(ca) ? ' locked' : '') + '" src="' + ca.frame1 + '" alt=""><img class="pair-ava pair-ava-b' + (pairCatLocked(cb) ? ' locked' : '') + '" src="' + cb.frame1 + '" alt="">' +
         '<div class="pair-titles"><div class="pair-names">👑 ' + ca.fixedName + ' × ' + cb.fixedName + '</div>' +
-        '<div class="pair-story-title"><span class="ttl-nw">『' + def.title + '』</span>（全7話）</div></div>';
+        '<div class="pair-story-title"><span class="ttl-nw">『' + def.title + '』</span><span class="ttl-nw">（全7話）</span></div></div>';
       var html = inShelf
         ? '<div class="pair-card shelf-card' + (accOpen ? ' open' : '') + '" data-shelf-card>' +
           '<button class="pair-head shelf-acc-head" type="button" data-shelf-acc="' + accKey + '" aria-expanded="' + (accOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text" style="display:flex;align-items:center">' + headInner + '</span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
@@ -14099,7 +14209,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var dispBlurb = dev ? def.blurb : '？？？';
       var headInner = '<img class="pair-ava' + (lockA ? ' locked' : '') + '" src="' + ca.frame1 + '" alt=""><img class="pair-ava pair-ava-b' + (lockB ? ' locked' : '') + '" src="' + cb.frame1 + '" alt="">' +
         '<div class="pair-titles"><div class="pair-names">💌 ' + dispNames + '</div>' +
-        '<div class="pair-story-title"><span class="ttl-nw">『' + dispTitle + '』</span>（全7話）</div></div>';
+        '<div class="pair-story-title"><span class="ttl-nw">『' + dispTitle + '』</span><span class="ttl-nw">（全7話）</span></div></div>';
       var html = inShelf
         ? '<div class="pair-card shelf-card' + (accOpen ? ' open' : '') + '" data-shelf-card>' +
           '<button class="pair-head shelf-acc-head" type="button" data-shelf-acc="' + accKey + '" aria-expanded="' + (accOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text" style="display:flex;align-items:center">' + headInner + '</span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
@@ -14434,7 +14544,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var ready = !!tray;
       bar.style.display = 'flex';
       bar.classList.toggle('ready', ready);
-      $('storyReturnTitle').innerHTML = segWbrHtml(ready ? '🍸 ドリンクができました！' : '📖 特別ストーリーの途中です');
+      /* タイトルは nowrap＋ellipsis の1行表示なので文節分割しない
+         （<wbr> を入れると nowrap をすり抜けて2行に割れるため） */
+      $('storyReturnTitle').textContent = ready ? '🍸 ドリンクができました！' : '📖 特別ストーリーの途中です';
       $('storyReturnSub').innerHTML = segWbrHtml(ready
         ? '「' + (tray.recipe ? tray.recipe.name : 'なぞの実験カクテル') + '」を持って『' + p.def.title + '』第' + p.ep + '話へ戻れます'
         : '『' + p.def.title + '』第' + p.ep + '話がドリンク待ちです。作り終わったらここから戻れます');
@@ -14544,7 +14656,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           return '<img class="pair-ava' + (i > 0 ? ' pair-ava-b' : '') + (pairCatLocked(c) ? ' locked' : '') + '" src="' + c.frame1 + '" alt="">';
         }).join('') +
         '<div class="pair-titles"><div class="pair-names">👑 ' + cats.map(function(c){ return c.fixedName; }).join(' × ') + '</div>' +
-        '<div class="pair-story-title"><span class="ttl-nw">『' + def.title + '』</span>（全' + epTotal + '話）</div></div>';
+        '<div class="pair-story-title"><span class="ttl-nw">『' + def.title + '』</span><span class="ttl-nw">（全' + epTotal + '話）</span></div></div>';
       var html = inShelf
         ? '<div class="pair-card shelf-card' + (accOpen ? ' open' : '') + '" data-shelf-card>' +
           '<button class="pair-head shelf-acc-head" type="button" data-shelf-acc="' + accKey + '" aria-expanded="' + (accOpen ? 'true' : 'false') + '"><span class="shelf-acc-head-text" style="display:flex;align-items:center">' + headInner + '</span><span class="shelf-acc-chevron" aria-hidden="true">▶</span></button>' +
@@ -16156,11 +16268,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           var consultHint = recipeMatchesConsult(r, consultTastesMenu) ? '<span class="consult-hint" title="お悩み相談に合いそう">💭</span>' : '';
           return '<div class="recipe-row' + (found ? ' tappable' : ' locked') + '"' + (found ? ' data-recipe="' + r.id + '" role="button" tabindex="0"' : '') + '>' +
             '<div class="r-icon">' + (found ? drinkSVG(r, 40) : '<svg viewBox="0 0 48 48" width="40" height="40"><circle cx="24" cy="24" r="17" fill="#D8C39A"/><text x="24" y="32" text-anchor="middle" font-size="22" font-weight="800" fill="#FFF8E7">？</text></svg>') + '</div>' +
-            '<div><div class="r-name">' + (special ? '⭐ ' : '') + r.name + consultHint + '</div>' +
+            /* r-main はテキスト側（縮んで折り返す）、r-price／r-make は
+               1行固定。材料名が長くても「作る」ピルは割れない */
+            '<div class="r-main"><div class="r-name">' + (special ? '⭐ ' : '') + r.name + consultHint + '</div>' +
             '<div class="r-ing">' + (found
               ? ingName('base', r.base) + ' ＋ ' + ingName('mixer', r.mixer) + ' ＋ ' + ingName('snack', r.snack)
               : 'ヒント：' + r.hint) + '</div></div>' +
-            '<div class="r-price">' + (found ? 'コイン ' + r.price + '<br><span class="r-make">タップで作る</span>' : '') + '</div></div>';
+            '<div class="r-price">' + (found ? 'コイン ' + r.price + '<br><span class="r-make">作る</span>' : '') + '</div></div>';
         }
         function wireRecipeRows(){
           body.querySelectorAll('.recipe-row[data-recipe]').forEach(function(row){
@@ -16174,7 +16288,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         if (menuSpecial){
           /* 特別レシピページ：伝説カクテルと思い出の一杯を全て並べる。
              開発済みでも、店内の猫がそのレシピを注文している時だけ
-             「タップで作る」が有効になる（作成時は通常レシピと同じく
+             「作る」が有効になる（作成時は通常レシピと同じく
              材料を消費し、在庫不足なら通常と同じ案内が出る）。注文が
              ない時はタップできない行にし、「注文されたときだけ作れます」
              と表示する。未開発は図鑑と同じシルエット＋「まだ提供でき
@@ -16188,21 +16302,21 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             if (dev && specialRecipeOrdered(r.id)){
               return '<div class="recipe-row tappable" data-special="' + r.id + '" role="button" tabindex="0">' +
                 '<div class="r-icon"><img src="' + r.imgA + '" alt="" style="width:40px;height:58px;object-fit:contain"></div>' +
-                '<div><div class="r-name">' + mark + r.name + '</div>' +
+                '<div class="r-main"><div class="r-name">' + mark + r.name + '</div>' +
                 '<div class="r-ing">' + ingName('base', r.base) + ' ＋ ' + ingName('mixer', r.mixer) + ' ＋ ' + ingName('snack', r.snack) + '<br>提供時の報酬は通常の' + mult + '倍 ／ 作成時に材料を消費します</div></div>' +
-                '<div class="r-price">コイン ' + r.price + '<br><span class="r-make">タップで作る</span></div></div>';
+                '<div class="r-price">コイン ' + r.price + '<br><span class="r-make">作る</span></div></div>';
             }
             if (dev){
               return '<div class="recipe-row locked">' +
                 '<div class="r-icon"><img src="' + r.imgA + '" alt="" style="width:40px;height:58px;object-fit:contain"></div>' +
-                '<div><div class="r-name">' + mark + r.name + '</div>' +
+                '<div class="r-main"><div class="r-name">' + mark + r.name + '</div>' +
                 '<div class="r-ing">' + ingName('base', r.base) + ' ＋ ' + ingName('mixer', r.mixer) + ' ＋ ' + ingName('snack', r.snack) + '<br>提供時の報酬は通常の' + mult + '倍 ／ 作成時に材料を消費します</div>' +
                 '<span class="r-locked-tag">注文されたときだけ作れます</span></div>' +
                 '<div class="r-price">コイン ' + r.price + '</div></div>';
             }
             return '<div class="recipe-row locked">' +
               '<div class="r-icon"><img class="sp-silhouette" src="' + r.imgA + '" alt="" style="width:40px;height:58px;object-fit:contain"></div>' +
-              '<div><div class="r-name">？？？</div>' +
+              '<div class="r-main"><div class="r-name">？？？</div>' +
               '<div class="r-ing">' + (kind === 'legend'
                 ? '伝説の秘伝カクテル。開発室のメモ帳（秘伝レシピ開発ノート）で開発すると、ここから提供できるようになります'
                 : '思い出の一杯。開発室のシェイカー（思い出の調合）で調合すると、ここから提供できるようになります') + '</div>' +
@@ -16388,14 +16502,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
               /* 未解放の新素材：コインで解放するとピッカーと補充一覧に加わり、
                  それを使う新レシピもメニューに現れる */
               html3 += '<div class="shop-row"><div class="s-icon">' + chipIcon(kind, it.id) + '</div>' +
-                '<div><div class="s-name">' + it.name + ' <span class="star-tag">NEW</span></div><div class="s-desc">✨ 新素材｜解放で使用可＋新レシピ追加（初期在庫10）</div></div>' +
+                '<div class="s-main"><div class="s-name">' + it.name + ' <span class="star-tag">NEW</span></div><div class="s-desc">✨ 新素材｜解放で使用可＋新レシピ追加（初期在庫10）</div></div>' +
                 '<div class="s-act"><button class="buy-btn" data-unlock="' + kind + ':' + it.id + '"' + (state.coins < it.unlock ? ' disabled' : '') + '>解放 <span class="price">' + it.unlock + 'コイン</span></button></div></div>';
               return;
             }
             var n = stockOf(kind, it.id);
             var qtyPrice = it.restock * restockQty / 5; /* 補充量に比例（割引なし） */
             html3 += '<div class="shop-row"><div class="s-icon">' + chipIcon(kind, it.id) + '</div>' +
-              '<div><div class="s-name">' + it.name + '</div><div class="s-desc">在庫：<span class="stock-num' + (n <= 3 ? ' low' : '') + '">' + n + ' 個</span>' + (n <= 0 ? '（在庫切れ！）' : (n <= 3 ? '（残りわずか）' : '')) + '</div></div>' +
+              '<div class="s-main"><div class="s-name">' + it.name + '</div><div class="s-desc">在庫：<span class="stock-num' + (n <= 3 ? ' low' : '') + '">' + n + ' 個</span>' + (n <= 0 ? '（在庫切れ！）' : (n <= 3 ? '（残りわずか）' : '')) + '</div></div>' +
               '<div class="s-act"><button class="buy-btn" data-restock="' + kind + ':' + it.id + '"' + (state.coins < qtyPrice ? ' disabled' : '') + '>+' + restockQty + ' 補充 <span class="price">' + qtyPrice + 'コイン</span></button></div></div>';
           });
         });
@@ -16783,7 +16897,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         SPECIAL_RECIPES.forEach(function(r){
           var ownedS = state.specialOwned.indexOf(r.id) !== -1;
           html4 += '<div class="shop-row"><div class="s-icon">' + drinkSVG(r, 42) + '</div>' +
-            '<div><div class="s-name">⭐ ' + r.name + '</div><div class="s-desc">' + r.desc + '<br>' +
+            '<div class="s-main"><div class="s-name">⭐ ' + r.name + '</div><div class="s-desc">' + r.desc + '<br>' +
             ingName('base', r.base) + ' ＋ ' + ingName('mixer', r.mixer) + ' ＋ ' + ingName('snack', r.snack) + ' ／ 提供価格 ' + r.price + 'コイン</div></div>' +
             '<div class="s-act">' + (ownedS
               ? '<span class="owned-tag">解放済み</span>'
@@ -16796,7 +16910,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           var lgM = legendaryState();
           html4 += '<div class="invite-sec-title">📜 伝説の調香メモ</div>';
           html4 += '<div class="shop-row"><div class="s-icon" style="font-size:34px;line-height:1.1">📜</div>' +
-            '<div><div class="s-name">古びた伝説の調香メモ</div><div class="s-desc">🔬 開発室用｜『夜風のハーバル・ジュレップ』開発に必要なレシピ書<br>価格：' + LEGEND_MEMO_COINS.toLocaleString() + 'コイン ＋ ⭐' + LEGEND_MEMO_STARS + '</div></div>' +
+            '<div class="s-main"><div class="s-name">古びた伝説の調香メモ</div><div class="s-desc">🔬 開発室用｜『夜風のハーバル・ジュレップ』開発に必要なレシピ書<br>価格：' + LEGEND_MEMO_COINS.toLocaleString() + 'コイン ＋ ⭐' + LEGEND_MEMO_STARS + '</div></div>' +
             '<div class="s-act">' + (lgM.books.memo
               ? '<span class="owned-tag">入手済み</span>'
               : (state.coins < LEGEND_MEMO_COINS || state.stars < LEGEND_MEMO_STARS)
@@ -17687,7 +17801,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          材料ピッカーは、文節化で割れなくなった長い材料名だけ
          フォントを少し縮めてセルに収める */
       segWrapTree(body);
-      if (currentModal === 'pick') fitPickNames();
+      segWrapTree($('modalTitle')); /* 長いタイトルも文節単位で折り返す */
+      /* 材料ピッカーとメニューのベース選択は同じセルを使うので、
+         どちらも長い材料名を1行に収める */
+      if (currentModal === 'pick' || currentModal === 'menu') fitPickNames();
     }
     /* ずかん詳細：カード一覧の下ではなく、画面中央のポップアップに表示する。
        内容は従来の詳細と同一（名前・説明・仲良し度・お届け回数・
