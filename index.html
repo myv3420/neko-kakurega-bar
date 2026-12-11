@@ -15746,7 +15746,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var note = document.createElement('div');
         note.id = 'tutMenuNote';
         note.className = 'tut-note';
-        note.innerHTML = '🎓 <b>ヒント確認</b>：『ホットミルク割』＝<b>ミルク＋はちみつ＋ミント</b>｜未発見レシピはメニューで作れないので、閉じて材料ボタンで3つ選択';
+        note.innerHTML = '🎓 <b>ヒント確認</b>：『ホットミルク割』は、<b>ミルクとはちみつとミント</b>で作ります。まだ発見していないレシピはメニューから直接作れないので、この画面を閉じて、下の材料ボタンから3つの材料を選んでください。';
         body.insertBefore(note, body.firstChild);
         segWrapTree(note);
       }
@@ -15781,7 +15781,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var note3 = document.createElement('div');
         note3.id = 'tutRestockNote';
         note3.className = 'tut-note';
-        note3.innerHTML = '🎓 <b>補充はここ！</b> コインで買い足し｜「まとめて補充」＝全材料+5・<b>2割引</b>｜1回補充or下のボタンで次へ<br><button class="tut-ok-btn" id="tutRestockOk" type="button">わかった！</button>';
+        note3.innerHTML = '🎓 材料が減ってきたら、ここでコインを使って買い足せます。「<b>まとめて補充</b>」は、全ての材料を5個ずつ<b>2割引</b>で買えるお得なボタンです。1回補充してみるか、下の「わかった！」ボタンで次へ進んでください。<br><button class="tut-ok-btn" id="tutRestockOk" type="button">わかった！</button>';
         body.insertBefore(note3, body.firstChild);
         segWrapTree(note3);
         var okBtn = note3.querySelector('#tutRestockOk');
@@ -15803,10 +15803,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         note4.id = 'tutBoardNote';
         note4.className = 'tut-note';
         note4.innerHTML = '🎓 <b>お店の掲示板の見方</b><br>' +
-          '📦 <b>おすそわけ依頼</b>：納品でコイン＆⭐報酬<br>' +
-          '🐾 <b>常連メモ</b>：来店時に合う味の一杯で解決<br>' +
-          '💌 <b>お礼の張り紙</b>：お礼メッセージ集<br>' +
-          '営業を続けると少しずつ増加<br><button class="tut-ok-btn" id="tutBoardOk" type="button">わかった！</button>';
+          '📦 <b>おすそわけ依頼</b>：ご近所のお店に材料を届けると、コインや星がもらえます。<br>' +
+          '🐾 <b>常連メモ</b>：常連さんのお願いが貼られます。その猫が来店した時に、合う味の一杯を出すと解決できます。<br>' +
+          '💌 <b>お礼の張り紙</b>：お客さまからのお礼のメッセージが集まります。<br>' +
+          'お店を続けていくと、少しずつ増えていきますよ。<br><button class="tut-ok-btn" id="tutBoardOk" type="button">わかった！</button>';
         body.insertBefore(note4, body.firstChild);
         segWrapTree(note4);
         var boardOkBtn = note4.querySelector('#tutBoardOk');
@@ -15961,14 +15961,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        モーダル本文の先頭に出す。見たかどうかは state.tabHintsSeen
        に残すので、再表示はしない（セーブ互換は移行処理で担保） */
     var TAB_HINTS = {
-      menu: '📖 メニュー：発見レシピ一覧｜タップで直接調合',
-      zukan: '🐱 ずかん：猫＆素材｜タップで好物・仲良し度',
-      restock: '🧺 補充：材料の仕入れ・新素材の解放',
-      shop: '⭐ ショップ：招待・チケット・レシピ・ストーリーの解放',
-      shelf: '📚 本棚：物語・思い出の読み返し',
-      board: '📌 掲示板：おすそわけ依頼＆常連メモ',
-      lab: '🧪 開発ノート：伝説カクテルの開発',
-      settings: '⚙️ 設定：音量＆セーブ管理'
+      menu: '📖 メニューでは、発見したレシピの一覧を見られます。レシピをタップすると、そのまま直接作れます。',
+      zukan: '🐱 ずかんでは、猫や素材の一覧を見られます。タップすると、好物や仲良し度が分かります。',
+      restock: '🧺 補充では、材料の仕入れや、新しい素材の解放ができます。',
+      shop: '⭐ ショップでは、招待やチケット、レシピやストーリーの解放ができます。',
+      shelf: '📚 本棚では、物語や思い出を読み返せます。',
+      board: '📌 掲示板には、おすそわけ依頼や常連メモが貼られます。',
+      lab: '🧪 開発ノートでは、伝説カクテルの開発ができます。',
+      settings: '⚙️ 設定では、音量の調整やセーブの管理ができます。'
     };
     function showTabHintOnce(kind){
       var msg = TAB_HINTS[kind];
