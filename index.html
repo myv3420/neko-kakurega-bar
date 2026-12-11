@@ -1553,12 +1553,22 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         display:none; align-items:center; justify-content:center; padding:16px 14px;
       }
       #nightCardOverlay.open{ display:flex; }
+      /* カードは中身（タイトル＋文章＋「タップで閉じる」）に合わせた
+         自動サイズ。幅は文章に合わせて縮み、長文の時だけ最大幅まで
+         広がって文節単位で折り返す。高さも内容ぴったりにし、空っぽの
+         領域を作らない（画面中央のカードなので、下部セーフエリア分を
+         下パディングに足すと端末によって下半分が空いてしまうため、
+         ここでは足さない） */
       .nc-card{
-        width:100%; max-width:330px; cursor:pointer;
+        flex:0 1 auto; align-self:center;
+        width:fit-content; min-width:min(250px,100%);
+        max-width:min(320px,100%);
+        height:auto; min-height:0; max-height:100%; overflow-y:auto;
+        cursor:pointer;
         background:linear-gradient(180deg,#3A2617,#2C1D11);
         border:2.5px solid var(--accent); border-radius:16px;
         box-shadow:0 14px 34px rgba(0,0,0,.55);
-        padding:16px 18px calc(13px + env(safe-area-inset-bottom));
+        padding:16px 18px 14px;
         text-align:center;
         animation:zukanPopIn .24s cubic-bezier(.34,1.3,.64,1) both;
       }
@@ -1569,6 +1579,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       .nc-text{
         font-size:14.5px; font-weight:700; line-height:1.85; color:var(--cream);
+        text-wrap:balance; line-break:strict;
       }
       .nc-hint{
         margin-top:12px; font-size:11px; font-weight:700;
