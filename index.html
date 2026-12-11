@@ -4899,7 +4899,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       var pageEl = $('lgBookPage'), cap = $('lgBookCap');
       if (pageEl) pageEl.innerHTML = html;
-      if (cap) cap.textContent = '👑 伝説カクテル図鑑 ' + (lgBookIdx + 1) + ' / ' + LEGENDARY_RECIPES.length + '（開発済み ' + L.developed.length + ' / ' + LEGENDARY_RECIPES.length + '）― 横スワイプ／右下のめくれた部分タップでページめくり';
+      if (cap) cap.innerHTML = segWbrHtml( '👑 伝説カクテル図鑑 ' + (lgBookIdx + 1) + ' / ' + LEGENDARY_RECIPES.length + '（開発済み ' + L.developed.length + ' / ' + LEGENDARY_RECIPES.length + '）― 横スワイプ／右下のめくれた部分タップでページめくり');
       fitLgBookPage();
     }
     /* 図鑑「思い出の一杯」タブのページ：調合済みは素材とフレーバー
@@ -4981,7 +4981,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var sdef = memoryStoryByRecipe(def.id);
         if (sdef && memoryStillUnlocked(sdef)) openStill(sdef, false);
       });
-      if (cap) cap.textContent = '💌 思い出の一杯 ' + (lgBookIdx + 1) + ' / ' + MEMORY_RECIPES.length + '（調合済み ' + M.developed.length + ' / ' + MEMORY_RECIPES.length + '）― 横スワイプ／右下のめくれた部分タップでページめくり';
+      if (cap) cap.innerHTML = segWbrHtml( '💌 思い出の一杯 ' + (lgBookIdx + 1) + ' / ' + MEMORY_RECIPES.length + '（調合済み ' + M.developed.length + ' / ' + MEMORY_RECIPES.length + '）― 横スワイプ／右下のめくれた部分タップでページめくり');
       fitLgBookPage();
     }
     /* 図鑑「追憶の一杯」タブのページ：🍷 追憶の記憶棚の過去編を
@@ -5033,7 +5033,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       var pageEl = $('lgBookPage'), cap = $('lgBookCap');
       if (pageEl) pageEl.innerHTML = html;
-      if (cap) cap.textContent = '🍷 追憶の一杯 ' + (lgBookIdx + 1) + ' / ' + RECOLLECTIONS.length + '（解放済み ' + unlockedCount + ' / ' + RECOLLECTIONS.length + '）― 横スワイプ／右下のめくれた部分タップでページめくり';
+      if (cap) cap.innerHTML = segWbrHtml( '🍷 追憶の一杯 ' + (lgBookIdx + 1) + ' / ' + RECOLLECTIONS.length + '（解放済み ' + unlockedCount + ' / ' + RECOLLECTIONS.length + '）― 横スワイプ／右下のめくれた部分タップでページめくり');
       fitLgBookPage();
     }
     function lgBookTurn(d){
@@ -5557,6 +5557,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       html += '</div>';
       box.innerHTML = html;
+      segWrapTree(box); /* 文節単位の改行（開閉の描き直しでも効かせる） */
       var toggle = box.querySelector('#memInventoryToggle');
       if (toggle){
         toggle.addEventListener('click', function(){
@@ -8498,6 +8499,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       googleUnlinkArmed = false;
       if (!googleConfigReady()){
         box.innerHTML = '<p class="vol-desc">Google連携は準備中です。Firebaseコンソールの設定（Googleサインインの有効化・許可ドメイン登録・Webアプリ登録）が終わると、ここからログインできるようになります。合言葉クラウドセーブと端末保存は、今まで通り使えます。</p>';
+        segWrapTree(box); /* 文節単位の改行（非同期の描き直しでも効かせる） */
         return;
       }
       if (!googleAuthKnown){
@@ -8506,6 +8508,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
            ここからも開始する（実行はメモ化され二重にはならない） */
         googleHandleRedirectReturn();
         googleEnsureWatch();
+        segWrapTree(box);
         return;
       }
       if (!googleUser){
@@ -8550,6 +8553,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
                するので、ここには実質戻ってこない */
           });
         });
+        segWrapTree(box);
         return;
       }
       var prefs = googleLoadPrefs();
@@ -8706,6 +8710,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           googleShowMsg('連携の解除に失敗しました。通信状態を確認してもう一度お試しください（Google側のセーブはまだ残っていて、ログイン状態も変わっていません。端末のセーブは無事です）。', false);
         });
       });
+      segWrapTree(box);
     }
     /* ---------- DOM参照ヘルパー（$）はスクリプト冒頭で定義済み ----------
        migrateState() の掲示板移行（boardRefresh → updateBoardBadge）が
@@ -9723,7 +9728,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        同じ作法）。幅フィット（fitTextBubbleWidth）やフォント縮小
        （fitOrderBubble の .ob-nw 実測）は span 化後もそのまま効く */
     function orderTextHtml(text){
-      return segWbrHtml(text == null ? '' : text, 'ob-nw');
+      return segWbrHtml(text == null ? '' : text, 'ob-nw', 10);
     }
     function orderNameHtml(name){
       var parts = String(name).split('・');
@@ -10543,7 +10548,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          もう表示されていないので記録を外す */
       if (isTap) tapSpeechOcc[seatIdx] = occ;
       else if (tapSpeechOcc[seatIdx] === occ) delete tapSpeechOcc[seatIdx];
-      sp.innerHTML = segWbrHtml(text);
+      sp.innerHTML = segWbrHtml(text, null, 9); /* 狭い吹き出し用に上限を小さく */
       /* 横位置のクランプ（会話吹き出し nextChatLine と同じ考え方）：
          吹き出し全体がステージ幅の中に収まるよう、猫の中心からの
          ずらし量 --dx を計算する。left:50% 基準のまま --dx だけを
@@ -10731,71 +10736,277 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       return chatMeasurer.offsetWidth;
     }
     var chatSegmenter = null, chatSegmenterTried = false;
-    /* 文節の後処理：単独で文節になってしまった接頭辞・接尾辞・助詞を、
-       くっつくべき隣の文節と結合する。Intl.Segmenter は「お嬢様」を
-       「お／嬢様」に割ることがあり、そのままだと改行位置の候補に
-       「お」の直後が入り、吹き出しが「お／嬢様って〜」のように
-       単語の途中で割れてしまう。文節の段階で結合してしまえば、
-       <br> 位置の選定でも <wbr> フォールバックでも、そこで割れる
-       ことはなくなる。同様に「コテツ／さん」のような敬称・肩書きの
-       直前、「私／は」のような助詞の直前でも割れないようにする */
-    var CHAT_PREFIX_SEGS = ['お','ご','御'];
-    var CHAT_SUFFIX_SEGS = ['さん','様','さま','ちゃん','くん','君','達','たち','船長',
-                            'は','が','を','に','へ','と','も','の','か'];
-    function mergeChatSegments(segs){
-      var out = [];
-      function isHira(s){ return /^[ぁ-ん]+$/.test(s); }
-      function isKata(s){ return /^[ァ-ヶー]+$/.test(s); }
-      for (var i=0;i<segs.length;i++){
-        var s = segs[i];
-        var prev = out.length ? out[out.length-1] : '';
-        if (prev && CHAT_SUFFIX_SEGS.indexOf(s) !== -1){
-          out[out.length-1] += s; /* 接尾辞・助詞は前の文節へ */
-        } else if (prev && s.charAt(0) === 'ん'){
-          /* 「選／んでくれた」のような動詞の続きは前の文節へ */
-          out[out.length-1] += s;
-        } else if (prev && s.length === 1 && isHira(s) && /[一-龯]$/.test(prev)){
-          /* 漢字で終わる文節の直後のひらがな1文字は送り仮名
-             （「描／く」「出会／う」など）。単独文節のままだと
-             改行候補に入り、単語の途中で割れてしまうため前の
-             文節へくっつける（助詞は上の接尾辞ルールで処理済み） */
-          out[out.length-1] += s;
-        } else if (prev && isKata(s) && isKata(prev.charAt(prev.length-1))){
-          /* カタカナの語は途中で割らない（「セ／シルさん」のような
-             名前の割れや、外来語の分割を防ぐ） */
-          out[out.length-1] += s;
-        } else if (prev && isHira(s) && isHira(prev) && prev.length + s.length <= 5 &&
-                   (s.length <= 2 || prev.length <= 2)){
-          /* ひらがなだけの短い文節同士も途中で割らない
-             （来店名「し／お」や「ああ／いう」などの分割を防ぐ） */
-          out[out.length-1] += s;
-        } else if (CHAT_PREFIX_SEGS.indexOf(s) !== -1 && i < segs.length-1){
-          segs[i+1] = s + segs[i+1]; /* 接頭辞は次の文節へ */
-        } else {
-          out.push(s);
-        }
+    /* ---------- 文節単位の改行（共通ルール・2026/12/11 全体監査） ----------
+       ゲーム内の文章は文節単位でのみ折り返し、単語の途中では
+       絶対に割らない（行頭禁則・数字と単位を離さない、を含む）。
+       新しく文章を表示する時は、必ず次の共通処理を通すこと。
+       ・組み立てた HTML へ後から効かせる：segWrapTree(root)
+         （モーダル・掲示板・本棚・手帖・手紙・ずかん・ヘルプ・
+         精算など。renderModalBody の末尾で一括適用済み）
+       ・文字列をそのまま入れる：segWbrHtml(text)
+         （吹き出し・トースト・案内バーなど。狭い吹き出しでは
+         segWbrHtml(text, null, 9) のように上限を小さくする）
+       ・実測して行割りする：talkTextHtml／breakTextLines／
+         layoutChatBubble（ストーリーの会話・トースト・雑談）
+       いずれも土台は segmentChatText（文節への再結合）で、
+       改行候補は文節の切れ目だけになる。例外は思い出の調合
+       スロットの素材名（.mem-mat-name、はみ出し防止のため
+       単語内改行を許容）と、1行固定のボタン・ラベル・見出し
+       （nowrap＋内容幅確保。segWrapTree は中へ入らない）だけ。
+
+       Intl.Segmenter の単語区切りは形態素単位で、「嬉／しか／っ／た」
+       「使／わせ／て」「静か／に」「庭／ら／しく」のように活用・
+       付属語が本体から離れてしまう。そのまま改行候補にすると
+       掲示板のお礼の張り紙で「嬉／しかったですにゃぁ」のように
+       単語の途中で割れるため、助詞・助動詞・活用語尾・接尾辞・
+       送り仮名などを前のまとまりへくっつけて文節に近い単位へ
+       戻す。端末（ICU の版）で分割位置が変わっても（例：
+       「静／かに」「庭／らしく」「虫／たちも」「楽／しみ」）
+       同じ結果になるよう、特定の分割結果ではなく文字種と
+       付属語の判定で結合する */
+    var CHAT_PREFIX_SEGS = ['お','ご','御','小','大','真','初','再','未','非','不','無','両','各','毎','全','約','第','何',
+                            '一','二','三','四','五','六','七','八','九','十','百','千','万'];
+    var CHAT_SUFFIX_SEGS = ['さん','様','さま','ちゃん','くん','君','達','たち','船長','先生','社長','部長','課長','店長','会長','校長','隊長','委員','職員','店員','主人','客人','ども'];
+    var SEG_PARTICLE_SEGS = ['は','が','を','に','へ','と','も','の','か','で','て','ね','よ','わ','ぞ','さ','な','ら','にゃ','にゃぁ','にゃん'];
+    var SEG_AUX_PREFIX = ['です','ます','ました','ません','でしょう','だろう','しよう','したい','したく','して','する','される','させる','れる','られる','せる','ない','なかった','なく','たい','たかった',
+      'いただ','くださ','くだ','もら','あげ','くれ','いる','いた','いて','ある','あり','あっ','いく','いき','いっ','くる','きた','きて','しまう','しま','みる','みた','みて','おく','おいた','ほしい','ござい','ござ','おり','いたし','なり','なった','なって','なる','なれ','した','まし','ませ','でき','しく','しき','しか','さって','さい',
+      'そう','よう','みたい','らしい','らしく','っぽい','がち','すぎ','ながら','つつ','たり','だり','なら','れば','たら','ても','でも','ちゃ','じゃ',
+      'けど','けれど','のに','ので','から','まで','だけ','しか','ばかり','ほど','くらい','ぐらい','など','なんか','なんて','って','という','といった',
+      'について','によって','として','にとって','に対して','に関して','において','における','による','により','ため','せい','はず','わけ','もの','こと','ところ','とき','うち','まま',
+      'かな','かしら','だにゃ','だよ','だね','だわ','だぞ','だから','だけど','だって','だった','だそう','かもしれ'];
+    var SEG_AUX_EXACT = ['し','た','だ','て','で','い','く','さ','み','き','り','え','う','ん','ぬ','ま','す','れ','る','ね','よ','わ','ぞ','な','ら','にゃ','にゃぁ','にゃん','ぁ','ぃ','ぅ','ぇ','ぉ','っ','ゃ','ゅ','ょ'];
+    var SEG_KANJI_AUX_PREFIX = ['始め','続け','終わり','終え','出し','合い','合う','合っ','尽くし','尽くす','直し','過ぎ','込み','上がり','下がり','切り','抜き','通し','回り','歩き','掛け','付け','止め','戻り','残り','忘れ','覚え','慣れ','疲れ','飽き','きれ','づらい','にくい','やすい','がたい'];
+    var SEG_UNIT_KATA = ['コイン','ポイント','パーセント','センチ','ミリ','メートル','キロ','グラム','リットル','ページ','セット','カップ','グラス','ボトル','チケット','スター','タブ','レベル','ランク'];
+    /* まとまりの長さ上限（文字数）。長すぎる文節は自然な切れ目
+       （て形＋補助動詞の直前など）で分けて、狭い表示でも
+       はみ出さないようにする。分けた位置も単語の途中にはならない */
+    var SEG_MAX_CHUNK = 11;
+    function segIsHira(s){ return /^[ぁ-んー]+$/.test(s); }
+    function segIsKata(s){ return /^[ァ-ヶー]+$/.test(s); }
+    function segIsKanjiChar(c){ return /[一-龯々]/.test(c); }
+    function segStartsKanji(s){ return !!s && segIsKanjiChar(s.charAt(0)); }
+    function segEndsKanji(s){ return !!s && segIsKanjiChar(s.charAt(s.length - 1)); }
+    function segIsDigitSeg(s){ return /^[0-9０-９]+([.,][0-9０-９]+)?$/.test(s); }
+    function segHasPrefix(s, list){
+      for (var i = 0; i < list.length; i++) if (s.indexOf(list[i]) === 0) return true;
+      return false;
+    }
+    function segIsEmojiSeg(s){
+      return /^[\uD83C-\uD83E][\uDC00-\uDFFF]\uFE0F?$/.test(s) || /^[\u2600-\u27BF\u2B00-\u2BFF]\uFE0F?$/.test(s);
+    }
+    /* 活用語尾の直前では割らない（嬉しかっ／た・研ぎ澄ましたかっ／た
+       のような切れ目を、長いまとまりを分ける候補から外す） */
+    function segIsInflection(s){
+      return /^(たかった|たかっ|かった|ければ|たい|ない|なかった|なく|しか|しく|しき|したかった|したく|したい)/.test(s) ||
+        ['た','だ','っ','て','で','し','き','り','え','う','い','く','さ','み','ん','ぬ','ま','す','れ','る'].indexOf(s) !== -1;
+    }
+    function mergeChatSegments(segs, maxChunk){
+      /* 絵文字は後ろの語とくっつける（「📖 後日談」の絵文字だけが
+         行末に残る改行を防ぐ） */
+      var pre = [];
+      for (var p = 0; p < segs.length; p++){
+        var ps = segs[p];
+        if (segIsEmojiSeg(ps) && p + 1 < segs.length && /^\s+$/.test(segs[p + 1]) && p + 2 < segs.length &&
+            !/^[、。，．！？：；）」』\u3011\u3009]$/.test(segs[p + 2])){
+          pre.push(ps + segs[p + 1] + segs[p + 2]); p += 2;
+        } else if (segIsEmojiSeg(ps) && p + 1 < segs.length &&
+            !/^[、。，．！？：；）」』\u3011\u3009\s]$/.test(segs[p + 1])){
+          pre.push(ps + segs[p + 1]); p += 1;
+        } else pre.push(ps);
       }
+      segs = pre;
+
+      /* chunks は文節のまとまり。bounds[i] は parts[i] の直前の
+         切れ目の優先度（3＝補助動詞の直前など自然、2＝複合語の
+         境目、1＝形態素の境目、0＝禁則で割ってはいけない） */
+      var chunks = [];
+      function lastChunk(){ return chunks.length ? chunks[chunks.length - 1] : null; }
+      function pushChunk(s){
+        chunks.push({ text: s, parts: [s], bounds: [0] });
+      }
+      function mergeIntoPrev(s, priority){
+        var c = lastChunk();
+        c.text += s; c.parts.push(s); c.bounds.push(priority);
+      }
+
+      for (var i = 0; i < segs.length; i++){
+        var s = segs[i];
+        if (!s) continue;
+        var prev = lastChunk();
+        var prevText = prev ? prev.text : '';
+        var prevLast = prevText ? prevText.charAt(prevText.length - 1) : '';
+
+        /* 接頭辞・数詞・疑問詞は次の語へくっつける
+           （お客・一週間・何センチ・第1夜・小さな） */
+        if (CHAT_PREFIX_SEGS.indexOf(s) !== -1 && i < segs.length - 1 &&
+            !/^[、。，．！？：；）」』\u3011\u3009\s]$/.test(segs[i + 1]) &&
+            SEG_PARTICLE_SEGS.indexOf(segs[i + 1]) === -1){
+          segs[i + 1] = s + segs[i + 1];
+          continue;
+        }
+        if (!prev){ pushChunk(s); continue; }
+
+        /* 行頭禁則・句読点・閉じ括弧・小さい仮名は前のまとまりへ */
+        if (CHAT_NO_LINE_START.indexOf(s.charAt(0)) !== -1){ mergeIntoPrev(s, 0); continue; }
+        /* 開き括弧の直後では割らない（「香り・（あとのような形） */
+        if (CHAT_NO_LINE_END.indexOf(prevLast) !== -1){ mergeIntoPrev(s, 0); continue; }
+        /* 空白は前のまとまりへ（行頭に空白を置かない） */
+        if (/^\s+$/.test(s)){ mergeIntoPrev(s, 0); continue; }
+        /* 区切り記号は前のまとまりへ（改行はその直後で起きる） */
+        if (/^[｜／＋+×・→―〜…：；]$/.test(s)){ mergeIntoPrev(s, 0); continue; }
+        /* 数字は前のまとまりへ（あと120・残り2・×2）。
+           ただし句点・読点の直後の数字は新しいまとまり（。8文字） */
+        if (segIsDigitSeg(s)){
+          if (/[、。，．！？]$/.test(prevLast)) pushChunk(s); else mergeIntoPrev(s, 1);
+          continue;
+        }
+        /* 数字の直後の単位は前のまとまりへ（120コイン・5杯・3つ） */
+        if (/[0-9０-９]$/.test(prevText) &&
+            (SEG_UNIT_SEGS.indexOf(s) !== -1 || SEG_UNIT_KATA.indexOf(s) !== -1)){
+          mergeIntoPrev(s, 0); continue;
+        }
+        /* 接尾辞・敬称は前のまとまりへ（常連さん・お客さま・虫たち） */
+        if (CHAT_SUFFIX_SEGS.indexOf(s) !== -1){ mergeIntoPrev(s, 0); continue; }
+        /* 助詞は前のまとまりへ（文節の後半。読点の直後でも行頭に置かない） */
+        if (SEG_PARTICLE_SEGS.indexOf(s) !== -1){ mergeIntoPrev(s, 0); continue; }
+
+        var prevEndsPunct = /[、。，．！？]$/.test(prevLast);
+        var prevEndsSep = /[｜／＋×・→―]$/.test(prevLast);
+
+        if (segIsHira(s)){
+          if (prevEndsPunct){
+            /* 句読点の直後のひらがな自立語は新しい文節（けど、なんだか） */
+            pushChunk(s); continue;
+          }
+          if (prevEndsSep){ pushChunk(s); continue; }
+          if (segEndsKanji(prevText) || segIsKata(prevLast) || /[0-9０-９A-Za-z]$/.test(prevText)){
+            /* 漢字・カタカナの直後のひらがなは送り仮名・活用・
+               付属語・名前の後半（嬉しかった・静かに・庭らしく・
+               花あかり・メニューに・目標です・確認しよう） */
+            var prio = segHasPrefix(s, ['いただ','くださ','くだ','もら','あげ','くれ','いる','ある','いく','くる','しまう','みる','おく','ほしい','ござい','ござ']) ? 3 : 1;
+            if (segIsInflection(s)) prio = 0;
+            mergeIntoPrev(s, prio); continue;
+          }
+          /* ひらがなの直後は、助動詞・付属語の時だけくっつける
+             （頷いてくださって・喜んでました・香りまで・ありがとうにゃ） */
+          if (SEG_AUX_EXACT.indexOf(s) !== -1 || segHasPrefix(s, SEG_AUX_PREFIX) || s.charAt(0) === 'ん' ||
+              (s.indexOf('いま') === 0 && /ござ$|て$|で$/.test(prevText))){
+            var prio2 = segHasPrefix(s, ['いただ','くださ','くだ','さって','さい','もら','あげ','くれ','いる','いた','いて','ある','あり','あっ','いく','いき','くる','きた','きて','しまう','しま','みる','みた','みて','おく','おいた','ほしい','ござい','ござ','なった','なる','なって','なり']) ? 3 :
+              (segHasPrefix(s, ['そう','よう','みたい','らしい','らしく']) ? 2 : 1);
+            if (segIsInflection(s)) prio2 = 0;
+            mergeIntoPrev(s, prio2); continue;
+          }
+          /* ひらがなだけの短い語同士も途中で割らない（ああいう） */
+          var prevHiraTail = prevText.match(/[ぁ-んー]+$/);
+          if (prevHiraTail && prevHiraTail[0].length + s.length <= 5 &&
+              (s.length <= 2 || prevHiraTail[0].length <= 2)){
+            mergeIntoPrev(s, 1); continue;
+          }
+          pushChunk(s); continue;
+        }
+
+        if (segIsKata(s)){
+          if (prevEndsPunct || prevEndsSep){ pushChunk(s); continue; }
+          if (segIsKata(prevLast) || segEndsKanji(prevText) || /[A-Za-z]$/.test(prevText)){
+            /* カタカナ語・複合語は途中で割らない
+               （ホットミルク・常連メモ・Googleアカウント） */
+            mergeIntoPrev(s, 2); continue;
+          }
+          pushChunk(s); continue;
+        }
+
+        if (segStartsKanji(s)){
+          if (/\s$/.test(prevText) && /[（「『]/.test(prevText) && !/[）」』]/.test(prevText)){
+            /* 括弧の中の空白の後も同じまとまり（（各店 全6話）が） */
+            mergeIntoPrev(s, 1); continue;
+          }
+          if (prevEndsPunct || prevEndsSep){ pushChunk(s); continue; }
+          if (s.length === 1 &&
+              ('間上中下前後内外辺頃際側方目口手番号階段位名時日月年夜回杯個枚本冊円割倍歩軒点度歳才頭羽台件組席皿瓶缶箱袋束列行字文問勝敗種類品量数率感力化性的'.indexOf(s) !== -1 ||
+               'はがをにへとものかでてねよわぞさな'.indexOf(prevLast) === -1)){
+            /* 漢字1文字は接尾辞・単位として前のまとまりへ
+               （てんとう虫・ゆず酒・ミルク割・花の上）。ただし
+               助詞で終わるまとまりの直後は新しい文節
+               （静かに頷いて・メニューに使わせて・らぐは苗の） */
+            mergeIntoPrev(s, 1); continue;
+          }
+          if (/[0-9０-９]$/.test(prevText)){
+            /* 数字の直後の漢字語は単位・名詞としてくっつける
+               （8文字以上・2割引・+5買い足します） */
+            mergeIntoPrev(s, 2); continue;
+          }
+          if (segEndsKanji(prevText) || segIsKata(prevLast)){
+            /* 漢字・カタカナ直後の漢字語は複合語としてくっつける
+               （連続相談・素材依頼・レシピ開発室）。助詞で終わる
+               まとまりの直後は新しい文節（水の小皿に） */
+            mergeIntoPrev(s, 2); continue;
+          }
+          if (/[ぁ-んー]$/.test(prevText) && segHasPrefix(s, SEG_KANJI_AUX_PREFIX)){
+            /* 複合動詞の後半は前のまとまりへ（記録し始めた） */
+            mergeIntoPrev(s, 2); continue;
+          }
+          pushChunk(s); continue;
+        }
+
+        /* 英字の語は漢字・カタカナ直後なら複合語としてくっつける
+           （隠れ家BAR）。助詞の直後は新しいまとまり（ショップのVIP猫） */
+        if (!prevEndsPunct && !prevEndsSep && (segEndsKanji(prevText) || segIsKata(prevLast)) &&
+            /^[A-Za-z]/.test(s)){
+          mergeIntoPrev(s, 2); continue;
+        }
+        /* 開き括弧は新しいまとまりの頭にする（注文は『ホットミルク割』。
+           のように、括弧の中身と一緒に折り返す） */
+        if (/^[（「『\u3010\u3008]$/.test(s)){ pushChunk(s); continue; }
+        pushChunk(s);
+      }
+
+      var out = [];
+      function splitChunk(c){
+        if (c.text.length <= (maxChunk || SEG_MAX_CHUNK) || c.parts.length <= 1){
+          out.push(c.text); return;
+        }
+        var best = -1, bestScore = Infinity, leftLen = 0;
+        var total = c.text.length;
+        for (var k = 1; k < c.parts.length; k++){
+          leftLen += c.parts[k - 1].length;
+          var rightLen = total - leftLen;
+          var prio = c.bounds[k] || 0;
+          if (prio === 0) continue; /* 禁則・活用語尾の切れ目は選ばない */
+          var score = Math.max(leftLen, rightLen) * 2 - prio * 6 +
+                      ((leftLen < 3 || rightLen < 3) ? 8 : 0);
+          if (score < bestScore){ bestScore = score; best = k; }
+        }
+        if (best < 0){ out.push(c.text); return; }
+        splitChunk({ text: c.parts.slice(0, best).join(''),
+                     parts: c.parts.slice(0, best),
+                     bounds: c.bounds.slice(0, best) });
+        splitChunk({ text: c.parts.slice(best).join(''),
+                     parts: c.parts.slice(best),
+                     bounds: [0].concat(c.bounds.slice(best + 1)) });
+      }
+      chunks.forEach(splitChunk);
       return out.length ? out : segs;
     }
-    function segmentChatText(text){
+    function segmentChatText(text, maxChunk){
+      text = String(text == null ? '' : text);
       if (!chatSegmenterTried){
         chatSegmenterTried = true;
         try{
           if (typeof Intl !== 'undefined' && Intl.Segmenter)
-            chatSegmenter = new Intl.Segmenter('ja', { granularity:'word' });
+            chatSegmenter = new Intl.Segmenter('ja', { granularity: 'word' });
         }catch(e){ chatSegmenter = null; }
       }
       if (chatSegmenter){
         var out = [];
         var segArr = Array.from(chatSegmenter.segment(text));
-        for (var j=0;j<segArr.length;j++) out.push(segArr[j].segment);
-        if (out.length) return mergeChatSegments(out);
+        for (var j = 0; j < segArr.length; j++) out.push(segArr[j].segment);
+        if (out.length) return mergeChatSegments(out, maxChunk);
       }
       /* フォールバック：読点・句点・感嘆符などの直後で区切る */
       var res = [], cur = '';
-      for (var i=0;i<text.length;i++){
+      for (var i = 0; i < text.length; i++){
         cur += text[i];
-        if ('、。，．！？…・'.indexOf(text[i]) !== -1){ res.push(cur); cur=''; }
+        if ('、。，．！？…・'.indexOf(text[i]) !== -1){ res.push(cur); cur = ''; }
       }
       if (cur) res.push(cur);
       return res.length ? res : [text];
@@ -10826,7 +11037,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        ・数字だけの文節は前の文節へ、数字の直後の単位（コイン・夜・
          杯など）も前の文節へ（「第／175／夜」「350／コイン」のような
          割れを防ぐ） */
-    var SEG_UNIT_SEGS = ['コイン', '円', '夜', '杯', '個', '%', '％', '人', '匹', '話', 'つ', '枚', '日', '月', '年', '時', '分', '秒', '回', '冊', '本', '段', '階', '番', '位', '名'];
+    var SEG_UNIT_SEGS = ['コイン','円','夜','杯','個','%','％','人','匹','話','つ','枚','日','月','年','時','分','秒','回','冊','本','段','階','番','位','名','種','軒','割','倍','歩','点','度','歳','才','頭','羽','台','件','組','席','皿','瓶','缶','箱','袋','束','列','行','字','文','問','勝','敗','種類','品','量','数','率','感','力','化','性','的'];
     function mergeSegBreaks(segs){
       var out = [];
       for (var i = 0; i < segs.length; i++){
@@ -10846,8 +11057,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       return out.length ? out : segs;
     }
-    function segWbrHtml(text, cls){
-      var segs = mergeSegBreaks(segmentChatText(String(text == null ? '' : text)));
+    function segWbrHtml(text, cls, maxChunk){
+      var segs = mergeSegBreaks(segmentChatText(String(text == null ? '' : text), maxChunk));
       var c = cls || 'seg-nw';
       var out = [];
       for (var i = 0; i < segs.length; i++) out.push('<span class="' + c + '">' + escChatHtml(segs[i]) + '</span>');
@@ -10872,7 +11083,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (el.style && el.style.whiteSpace === 'nowrap') return true;
       return false;
     }
-    function segWrapTree(root){
+    function segWrapTree(root, maxChunk){
       if (!root || !document.createTreeWalker) return;
       try{
         /* flex／grid コンテナの直下にある素のテキストは、分割すると
@@ -10924,7 +11135,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         for (var i = 0; i < nodes.length; i++){
           var node = nodes[i];
           if (!node.parentNode) continue;
-          var segs = mergeSegBreaks(segmentChatText(node.nodeValue));
+          var segs = mergeSegBreaks(segmentChatText(node.nodeValue, maxChunk));
           if (!segs || segs.length <= 1) continue;
           var frag = document.createDocumentFragment();
           for (var j = 0; j < segs.length; j++){
@@ -10969,7 +11180,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          収まらない文は下の2行割りで縦に受ける */
       var capText = Math.min(stageW * 0.42, 180) - PADX;
       try{
-        var segs = segmentChatText(text);
+        var segs = segmentChatText(text, 9); /* 狭い吹き出し用に上限を小さく */
         var widths = [];
         var total = 0;
         for (var i=0;i<segs.length;i++){ var w = measureChatText(segs[i]); widths.push(w); total += w; }
@@ -12033,11 +12244,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var rowW = log.clientWidth - 20;
       var bubCap = (rowW > 40 ? rowW * 0.76 : 250) - 30;
       log.innerHTML = entries.map(function(en){
-        if (en.w === 'n') return '<div class="rr-note">' + escChatHtml(en.t) + '</div>';
+        if (en.w === 'n') return '<div class="rr-note">' + segWbrHtml(en.t) + '</div>';
         var html = talkTextHtml(en.t, bubCap, '13.5px', '700');
         if (en.w === 'c') return '<div class="tk-row"><img class="tk-ava" src="' + cat.frame1 + '" alt=""><div class="tk-bub">' + html + '</div></div>';
         return '<div class="tk-row me"><div class="tk-bub me">' + html + '</div></div>';
-      }).join('') + '<div class="rr-note">― 第' + ep + '話 おわり ―</div>';
+      }).join('') + '<div class="rr-note">' + segWbrHtml('― 第' + ep + '話 おわり ―') + '</div>';
       log.scrollTop = 0;
     }
     function closeReread(){ $('rereadOverlay').classList.remove('open'); }
@@ -12192,10 +12403,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var rowW = log.clientWidth - 20;
       var bubCap = (rowW > 40 ? rowW * 0.76 : 250) - 30;
       log.innerHTML = entries.map(function(en){
-        if (en.w === 'n') return '<div class="rr-note">' + escChatHtml(en.t) + '</div>';
+        if (en.w === 'n') return '<div class="rr-note">' + segWbrHtml(en.t) + '</div>';
         var html = talkTextHtml(en.t, bubCap, '13.5px', '700');
         return '<div class="tk-row"><img class="tk-ava" src="' + (cat ? cat.frame1 : '') + '" alt=""><div class="tk-bub">' + html + '</div></div>';
-      }).join('') + '<div class="rr-note">― 第' + (epIdx + 1) + '話 おわり ―</div>';
+      }).join('') + '<div class="rr-note">' + segWbrHtml('― 第' + (epIdx + 1) + '話 おわり ―') + '</div>';
       log.scrollTop = 0;
     }
     /* 本棚「ご近所さん」タブのストーリー「読む」ボタン：本文をその場で
@@ -12282,7 +12493,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         hint.textContent = '';
         var note = document.createElement('div');
         note.className = 'talk-note';
-        note.textContent = cat.fixedName + 'に一杯どうぞ（合いそうな味：' + (TASTE_LABELS[step[1]] || '') + '）';
+        note.innerHTML = segWbrHtml(cat.fixedName + 'に一杯どうぞ（合いそうな味：' + (TASTE_LABELS[step[1]] || '') + '）');
         act.appendChild(note);
         if (tray){
           var sb = document.createElement('button');
@@ -13660,7 +13871,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var bubMaxPx = Math.round(rowW > 40 ? rowW * 0.76 : 250);
       var bubCap = bubMaxPx - 30;
       logEl.innerHTML = recolTalk.log.map(function(en){
-        if (en.w === 'n') return '<div class="rr-note">' + escChatHtml(en.t) + '</div>';
+        if (en.w === 'n') return '<div class="rr-note">' + segWbrHtml(en.t) + '</div>';
         var html = bubCap > 40 ? talkTextHtml(en.t, bubCap, '13.5px', '700') : escChatHtml(en.t);
         if (en.w === 'm') return '<div class="tk-row me"><div class="tk-bub me" style="max-width:' + bubMaxPx + 'px">' + html + '</div></div>';
         return '<div class="tk-row"><img class="tk-ava" src="' + cat.frame1 + '" alt=""><div class="tk-bub" style="max-width:' + bubMaxPx + 'px">' + html + '</div></div>';
@@ -14362,12 +14573,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var bubMaxPx = Math.round(rowW > 40 ? rowW * 0.76 : 250);
       var bubCap = bubMaxPx - 30;
       logEl.innerHTML = log.map(function(en){
-        if (en.w === 'n') return '<div class="rr-note">' + escChatHtml(en.t) + '</div>';
+        if (en.w === 'n') return '<div class="rr-note">' + segWbrHtml(en.t) + '</div>';
         var html = talkTextHtml(en.t, bubCap, '13.5px', '700');
         if (en.w === 'm') return '<div class="tk-row me"><div class="tk-bub me" style="max-width:' + bubMaxPx + 'px">' + html + '</div></div>';
         var cat = en.w === 'a' ? ca : cb;
         return '<div class="tk-row"><img class="tk-ava" src="' + cat.frame1 + '" alt=""><div class="tk-col"><div class="tk-name">' + escChatHtml(storyCatName(cat)) + '</div><div class="tk-bub" style="max-width:' + bubMaxPx + 'px">' + html + '</div></div></div>';
-      }).join('') + (endView ? '<div class="rr-note">― 第' + epNow + '話 おわり ―</div>' : '');
+      }).join('') + (endView ? '<div class="rr-note">' + segWbrHtml('― 第' + epNow + '話 おわり ―') + '</div>' : '');
       var act = $('pairActions');
       var hint = $('pairHint');
       act.innerHTML = '';
@@ -14382,7 +14593,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         } else {
           var doneNote = document.createElement('div');
           doneNote.className = 'talk-note';
-          doneNote.textContent = '📚 『' + def.title + '』完結！ 本棚からいつでも読み返せます';
+          doneNote.innerHTML = segWbrHtml('📚 『' + def.title + '』完結！ 本棚からいつでも読み返せます');
           act.appendChild(doneNote);
           if (memoryStillUnlocked(def)){
             var pStillBtn = document.createElement('button');
@@ -14404,7 +14615,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           hint.textContent = '';
           var note = document.createElement('div');
           note.className = 'talk-note';
-          note.textContent = '2匹に一杯どうぞ（合いそうな味：' + (TASTE_LABELS[step[1]] || '') + '）';
+          note.innerHTML = segWbrHtml('2匹に一杯どうぞ（合いそうな味：' + (TASTE_LABELS[step[1]] || '') + '）');
           act.appendChild(note);
           if (tray){
             var sb = document.createElement('button');
@@ -14830,12 +15041,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var bubMaxPx = Math.round(rowW > 40 ? rowW * 0.76 : 250);
       var bubCap = bubMaxPx - 30;
       logEl.innerHTML = log.map(function(en){
-        if (en.w === 'n') return '<div class="rr-note">' + escChatHtml(en.t) + '</div>';
+        if (en.w === 'n') return '<div class="rr-note">' + segWbrHtml(en.t) + '</div>';
         var html = talkTextHtml(en.t, bubCap, '13.5px', '700');
         if (en.w === 'm') return '<div class="tk-row me"><div class="tk-bub me" style="max-width:' + bubMaxPx + 'px">' + html + '</div></div>';
         var cat = cats['abc'.indexOf(en.w)] || cats[0];
         return '<div class="tk-row"><img class="tk-ava" src="' + cat.frame1 + '" alt=""><div class="tk-col"><div class="tk-name">' + escChatHtml(cat.fixedName) + '</div><div class="tk-bub" style="max-width:' + bubMaxPx + 'px">' + html + '</div></div></div>';
-      }).join('') + (endView ? '<div class="rr-note">― 第' + epNow + '話 おわり ―</div>' : '');
+      }).join('') + (endView ? '<div class="rr-note">' + segWbrHtml('― 第' + epNow + '話 おわり ―') + '</div>' : '');
       var act = $('pairActions');
       var hint = $('pairHint');
       act.innerHTML = '';
@@ -14850,7 +15061,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         } else {
           var doneNote = document.createElement('div');
           doneNote.className = 'talk-note';
-          doneNote.textContent = '🍸 『' + def.title + '』完結！ 本棚からいつでも読み返せます';
+          doneNote.innerHTML = segWbrHtml('🍸 『' + def.title + '』完結！ 本棚からいつでも読み返せます');
           act.appendChild(doneNote);
           if (trioStillUnlocked(def)){
             var stillBtn = document.createElement('button');
@@ -14872,7 +15083,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           hint.textContent = '';
           var note = document.createElement('div');
           note.className = 'talk-note';
-          note.textContent = '3匹に一杯どうぞ（合いそうな味：' + (TASTE_LABELS[step[1]] || '') + '）';
+          note.innerHTML = segWbrHtml('3匹に一杯どうぞ（合いそうな味：' + (TASTE_LABELS[step[1]] || '') + '）');
           act.appendChild(note);
           if (tray){
             var sb = document.createElement('button');
@@ -15488,6 +15699,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (!state || state.googleNewsSeen) return;
       var el = $('googleNews');
       if (!el) return;
+      segWrapTree(el); /* 文節単位の改行（静的HTMLの本文にも効かせる） */
       el.style.display = 'flex';
       document.body.classList.add('google-news-on');
     }
@@ -15563,6 +15775,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (!el) return;
       $('updateNewsTitle').textContent = news.icon + ' ' + news.title;
       $('updateNewsText').innerHTML = news.text;
+      segWrapTree(el); /* 文節単位の改行（明示改行の行内でも割らない） */
       el.style.display = 'flex';
       document.body.classList.add('update-news-on');
     }
@@ -17311,7 +17524,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           var parts = offerSel.value.split(':');
           var qty = offerQty ? (parseInt(offerQty.value, 10) || 1) : 1;
           qty = Math.min(qty, stockOf(parts[0], parts[1]));
-          offerNote.textContent = '引き取り価格：コイン +' + (boardOfferUnitPrice(parts[0], parts[1]) * Math.max(1, qty)) + '（' + qty + '個分）';
+          offerNote.innerHTML = segWbrHtml('引き取り価格：コイン +' + (boardOfferUnitPrice(parts[0], parts[1]) * Math.max(1, qty)) + '（' + qty + '個分）');
         };
         if (offerSel){ offerSel.addEventListener('change', updateOfferNote); if (offerQty) offerQty.addEventListener('change', updateOfferNote); updateOfferNote(); }
         body.querySelectorAll('[data-memo]').forEach(function(btn){
@@ -17542,7 +17755,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var bkArea = $('backupCode'), bkMsg = $('backupMsg');
         var bkShowMsg = function(text, ok){
           if (!bkMsg) return;
-          bkMsg.textContent = text;
+          bkMsg.innerHTML = segWbrHtml(text);
           bkMsg.className = 'backup-msg ' + (ok ? 'ok' : 'err');
         };
         var bkExport = $('backupExportBtn');
