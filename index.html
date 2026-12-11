@@ -1354,8 +1354,16 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          から右へ伸びて x 73% あたりまで届く）と横に重なって
          いたので、ラベルだけを 1 段上（top 51.5%）へずらして
          縦に段差を付けた。「📝 秘伝レシピ開発」ラベル
-         （top 57.2%）とも重ならない */
-      .lab-room-tag-notebook{ left:85.5%; top:51.5%; transform:translateX(-50%); }
+         （top 57.2%）とも重ならない。
+         width:max-content が必須：left 85.5% のままだと絶対配置の
+         箱幅が右側の残り幅（14.5%）に潰され、他のラベルと同じ
+         横長ピルにならず「店主の／手帖」と折り返して丸い吹き出し
+         状になってしまう。内容幅を確保して「📔 店主の手帖」を
+         必ず1行で出す（nowrap は .lab-room-tag 側でも指定済み） */
+      .lab-room-tag-notebook{
+        left:85.5%; top:51.5%; transform:translateX(-50%);
+        width:max-content; max-width:none; white-space:nowrap;
+      }
       /* ===== 📔 店主の手帖の読書画面（『開店前の手帖』全8話） =====
          トークUIではなく、マスターの一人語りの読み物専用画面。
          目次ビューと本文ビューを #nbBody の中身差し替えで切り替える。
