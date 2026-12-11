@@ -6510,6 +6510,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (!state.tutorial || typeof state.tutorial !== 'object') state.tutorial = { step:0, done:true, skipped:true };
       if (typeof state.tutorial.done !== 'boolean') state.tutorial.done = true;
       if (typeof state.tutorial.step !== 'number') state.tutorial.step = 0;
+      /* ステップは0〜6の範囲に収める（壊れた・矛盾したセーブでも、
+         案内バーと来店ガードが同じステップを見て矛盾しないように） */
+      if (state.tutorial.step < 0) state.tutorial.step = 0;
+      if (state.tutorial.step > 6) state.tutorial.step = 6;
       if (!state.tabHintsSeen || typeof state.tabHintsSeen !== 'object') state.tabHintsSeen = {};
       if (typeof state.kodawariTipSeen !== 'boolean') state.kodawariTipSeen = false;
       /* 🔑 Google連携セーブのお知らせ：無いセーブ（既存セーブ含む）は
@@ -10107,13 +10111,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var recolBubbleDef = (typeof recolDefByCat === 'function') ? recolDefByCat(occ.catId) : null;
         b.className = 'order-bubble recol';
         b.innerHTML = '<span class="ob-head">' + vipHtml + memoHtml + '<span class="ob-badge">🍷 限定注文</span></span><span class="ob-main">' + orderNameHtml(recolBubbleDef ? recolBubbleDef.cocktail.name : occ.orderText) + '</span><span class="ob-sub">' + occ.name + 'の特別注文</span>';
-      } else if (occ.tutorial){
+      } else if (occ.tutorial && tutActive() && state.tutorial.step < 5){
         /* 🎓 チュートリアル第1夜の最初の客：注文は従来どおり
            ホットミルク割固定のまま、吹き出しは猫のセリフで頼む形に
            する（説明ウィンドウではなく、世界観の中で誘導する）。
            本文は文節単位の改行（orderTextHtml）で、単語の途中では
            割れない。既存セーブ（チュートリアル完了済み）では
-           occ.tutorial が立たないため、通常の注文吹き出しのまま */
+           occ.tutorial が立たないため、通常の注文吹き出しのまま。
+           ステップ5以降（提供済み）でもこのセリフは出さない
+           （開き直しでステップ1の吹き出しが復活する矛盾の防止） */
         b.className = 'order-bubble tut-order';
         b.innerHTML = ((vipHtml || memoHtml) ? '<span class="ob-head">' + vipHtml + memoHtml + '</span>' : '') + '<span class="ob-main">' + tutFirstLineHtml() + '</span><span class="ob-sub">' + occ.name + 'の注文</span>';
       } else {
@@ -10346,11 +10352,20 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          他の猫を来店させない。
          最初の1匹自身の来店だけは通す（tutSpawned が立つ前＝まだ
          チュートリアル猫が出ていない間）。
+         ただし tutSpawned はセッション内だけの変数で、アプリを
+         閉じて開き直すと false に戻る。そのため、保存された
+         ステップが5以上（＝最初の1杯を提供済みで、補充・掲示板の
+         案内中）のセーブでは、開き直しても最初の客のセリフ吹き出し
+         や固定注文を復活させず、来店自体を止める（ステップ5の案内
+         バーとステップ1の吹き出しが同時に出る矛盾の再発防止）。
+         ステップ1〜4（まだ提供していない）で開き直した場合は、
+         最初の客が同じ注文で再来店し、保存されたステップから
+         そのまま続けられる。
          チュートリアル完了で tutFinish が呼ばれて done になれば
          （スキップ時も）tutActive() が false になり、通常の来店に戻る。
          来店の入口はこの関数だけなので、初回スポーン／空席チェック／
          退店後の補充のすべてがこのガードで止まる */
-      if (tutActive() && (tutSpawned || tutOcc())) return;
+      if (tutActive() && (tutSpawned || tutOcc() || state.tutorial.step >= 5)) return;
       var type = pickCatType();
       if (!type) return;
       /* VIP猫の連続相談：そのVIPの物語が未完結なら、低確率（約32%）で
@@ -10471,9 +10486,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* 🎓 チュートリアル（第1夜・新規プレイヤーのみ）：このセッションで
          最初の1匹は、必ず簡単な通常注文「ホットミルク割」
          （ミルク＋はちみつ＋ミント＝初期在庫で必ず作れる）にする。
-         2匹目以降と、既存プレイヤー・第2夜以降は通常の抽選のまま */
+         2匹目以降と、既存プレイヤー・第2夜以降は通常の抽選のまま。
+         ステップ5以降（提供済み）では固定注文を復活させない
+         （来店ガード側でも止めているが、念のための二重の歯止め） */
       var tutForced = false;
-      if (tutActive() && !tutSpawned && !storyEp){
+      if (tutActive() && !tutSpawned && !storyEp && state.tutorial.step < 5){
         ord = { type:'normal', recipeId: TUT_RECIPE_ID };
         tutForced = true;
         tutSpawned = true;
@@ -15675,6 +15692,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          終わり、⑥掲示板ステップが完了する（＝チュートリアル完了）まで、
          spawnCat の入口で2匹目以降の来店を止める。完了／スキップ後は
          通常の来店に戻る。
+       ■ 途中で閉じて開き直した場合：保存された step から再開する。
+         ①〜④（まだ提供していない）なら最初の客が同じ注文で
+         再来店し、⑤⑥（提供済み）なら最初の客のセリフ吹き出しや
+         固定注文は復活させず、案内バーのステップどおりに続けられる
+         （tutSpawned はセッション内変数のため、判定は step>=5 が正）。
+         万一⑤⑥で最初の客が注文待ちのまま座っていたら、tutRefresh が
+         退店させて矛盾を解消する。
        ■ 初回ヘルプの自動表示との順序：チュートリアルが有効な間は
          init 側でヘルプ自動表示を止め、完了／スキップした時点で
          （まだ見ていなければ）ヘルプを開く。競合はしない。
@@ -15693,7 +15717,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
                   '1つずつ', '選ぶんだよにゃ！）'];
       return segs.map(function(t){ return '<span class="ob-nw">' + t + '</span>'; }).join('<wbr>');
     }
-    var tutSpawned = false;   /* このセッションでチュートリアル注文を出したか */
+    var tutSpawned = false;   /* このセッションでチュートリアル注文を出したか（開き直すと false に戻るため、提供済みかどうかは保存された step>=5 で判定する。spawnCat のガード参照） */
     function tutState(){
       if (!state.tutorial || typeof state.tutorial !== 'object') state.tutorial = { step:0, done:true, skipped:true };
       return state.tutorial;
@@ -15740,6 +15764,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (t.step < 5 && tray && tray.recipe && tray.recipe.id === TUT_RECIPE_ID && t.step >= 1) setStep(4); /* 注文どおり作れた（メニューを経由せず作れた場合も拾う）。補充ステップ（5）に入ったら戻さない */
       if (t.step === 4 && !tray) setStep(3);                         /* 片付けたら調合ステップへ戻る */
       if (changed) save();
+      /* 🎓 矛盾状態の自己修復：ステップ5以降（最初の1杯を提供済み）
+         なのに、最初の客が注文待ちのまま座っている場合は、古い
+         セリフ吹き出しと固定注文を残さず退店してもらい、現在の
+         ステップの案内どおりに続けられるようにする（吹き出しは
+         startLeave が消す）。通常の提供直後は busy のため触らず、
+         従来の退店演出のままになる */
+      if (t.step >= 5 && occ && occ.phase === 'seated' && !occ.busy){
+        startLeave(occ.seatIdx);
+      }
       /* --- モーダル内の注記（バーはモーダルの下に隠れるため） --- */
       var body = $('modalBody');
       if (body && currentModal === 'menu' && t.step <= 2 && !$('tutMenuNote')){
