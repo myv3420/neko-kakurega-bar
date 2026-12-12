@@ -2681,6 +2681,22 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         background:#E4572E; color:#fff; border-radius:99px; font-size:9px;
         padding:0 5px; line-height:1.5; margin-left:2px;
       }
+      /* 🛍️ ショップの新着バッジ：特別レシピ／野生ネコ科VIP招待／
+         ペア特別ストーリーが初めて買える・入荷した時に、下部ナビの
+         「ショップ」右上に赤い「！」を付ける。ショップを開いたら
+         消える（表示切替は updateShopBadge）。掲示板バッジと同系の
+         見た目・鼓動で、ボタンの内側に収めて画面端で見切れない */
+      .tab-btn{ position:relative; }
+      .shop-nav-badge{
+        position:absolute; top:-7px; right:2px; width:22px; height:22px;
+        box-sizing:border-box; border-radius:50%;
+        background:#E4572E; color:#FFF8E7;
+        font-weight:800; font-size:14px; line-height:19px; text-align:center;
+        border:2px solid #FFF3DC; box-shadow:0 2px 5px rgba(0,0,0,.35);
+        animation:boardBadgePulse 1.6s ease-in-out infinite;
+        pointer-events:none;
+      }
+      @media (prefers-reduced-motion: reduce){ .shop-nav-badge{ animation:none; } }
       /* ===== モーダル ===== */
       #modalOverlay{
         position:absolute; inset:0; z-index:50;
@@ -3092,6 +3108,34 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         padding:5px 13px; min-height:30px;
       }
       body.home-guide-on #toast{ bottom:175px; }
+      /* 🛍️ ショップ新着の1行案内バー：特別レシピが買える／野生の
+         ネコ科VIPを招待できる／ペア特別ストーリーが入荷した瞬間に
+         一度だけ出すスリムな案内（チュートリアル案内バーと同系）。
+         文面は文節の切れ目で最大2行まで折り返し（segWbrHtml）、
+         「わかった」は1行固定。約9秒で自動で消え、下部ナビの
+         「！」バッジはショップを開くまで残る。他の案内バー・
+         チュートリアル・モーダル表示中は出さず順番を待つ
+         （shopNewsRefresh が制御する）。表示中はトーストを上げる */
+      #shopNewsBar{
+        position:absolute; left:50%; bottom:8px; transform:translateX(-50%);
+        z-index:21; width:min(96%,470px);
+        display:flex; align-items:center; gap:7px;
+        background:rgba(46,32,21,.92); color:var(--cream);
+        border:1.5px solid rgba(245,197,66,.85); border-radius:18px;
+        padding:6px 6px 6px 12px; box-shadow:0 3px 10px rgba(0,0,0,.3);
+      }
+      #shopNewsBar .sn-text{
+        flex:1 1 auto; min-width:0;
+        font-size:clamp(11px, 3.1vw, 12.5px); font-weight:800;
+        line-height:1.45; line-break:strict;
+      }
+      #shopNewsBar .sn-ok{
+        flex:0 0 auto; cursor:pointer; font-family:inherit;
+        font-size:11px; font-weight:800; color:#3A2413; white-space:nowrap;
+        background:var(--gold); border:none; border-radius:99px;
+        padding:4px 11px; min-height:28px;
+      }
+      body.shop-news-on #toast{ bottom:96px; }
       /* レシピ帳 */
       .recipe-row{
         display:flex; gap:9px; align-items:center;
@@ -3937,6 +3981,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       #labRoomBack, #menuSpecialBtn, #modalClose, #shelfVipHelp,
       .restock-help-btn, .tut-note .tut-ok-btn, #tutBanner .tut-skip,
       #googleNews .gn-ok, #updateNews .un-ok, #homeGuide .hg-ok,
+      #shopNewsBar .sn-ok, .shop-nav-badge,
       .recol-close, .rt-close, #talkClose, #rereadClose, #pairClose,
       .nb-close, .lg-book-close, .lg-done-close, #paintPopClose,
       #stillClose, #zukanPopClose, #badgeHintClose,
@@ -4149,6 +4194,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           </div>
           <button class="hg-ok" id="homeGuideOk" type="button">わかった</button>
         </div>
+        <!-- 🛍️ ショップ新着の案内バー：特別レシピ／野生のネコ科VIP
+             招待／ペア特別ストーリーが初めて買える・入荷した瞬間に
+             一度だけ shopNewsRefresh() が表示するスリムバー。
+             「わかった」か約9秒で消え、下部ナビ「ショップ」の
+             赤い「！」バッジはショップを開くまで残る -->
+        <div id="shopNewsBar" style="display:none" role="status">
+          <div class="sn-text" id="shopNewsText"></div>
+          <button class="sn-ok" id="shopNewsOk" type="button">わかった</button>
+        </div>
       </section>
 
       <!-- 下部操作パネル -->
@@ -4193,9 +4247,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5v10a1.5 1.5 0 0 1 -1.5 1.5h-15A1.5 1.5 0 0 1 3 19z"/><path d="M3 9h18M12 4v5M9.5 14.5h5M12 12v5"/></svg>
             <span>補充</span>
           </button>
-          <button class="tab-btn" data-modal="shop">
+          <button class="tab-btn" data-modal="shop" id="shopTabBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.7-4.3 4 1.1 5.8L12 16.5l-5.3 2.9 1.1-5.8-4.3-4 5.9-.7z"/></svg>
             <span>ショップ</span>
+            <!-- 🛍️ ショップ新着バッジ：買える・入荷した瞬間に付き、
+                 ショップを開いたら消える（updateShopBadge） -->
+            <span class="shop-nav-badge" id="shopBadge" style="display:none" aria-hidden="true">!</span>
           </button>
         </nav>
       </section>
@@ -6569,6 +6626,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         wishMemo: null,           // 🐾 次回のおねだりメモ { catId, name, recipeId, night, remindedNight, boostNight }（第1〜10夜は毎精算で生成、第11夜以降は30%で生成。叶えたら消える。night＝生成した夜、remindedNight＝開始カードで知らせた夜、boostNight＝来店優先を使った夜）
         tonightVisitors: [],      // 🐾 今夜来店した猫の記録 [{ catId, name }]（精算のおねだりメモ抽選用。夜の開始で空に戻す）
         wishMemoSettleNight: 0,   // 🐾 おねだりメモの生成判定を済ませた精算の夜（第11夜以降の確率判定を、精算画面の再表示・再起動で引き直さないため）
+        shopNews: { recipe:false, invite:false, pair:false, badge:false, queue:[] }, // 🛍️ ショップ新着案内（各1回のみ）：recipe＝特別レシピが初めて買えた／invite＝コイン3,000で野生ネコ科VIPが初めて招待できた／pair＝ペア特別ストーリーが初めて入荷した、を案内済みか。badge＝下部ナビ「ショップ」の赤い「！」（開いたら消える）。queue＝案内バー表示待ちの種類（順番に1件ずつ出す）。既に購入・招待済みの既存セーブは移行処理で案内済み扱いにして出さない
         newsVer: 3,               // 📖 更新のお知らせをどこまで見たか（新規セーブは現行版まで既読扱い。既存セーブは loadState で 0 から始める。お知らせを足したら UPDATE_NEWS の最大 ver と同じ数に上げる）
         bergNews: 'done',         // 🐯【移行専用・廃止済み】旧ベルク専用ポップを見たかの記録。専用ポップは廃止し、お知らせは UPDATE_NEWS（ver:2）一本に統一した。'done' のセーブにはベルク分の UPDATE_NEWS を再表示しない（pendingUpdateNews が ver:2 を読み飛ばす）。新規セーブは newsVer が現行版数から始まるため 'done' でよい。新規のお知らせ表示には使わないこと
         showGuide: true,          // 操作ガイド（トレイの案内文など常時表示の説明）の表示ON／OFF。設定画面で切り替え可
@@ -6643,6 +6701,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
              （第3夜ちょうどのセーブは遷移を過ぎているため表示
              経路に入らず、そのまま出ない） */
           if (parsed.homeGuideShown === undefined) d.homeGuideShown = ((parsed.night || 1) >= 4);
+          /* 🛍️ ショップ新着案内：この項目を持たない既存セーブは
+             ここでは未判定（null）にしておき、migrateState が
+             進行（特別レシピ購入済み／野生ネコ科招待済み／ペア
+             ストーリー購入済み）から案内済みかどうかを決める。
+             まだ買っていないのに条件だけ満たしているセーブは
+             未案内のまま残り、起動後の判定で一度だけ案内する */
+          if (parsed.shopNews === undefined) d.shopNews = null;
           /* 🎲 第2夜の確定きまぐれ：この項目を持たない既存セーブのうち、
              既に第3夜以上まで進んでいるものは済んだものとして扱い、
              影響させない。第2夜以前のセーブは未実施から始め、
@@ -6843,6 +6908,36 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* VIP3匹特別ストーリーの移行：無いセーブには空の記録を与える。
          各組の詳細は trioState() が初回アクセス時に初期値で作る */
       if (!state.trioStories || typeof state.trioStories !== 'object') state.trioStories = {};
+      /* 🛍️ ショップ新着案内の移行：記録が無い既存セーブは、既に
+         特別レシピを購入済み／野生のネコ科VIPを招待済み／ペア
+         特別ストーリーを購入済みのものだけ案内済み扱いにして
+         出さない（進行が進んだセーブに今さら出さない）。まだ
+         買っていないものは未案内から始め、条件を満たした瞬間に
+         一度だけ案内する（既に条件を満たしている場合は起動後の
+         判定で案内する）。壊れた記録は安全側に正規化する */
+      if (!state.shopNews || typeof state.shopNews !== 'object'){
+        var pairOwnedMig = false;
+        if (state.pairStories && typeof state.pairStories === 'object'){
+          for (var pkMig in state.pairStories){
+            var pvMig = state.pairStories[pkMig];
+            if (pvMig && pvMig.owned) pairOwnedMig = true;
+          }
+        }
+        state.shopNews = {
+          recipe: !!(Array.isArray(state.specialOwned) && state.specialOwned.length),
+          invite: !!(Array.isArray(state.invited) && state.invited.length),
+          pair: pairOwnedMig,
+          badge: false, queue: []
+        };
+      }
+      ['recipe','invite','pair','badge'].forEach(function(k){
+        if (typeof state.shopNews[k] !== 'boolean') state.shopNews[k] = false;
+      });
+      if (!Array.isArray(state.shopNews.queue)) state.shopNews.queue = [];
+      state.shopNews.queue = state.shopNews.queue.filter(function(k, i, arr){
+        return ['recipe','invite','pair'].indexOf(k) !== -1 && arr.indexOf(k) === i;
+      });
+      if (state.shopNews.queue.length) state.shopNews.badge = true;
       /* 伝説の秘伝レシピ開発の移行：無いセーブには未解放の初期状態を
          与える。夜数・コイン・星・ストーリー進行などの既存の進捗は
          そのまま引き継ぎ、第100夜未満では何も発生しない。
@@ -12859,8 +12954,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
     }
     /* コイン・星の獲得は今夜の集計にも積み上げる（精算画面で表示する） */
-    function addCoins(n){ state.coins += n; if (state.nightStats) state.nightStats.coins += n; renderStatus(); bump($('statCoins')); save(); }
-    function addStars(n){ state.stars += n; if (state.nightStats) state.nightStats.stars += n; renderStatus(); bump($('statStars')); save(); }
+    function addCoins(n){ state.coins += n; if (state.nightStats) state.nightStats.coins += n; renderStatus(); bump($('statCoins')); save(); checkShopNews(); }
+    function addStars(n){ state.stars += n; if (state.nightStats) state.nightStats.stars += n; renderStatus(); bump($('statStars')); save(); checkShopNews(); }
 
     /* ---------- 調合パネル ---------- */
     var sel = { base:'matatabi', mixer:'soda', snack:'mint' };
@@ -15010,27 +15105,293 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       save();
       return true;
     }
-    /* 🌙 精算の「次の楽しみ」：いちばん近い未解放要素を1つだけ返す。
-       対象は夜数で解放される家猫VIPと、レシピ開発室（第100夜）。
-       どちらも無ければ null を返し、精算画面には何も出さない。
+    /* ---------- 🛍️ ショップ新着案内（買えるようになった瞬間・各1回） ----------
+       ショップ内の「星で買える特別レシピ」「野生のネコ科VIP招待」
+       「ペア特別ストーリー」に気づいてもらうため、条件を初めて
+       満たした瞬間に、下部ナビ「ショップ」へ赤い「！」バッジを
+       付け、スリムな案内バーを一度だけ出す（第1夜チュートリアル
+       には追加しない）。
+       ■ 判定（checkShopNews）：星・コインの獲得（addCoins／
+         addStars。提供で仲良し度が上がった直後もここを通る）、
+         夜の開始（夜数解放でペア条件がそろう場合）、起動時。
+       ■ 表示済みフラグは state.shopNews に保存し、各1回だけ。
+         既に購入・招待済みの既存セーブは移行処理で案内済み扱い。
+       ■ バーは他の案内（チュートリアル／きまぐれ・こだわり・
+         お悩み相談案内／Google・更新・ホーム画面案内／夜の開始
+         カード／モーダル／物語トーク）と重ならないよう順番を
+         待ってから出し、約9秒か「わかった」で消える。複数同時に
+         満たしたらキューで1件ずつ出す。バッジはバーが消えても
+         残り、ショップを開いたら消えて該当タブを開く */
+    var SHOP_NEWS_TEXT = {
+      recipe: '⭐ 星が貯まりました！下の「ショップ」で特別なカクテルレシピと交換できます✨',
+      invite: '💰 コインが貯まりました！「ショップ」から珍しい野生のネコ科VIPを招待できます',
+      pair: '📖 新しい「ペア特別ストーリー」がショップに入荷しました！'
+    };
+    var SHOP_NEWS_TAB = { recipe:'recipe', invite:'invite', pair:'story' };
+    function shopNewsState(){
+      if (!state.shopNews || typeof state.shopNews !== 'object')
+        state.shopNews = { recipe:false, invite:false, pair:false, badge:false, queue:[] };
+      if (!Array.isArray(state.shopNews.queue)) state.shopNews.queue = [];
+      return state.shopNews;
+    }
+    /* まだ買っていない特別レシピのうち最安のもの（無ければ null） */
+    function cheapestUnownedSpecial(){
+      var best = null;
+      SPECIAL_RECIPES.forEach(function(r){
+        if (state.specialOwned.indexOf(r.id) !== -1) return;
+        if (!best || r.stars < best.stars) best = r;
+      });
+      return best;
+    }
+    /* 次に招待できる野生のネコ科VIP（段階制の先頭。無ければ null） */
+    function nextInviteDef(){
+      if (typeof INVITE_DEFS === 'undefined') return null;
+      for (var i = 0; i < INVITE_DEFS.length; i++){
+        var def = INVITE_DEFS[i];
+        if (state.invited.indexOf(def.id) !== -1) continue;
+        if (def.needs && state.invited.indexOf(def.needs) === -1) continue;
+        return def;
+      }
+      return null;
+    }
+    /* 購入条件（対象2匹の解放＋仲良し度♥3以上）を満たした未購入の
+       ペア特別ストーリー（無ければ null）。PAIR_STORIES は大きな
+       遅延データなので、♥3以上の解放済みVIPが2匹そろうまでは
+       参照せず、起動直後の判定で読み込ませない */
+    function pairReadyDef(){
+      var readyCats = 0;
+      CAT_MASTER.forEach(function(c){
+        if (!c.vip) return;
+        var unlocked = c.inviteOnly
+          ? state.invited.indexOf(c.id) !== -1
+          : isVipNightUnlocked(c);
+        if (unlocked && pairFavHearts(c.id) >= 3) readyCats++;
+      });
+      if (readyCats < 2) return null;
+      if (typeof PAIR_STORIES === 'undefined' || !PAIR_STORIES) return null;
+      for (var i = 0; i < PAIR_STORIES.length; i++){
+        var def = PAIR_STORIES[i];
+        var pst = state.pairStories && state.pairStories[def.id];
+        if (pst && pst.owned) continue;
+        if (!pairUnlockMsgs(def).length) return def;
+      }
+      return null;
+    }
+    function anyPairOwned(){
+      if (!state.pairStories || typeof state.pairStories !== 'object') return false;
+      for (var k in state.pairStories){
+        if (state.pairStories[k] && state.pairStories[k].owned) return true;
+      }
+      return false;
+    }
+    /* 下部ナビ「ショップ」の赤い「！」バッジ表示を現在の記録に合わせる */
+    function updateShopBadge(){
+      var badge = $('shopBadge');
+      var btn = $('shopTabBtn');
+      if (!badge || !state) return;
+      var on = !!shopNewsState().badge;
+      badge.style.display = on ? '' : 'none';
+      if (btn){
+        if (on) btn.setAttribute('aria-label', 'ショップ（新しいお知らせがあります）');
+        else btn.removeAttribute('aria-label');
+      }
+    }
+    var shopNewsTimer = null;
+    var shopNewsShownKind = null;
+    var shopNewsVisibleSince = 0;
+    var shopNewsHoldUntil = 0;
+    /* 案内バーを今出してよいか：他の案内・モーダル・物語と重ねない */
+    function shopNewsBlocked(){
+      if (!state || document.hidden) return true;
+      if (Date.now() < shopNewsHoldUntil) return true;
+      if (typeof currentModal !== 'undefined' && currentModal) return true;
+      if (typeof nightCardOpenFlag !== 'undefined' && nightCardOpenFlag) return true;
+      if (typeof tutActive === 'function' && tutActive()) return true;
+      if (typeof whimGuideOcc === 'function' && whimGuideOcc()) return true;
+      if (typeof kodawariGuideOcc === 'function' && kodawariGuideOcc()) return true;
+      if (typeof consultGuideOcc === 'function' && consultGuideOcc()) return true;
+      var bars = ['tutBanner', 'homeGuide', 'googleNews', 'updateNews'];
+      for (var i = 0; i < bars.length; i++){
+        var el = $(bars[i]);
+        if (el && el.style.display !== 'none') return true;
+      }
+      var overlays = ['talkOverlay', 'pairOverlay'];
+      for (var j = 0; j < overlays.length; j++){
+        var ov = $(overlays[j]);
+        if (ov && ov.classList.contains('open')) return true;
+      }
+      return false;
+    }
+    function hideShopNewsBar(){
+      var el = $('shopNewsBar');
+      if (el) el.style.display = 'none';
+      document.body.classList.remove('shop-news-on');
+      shopNewsShownKind = null;
+      shopNewsVisibleSince = 0;
+    }
+    /* 案内バーの表示制御：キュー先頭を、出せるタイミングで1件ずつ
+       出す。表示中に他の案内が割り込んだら引っ込めて順番を待ち、
+       約9秒表示したら次の1件へ進む（バッジは残る） */
+    function shopNewsRefresh(){
+      if (!state) return;
+      updateShopBadge();
+      var sn = shopNewsState();
+      if (!sn.queue.length){
+        hideShopNewsBar();
+        if (shopNewsTimer){ clearInterval(shopNewsTimer); shopNewsTimer = null; }
+        return;
+      }
+      if (!shopNewsTimer)
+        shopNewsTimer = setInterval(shopNewsRefresh, 600);
+      if (shopNewsBlocked()){
+        if (shopNewsShownKind) hideShopNewsBar();
+        return;
+      }
+      var kind = sn.queue[0];
+      if (shopNewsShownKind !== kind){
+        var el = $('shopNewsBar');
+        var tx = $('shopNewsText');
+        if (!el || !tx) return;
+        /* 文節単位の改行（segWbrHtml）：単語の途中では割らない。
+           「わかった」ボタンは1行固定のまま */
+        tx.innerHTML = segWbrHtml(SHOP_NEWS_TEXT[kind] || '');
+        el.style.display = 'flex';
+        document.body.classList.add('shop-news-on');
+        shopNewsShownKind = kind;
+        shopNewsVisibleSince = Date.now();
+      } else if (Date.now() - shopNewsVisibleSince > 9000){
+        sn.queue.shift();
+        save();
+        hideShopNewsBar();
+        shopNewsHoldUntil = Date.now() + 700; /* 次の1件は少し間を空ける */
+      }
+    }
+    /* 条件を初めて満たした瞬間の案内：バッジ＋案内バーを予約する */
+    function shopNewsTrigger(kind){
+      var sn = shopNewsState();
+      if (sn[kind]) return;
+      sn[kind] = true;
+      sn.badge = true;
+      if (sn.queue.indexOf(kind) === -1) sn.queue.push(kind);
+      /* 報酬ポップやセリフを読み終える頃に出すよう少し待つ */
+      shopNewsHoldUntil = Math.max(shopNewsHoldUntil, Date.now() + 800);
+      save();
+      updateShopBadge();
+      shopNewsRefresh();
+    }
+    /* 3つの条件を判定する。既に購入・招待済みなら案内せず
+       案内済みに寄せる（移行処理の取りこぼし対策も兼ねる） */
+    function checkShopNews(){
+      if (!state) return;
+      var sn = shopNewsState();
+      if (sn.recipe && sn.invite && sn.pair) return;
+      if (!sn.recipe){
+        if (state.specialOwned.length) sn.recipe = true;
+        else {
+          var sp = cheapestUnownedSpecial();
+          if (sp && state.stars >= sp.stars) shopNewsTrigger('recipe');
+        }
+      }
+      if (!sn.invite){
+        if (state.invited.length) sn.invite = true;
+        else {
+          var inv = nextInviteDef();
+          if (inv && state.coins >= inv.cost) shopNewsTrigger('invite');
+        }
+      }
+      if (!sn.pair){
+        if (anyPairOwned()) sn.pair = true;
+        else if (pairReadyDef()) shopNewsTrigger('pair');
+      }
+    }
+    /* ショップを開いたらバッジと表示待ちを消し、案内のあった
+       タブを返す（呼び出し側がそのタブを開く） */
+    function clearShopNewsOnOpen(){
+      if (!state) return null;
+      var sn = shopNewsState();
+      var kind = sn.queue.length ? sn.queue[0] : null;
+      if (sn.badge || sn.queue.length){
+        sn.badge = false;
+        sn.queue = [];
+        save();
+      }
+      hideShopNewsBar();
+      updateShopBadge();
+      return kind;
+    }
+    var shopNewsOkBtn = $('shopNewsOk');
+    if (shopNewsOkBtn) shopNewsOkBtn.addEventListener('click', function(){
+      var sn = shopNewsState();
+      if (sn.queue.length) sn.queue.shift();
+      save();
+      hideShopNewsBar();
+      shopNewsHoldUntil = Date.now() + 700;
+      shopNewsRefresh();
+    });
+    /* 🌙 精算の「次の楽しみ」：いちばん近い楽しみを1つだけ返す。
+       候補は夜数で解放される家猫VIP／レシピ開発室（第100夜）と、
+       ショップの目標（特別レシピ・野生のネコ科VIP招待・ペア特別
+       ストーリー入荷）。達成までの近さ（score＝おおよその夜数。
+       今すぐ買える・入荷済みは0）で比べ、近い方を優先する。
+       候補が無ければ null を返し、精算画面には何も出さない。
        night＝精算した夜（あと○夜＝解放の夜 − その夜） */
     function nextUnlockTeaser(night){
-      var best = null;
+      var cands = [];
       CAT_MASTER.forEach(function(c){
         if (!c.unlockNight || c.inviteOnly) return;
         if (state.zukan[c.id]) return;      /* 出会い済みは対象外 */
         if (night >= c.unlockNight) return; /* 解放済みは対象外 */
-        if (!best || c.unlockNight < best.night)
-          best = { night: c.unlockNight, img: c.frame1, text: 'あと' + (c.unlockNight - night) + '夜で、新しい常連さんが来そうです',
-            /* オリバーは第1夜解放のため通常はこの予告の対象に
-               ならないが、対象になった場合だけ名前を出さずに噂の
-               一言を添える。他の解放対象には付けない */
-            rumor: c.id === 'scot_s' ? '旅の紳士が、この店の噂を聞いて向かっているらしい…' : null };
+        cands.push({ score: c.unlockNight - night, prio: 3, img: c.frame1,
+          text: 'あと' + (c.unlockNight - night) + '夜で、新しい常連さんが来そうです',
+          /* オリバーは第1夜解放のため通常はこの予告の対象に
+             ならないが、対象になった場合だけ名前を出さずに噂の
+             一言を添える。他の解放対象には付けない */
+          rumor: c.id === 'scot_s' ? '旅の紳士が、この店の噂を聞いて向かっているらしい…' : null });
       });
-      if (!legendaryState().unlocked && night < 100 && (!best || 100 < best.night)){
-        best = { night: 100, img: 'assets/shaker-set-cutout.png', text: 'あと' + (100 - night) + '夜で、レシピ開発室が開きそうです' };
+      if (!legendaryState().unlocked && night < 100){
+        cands.push({ score: 100 - night, prio: 3, img: 'assets/shaker-set-cutout.png',
+          text: 'あと' + (100 - night) + '夜で、レシピ開発室が開きそうです' });
       }
-      return best;
+      /* 🛍️ ショップの目標：買える状態なら最優先（score 0）、
+         まだなら残りの星・コインから近さを見積もる */
+      var pairDefReady = pairReadyDef();
+      if (pairDefReady){
+        /* 入荷済みでも価格分が足りなければ、その残りで近さを見る
+           （買えない間ずっと最優先で出続けないように） */
+        var pairScore = Math.max(
+          Math.max(0, pairDefReady.coins - state.coins) / Math.max(quotaFor(night + 1), 200),
+          Math.max(0, pairDefReady.stars - state.stars) / 4);
+        cands.push({ score: pairScore, prio: 0,
+          text: '📖 新しい「ペア特別ストーリー」がショップに入荷しています！' });
+      }
+      var spNext = cheapestUnownedSpecial();
+      if (spNext){
+        if (state.stars >= spNext.stars){
+          cands.push({ score: 0, prio: 1,
+            text: '⭐ 星が貯まりました！ショップで「特別レシピ」が買えます！' });
+        } else {
+          var starLeft = spNext.stars - state.stars;
+          cands.push({ score: starLeft / 4, prio: 1,
+            text: '⭐ あと星' + starLeft + '個で、ショップの「特別レシピ」が買えます！' });
+        }
+      }
+      var invNext = nextInviteDef();
+      if (invNext){
+        if (state.coins >= invNext.cost){
+          cands.push({ score: 0, prio: 2,
+            text: '🐆 コインが貯まりました！ショップで「野生のネコ科VIP」を招待できます！' });
+        } else {
+          var coinLeft = invNext.cost - state.coins;
+          cands.push({ score: coinLeft / Math.max(quotaFor(night + 1), 200), prio: 2,
+            text: '🐆 コイン' + invNext.cost.toLocaleString() + 'まであと' +
+              coinLeft.toLocaleString() + 'コインで、野生のネコ科VIPを招待できます！' });
+        }
+      }
+      if (!cands.length) return null;
+      cands.sort(function(a, b){
+        return (a.score - b.score) || (a.prio - b.prio);
+      });
+      return cands[0];
     }
     function showSettlement(){
       if (currentModal === 'settle' || !state.pendingSettle) return;
@@ -15159,6 +15520,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           toast('👑 新しいVIP猫が来店するようになりました！', '詳しくは「ずかん」のVIP猫タブで確認できます');
         }, 2900);
       }
+      /* 🛍️ ショップ新着案内：夜数解放でペア特別ストーリーの条件が
+         そろった場合や、精算ボーナスで星が届いた場合の判定。
+         案内バーは開店トースト・開始カード・Google案内と重なら
+         ないよう少し待ってから出す（バッジはすぐ付く） */
+      shopNewsHoldUntil = Math.max(shopNewsHoldUntil, Date.now() + 2600);
+      checkShopNews();
+      shopNewsRefresh();
       /* ✉️ 手紙の配達：精算した夜（＝新しい夜の1つ前）に届く手紙が
          あれば、開店の少しあとに受け取りポップを出す。すでに該当夜を
          過ぎているセーブでは、未着の手紙が次の精算でまとめて届く */
@@ -17556,6 +17924,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     function tutRefresh(){
       var banner = $('tutBanner');
       if (!banner || !state) return;
+      /* 🛍️ チュートリアル・各注文案内が出る間は、ショップ新着
+         案内バーを引っ込めて順番を待つ（キューは残る） */
+      if (shopNewsShownKind && (tutActive() || whimGuideOcc() ||
+          kodawariGuideOcc() || consultGuideOcc() ||
+          ['homeGuide','googleNews','updateNews'].some(function(id){
+            var b = $(id); return b && b.style.display !== 'none';
+          }))) hideShopNewsBar();
       document.querySelectorAll('.tut-glow').forEach(function(el){ el.classList.remove('tut-glow'); });
       document.querySelectorAll('.whim-glow').forEach(function(el){ el.classList.remove('whim-glow'); });
       document.querySelectorAll('.kodawari-glow').forEach(function(el){ el.classList.remove('kodawari-glow'); });
@@ -17925,6 +18300,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (typeof trackEvent === 'function') trackEvent('screen_view', { screen_name: kind });
       currentModal = kind;
       if (kind === 'menu'){ menuBase = null; menuSpecial = false; } /* メニューを開いたら必ずベース選択から */
+      /* 🛍️ ショップを開いたら新着バッジ・案内バーを消し、案内の
+         あったタブ（レシピ／招待／ストーリー）を開いて見せる */
+      if (kind === 'shop'){
+        var snKind = clearShopNewsOnOpen();
+        if (snKind && SHOP_NEWS_TAB[snKind]) shopTab = SHOP_NEWS_TAB[snKind];
+      }
       var titles = { menu:'メニュー（レシピ帳）', zukan:'ずかん（猫図鑑）', restock:'補充（材料の仕入れ）', shop:'ショップ', shelf:'思い出の本棚', settings:'設定', help:'遊び方', settle:'今夜の営業お疲れさま精算', board:'お店の掲示板', lab:'秘伝レシピ開発ノート', pick:'' };
       $('modalTitle').textContent = kind === 'pick' ? (CAT_LABEL[pickKind] + 'を選ぶ') : titles[kind];
       /* サブタイトル「猫にドリンクをふるまう、小さな夜のBAR」は遊び方モーダルの時だけ、
@@ -17951,6 +18332,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* 🎓 チュートリアル：案内バーを再表示し、次の一手の
          文面と光らせる対象を最新の選択に合わせる */
       tutRefresh();
+      /* 🛍️ モーダルを閉じたら、待っていたショップ新着案内を出す */
+      shopNewsRefresh();
       /* 🧺 精算画面の「補充する」から補充タブを開いていた場合は、
          閉じたら精算画面に戻す（夜の進行は「次の夜へ」だけ。
          精算の実績表示は settleView のスナップショットのまま） */
@@ -19161,11 +19544,20 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
            ⭐つきで載り、猫も注文するようになる）、「ストーリー」＝
            VIPペア特別ストーリーの購入・閲覧（本棚モーダルと共通） */
         var html4 = '<p class="modal-note">🪙 ' + state.coins + '｜⭐ ' + state.stars + '｜✨ 解放ショップ</p>';
+        /* 🛍️ ショップ内の視認性：今買える・入荷しているタブに
+           赤い「！」を付ける（招待＝次の招待状が送れる／レシピ＝
+           最安の特別レシピが買える／ストーリー＝購入条件を満たした
+           ペア特別ストーリーがある）。買う・招待すると消える */
+        var invDotDef = nextInviteDef();
+        var inviteDot = !!(invDotDef && state.coins >= invDotDef.cost);
+        var spDotDef = cheapestUnownedSpecial();
+        var recipeDot = !!(spDotDef && state.stars >= spDotDef.stars);
+        var storyDot = !!pairReadyDef();
         html4 += '<div class="zukan-tabs wrap" role="tablist">' +
-          '<button class="zukan-tab' + (shopTab === 'invite' ? ' on' : '') + '" data-shoptab="invite" type="button">✉️ 招待</button>' +
+          '<button class="zukan-tab' + (shopTab === 'invite' ? ' on' : '') + '" data-shoptab="invite" type="button"' + (inviteDot ? ' aria-label="招待（招待できる野生のネコ科VIPがいます）"' : '') + '>✉️ 招待' + (inviteDot ? '<span class="tab-dot" aria-hidden="true">!</span>' : '') + '</button>' +
           '<button class="zukan-tab' + (shopTab === 'ticket' ? ' on' : '') + '" data-shoptab="ticket" type="button">🎫 チケット</button>' +
-          '<button class="zukan-tab' + (shopTab === 'recipe' ? ' on' : '') + '" data-shoptab="recipe" type="button">⭐ レシピ</button>' +
-          '<button class="zukan-tab' + (shopTab === 'story' ? ' on' : '') + '" data-shoptab="story" type="button">📚 ストーリー</button>' +
+          '<button class="zukan-tab' + (shopTab === 'recipe' ? ' on' : '') + '" data-shoptab="recipe" type="button"' + (recipeDot ? ' aria-label="レシピ（買える特別レシピがあります）"' : '') + '>⭐ レシピ' + (recipeDot ? '<span class="tab-dot" aria-hidden="true">!</span>' : '') + '</button>' +
+          '<button class="zukan-tab' + (shopTab === 'story' ? ' on' : '') + '" data-shoptab="story" type="button"' + (storyDot ? ' aria-label="ストーリー（入荷したペア特別ストーリーがあります）"' : '') + '>📚 ストーリー' + (storyDot ? '<span class="tab-dot" aria-hidden="true">!</span>' : '') + '</button>' +
           '</div>';
         if (shopTab === 'ticket'){
         /* --- お呼び出しチケット（解放済みVIPを確実に呼ぶ） --- */
@@ -19453,23 +19845,24 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           autoRestockCount: state.nightStats.autoRestockCount || 0,
           autoRestockCoins: state.nightStats.autoRestockCoins || 0,
           quota: quotaFor(state.night), achieved: state.nightStats.coins >= quotaFor(state.night) };
+        /* 精算はシンプルに：実績は0の項目を出さず、ノルマ判定は
+           1行にまとめ、重複する注記（ノルマ説明・記録引き継ぎ）は
+           出さない。「次の楽しみ」は予告1行＋おねだりメモ1行まで */
         var htmlS = '<p class="modal-note">第' + sv.night + '夜 お疲れさま！｜今夜の実績</p>';
         htmlS += '<div class="settle-row"><span>獲得コイン</span><span class="sv">' + sv.coins + ' コイン</span></div>';
         htmlS += '<div class="settle-row"><span>獲得した星</span><span class="sv">⭐ ' + sv.stars + '</span></div>';
         htmlS += '<div class="settle-row"><span>対応した注文</span><span class="sv">' + sv.orders + ' 杯</span></div>';
-        htmlS += '<div class="settle-row"><span>大成功！</span><span class="sv">' + sv.bigSuccess + ' 回</span></div>';
-        htmlS += '<div class="settle-row"><span>新発見レシピ</span><span class="sv">' + sv.newRecipes + ' 種類</span></div>';
+        if (sv.bigSuccess > 0) htmlS += '<div class="settle-row"><span>大成功！</span><span class="sv">' + sv.bigSuccess + ' 回</span></div>';
+        if (sv.newRecipes > 0) htmlS += '<div class="settle-row"><span>新発見レシピ</span><span class="sv">' + sv.newRecipes + ' 種類</span></div>';
         if (sv.consult > 0) htmlS += '<div class="settle-row"><span>💭 お悩み相談</span><span class="sv">' + sv.consult + ' 件（解決 ' + sv.consultSolved + ' 件）</span></div>';
         /* 🧺 今夜の自動補充（E）の内訳：0回の夜は出さない */
         if (sv.autoRestockCount > 0) htmlS += '<div class="settle-row"><span>🧺 今夜の自動補充</span><span class="sv">' + sv.autoRestockCount + '回（-' + sv.autoRestockCoins + 'コイン）</span></div>';
+        /* ノルマは「目標」で未達でもペナルティは無いことを1行で伝える */
         htmlS += '<div class="settle-quota ' + (sv.achieved ? 'ok' : 'ng') + '">' + (sv.achieved
-          ? '🎯 今夜のノルマ ' + sv.quota + 'コイン、達成です！<br>達成ボーナス ⭐+3 を受け取りました'
-          : '🎯 今夜のノルマは ' + sv.quota + 'コイン（あと ' + (sv.quota - sv.coins) + 'コインで未達でした）<br>ペナルティはありません。次の夜にまた挑戦しましょう') + '</div>';
-        /* ノルマはあくまで今夜の「目標」で、届かなくても罰はない
-           ことを、達成・未達を問わず常時小さく添えて不安を和らげる */
-        htmlS += '<p class="modal-note" style="margin:7px 0 0">🎯 ノルマ＝目標｜未達でもペナルティなし</p>';
-        /* 🌙 次の楽しみ：直近の未解放要素がある時だけ、シルエット
-           つきで1つだけチラ見せする（無い夜は何も出さない） */
+          ? '🎯 ノルマ ' + sv.quota + 'コイン達成！ ボーナス ⭐+3'
+          : '🎯 ノルマまであと ' + (sv.quota - sv.coins) + 'コイン（未達でもペナルティなし）') + '</div>';
+        /* 🌙 次の楽しみ：VIP解放予告とショップ目標のうち近い方を
+           1つだけチラ見せする（無い夜は何も出さない） */
         var nxTeaser = nextUnlockTeaser(sv.night);
         /* 🐾 次回のおねだりメモ：この精算で生成されたメモだけを
            「次の楽しみ」エリアに添える（第11夜以降に生成されな
@@ -19479,7 +19872,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           ((state.wishMemo && state.wishMemo.night === sv.night) ? state.wishMemo : null);
         var wishSettleText = wishSv ? wishMemoSettleText(wishSv) : '';
         if (nxTeaser){
-          htmlS += '<div class="settle-next"><img class="settle-next-img" src="' + nxTeaser.img + '" alt="">' +
+          /* ショップ目標の予告にはシルエット画像を付けない */
+          htmlS += '<div class="settle-next">' +
+            (nxTeaser.img ? '<img class="settle-next-img" src="' + nxTeaser.img + '" alt="">' : '') +
             '<div class="settle-next-main"><div class="settle-next-title">🌙 次の楽しみ</div>' +
             '<div class="settle-next-text">' + nxTeaser.text + '</div>' +
             /* オリバーが対象の時だけ付く噂の一言（名前・画像は出さず
@@ -19508,7 +19903,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             '<button class="buy-btn" id="settleRestockBtn" type="button">補充する</button></div>';
         }
         htmlS += '<button class="next-night-btn" id="nextNightBtn" type="button">次の夜へ（第' + (sv.night + 1) + '夜）</button>';
-        htmlS += '<p class="modal-note" style="margin-top:10px">💾 記録は次夜へ引き継ぎ</p>';
         body.innerHTML = htmlS;
         $('nextNightBtn').addEventListener('click', startNextNight);
         var settleRestockBtn = $('settleRestockBtn');
@@ -20363,6 +20757,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       renderSoundBtns();
       renderDecor();
       updateZukanBadge();
+      /* 🛍️ ショップ新着案内：前回表示待ちのまま閉じていた分は
+         バッジをすぐ戻し、既に条件を満たしているのにまだ買って
+         いない既存セーブには一度だけ案内する。案内バーは起動直後
+         の他のお知らせ（Google・更新）と重ならないよう少し遅らせる */
+      updateShopBadge();
+      setTimeout(function(){ checkShopNews(); shopNewsRefresh(); }, 4200);
       /* 精算待ちのまま閉じていたら、精算画面から再開する */
       if (state.pendingSettle) setTimeout(showSettlement, 1600);
       /* 🎓 チュートリアルが有効な新規プレイヤーは、案内バーの
