@@ -248,7 +248,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
            アプリ内ブラウザによってステータスバー／ナビバーの裏側まで
            含んだ高さを返すことがあり、その分だけ下部パネル（メニュー等の
            ナビ）が画面外へ押し出されてしまう（チュートリアル第1夜で
-           光るメニューボタン自体が見えなくなった実機報告）。
+           下部ナビ自体が見えなくなった実機報告）。
            CSS では小さい方の svh を優先し、JS（fitAppHeight）が
            visualViewport の実測値で上書きして常に画面内に収める */
         height:100dvh;
@@ -2159,8 +2159,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       /* 🎓 チュートリアル第1夜・最初の客の注文吹き出し：説明文では
          なく、猫がセリフで頼む形にするため、通常注文（最大170px）とは
-         別に、この長いセリフ専用で横に広く取る（店内はこの1匹だけ
-         なので、他の吹き出しと重なる心配はない）。
+         別に、この長いセリフ専用に少し広く取る。ただし店内の背景や
+         「思い出の本棚」アイコンを隠しすぎないよう、コンパクトな
+         幅（最大260px）に抑える。
          幅は fit-content にしない：内容幅＋text-wrap:balance の
          組み合わせだと箱が細く縮み、短い行が何行も積み上がって
          中央揃えで読みづらくなった（実機報告）。幅を明示して
@@ -2169,13 +2170,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          単語の途中では割れない。署名行（○○の注文）は従来どおり
          中央揃えのまま */
       .order-bubble.tut-order{
-        width:min(288px, 84%);
-        max-width:min(288px, 84%);
-        padding:9px 14px;
+        width:min(260px, 78%);
+        max-width:min(260px, 78%);
+        padding:7px 12px;
         text-align:left;
         text-wrap:pretty;
       }
-      .order-bubble.tut-order .ob-main{ font-size:12px; line-height:1.55; text-wrap:pretty; }
+      .order-bubble.tut-order .ob-main{ font-size:11px; line-height:1.5; text-wrap:pretty; }
       .order-bubble.tut-order .ob-sub{ text-align:center; margin-top:3px; }
       .order-bubble .ob-head{ display:block; }
       .order-bubble .ob-nw{ white-space:nowrap; }
@@ -2775,36 +2776,32 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       .help-save-list{ margin:5px 0 2px; padding-left:18px; }
       .help-save-list li{ font-size:12px; font-weight:700; color:#6B5138; line-height:1.6; margin-bottom:4px; }
       .help-save-list li:last-child{ margin-bottom:0; }
-      /* 🎓 チュートリアル案内バー：シーン下部に重ねる小さな案内。
+      /* 🎓 チュートリアル案内バー：シーン下部に重ねる1行だけの
+         スリムな半透明バー。カウンター中央や下部ナビを塞がないよう、
+         文面は1行固定（nowrap）で、狭い画面では文字を少し縮めて
+         収める（単語の途中で割らない）。スキップは右端に小さく置く。
          表示中はトーストと重ならないよう、トーストの位置を少し上げる */
       #tutBanner{
-        position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
-        z-index:21; width:min(94%,460px);
-        display:flex; align-items:flex-start; gap:8px;
-        background:rgba(46,32,21,.95); color:var(--cream);
-        border:2px solid var(--gold); border-radius:14px;
-        padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.35);
+        position:absolute; left:50%; bottom:8px; transform:translateX(-50%);
+        z-index:21; width:max-content; max-width:96%;
+        display:flex; align-items:center; gap:6px;
+        background:rgba(46,32,21,.82); color:var(--cream);
+        border:1.5px solid rgba(245,197,66,.75); border-radius:999px;
+        padding:5px 5px 5px 12px; box-shadow:0 3px 10px rgba(0,0,0,.3);
       }
-      /* 🎓 ステップ6（掲示板の案内）専用：カウンター右端の掲示板小物
-         （#boardProp＝左86.5%・幅12.5%）に案内バーが被ってタップしづらく
-         なるため、このステップの間だけバーの右側を削る。左端は通常時と
-         同じ位置（左3%）に固定したまま幅を80.5%にし、バーの右端が
-         83.5%で止まって掲示板との間に約3%の隙間が空くようにする。
-         他のステップではこのクラスは付かず、通常の幅・位置のまま */
-      #tutBanner.tut-step6{
-        left:3%; transform:none;
-        width:80.5%;
+      #tutBanner .tut-main{ flex:0 1 auto; min-width:0; }
+      #tutBanner .tut-text{
+        font-size:clamp(9.5px, 2.95vw, 13px); font-weight:800;
+        line-height:1.35; white-space:nowrap;
       }
-      #tutBanner .tut-main{ flex:1 1 auto; min-width:0; }
-      #tutBanner .tut-step{ font-size:11px; font-weight:800; color:#FFD9A0; margin-bottom:1px; }
-      #tutBanner .tut-text{ font-size:12.5px; font-weight:700; line-height:1.5; line-break:strict; }
       #tutBanner .tut-skip{
         flex:0 0 auto; cursor:pointer; font-family:inherit;
-        font-size:11px; font-weight:800; color:var(--cream);
+        font-size:10px; font-weight:800; color:var(--cream);
+        white-space:nowrap;
         background:transparent; border:1.5px solid rgba(255,248,231,.55);
-        border-radius:99px; padding:3px 10px; min-height:28px;
+        border-radius:99px; padding:2px 7px; min-height:24px;
       }
-      body.tut-on #toast{ bottom:132px; }
+      body.tut-on #toast{ bottom:56px; }
       /* 🚪 オリバー初来店のドアベル表示：入口（右端のドア付近）の
          猫の頭上に重ならないよう、ドアの上あたりに小さなピルで出す。
          文字は1行固定（nowrap・内容幅確保）で、猫や注文吹き出しを
@@ -2846,18 +2843,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       @media (prefers-reduced-motion: reduce){
         .tut-glow{ animation:none; }
       }
-      .tut-note .tut-ok-btn{
-        margin-top:7px; cursor:pointer; font-family:inherit;
-        font-size:12.5px; font-weight:800; color:#fff;
-        background:var(--accent-deep); border:none; border-radius:99px;
-        padding:6px 16px; min-height:32px;
-      }
-      /* 🎓 モーダル内に出すチュートリアル注記と、タブ初回の一言説明 */
-      .tut-note{
-        background:#FFF3D6; border:2px solid var(--gold); border-radius:12px;
-        padding:8px 11px; font-size:12.5px; font-weight:700; color:#6B5138;
-        line-height:1.6; margin:0 0 10px;
-      }
+      /* 🎓 タブ初回の一言説明（モーダル本文の先頭に出す） */
       .tab-hint{
         background:#FFF8E7; border:2px dashed var(--accent-deep); border-radius:12px;
         padding:7px 11px; font-size:12.5px; font-weight:700; color:#6B5138;
@@ -2887,8 +2873,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         padding:5px 13px; min-height:30px;
       }
       body.kodawari-tip-on #toast{ bottom:150px; }
-      /* 🔑 Google連携セーブのお知らせバー：チュートリアル完了／スキップ時と、
-         既存プレイヤーの起動時に一度だけ出す小さな案内（シーン下部）。
+      /* 🔑 Google連携セーブのお知らせバー：第1夜の精算後と、
+         既に第2夜以降へ進んだ既存プレイヤーの起動時に一度だけ出す
+         小さな案内（シーン下部）。
          「わかった」を押すまで残り、閉じたら state.googleNewsSeen に
          記録して二度と出ない。見た目はこだわりバーの同系で、枠色は
          Google連携の金色に合わせる。表示中はトーストが重ならないよう、
@@ -3968,10 +3955,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         <div id="toast" role="status"></div>
         <div id="bigBanner" aria-hidden="true">大成功！</div>
         <!-- 🎓 チュートリアル案内バー：第1夜・新規プレイヤーの時だけ
-             tutRefresh() が表示し、ステップ文とスキップボタンを出す -->
+             tutRefresh() が表示する1行のスリムバー（次の一手＋スキップ） -->
         <div id="tutBanner" style="display:none" role="status">
           <div class="tut-main">
-            <div class="tut-step" id="tutStepLabel"></div>
             <div class="tut-text" id="tutText"></div>
           </div>
           <button class="tut-skip" id="tutSkipBtn" type="button">スキップ</button>
@@ -3986,10 +3972,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           </div>
           <button class="kt-ok" id="kodawariTipOk" type="button">わかった</button>
         </div>
-        <!-- 🔑 Google連携セーブのお知らせバー：チュートリアル完了／
-             スキップ時（新規プレイヤー）と、既存プレイヤーの起動時に
-             一度だけ showGoogleNews() が表示する。「わかった」で閉じ、
-             表示済みはセーブに残るので二度は出ない -->
+        <!-- 🔑 Google連携セーブのお知らせバー：第1夜の精算画面を
+             閉じた後（新規プレイヤー）と、既に第2夜以降へ進んだ
+             既存プレイヤーの起動時に、一度だけ showGoogleNews() が
+             表示する。「わかった」で閉じ、表示済みはセーブに残るので
+             二度は出ない -->
         <div id="googleNews" style="display:none" role="status">
           <div class="gn-main">
             <div class="gn-title">🔑 お知らせ：Google連携セーブができました</div>
@@ -6406,11 +6393,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         pairStories: {},          // VIPペア特別ストーリー { pairId: {owned, read, session} }（購入状態・読書進行）
         trioStories: {},          // VIP3匹特別ストーリー { trioId: {owned, read, session} }（購入状態・読書進行）
         board: null,              // お店の掲示板 { requests, memos, storyNext, tweetsUsed, thanks, rot, postCount }（移行処理で初期化）
-        helpSeen: false,          // 遊び方モーダルを見たか（初回起動時の自動表示は1回だけ。閉じたときに true を保存する）
+        helpSeen: false,          // 遊び方モーダルを見たか（自動表示はせず右上の🔔から開く。閉じたときに true を保存する）
         tutorial: { step:0, done:false, skipped:false }, // 🎓 第1夜チュートリアル（新規プレイヤーのみ。既存セーブは loadState で完了扱いにして表示しない）
         tabHintsSeen: {},         // タブを初めて開いた時の一言説明を見たか { モーダル種別: true }（一度だけ表示）
         kodawariTipSeen: false,   // 🔍 こだわり注文の初回説明バーを見たか（こだわり注文の初出時に一度だけ表示）
-        googleNewsSeen: false,    // 🔑 Google連携セーブのお知らせバーを見たか（チュートリアル完了時／既存プレイヤーは起動時に一度だけ表示し、閉じたら二度と出ない）
+        googleNewsSeen: false,    // 🔑 Google連携セーブのお知らせバーを見たか（第1夜の精算後／既に第2夜以降の既存プレイヤーは起動時に一度だけ表示し、閉じたら二度と出ない）
         homeGuideShown: false,    // 🐾 ホーム画面追加の案内カードを表示したか（第2夜の精算を閉じた直後に一度だけ表示。既に第3夜以上まで進んだ既存セーブは移行処理で表示済み扱いにして出さない）
         night2Whim: { done:false, normalSeen:0 }, // 🎲 第2夜の確定きまぐれ：第2夜の2匹目の通常猫の注文を1回だけ「きまぐれ」に確定させる記録（normalSeen＝第2夜に来店した通常猫の数、done＝そのきまぐれ猫へ提供済み）。既に第3夜以上まで進んだ既存セーブは移行処理で done 扱いにして影響させない
         events: null,             // 🌙 物語イベントの記録 { promiseNight, bringDue, bringDone, rumorsHeard, pairs }（猫同士の小さな約束・噂の猫。pairs は約束ペアごとの記録で、トップレベルの3フィールドはさば→きじの旧形式互換。移行処理で初期化）
@@ -6436,7 +6423,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           var d = defaultState();
           for (var k in d) if (parsed[k] !== undefined) d[k] = parsed[k];
           /* 既存セーブ（helpSeen を持たないセーブ）は、遊び方をすでに
-             見たものとして扱い、初回自動表示の対象にしない */
+             見たものとして扱う */
           if (parsed.helpSeen === undefined) d.helpSeen = true;
           /* 既存セーブ（tutorial を持たないセーブ）は、チュートリアルを
              完了したものとして扱い、新規プレイヤー以外には表示しない。
@@ -6533,10 +6520,19 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (!state.tutorial || typeof state.tutorial !== 'object') state.tutorial = { step:0, done:true, skipped:true };
       if (typeof state.tutorial.done !== 'boolean') state.tutorial.done = true;
       if (typeof state.tutorial.step !== 'number') state.tutorial.step = 0;
-      /* ステップは0〜6の範囲に収める（壊れた・矛盾したセーブでも、
-         案内バーと来店ガードが同じステップを見て矛盾しないように） */
+      /* 旧6ステップ形式のセーブを、新しい2ステップ形式へ読み替える：
+         旧1・2（メニューでヒント確認）と旧3（材料を選んで調合）は
+         新1（材料を選んで作る）、旧4（猫に渡す）は新2（猫に渡す）、
+         旧5（補充）・旧6（掲示板）は1杯目を提供済みなので完了扱い。
+         新形式は step 0〜2 しか保存しないため、3以上は旧形式と
+         判定でき、読み替えを毎回通しても二重には効かない */
       if (state.tutorial.step < 0) state.tutorial.step = 0;
-      if (state.tutorial.step > 6) state.tutorial.step = 6;
+      else if (state.tutorial.step === 3) state.tutorial.step = 1;
+      else if (state.tutorial.step === 4) state.tutorial.step = 2;
+      else if (state.tutorial.step >= 5){
+        state.tutorial.step = 2;
+        state.tutorial.done = true;
+      }
       if (!state.tabHintsSeen || typeof state.tabHintsSeen !== 'object') state.tabHintsSeen = {};
       if (typeof state.kodawariTipSeen !== 'boolean') state.kodawariTipSeen = false;
       /* 🔑 Google連携セーブのお知らせ：無いセーブ（既存セーブ含む）は
@@ -8992,8 +8988,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        合わせる。100dvh／100svh は端末やアプリ内ブラウザによって
        ステータスバー／ナビバーの裏側まで含んだ値を返すことがあり、
        その分だけ下部パネル（メニュー／ずかん／補充／ショップのナビ）が
-       画面外へ押し出されてしまう（チュートリアル第1夜ステップ1で
-       光る「メニュー」が見えずタップできなかった実機報告）。
+       画面外へ押し出されてしまう（第1夜で下部ナビが見えず
+       タップできなかった実機報告）。
        visualViewport.height は実際に見えている高さなので、これに
        合わせれば案内バー表示中でもナビは常に画面内に残る。
        高さの変化はシーン（flex で伸縮する店内エリア）が吸収し、
@@ -10135,15 +10131,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var recolBubbleDef = (typeof recolDefByCat === 'function') ? recolDefByCat(occ.catId) : null;
         b.className = 'order-bubble recol';
         b.innerHTML = '<span class="ob-head">' + vipHtml + memoHtml + '<span class="ob-badge">🍷 限定注文</span></span><span class="ob-main">' + orderNameHtml(recolBubbleDef ? recolBubbleDef.cocktail.name : occ.orderText) + '</span><span class="ob-sub">' + occ.name + 'の特別注文</span>';
-      } else if (occ.tutorial && tutActive() && state.tutorial.step < 5){
+      } else if (occ.tutorial && tutActive()){
         /* 🎓 チュートリアル第1夜の最初の客：注文は従来どおり
            ホットミルク割固定のまま、吹き出しは猫のセリフで頼む形に
            する（説明ウィンドウではなく、世界観の中で誘導する）。
            本文は文節単位の改行（orderTextHtml）で、単語の途中では
            割れない。既存セーブ（チュートリアル完了済み）では
            occ.tutorial が立たないため、通常の注文吹き出しのまま。
-           ステップ5以降（提供済み）でもこのセリフは出さない
-           （開き直しでステップ1の吹き出しが復活する矛盾の防止） */
+           提供してチュートリアルが完了した瞬間に、吹き出しは
+           tutRestoreBubble が通常の注文表示へ戻す */
         b.className = 'order-bubble tut-order';
         b.innerHTML = ((vipHtml || memoHtml) ? '<span class="ob-head">' + vipHtml + memoHtml + '</span>' : '') + '<span class="ob-main">' + tutFirstLineHtml() + '</span><span class="ob-sub">' + occ.name + 'の注文</span>';
       } else {
@@ -10371,25 +10367,19 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          夜は始まらない。閉じたあとは通常の来店チェック（空席確認の
          定期処理・退店後の補充）で自然に来店が再開する */
       if (nightCardOpenFlag) return;
-      /* 🎓 チュートリアル中（第1夜・未完了）は、最初の1匹に提供し終わり、
-         続く補充ステップ（5）・掲示板ステップ（6）が完了するまで
-         他の猫を来店させない。
+      /* 🎓 チュートリアル中（第1夜・未完了）は、最初の1匹に
+         1杯目を提供し終わるまで他の猫を来店させない。
          最初の1匹自身の来店だけは通す（tutSpawned が立つ前＝まだ
-         チュートリアル猫が出ていない間）。
-         ただし tutSpawned はセッション内だけの変数で、アプリを
-         閉じて開き直すと false に戻る。そのため、保存された
-         ステップが5以上（＝最初の1杯を提供済みで、補充・掲示板の
-         案内中）のセーブでは、開き直しても最初の客のセリフ吹き出し
-         や固定注文を復活させず、来店自体を止める（ステップ5の案内
-         バーとステップ1の吹き出しが同時に出る矛盾の再発防止）。
-         ステップ1〜4（まだ提供していない）で開き直した場合は、
-         最初の客が同じ注文で再来店し、保存されたステップから
-         そのまま続けられる。
-         チュートリアル完了で tutFinish が呼ばれて done になれば
-         （スキップ時も）tutActive() が false になり、通常の来店に戻る。
-         来店の入口はこの関数だけなので、初回スポーン／空席チェック／
-         退店後の補充のすべてがこのガードで止まる */
-      if (tutActive() && (tutSpawned || tutOcc() || state.tutorial.step >= 5)) return;
+         チュートリアル猫が出ていない間）。tutSpawned はセッション内
+         だけの変数で、閉じて開き直すと false に戻るため、提供前に
+         開き直した場合は最初の客が同じ注文で再来店し、保存された
+         ステップからそのまま続けられる。提供済みのセーブは
+         チュートリアル完了（done）になっているため、固定注文や
+         セリフ吹き出しが復活することはない。
+         完了／スキップで tutActive() が false になれば通常の来店に
+         戻る。来店の入口はこの関数だけなので、初回スポーン／
+         空席チェック／退店後の補充のすべてがこのガードで止まる */
+      if (tutActive() && (tutSpawned || tutOcc())) return;
       var type = pickCatType();
       if (!type) return;
       /* VIP猫の連続相談：そのVIPの物語が未完結なら、低確率（約32%）で
@@ -10510,11 +10500,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* 🎓 チュートリアル（第1夜・新規プレイヤーのみ）：このセッションで
          最初の1匹は、必ず簡単な通常注文「ホットミルク割」
          （ミルク＋はちみつ＋ミント＝初期在庫で必ず作れる）にする。
-         2匹目以降と、既存プレイヤー・第2夜以降は通常の抽選のまま。
-         ステップ5以降（提供済み）では固定注文を復活させない
-         （来店ガード側でも止めているが、念のための二重の歯止め） */
+         2匹目以降と、既存プレイヤー・第2夜以降は通常の抽選のまま */
       var tutForced = false;
-      if (tutActive() && !tutSpawned && !storyEp && state.tutorial.step < 5){
+      if (tutActive() && !tutSpawned && !storyEp){
         ord = { type:'normal', recipeId: TUT_RECIPE_ID };
         tutForced = true;
         tutSpawned = true;
@@ -13062,11 +13050,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         state.night2Whim.done = true;
         save();
       }
-      /* 🎓 チュートリアルの猫へ提供できたら、補充ステップ（5）へ進む。
-         猫の反応が落ち着いた頃に案内を切り替える。チュートリアル
-         自体の完了は、補充ステップを終えた時点（tutFinish） */
+      /* 🎓 チュートリアルの猫へ注文どおりの一杯を提供した瞬間に
+         チュートリアル完了（tutOnServe）。注文と違う一杯だった場合は
+         完了にせず、次のお客さまで改めて案内する */
       if (occ && occ.tutorial && tutActive()){
-        setTimeout(function(){ tutServeDone(); }, 1800);
+        tutOnServe(occ, (tray && tray.recipe) ? tray.recipe.id : null);
       }
       var cat = catById(occ.catId);
       var order = recipeById(occ.orderId);
@@ -13999,13 +13987,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       applyGuideAuto();
       if (typeof renderTray === 'function') renderTray();
       /* 🎓 チュートリアル未完了のまま第2夜へ進んだ場合は、ここで
-         終了扱いにして次回以降は表示しない。遊び方をまだ見て
-         いなければ、精算を閉じた後に一度だけ開く */
-      var tutExpired = false;
+         終了扱いにして次回以降は表示しない。遊び方モーダルは
+         自動では開かない（右上の🔔からいつでも見られる） */
       if (state.tutorial && !state.tutorial.done && !state.tutorial.skipped){
         state.tutorial.done = true;
         state.tutorial.expired = true;
-        tutExpired = true;
       }
       /* GA4: 新しい夜の開始を計測 */
       if (typeof trackEvent === 'function') trackEvent('night_start', { night: state.night });
@@ -14045,8 +14031,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (state.night === 3 && !state.homeGuideShown){
         setTimeout(showHomeGuide, 700);
       }
-      if (tutExpired && !state.helpSeen){
-        setTimeout(function(){ if (!state.helpSeen && !currentModal) openModal('help'); }, 1400);
+      /* 🔑 Google連携セーブの案内：第1夜の精算画面を閉じて第2夜へ
+         進んだ直後に、一度だけ出す（チュートリアル完了直後には
+         出さない）。既に表示済み（googleNewsSeen）のセーブには
+         出ない。開店トーストの後に読めるよう少し遅らせる */
+      if (state.night === 2 && !state.googleNewsSeen){
+        setTimeout(showGoogleNews, 1800);
       }
       var th = currentTheme();
       toast('第' + state.night + '夜、開店です！', th.icon + ' 今夜は' + th.name + 'です（ノルマ ' + quotaFor(state.night) + 'コイン）');
@@ -15766,66 +15756,57 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        🎓 第1夜チュートリアル（新規プレイヤーのみ）＆タブ初回説明
        ■ チュートリアルは state.tutorial { step, done, skipped } で管理する。
          既存セーブは loadState／migrateState で done:true になるため
-         表示されるのは新規プレイヤーの第1夜だけ。
-       ■ 流れは実際の初回の遊び方に合わせた6ステップ：
-         ① 注文を見る → ② メニュー（レシピ帳）でレシピのヒントを確認する
-         → ③ 材料を選んで調合し、レシピを発見（解放）する
-         → ④ 猫をタップして出す → ⑤ 補充タブで材料の補充方法を覚える
-         → ⑥ お店の掲示板の3タブの役割を覚える。
-         発見前はメニューから直接作れないので、②は「ヒント確認」、
-         ③は「材料を選んで作る」ことが主役になる。④の案内で
-         「一度発見したレシピは次からメニューで直接作れる」ことも伝える。
-       ■ ⑤補充ステップは、最初の1匹への提供が終わった後に始まる。
-         補充タブを光らせて案内し、タブ内の注記で「材料ごとに+5ずつ
-         買える」「まとめて補充は2割引」も伝える。完了条件は
-         「実際に1回補充する」または「注記の『わかった！』を押す」の
-         どちらかで、コイン不足でも詰まらないようにしてある。
-         どちらを満たしても完了ではなく、⑥掲示板ステップへ進む。
-       ■ ⑥掲示板ステップは、⑤の完了後に始まる。カウンター右端の
-         掲示板小物（#boardProp）を光らせてタップを案内し、開いたら
-         モーダル内の注記で3タブ（おすそわけ依頼＝ご近所さんへ材料を
-         届けると報酬／常連メモ＝常連さんの小さなお願い／お礼の
-         張り紙）の役割を一言ずつ伝える。第1夜では依頼やメモがまだ
-         無い場合があるので、完了条件は注記の「わかった！」を押す
-         ことだけにしてある（閉じて開き直しても注記は再表示される）。
+         表示されるのは新規プレイヤーの第1夜だけ。旧6ステップ形式の
+         セーブは migrateState が新形式へ読み替える（旧5・6＝提供済み
+         は完了扱い）。
+       ■ 流れは「1杯目の提供完了」までの Step 0 ＋ 全2ステップ：
+         Step 0（来店待ち）案内バーは出さず、最初の猫が来店して
+         セリフ吹き出しが出たら自動で Step 1 へ。
+         Step 1／2（材料を選んで作る）1行のスリムバーと、光る
+         カテゴリボタン／ピッカー内の正しい材料セル／「作る！」で
+         誘導する（注文と違う一杯がトレイにある時は「片付ける」へ）。
+         Step 2／2（猫に渡す）『ホットミルク割』がトレイに載ったら
+         光る猫をタップして渡す案内に切り替わる。
+         完了は提供した瞬間。完了トーストで「一度発見したレシピは
+         次からメニューでワンタップ作成できる」ことを伝え、そのまま
+         通常の来店（2匹目以降）へ進む。遊び方モーダルや Google
+         連携案内バーは完了直後には出さない（遊び方は右上の🔔から、
+         Google案内は第1夜の精算後に一度だけ）。
+       ■ 補充・掲示板・メニューなどの説明はチュートリアルには入れず、
+         後から自分のペースでタブを開いた時の初回タブ説明
+         （showTabHintOnce）だけで伝える。
        ■ 最初の客の注文は、初期在庫で必ず作れる簡単な1杯
          （ホットミルク割＝ミルク＋はちみつ＋ミント）に固定する
          （spawnCat 側で occ.tutorial を立てて差し替える）。
          吹き出しは説明文ではなく猫のセリフ（TUT_FIRST_LINE）で頼み、
-         調合の各ステップでは次にタップすべき場所（メニューボタン／
-         材料カテゴリ／ピッカー内の正しい材料／「作る！」／猫）が
-         ほのかに光るガイド（.tut-glow）で誘導する。案内バーは
-         セリフと重複しないよう、次の一手だけを伝える。
-       ■ チュートリアル中は他の猫を来店させない：最初の1匹に提供し
-         終わり、⑥掲示板ステップが完了する（＝チュートリアル完了）まで、
-         spawnCat の入口で2匹目以降の来店を止める。完了／スキップ後は
-         通常の来店に戻る。
+         次にタップすべき場所がほのかに光るガイド（.tut-glow）で
+         誘導する。案内バーはセリフと重複しないよう、次の一手だけを
+         1行で伝える。
+       ■ チュートリアル中は他の猫を来店させない：最初の1匹に
+         1杯目を提供し終わる（＝チュートリアル完了）まで、spawnCat の
+         入口で2匹目以降の来店を止める。完了／スキップ後は通常の
+         来店に戻る。
        ■ 途中で閉じて開き直した場合：保存された step から再開する。
-         ①〜④（まだ提供していない）なら最初の客が同じ注文で
-         再来店し、⑤⑥（提供済み）なら最初の客のセリフ吹き出しや
-         固定注文は復活させず、案内バーのステップどおりに続けられる
-         （tutSpawned はセッション内変数のため、判定は step>=5 が正）。
-         万一⑤⑥で最初の客が注文待ちのまま座っていたら、tutRefresh が
-         退店させて矛盾を解消する。
-       ■ 初回ヘルプの自動表示との順序：チュートリアルが有効な間は
-         init 側でヘルプ自動表示を止め、完了／スキップした時点で
-         （まだ見ていなければ）ヘルプを開く。競合はしない。
+         まだ提供していない間は最初の客が同じ注文で再来店する
+         （tutSpawned はセッション内変数のため開き直しで戻る）。
+         トレイは保存されないため、Step 2 で開き直した場合は
+         tutRefresh が Step 1（材料選び）へ戻して矛盾を解消する。
        ========================================================= */
     var TUT_RECIPE_ID = 'r4'; /* ホットミルク割（初期在庫10個ずつで作れる） */
-    /* 🎓 最初の客が吹き出しで頼むセリフ（確定文面）。案内バナーは
+    /* 🎓 最初の客が吹き出しで頼むセリフ（確定文面）。案内バーは
        このセリフと重複しないよう、次にタップする場所だけを伝える */
-    var TUT_FIRST_LINE = 'マスター、まずは定番の『ホットミルク割』を1杯お願いできるかにゃ？（ベース・ミキサー・おつまみを1つずつ選ぶんだよにゃ！）';
+    var TUT_FIRST_LINE = 'マスター、まずは定番の『ホットミルク割』を1杯お願いできるかにゃ？（ベース・割材・おつまみを1つずつ選ぶんだよにゃ！）';
     /* セリフの文節割りは明示する：自動分割だと『ホット／ミルク割』
        のようにレシピ名の途中で割れることがあるため、文節ごとに
        nowrap の span へ分け、切れ目にだけ <wbr> を置く
        （文節単位の改行ルール。数字と単位「1杯」「1つずつ」も離さない） */
     function tutFirstLineHtml(){
       var segs = ['マスター、', 'まずは', '定番の', '『ホットミルク割』を', '1杯',
-                  'お願い', 'できるかにゃ？', '（ベース・', 'ミキサー・', 'おつまみを',
+                  'お願い', 'できるかにゃ？', '（ベース・', '割材・', 'おつまみを',
                   '1つずつ', '選ぶんだよにゃ！）'];
       return segs.map(function(t){ return '<span class="ob-nw">' + t + '</span>'; }).join('<wbr>');
     }
-    var tutSpawned = false;   /* このセッションでチュートリアル注文を出したか（開き直すと false に戻るため、提供済みかどうかは保存された step>=5 で判定する。spawnCat のガード参照） */
+    var tutSpawned = false;   /* このセッションでチュートリアル注文を出したか（開き直すと false に戻るため、提供前に開き直せば最初の客が再来店する。spawnCat のガード参照） */
     function tutState(){
       if (!state.tutorial || typeof state.tutorial !== 'object') state.tutorial = { step:0, done:true, skipped:true };
       return state.tutorial;
@@ -15842,258 +15823,140 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       return null;
     }
-    /* チュートリアルの状態に合わせて、案内バー・光らせる対象・
-       モーダル内の注記を描き直す。世界の変化（来店／モーダル開閉／
-       トレイ変化／材料ボタンの再描画）のたびに各所から呼ばれる */
+    /* 🎓 最初の固定セリフ吹き出しを、通常の注文吹き出し
+       （レシピ名＋○○の注文）へ戻す。完了／スキップの瞬間に呼ぶ */
+    function tutRestoreBubble(occ){
+      if (!occ || !occ.orderEl) return;
+      var order = recipeById(occ.orderId);
+      if (!order) return;
+      occ.orderEl.className = 'order-bubble center-seat';
+      occ.orderEl.innerHTML = '<span class="ob-main">' + orderNameHtml(order.name) + '</span><span class="ob-sub">' + occ.name + 'の注文</span>';
+      fitOrderBubble(occ.orderEl, occ);
+    }
+    /* チュートリアルの状態に合わせて、案内バーと光らせる対象を
+       描き直す。世界の変化（来店／モーダル開閉／トレイ変化／
+       材料ボタンの再描画）のたびに各所から呼ばれる */
     function tutRefresh(){
       var banner = $('tutBanner');
       if (!banner || !state) return;
       document.querySelectorAll('.tut-glow').forEach(function(el){ el.classList.remove('tut-glow'); });
       if (!tutActive()){
         banner.style.display = 'none';
-        banner.classList.remove('tut-step6');
         document.body.classList.remove('tut-on');
         return;
       }
-      document.body.classList.add('tut-on');
       var t = tutState();
-      /* 🎓 ステップ6の間だけ、案内バーの右側を削って掲示板に
-         被らないようにする（CSS: #tutBanner.tut-step6）。
-         それ以外のステップではクラスを外し、通常の幅・位置に戻す */
-      banner.classList.toggle('tut-step6', t.step >= 6);
       var occ = tutOcc();
       var rec = recipeById(TUT_RECIPE_ID);
       /* --- ステップの自動進行（世界の状態から判定する） --- */
       var changed = false;
       function setStep(n){ if (t.step !== n){ t.step = n; changed = true; } }
-      if (occ && occ.orderEl && t.step === 0) setStep(1);            /* 注文の吹き出しが出た */
-      if (currentModal === 'menu' && t.step === 1) setStep(2);       /* メニューを開いた */
-      if (t.step === 2 && !currentModal) setStep(3);                 /* メニューを閉じた＝ヒント確認済み */
-      if (t.step < 5 && tray && tray.recipe && tray.recipe.id === TUT_RECIPE_ID && t.step >= 1) setStep(4); /* 注文どおり作れた（メニューを経由せず作れた場合も拾う）。補充ステップ（5）に入ったら戻さない */
-      if (t.step === 4 && !tray) setStep(3);                         /* 片付けたら調合ステップへ戻る */
+      if (occ && occ.orderEl && t.step === 0) setStep(1);            /* セリフ吹き出しが出た＝Step 1 へ */
+      if (t.step === 1 && tray && tray.recipe && tray.recipe.id === TUT_RECIPE_ID) setStep(2); /* 注文どおり作れた＝Step 2 へ */
+      if (t.step === 2 && !tray) setStep(1);                         /* 片付けた／開き直した＝材料選びへ戻る */
       if (changed) save();
-      /* 🎓 矛盾状態の自己修復：ステップ5以降（最初の1杯を提供済み）
-         なのに、最初の客が注文待ちのまま座っている場合は、古い
-         セリフ吹き出しと固定注文を残さず退店してもらい、現在の
-         ステップの案内どおりに続けられるようにする（吹き出しは
-         startLeave が消す）。通常の提供直後は busy のため触らず、
-         従来の退店演出のままになる */
-      if (t.step >= 5 && occ && occ.phase === 'seated' && !occ.busy){
-        startLeave(occ.seatIdx);
-      }
-      /* --- モーダル内の注記（バーはモーダルの下に隠れるため） --- */
+      /* 🎓 材料ピッカー：正しい材料そのものをほのかに光らせ、
+         文字を読まなくても直感で選べるようにする（注記は出さない） */
       var body = $('modalBody');
-      if (body && currentModal === 'menu' && t.step <= 2 && !$('tutMenuNote')){
-        var note = document.createElement('div');
-        note.id = 'tutMenuNote';
-        note.className = 'tut-note';
-        note.innerHTML = '🎓 <b>ヒント確認</b>：『ホットミルク割』は、<b>ミルクとはちみつとミント</b>で作ります。まだ発見していないレシピはメニューから直接作れないので、この画面を閉じて、下の材料ボタンから3つの材料を選んでください。';
-        body.insertBefore(note, body.firstChild);
-        segWrapTree(note);
-      }
-      if (body && currentModal === 'menu' && t.step <= 2){
-        /* ベース選択では「ミルク」、ミルクのページでは未発見の先頭行
-           （＝ホットミルク割）を光らせる */
-        var glowTarget = null;
-        if (menuBase === null) glowTarget = body.querySelector('[data-menubase="milk"]');
-        else if (menuBase === 'milk') glowTarget = body.querySelector('.recipe-row.locked');
-        if (glowTarget) glowTarget.classList.add('tut-glow');
-      }
-      /* 🎓 材料ピッカー：メニューを経由せず先に材料を選んだ場合
-         （ステップ1〜2）でも同じように案内する。正しい材料そのものを
-         ほのかに光らせ、文字を読まなくても直感で選べるようにする */
-      if (body && currentModal === 'pick' && t.step <= 3 && rec && pickKind){
-        if (!$('tutPickNote')){
-          var note2 = document.createElement('div');
-          note2.id = 'tutPickNote';
-          note2.className = 'tut-note';
-          note2.textContent = '🎓 『ホットミルク割』の' + CAT_LABEL[pickKind] + 'は「' + ingName(pickKind, rec[pickKind]) + '」だよ。光っている材料をタップしてね。';
-          body.insertBefore(note2, body.firstChild);
-          segWrapTree(note2);
-        }
+      if (body && currentModal === 'pick' && t.step === 1 && rec && pickKind){
         var pickGlow = body.querySelector('[data-pick="' + rec[pickKind] + '"]');
         if (pickGlow) pickGlow.classList.add('tut-glow');
       }
-      /* 🎓 ステップ5（補充）：補充タブを開いたら、買い方を注記で伝え、
-         「まとめて補充」を光らせる。完了は実際に1回補充するか、
-         注記の「わかった！」を押すか（コイン不足でも詰まらない）。
-         どちらでもチュートリアル完了にはならず、⑥掲示板ステップへ進む */
-      if (body && currentModal === 'restock' && t.step === 5 && !$('tutRestockNote')){
-        var note3 = document.createElement('div');
-        note3.id = 'tutRestockNote';
-        note3.className = 'tut-note';
-        note3.innerHTML = '🎓 材料が減ってきたら、ここでコインを使って買い足せます。「<b>まとめて補充</b>」は、全ての材料を5個ずつ<b>2割引</b>で買えるお得なボタンです。1回補充してみるか、下の「わかった！」ボタンで次へ進んでください。<br><button class="tut-ok-btn" id="tutRestockOk" type="button">わかった！</button>';
-        body.insertBefore(note3, body.firstChild);
-        segWrapTree(note3);
-        var okBtn = note3.querySelector('#tutRestockOk');
-        if (okBtn) okBtn.addEventListener('click', function(){
-          if (note3.parentNode) note3.parentNode.removeChild(note3);
-          tutBoardStep();
-        });
-      }
-      if (body && currentModal === 'restock' && t.step === 5){
-        var bulkGlow = body.querySelector('#bulkBtn');
-        if (bulkGlow) bulkGlow.classList.add('tut-glow');
-      }
-      /* 🎓 ステップ6（掲示板）：掲示板モーダルを開いたら、3タブの役割を
-         注記で一言ずつ伝える。完了は注記の「わかった！」を押すことだけ
-         （第1夜は依頼・メモがまだ無い場合があるため）。タブ切替で本文が
-         再描画されても、tutRefresh が呼ばれれば注記は再表示される */
-      if (body && currentModal === 'board' && t.step >= 6 && !$('tutBoardNote')){
-        var note4 = document.createElement('div');
-        note4.id = 'tutBoardNote';
-        note4.className = 'tut-note';
-        note4.innerHTML = '🎓 <b>お店の掲示板の見方</b><br>' +
-          '📦 <b>おすそわけ依頼</b>：ご近所のお店に材料を届けると、コインや星がもらえます。<br>' +
-          '🐾 <b>常連メモ</b>：常連さんのお願いが貼られます。その猫が来店した時に、合う味の一杯を出すと解決できます。<br>' +
-          '💌 <b>お礼の張り紙</b>：お客さまからのお礼のメッセージが集まります。<br>' +
-          'お店を続けていくと、少しずつ増えていきますよ。<br><button class="tut-ok-btn" id="tutBoardOk" type="button">わかった！</button>';
-        body.insertBefore(note4, body.firstChild);
-        segWrapTree(note4);
-        var boardOkBtn = note4.querySelector('#tutBoardOk');
-        if (boardOkBtn) boardOkBtn.addEventListener('click', function(){
-          if (note4.parentNode) note4.parentNode.removeChild(note4);
-          tutFinish();
-        });
-      }
-      if (body && currentModal === 'board' && t.step >= 6){
-        var boardTabsEl = body.querySelector('.board-tabs');
-        if (boardTabsEl) boardTabsEl.classList.add('tut-glow');
-      }
-      /* --- 案内バーの文と、光らせる対象 --- */
-      var label = '', text = '';
+      /* --- 案内バーの1行文と、光らせる対象 --- */
       if (t.step === 0){
-        label = '🎓 チュートリアル';
-        text = '最初のお客さまが来店します。頭の上に注文の吹き出しが出たらチェック！';
-      } else if (t.step === 1){
-        label = '🎓 ステップ 1／6：注文を見る';
-        /* 猫のセリフが注文内容を伝えているので、バーは次の一手だけ */
-        text = '光っている「メニュー（レシピ帳）」を開いて、作り方のヒントを見てみよう。';
-        var menuBtn = document.querySelector('.tab-btn[data-modal="menu"]');
-        if (menuBtn) menuBtn.classList.add('tut-glow');
-      } else if (t.step === 2){
-        label = '🎓 ステップ 2／6：ヒントを確認する';
-        text = 'メニューでヒントを確認したら、閉じて材料選びへ進もう。';
-      } else if (t.step === 3){
-        if (tray){
-          label = '🎓 ステップ 3／6：材料を選んで調合';
-          text = 'トレイの一杯は注文と違うみたい。光っている「片付ける」で空にして、ミルク＋はちみつ＋ミントで作り直そう。';
-          var discardBtn = $('trayDiscard');
-          if (discardBtn) discardBtn.classList.add('tut-glow');
-        } else {
-          label = '🎓 ステップ 3／6：材料を選んで調合';
-          /* 光らせるのは「次にタップすべき場所」1か所だけ：
-             まだ合っていない材料カテゴリをベース→割材→おつまみの
-             順に1つずつ案内し、3つそろったら「作る！」を光らせる */
-          var nextKind = null;
-          if (rec){
-            ['base','mixer','snack'].forEach(function(kind){
-              if (!nextKind && sel[kind] !== rec[kind]) nextKind = kind;
-            });
-          }
-          if (nextKind){
-            text = '次は光っている「' + CAT_LABEL[nextKind] + '」をタップして、「' + ingName(nextKind, rec[nextKind]) + '」を選ぼう。';
-            var catBtns = $('catBtns');
-            var kindIdx = ['base','mixer','snack'].indexOf(nextKind);
-            if (catBtns && catBtns.children[kindIdx]) catBtns.children[kindIdx].classList.add('tut-glow');
-          } else {
-            text = '材料がそろったよ。光っている「作る！」をタップしよう。注文どおり作ると、レシピを発見（解放）できるよ。';
-            var mk = $('makeBtn');
-            if (mk) mk.classList.add('tut-glow');
-          }
-        }
-      } else if (t.step === 4) {
-        label = '🎓 ステップ 4／6：猫をタップして出す';
-        text = 'レシピ発見！『ホットミルク割』がトレイに載ったよ。光っている猫をタップして提供しよう。一度発見したレシピは、次からメニューで選んで直接作れます。';
-        if (occ && occ.el) occ.el.classList.add('tut-glow');
-      } else if (t.step === 5) {
-        label = '🎓 ステップ 5／6：材料の補充';
-        text = '材料が無くなった時は、下の「補充」タブでコインを払って買い足せるよ。光っている「補充」タブを開いて、補充の仕方を確認しよう。';
-        var restockBtn = document.querySelector('.tab-btn[data-modal="restock"]');
-        if (restockBtn) restockBtn.classList.add('tut-glow');
-      } else {
-        label = '🎓 ステップ 6／6：お店の掲示板';
-        text = '最後に、カウンター右端の掲示板を見てみよう。光っている掲示板をタップして開いてね。ご近所さんからの依頼や、常連さんのメモが貼られる場所だよ。';
-        var boardPropEl = $('boardProp');
-        if (boardPropEl) boardPropEl.classList.add('tut-glow');
+        /* Step 0（来店待ち）：案内バーは出さない */
+        banner.style.display = 'none';
+        document.body.classList.remove('tut-on');
+        return;
       }
-      /* 🎓 自動進行でステップが変わった場合にも追従させるため、
-         最終的なステップでステップ6専用の幅を付け直す */
-      banner.classList.toggle('tut-step6', t.step >= 6);
-      $('tutStepLabel').textContent = label;
-      $('tutText').innerHTML = segWbrHtml(text);
+      var text = '';
+      if (t.step === 2){
+        text = 'できた！光っている猫をタップして渡そう🥂';
+        if (occ && occ.el) occ.el.classList.add('tut-glow');
+      } else if (tray){
+        /* 注文と違う一杯がトレイにある：片付けて作り直すよう誘導する */
+        text = '注文と違うみたい。光る「片付ける」をタップ';
+        var discardBtn = $('trayDiscard');
+        if (discardBtn) discardBtn.classList.add('tut-glow');
+      } else {
+        /* 光らせるのは「次にタップすべき場所」1か所だけ：
+           まだ合っていない材料カテゴリをベース→割材→おつまみの
+           順に1つずつ案内し、3つそろったら「作る！」を光らせる */
+        var nextKind = null;
+        if (rec){
+          ['base','mixer','snack'].forEach(function(kind){
+            if (!nextKind && sel[kind] !== rec[kind]) nextKind = kind;
+          });
+        }
+        if (nextKind === 'base'){
+          text = '光っている「ベース」から「ミルク」を選ぼう';
+        } else if (nextKind === 'mixer'){
+          text = '次は「割材」から「はちみつ」を選ぼう';
+        } else if (nextKind === 'snack'){
+          text = '次は「おつまみ」から「ミント」を選ぼう';
+        } else {
+          text = '材料がそろったよ！光っている「作る！」をタップ';
+        }
+        if (nextKind){
+          var catBtns = $('catBtns');
+          var kindIdx = ['base','mixer','snack'].indexOf(nextKind);
+          if (catBtns && catBtns.children[kindIdx]) catBtns.children[kindIdx].classList.add('tut-glow');
+        } else {
+          var mk = $('makeBtn');
+          if (mk) mk.classList.add('tut-glow');
+        }
+      }
+      /* 1行固定（CSS の nowrap）なので文節分割は不要。単語の途中で
+         割れることはなく、狭い画面では文字が少し縮んで収まる */
+      $('tutText').textContent = text;
       /* モーダル表示中はバー自体が覆いの下になるので出さない
-         （案内はモーダル内の注記が担う） */
-      banner.style.display = currentModal ? 'none' : 'flex';
+         （ピッカー内では光る材料セルが案内を担う） */
+      var showBar = !currentModal;
+      banner.style.display = showBar ? 'flex' : 'none';
+      document.body.classList.toggle('tut-on', showBar);
     }
-    /* 🎓 最初の1匹への提供が終わったら、完了ではなく補充ステップ（5）へ。
-       この間も tutActive() は true のままなので、他の猫の来店は
-       spawnCat のガードで引き続き止まる */
-    function tutServeDone(){
+    /* 🎓 チュートリアルの猫へ提供した瞬間：注文どおりなら完了、
+       注文と違う一杯なら完了にせず、次のお客さまで改めて案内する
+       （その猫は通常どおり退店し、来店ガードが解けて次の1匹が
+       同じ固定注文で来店する） */
+    function tutOnServe(occ, servedRecipeId){
+      if (servedRecipeId === TUT_RECIPE_ID){
+        tutFinish(occ);
+        return;
+      }
       var t = tutState();
-      if (t.done || t.step >= 5) return;
-      t.step = 5;
+      t.step = 1;
+      tutSpawned = false;
       save();
       tutRefresh();
-      toast('🎓 1杯目、提供できた！', '次は、材料の補充の仕方を覚えよう');
+      toast('注文と違う一杯だったみたい', '次に来るお客さまに『ホットミルク割』を出してみよう');
     }
-    /* 🎓 補充ステップの完了条件を満たしたら、掲示板ステップ（6）へ進む。
-       補充モーダルを開いたままなら閉じて、光る掲示板と案内バーが
-       見える状態にする */
-    function tutBoardStep(){
-      var t = tutState();
-      if (t.done || t.step >= 6) return;
-      t.step = 6;
-      save();
-      if (currentModal === 'restock') closeModal();
-      tutRefresh();
-      toast('🎓 あと1つだけ！', 'カウンター右端の掲示板を見てみよう');
-    }
-    /* 🎓 補充タブで実際に1回補充できたら、補充ステップ完了→掲示板へ */
-    function tutOnRestock(){
-      if (!tutActive()) return;
-      var t = tutState();
-      if (t.step >= 5 && !t.done) tutBoardStep();
-    }
-    /* ヘルプの後追い表示：補充タブを開いたまま完了した場合など、
-       モーダル表示中は開けないので、閉じるまで少し待って再試行する */
-    function tutOpenHelpLater(ms){
-      setTimeout(function(){
-        if (!state || state.helpSeen) return;
-        if (currentModal){ tutOpenHelpLater(1200); return; }
-        openModal('help');
-      }, ms);
-    }
-    /* チュートリアル完了：お祝いを出し、まだ見ていなければ
-       遊び方（ヘルプ）を続けて開く */
-    function tutFinish(){
+    /* チュートリアル完了：1杯目を提供した時点で完了とし、固定
+       吹き出しを通常表示へ戻す。完了トーストで「一度発見した
+       レシピは次からメニューでワンタップ作成できる」ことを伝える。
+       遊び方モーダルと Google 連携案内バーはここでは出さない
+       （遊び方は右上の🔔から、Google案内は第1夜の精算後に一度だけ） */
+    function tutFinish(occ){
       var t = tutState();
       if (t.done) return;
       t.done = true;
-      t.step = 6;
+      t.step = 2;
       save();
+      tutRestoreBubble(occ);
       tutRefresh();
-      toast('🎓 チュートリアル完了！', '基本の流れはバッチリです。このまま夜のお店を楽しんでね');
-      /* 🔑 チュートリアルの締めに、Google連携セーブの案内を一度だけ出す。
-         ヘルプが後から開く場合はその下に残り、閉じた後に読める。
-         「わかった」で googleNewsSeen が記録され、起動時のお知らせとは
-         二重にならない */
-      showGoogleNews();
-      if (!state.helpSeen) tutOpenHelpLater(1500);
+      toast('1杯目できた！', '一度発見したレシピは、次から下の「メニュー」からワンタップで作れるよ📖✨');
     }
-    /* スキップ：いつでも止められる。ヘルプは同じく後から開く */
+    /* スキップ：確認なしでいつでも止められる。遊び方モーダルと
+       Google 連携案内バーはスキップ直後にも出さない */
     function tutSkip(){
       var t = tutState();
       if (t.done) return;
       t.done = true;
       t.skipped = true;
       save();
+      tutRestoreBubble(tutOcc());
       tutRefresh();
       toast('🎓 チュートリアルをスキップしました', '遊び方は右上の🔔からいつでも見られます');
-      /* 🔑 スキップ直後でも分かるよう、Google連携セーブの案内を
-         一度だけ出す（完了時と同じバー・同じ記録フラグ） */
-      showGoogleNews();
-      if (!state.helpSeen) tutOpenHelpLater(900);
     }
     var tutSkipBtn = $('tutSkipBtn');
     if (tutSkipBtn) tutSkipBtn.addEventListener('click', tutSkip);
@@ -16160,15 +16023,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
 
     /* ---------- 🔑 Google連携セーブのお知らせ（一度だけ） ----------
        Googleアカウント連携セーブの実装を知らせる小さな案内バー。
-       出すのは次のどちらか一度だけ：
-       ・新規プレイヤー：チュートリアル完了時（tutFinish）／
-         スキップ直後（tutSkip）に、チュートリアルの締めとして出す
-       ・既存プレイヤー（チュートリアル完了済みのセーブ）：次回起動時に
-         init から出す
+       出すのは落ち着いたタイミングに一度だけ：
+       ・新規プレイヤー：第1夜の精算画面を閉じて第2夜へ進んだ直後
+         （startNextNight）。チュートリアル完了／スキップ直後には
+         出さない
+       ・既に第2夜以降へ進んだ既存プレイヤー：次回起動時に init から
+         出す（第1夜の途中のセーブは精算後の経路で出るため、
+         init 側は第2夜以降の時だけ出す）
        「わかった」を押したら state.googleNewsSeen に記録して保存する
-       ので、二度と出ない。新規プレイヤーはチュートリアル側の案内で
-       済むため、init 側はチュートリアル未完了の間は出さない
-       （tutActive の間は showGoogleNews を呼ばないことで二重表示を防ぐ）。
+       ので、二度と出ない。表示済みの既存セーブには出ない。
        バーは「わかった」を押すまで残るが、ゲーム進行は妨げない */
     function showGoogleNews(){
       if (!state || state.googleNewsSeen) return;
@@ -16340,18 +16203,18 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       $('modalOverlay').classList.add('open');
       /* 案3：このタブを初めて開いた時だけ、役割の一言説明を先頭に出す */
       showTabHintOnce(kind);
-      /* 🎓 チュートリアル：モーダルを開いたことで進むステップや、
-         モーダル内の注記・光らせる対象を反映する */
+      /* 🎓 チュートリアル：ピッカー内の光る材料セルと、
+         案内バーの表示／非表示を反映する */
       tutRefresh();
     }
     function closeModal(){
-      /* 遊び方モーダルを閉じたら「見た」を即時保存する。これにより
-         初回起動時の自動表示は1回だけになり、次回以降は開かない。
-         🔔からの手動表示はいつでも可能（この処理は表示自体には影響しない） */
+      /* 遊び方モーダルを閉じたら「見た」を即時保存する。
+         自動表示はしないため、開くのは右上の🔔からの手動表示だけ
+         （この処理は表示自体には影響しない） */
       if (currentModal === 'help' && state && !state.helpSeen){ state.helpSeen = true; saveNow(); }
       closeZukanPop(); closeBadgeHint(); $('modalOverlay').classList.remove('open'); $('modalOverlay').classList.remove('lab-top'); currentModal = null; inviteConfirm = null; pairConfirm = null; trioConfirm = null; callConfirm = null; labConfirm = null; lgMemoConfirm = false;
-      /* 🎓 チュートリアル：モーダルを閉じたことで進むステップ
-         （例：メニューを閉じる＝ヒント確認済み）を反映する */
+      /* 🎓 チュートリアル：案内バーを再表示し、次の一手の
+         文面と光らせる対象を最新の選択に合わせる */
       tutRefresh();
       /* 🧺 精算画面の「補充する」から補充タブを開いていた場合は、
          閉じたら精算画面に戻す（夜の進行は「次の夜へ」だけ。
@@ -17012,6 +16875,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             state.coins -= it.restock;
             state.stock[stockKey(pk, rid)] = stockOf(pk, rid) + 5;
             save(); renderStatus(); buildCatButtons(); renderModalBody();
+            tutRefresh(); /* 🎓 再描画で消えたピッカー内の光を付け直す */
           });
         });
       }
@@ -17124,7 +16988,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
               menuBase = b.getAttribute('data-menubase');
               renderModalBody();
               $('modal').scrollTop = 0;
-              tutRefresh(); /* 🎓 ベースページへ進んだら、対象レシピへの光を付け直す */
             });
           });
         } else {
@@ -17282,7 +17145,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             });
           });
           save(); renderStatus(); buildCatButtons(); renderModalBody();
-          tutOnRestock(); /* 🎓 チュートリアル補充ステップ：実際に補充できたら完了 */
         });
         /* 補充量の切り替え（C）と自動補充スイッチ（E）：どちらも
            セーブに保存して次回も維持する。補充の吹き出しは出さない */
@@ -17332,7 +17194,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             state.coins -= price;
             state.stock[stockKey(parts[0], parts[1])] = stockOf(parts[0], parts[1]) + q;
             save(); renderStatus(); buildCatButtons(); renderModalBody();
-            tutOnRestock(); /* 🎓 チュートリアル補充ステップ：実際に補充できたら完了 */
           });
         });
         body.querySelectorAll('[data-unlock]').forEach(function(b){
@@ -18034,7 +17895,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
               boardState().unreadThanks = 0; save(); updateBoardBadge();
             }
             renderModalBody();
-            tutRefresh(); /* 🎓 掲示板チュートリアル注記を再描画で消さない */
           });
         });
         body.querySelectorAll('[data-deliver]').forEach(function(btn){
@@ -18701,6 +18561,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       guardInterior(); /* 内装画像の読み込み失敗を監視し、自動で再試行する */
       preloadPoses(); /* ポーズはキューで少しずつ先読みする（一斉デコードはしない） */
       buildGlows();
+      /* 🎓 チュートリアル中は、おつまみの初期選択（ミント＝正解）が
+         最初からそろっていると「おつまみからミントを選ぶ」案内を
+         体験できないため、お魚チップスから始める（セッション内の
+         選択だけの調整で、セーブには影響しない） */
+      if (tutActive() && sel.snack === 'mint') sel.snack = 'fish';
       buildCatButtons();
       renderTray();
       renderStatus();
@@ -18709,31 +18574,26 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       updateZukanBadge();
       /* 精算待ちのまま閉じていたら、精算画面から再開する */
       if (state.pendingSettle) setTimeout(showSettlement, 1600);
-      /* 初回プレイの最初の起動時だけ、遊び方モーダルを自動で開く。
-         既存セーブは loadState で helpSeen=true として読み込まれるため、
-         ここで開くのは新規プレイヤーのときだけ。閉じると closeModal が
-         helpSeen を保存するので、次回以降の起動では自動で開かない */
-      /* 🎓 チュートリアルが有効な新規プレイヤーは、遊び方モーダルの
-         自動表示より先にチュートリアルを案内する。ヘルプはチュートリアル
-         完了／スキップの時点で tutFinish／tutSkip から開くので、
-         ここでは自動表示せず、順序が競合しないようにする */
-      if (tutActive()){
-        tutRefresh();
-      } else if (!state.helpSeen && !state.pendingSettle){
-        setTimeout(function(){ if (!state.helpSeen && !currentModal) openModal('help'); }, 500);
-      }
+      /* 🎓 チュートリアルが有効な新規プレイヤーは、案内バーの
+         状態を初期表示に合わせる（Step 0 ではバーは出ない）。
+         遊び方モーダルは起動時・チュートリアル完了時・スキップ時の
+         いずれも自動では開かない（右上の🔔からいつでも見られる。
+         閉じた時に helpSeen が保存される点は従来どおり） */
+      if (tutActive()) tutRefresh();
       /* 🔑 Google連携セーブのお知らせ（既存プレイヤー向け・一度だけ）：
-         チュートリアルを終えた既存セーブにだけ、起動時に一度出す。
-         新規プレイヤーはチュートリアル完了／スキップ時に案内済みに
-         なるので、チュートリアルが有効な間（tutActive）は出さない。
-         精算待ちの再開時は出さず、次回起動に持ち越す（フラグは
-         閉じた時にだけ立つので、見逃しても次回また出る） */
-      if (!tutActive() && state.tutorial && state.tutorial.done && !state.googleNewsSeen && !state.pendingSettle){
+         既に第2夜以降へ進んだセーブにだけ、起動時に一度出す。
+         第1夜の途中のセーブは、第1夜の精算画面を閉じた直後
+         （startNextNight）に出るため、ここでは出さない（チュート
+         リアル完了直後の再起動でも出ない）。精算待ちの再開時は
+         出さず、次回起動に持ち越す（フラグは閉じた時にだけ立つ
+         ので、見逃しても次回また出る） */
+      if ((state.night || 1) >= 2 && !state.googleNewsSeen && !state.pendingSettle){
         setTimeout(showGoogleNews, 2500);
       }
-      /* 📖 更新のお知らせ（既存プレイヤー向け・一度だけ）：出す条件は
-         Googleお知らせと同じ。両方とも未読の場合は Google 側が先に
-         出て、閉じた直後にこちらが続く（showUpdateNews が重なりを
+      /* 📖 更新のお知らせ（既存プレイヤー向け・一度だけ）：
+         チュートリアルを終えたセーブにだけ起動時に一度出す。
+         Googleお知らせと両方未読の場合は Google 側が先に出て、
+         閉じた直後にこちらが続く（showUpdateNews が重なりを
          避け、hideGoogleNews が改めて呼ぶ） */
       if (!tutActive() && state.tutorial && state.tutorial.done && pendingUpdateNews() && !state.pendingSettle){
         setTimeout(showUpdateNews, 3400);
