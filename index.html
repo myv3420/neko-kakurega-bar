@@ -2845,7 +2845,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       #tutBanner .tut-main{ flex:0 1 auto; min-width:0; }
       #tutBanner .tut-text{
-        font-size:clamp(9.5px, 2.95vw, 13px); font-weight:800;
+        font-size:clamp(9px, 2.8vw, 13px); font-weight:800;
         line-height:1.35; white-space:nowrap;
       }
       #tutBanner .tut-skip{
@@ -13798,8 +13798,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
            上で進行が進んでいるためここは通常どおり精算へ進む） */
         if (oliverEarlyPending()){
           if (prevMoodEp < MOOD_GOAL)
-            toast('🚪 オリバーの相談を聞いてから精算しよう',
-              oliverInShop() ? 'オリバーをタップして、話を聞いてね' : 'もうすぐオリバーが来店します');
+            toast('🚪 オリバーの相談を聞いてから精算しましょう',
+              oliverInShop() ? 'オリバーをタップして、話を聞いてください' : 'もうすぐオリバーが来店します');
         } else {
           state.pendingSettle = true;
           /* 🐾 おねだりメモの吹き出しが出る場合は、読み終えるまで
@@ -13942,8 +13942,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          星降る夜は大成功の確率がほんの少しだけ上がる（35%→42%） */
       var bigSuccess = matched && occ.orderType !== 'normal' && occ.orderType !== 'consult' && Math.random() < (state.theme === 'star' ? 0.42 : 0.35);
       /* 🎲 きまぐれ案内終了（段階5）：提供した瞬間に案内を終え、
-         短いトーストで「外しても大丈夫。猫は温かく受け取って
-         くれるよ」なことを伝える。大成功の時はその反応を邪魔
+         短いトーストで「外しても大丈夫です。猫は温かく受け取って
+         くれます」なことを伝える。大成功の時はその反応を邪魔
          しないよう、祝う文面を主にして添えるだけにする。
          案内が持ち越し中（deferred）の注文へ提供した場合は
          フラグを立てず、次回のきまぐれ注文で改めて案内する。
@@ -13957,9 +13957,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             state.night2Whim.guideDone = true; /* 旧記録とも揃えておく */
           save();
           tutRefresh(); /* 案内バーをその場で消す（古い段階文面を残さない） */
-          if (bigSuccess) toast('大成功！気分にぴったりの一杯だったね🎲✨', 'きまぐれ注文は、外しても大丈夫だよ');
-          else if (matched) toast('気分に合った一杯だったね🎲', '外しても大丈夫。猫は温かく受け取ってくれるよ');
-          else toast('外しても大丈夫だよ🍀', '猫は温かく受け取ってくれるよ。次は💭の材料で試してみよう');
+          if (bigSuccess) toast('大成功！気分にぴったりの一杯でしたね🎲✨', 'きまぐれ注文は、外しても大丈夫です');
+          else if (matched) toast('気分に合った一杯でしたね🎲', '外しても大丈夫です。猫は温かく受け取ってくれます');
+          else toast('外しても大丈夫です🍀', '猫は温かく受け取ってくれます。次は💭の材料で試してみてください');
         } else if (!occ.whimGuideDeferred && !state.whimGuideSeen){
           state.whimGuideSeen = true;
           if (state.night2Whim && typeof state.night2Whim === 'object')
@@ -13978,13 +13978,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         state.kodawariTipSeen = true;
         save();
         tutRefresh(); /* 案内バーをその場で消す（古い段階文面を残さない） */
-        if (bigSuccess) toast('大成功！こだわりに応えられたね🔍✨', '『なぞの実験カクテル』のまま提供しても、正解として扱われるよ');
-        else if (matched) toast('こだわりに応えられたね🔍', '『なぞの実験カクテル』のまま提供しても、正解として扱われるよ');
-        else toast('指定材料を全部使えば正解だよ🔍', '『なぞの実験カクテル』のまま提供しても、正解として扱われるよ');
+        if (bigSuccess) toast('大成功！こだわりに応えられましたね🔍✨', '『なぞの実験カクテル』のまま提供しても、正解として扱われます');
+        else if (matched) toast('こだわりに応えられましたね🔍', '『なぞの実験カクテル』のまま提供しても、正解として扱われます');
+        else toast('指定材料を全部使えば正解です🔍', '『なぞの実験カクテル』のまま提供しても、正解として扱われます');
       }
       /* 💭 お悩み相談案内終了：提供した瞬間に案内を終え、短い
-         トーストで「外しても大丈夫。猫は温かく受け取ってくれる
-         よ」なことを伝える。解決した時はその反応を邪魔しない
+         トーストで「外しても大丈夫です。猫は温かく受け取って
+         くれます」なことを伝える。解決した時はその反応を邪魔しない
          よう、祝う文面を主にして添えるだけにする。案内が
          持ち越し中（deferred）の注文へ提供した場合はフラグを
          立てず、次回のお悩み相談で改めて案内する。案内対象で
@@ -13996,8 +13996,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           state.consultGuideSeen = true;
           save();
           tutRefresh(); /* 案内バーをその場で消す（古い段階文面を残さない） */
-          if (matched) toast('気持ちに合った一杯だったね💭', '外しても大丈夫。猫は温かく受け取ってくれるよ');
-          else toast('外しても大丈夫だよ🍀', '猫は温かく受け取ってくれるよ。次は💭の材料で試してみよう');
+          if (matched) toast('気持ちに合った一杯でしたね💭', '外しても大丈夫です。猫は温かく受け取ってくれます');
+          else toast('外しても大丈夫です🍀', '猫は温かく受け取ってくれます。次は💭の材料で試してみてください');
         } else if (!occ.consultGuideDeferred && !state.consultGuideSeen){
           state.consultGuideSeen = true;
           save();
@@ -14195,8 +14195,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
              側で精算へ進む */
           if (oliverEarlyPending()){
             if (prevMoodServe < MOOD_GOAL)
-              toast('🚪 オリバーの相談を聞いてから精算しよう',
-                oliverInShop() ? 'オリバーをタップして、話を聞いてね' : 'もうすぐオリバーが来店します');
+              toast('🚪 オリバーの相談を聞いてから精算しましょう',
+                oliverInShop() ? 'オリバーをタップして、話を聞いてください' : 'もうすぐオリバーが来店します');
           } else {
             state.pendingSettle = true;
             /* 🐾 おねだりメモの吹き出しが出る場合は、読み終えるまで
@@ -17216,6 +17216,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     var menuSpecial = false;
     /* =========================================================
        🎓 第1夜チュートリアル（新規プレイヤーのみ）＆タブ初回説明
+       ■ 案内・説明の文章（案内バー・ピッカー内メモ・案内終了／
+         完了トースト）は、ですます調（丁寧語）で統一する
+         （2026/12/12 しろねこさん指示）。猫のセリフ吹き出しは
+         キャラクターの声なので対象外。今後案内文を追加・変更
+         する時も、タメ口（だよ／しよう／みたい等）を混ぜず、
+         文節単位の改行・表示が崩れていないか必ず確認すること
        ■ チュートリアルは state.tutorial { step, done, skipped } で管理する。
          既存セーブは loadState／migrateState で done:true になるため
          表示されるのは新規プレイヤーの第1夜だけ。旧6ステップ形式の
@@ -17405,7 +17411,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        2026/12/12 しろねこさん指示）。お悩み相談は💭が付いた
        ものを選べばよいだけなので、この一文は入れない */
     function whimGuidePickText(){
-      return '💭マークが付いた材料が、希望の味に合うよ。光っている材料を選んでみよう。光っているものがない場合は、どれを選んでも大丈夫です';
+      return '💭マークが付いた材料が、希望の味に合います。光っている材料を選んでみてください。光っているものがない場合は、どれを選んでも大丈夫です';
     }
     function kodawariGuidePickText(occ){
       var shortLabel = { base:'ベース', mixer:'割材', snack:'おつまみ' };
@@ -17414,7 +17420,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var freeKinds = ['base','mixer','snack'].filter(function(k){
         return reqKinds.indexOf(k) === -1;
       }).map(function(k){ return shortLabel[k]; });
-      var text = '光っている材料が指定の材料だよ。全部選んでみよう。';
+      var text = '光っている材料が指定の材料です。全部選んでみてください。';
       if (freeKinds.length)
         text += '光っているものがない「' + freeKinds.join('・') + '」は、どれを選んでも大丈夫です';
       else
@@ -17422,7 +17428,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       return text;
     }
     function consultGuidePickText(){
-      return '💭マークが付いた材料が、気持ちに合う味だよ。光っている材料を選んでみよう';
+      return '💭マークが付いた材料が、気持ちに合う味です。光っている材料を選んでみてください';
     }
     /* きまぐれ案内を描く。案内対象がいれば true を返し、
        いなければ false（呼び出し側がバーを隠す）。文面は段階ごとに
@@ -17452,11 +17458,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var text = '';
       if (tray && drinkTasteKeys(tray.combo).indexOf(occ.whimTaste) !== -1){
         /* 段階3：希望の味に合う一杯がトレイにある。猫を光らせて提供へ */
-        text = 'できた！光っている猫をタップして渡そう🥂';
+        text = 'できました！光る猫をタップして渡してください🥂';
         if (occ.el) occ.el.classList.add('tut-glow');
       } else if (tray){
         /* 段階4：味が合わない一杯がトレイにある。片付けて作り直すよう誘導 */
-        text = '味が合っていないみたい。「片付ける」で空にして、💭の材料で作り直そう';
+        text = '味が合っていないようです。「片付ける」で空にして、💭の材料で作り直してください';
         var discardBtn = $('trayDiscard');
         if (discardBtn) discardBtn.classList.add('tut-glow');
       } else if (occ.whimGuidePickerSeen){
@@ -17464,7 +17470,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         text = whimGuidePickText();
       } else {
         /* 段階1：注文が出た時。希望の味を伝える（味名は注文に応じて差し替え） */
-        text = 'きまぐれ注文だよ。「' + (TASTE_LABELS[occ.whimTaste] || '') + '」味が希望みたい。味に合う材料を選んで作ってみよう';
+        text = 'きまぐれ注文です。「' + (TASTE_LABELS[occ.whimTaste] || '') + '」味が希望のようです。味に合う材料を選んで作ってみてください';
       }
       if (!tray){
         /* 材料選びへ誘導：カテゴリボタンを光らせる（ピッカー内の
@@ -17518,7 +17524,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          4. 指定材料が揃っていない一杯の時：「片付ける」を
             光らせて作り直しへ誘導
          5. 提供後：案内を終えて「『なぞの実験カクテル』のまま
-            提供しても、正解として扱われるよ」のトースト
+            提供しても、正解として扱われます」のトースト
             （serveDrink 側。大成功時はその反応を邪魔しない文面）
        ■ モーダルは開かず、下部ナビも隠さない。バーはモーダル表示中
          だけ覆いの下になるため出さず、ピッカー内では先頭メモと
@@ -17599,11 +17605,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var text = '';
       if (tray && occ.specialReqs.every(function(r){ return tray.combo[r.kind] === r.id; })){
         /* 段階3：指定材料を全部使った一杯がトレイにある。猫を光らせて提供へ */
-        text = 'できた！光っている猫をタップして渡そう🥂';
+        text = 'できました！光る猫をタップして渡してください🥂';
         if (occ.el) occ.el.classList.add('tut-glow');
       } else if (tray){
         /* 段階4：指定材料が揃っていない一杯がトレイにある。片付けて作り直すよう誘導 */
-        text = '指定の材料がまだ揃っていないみたい。「片付ける」で空にして作り直そう';
+        text = '指定の材料がまだ揃っていないようです。「片付ける」で空にして作り直してください';
         var discardBtn = $('trayDiscard');
         if (discardBtn) discardBtn.classList.add('tut-glow');
       } else if (occ.kodawariGuidePickerSeen){
@@ -17611,7 +17617,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         text = kodawariGuidePickText(occ);
       } else {
         /* 段階1：注文が出た時。指定された材料を全部使うよう誘導 */
-        text = 'こだわり注文だよ。指定された材料を全部使って作ってみよう';
+        text = 'こだわり注文です。指定された材料を全部使って作ってみてください';
       }
       if (!tray){
         /* 材料選びへ誘導：カテゴリボタンを光らせる（ピッカー内の
@@ -17744,11 +17750,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var text = '';
       if (tray && drinkTasteKeys(tray.combo).indexOf(occ.consultTaste) !== -1){
         /* 段階3：気持ちに合う一杯がトレイにある。猫を光らせて提供へ */
-        text = 'できた！光っている猫をタップして渡そう🥂';
+        text = 'できました！光る猫をタップして渡してください🥂';
         if (occ.el) occ.el.classList.add('tut-glow');
       } else if (tray){
         /* 段階4：味が合わない一杯がトレイにある。片付けて作り直すよう誘導 */
-        text = '味が合っていないみたい。「片付ける」で空にして、💭の材料で作り直そう';
+        text = '味が合っていないようです。「片付ける」で空にして、💭の材料で作り直してください';
         var discardBtn = $('trayDiscard');
         if (discardBtn) discardBtn.classList.add('tut-glow');
       } else if (occ.consultGuidePickerSeen){
@@ -17756,7 +17762,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         text = consultGuidePickText();
       } else {
         /* 段階1：注文が出た時。気持ちに合う味の一杯を出すよう誘導 */
-        text = 'お悩み相談だよ。気持ちに合う味の一杯を出してあげよう';
+        text = 'お悩み相談です。気持ちに合う味の一杯を出してみてください';
       }
       if (!tray){
         /* 材料選びへ誘導：カテゴリボタンを光らせる（ピッカー内の
@@ -17982,11 +17988,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       var text = '';
       if (t.step === 2){
-        text = 'できた！光っている猫をタップして渡そう🥂';
+        text = 'できました！光る猫をタップして渡してください🥂';
         if (occ && occ.el) occ.el.classList.add('tut-glow');
       } else if (tray){
         /* 注文と違う一杯がトレイにある：片付けて作り直すよう誘導する */
-        text = '注文と違うみたい。光る「片付ける」をタップ';
+        text = '注文と違います。「片付ける」をタップしてください';
         var discardBtn = $('trayDiscard');
         if (discardBtn) discardBtn.classList.add('tut-glow');
       } else {
@@ -18000,13 +18006,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           });
         }
         if (nextKind === 'base'){
-          text = '光っている「ベース」から「ミルク」を選ぼう';
+          text = '光る「ベース」から「ミルク」を選んでください';
         } else if (nextKind === 'mixer'){
-          text = '次は「割材」から「はちみつ」を選ぼう';
+          text = '次は「割材」から「はちみつ」を選んでください';
         } else if (nextKind === 'snack'){
-          text = '次は「おつまみ」から「ミント」を選ぼう';
+          text = '次は「おつまみ」から「ミント」を選んでください';
         } else {
-          text = '材料がそろったよ！光っている「作る！」をタップ';
+          text = '材料がそろいました！「作る！」をタップしてください';
         }
         if (nextKind){
           var catBtns = $('catBtns');
@@ -18043,13 +18049,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       tutSpawned = false;
       save();
       tutRefresh();
-      toast('注文と違う一杯だったみたい', '次に来るお客さまに『ホットミルク割』を出してみよう');
+      toast('注文と違う一杯だったようです', '次に来るお客さまに『ホットミルク割』を出してみてください');
     }
     /* チュートリアル完了：1杯目を提供した時点で完了とし、固定
        吹き出しを通常表示へ戻す。完了トーストで「一度発見した
        レシピは次からメニューでワンタップ作成できる」ことと、
        続けて「2杯目からは『メニュー』でレシピを確認して作って
-       みよう」を伝える（トーストはキュー方式なので、2件が順番に
+       みてください」を伝える（トーストはキュー方式なので、2件が順番に
        表示されて上書きされない）。
        遊び方モーダルと Google 連携案内バーはここでは出さない
        （遊び方は右上の🔔から、Google案内は第1夜の精算後に一度だけ） */
@@ -18061,8 +18067,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       save();
       tutRestoreBubble(occ);
       tutRefresh();
-      toast('1杯目できた！', '一度発見したレシピは、次から下の「メニュー」からワンタップで作れるよ📖✨');
-      toast('2杯目からは「メニュー」でレシピを確認して作ってみよう📖');
+      toast('1杯目ができました！', '一度発見したレシピは、次から下の「メニュー」からワンタップで作れます📖✨');
+      toast('2杯目からは「メニュー」でレシピを確認して作ってみてください📖');
     }
     /* スキップ：確認なしでいつでも止められる。遊び方モーダルと
        Google 連携案内バーはスキップ直後にも出さない */
