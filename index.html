@@ -2882,7 +2882,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         .tut-glow{ animation:none; }
       }
       /* 🔦 ガイドのスポットライト：第1夜チュートリアル・きまぐれ案内・
-         こだわり案内の間、次に押すべき場所（光っている対象）と
+         こだわり案内・お悩み相談案内の間、次に押すべき場所（光っている対象）と
          案内バー・猫の吹き出しだけを明るいまま残し、それ以外を
          少しだけ暗く落として、押すところがひと目で分かるようにする。
          実体は #app 全体に重ねる SVG の覆いで、明るく残す場所を
@@ -2959,6 +2959,39 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         .pick-item.kodawari-glow{
           animation:none;
           box-shadow:0 0 0 2px rgba(201,122,53,.6), 0 0 8px 2px rgba(232,161,92,.4);
+        }
+      }
+      /* 💭 お悩み相談チュートリアル（初めてのお悩み相談・1回だけ）：
+         きまぐれ・こだわり案内と同じスリムバーを共用し、枠色だけ
+         お悩み相談の吹き出しと同じローズ系に合わせる。文面は段階
+         ごとに変わり、文節の切れ目で折り返す（segWbrHtml）。
+         材料ピッカーでは気持ちに合う材料（💭付き）がほのかに
+         ローズ色に光り、ピッカー先頭にも段階案内のメモを出す */
+      #tutBanner.consult-guide{ border-color:rgba(201,123,155,.9); border-radius:18px; }
+      #tutBanner.consult-guide .tut-text{
+        font-size:clamp(11px, 3.1vw, 12.5px);
+        white-space:normal; line-break:strict;
+      }
+      /* 💭 お悩み相談案内の材料ピッカー内メモ：バーはモーダルの下に
+         なるため、選ぶ段階の案内文はピッカー先頭で伝える */
+      .consult-guide-note{
+        background:#FDF0F3; border:2px dashed #C97B9B; border-radius:12px;
+        padding:7px 11px; font-size:12.5px; font-weight:700; color:#6E3A4E;
+        line-height:1.55; margin:0 0 10px;
+      }
+      .pick-item.consult-glow{
+        border-color:#C97B9B; background:#FDF0F3;
+        animation:consultPulse 1.8s ease-in-out infinite;
+      }
+      .pick-item.sel.consult-glow{ background:#FFE9BC; }
+      @keyframes consultPulse{
+        0%,100%{ box-shadow:0 0 0 1.5px rgba(201,123,155,.45), 0 0 6px 1px rgba(201,123,155,.35); }
+        50%{ box-shadow:0 0 0 2.5px rgba(201,123,155,.75), 0 0 12px 3px rgba(201,123,155,.55); }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .pick-item.consult-glow{
+          animation:none;
+          box-shadow:0 0 0 2px rgba(201,123,155,.6), 0 0 8px 2px rgba(201,123,155,.4);
         }
       }
       .pick-item.whim-glow{
@@ -4168,7 +4201,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       </section>
 
       <!-- 🔦 ガイドのスポットライト覆い：第1夜チュートリアル・
-           きまぐれ案内・こだわり案内の間だけ JS（spotDraw）が表示し、
+           きまぐれ案内・こだわり案内・お悩み相談案内の間だけ
+           JS（spotDraw）が表示し、
            次に押すべき場所・案内バー・猫の吹き出しをマスクの穴として
            明るいまま残して、それ以外を少し暗くする。タップは透過 -->
       <svg id="spotDim" aria-hidden="true">
@@ -6525,9 +6559,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         tabHintsSeen: {},         // タブを初めて開いた時の一言説明を見たか { モーダル種別: true }（一度だけ表示）
         kodawariTipSeen: false,   // 🔍 こだわり注文の初回案内（段階文面のスリムバー＋光るガイド）が済んだか。旧・初回説明バーの既読フラグと共用し、説明を既に見た既存セーブには案内を出さない
         whimGuideSeen: false,     // 🎲 きまぐれ注文の初回案内（段階文面のスリムバー＋光るガイド）が済んだか。何夜目でも初めてのきまぐれ注文で1回だけ出し、提供・スキップで true になる。既にきまぐれを経験済みの既存セーブは loadState／migrateState で true にして出さない
+        consultGuideSeen: false,  // 💭 お悩み相談の初回案内（段階文面のスリムバー＋光るガイド）が済んだか。何夜目でも初めてのお悩み相談で1回だけ出し、提供・スキップで true になる。既にお悩み相談を経験済み・進行が進んだ既存セーブは loadState／migrateState で true にして出さない
+        firstNight: { stage:1 },  // 🌙 第1夜の固定来店順序の進行 { stage }（1＝こだわり／2＝きまぐれ／3＝お悩み相談／4＝オリバー／5＝完了。チュートリアルの最初の1匹の次からこの順で1匹ずつ来店し、5匹目のオリバー第1話で第1夜が終わる。既存セーブは loadState／migrateState で現在位置を推定し、第2夜以降は完了扱いにして影響させない）
         googleNewsSeen: false,    // 🔑 Google連携セーブのお知らせバーを見たか（第1夜の精算後／既に第2夜以降の既存プレイヤーは起動時に一度だけ表示し、閉じたら二度と出ない）
         homeGuideShown: false,    // 🐾 ホーム画面追加の案内カードを表示したか（第2夜の精算を閉じた直後に一度だけ表示。既に第3夜以上まで進んだ既存セーブは移行処理で表示済み扱いにして出さない）
-        night2Whim: { done:false, normalSeen:0, guideSkipped:false, guideDone:false }, // 🎲 第2夜の確定きまぐれ：第2夜の2匹目の通常猫の注文を1回だけ「きまぐれ」に確定させる記録（normalSeen＝第2夜に来店した通常猫の数、done＝そのきまぐれ猫へ提供済み）。guideSkipped／guideDone は旧・確定きまぐれ限定案内の記録で、きまぐれ経験済みかどうかの判定材料として残す（現在の案内自体は whimGuideSeen で管理し、初めてのきまぐれ注文で発動する）。既に第3夜以上まで進んだ既存セーブは移行処理で done 扱いにして影響させない
+        night2Whim: { done:false, normalSeen:0, guideSkipped:false, guideDone:false }, // 🎲 旧・第2夜の確定きまぐれの記録（きまぐれは第1夜の固定順序で確定発生するようになったため、第2夜の確定発生は廃止し通常抽選に戻した）。done／guideSkipped／guideDone はきまぐれ経験済みかどうかの判定材料として残す（現在の案内自体は whimGuideSeen で管理し、初めてのきまぐれ注文で発動する）
         events: null,             // 🌙 物語イベントの記録 { promiseNight, bringDue, bringDone, rumorsHeard, pairs }（猫同士の小さな約束・噂の猫。pairs は約束ペアごとの記録で、トップレベルの3フィールドはさば→きじの旧形式互換。移行処理で初期化）
         nightEvent: null,         // 🌙 「昨夜の続き」用：その夜の印象的な出来事 { night, prio, text }（次の夜の始まりに一度だけ表示して消す）
         wishMemo: null,           // 🐾 次回のおねだりメモ { catId, name, recipeId, night, remindedNight, boostNight }（第1〜10夜は毎精算で生成、第11夜以降は30%で生成。叶えたら消える。night＝生成した夜、remindedNight＝開始カードで知らせた夜、boostNight＝来店優先を使った夜）
@@ -6580,6 +6616,26 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
               !!(nwSeen && typeof nwSeen === 'object' &&
                  (nwSeen.done || nwSeen.guideDone || nwSeen.guideSkipped));
           }
+          /* 💭 お悩み相談の初回案内：この項目を持たない既存セーブは、
+             既にお悩み相談を受けた記録（ずかんの相談回数）があれば
+             案内済みとして出さない。記録が取れないまま進行が進んだ
+             セーブ（第5夜以降）も出さない。それ以外は未案内から
+             始め、初めてのお悩み相談で出す */
+          if (parsed.consultGuideSeen === undefined){
+            var consultDone = false;
+            if (parsed.zukan && typeof parsed.zukan === 'object'){
+              for (var zk in parsed.zukan){
+                var zv = parsed.zukan[zk];
+                if (zv && typeof zv.consult === 'number' && zv.consult > 0) consultDone = true;
+              }
+            }
+            d.consultGuideSeen = ((parsed.night || 1) >= 5) || consultDone;
+          }
+          /* 🌙 第1夜の固定来店順序：この項目を持たない既存セーブは
+             ここでは未判定（null）にしておき、migrateState が
+             現在位置（夜数・各案内の済み具合・オリバーの進行）から
+             推定する。第2夜以降のセーブは完了扱いになり影響しない */
+          if (parsed.firstNight === undefined) d.firstNight = null;
           /* 🐾 ホーム画面追加の案内：この項目を持たない既存セーブの
              うち、既に第3夜を終えて進んでいるもの（第4夜以降）は
              表示済み扱いにして出さない。第2夜以前のセーブは未表示
@@ -6723,6 +6779,39 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         state.night2Whim.guideSkipped = false;
       if (typeof state.night2Whim.guideDone !== 'boolean')
         state.night2Whim.guideDone = !!state.night2Whim.done;
+      /* 💭 お悩み相談の初回案内の移行：無い・壊れたセーブは、
+         お悩み相談を受けた記録（ずかんの相談回数）があれば案内済み、
+         記録が無くても第5夜以降まで進んでいれば案内済みとして
+         出さない。それ以外は未案内から始め、初めてのお悩み相談で
+         案内する（loadState を経ない復元経路でも同じ判定になる） */
+      if (typeof state.consultGuideSeen !== 'boolean'){
+        var consultDoneMig = false;
+        if (state.zukan && typeof state.zukan === 'object'){
+          for (var zkMig in state.zukan){
+            var zvMig = state.zukan[zkMig];
+            if (zvMig && typeof zvMig.consult === 'number' && zvMig.consult > 0) consultDoneMig = true;
+          }
+        }
+        state.consultGuideSeen = ((state.night || 1) >= 5) || consultDoneMig;
+      }
+      /* 🌙 第1夜の固定来店順序の移行：無い・壊れたセーブは現在位置を
+         推定する。第2夜以降まで進んだセーブと、オリバーの第1話を
+         読み終えたセーブは完了扱いにして一切影響させない。第1夜の
+         途中のセーブは、各案内の済み具合から次の順番を決める
+         （こだわり→きまぐれ→お悩み相談→オリバー） */
+      if (!state.firstNight || typeof state.firstNight !== 'object' ||
+          typeof state.firstNight.stage !== 'number'){
+        var fnStage = 5;
+        if ((state.night || 1) === 1 && oliverNextEp() === 1){
+          if (!state.kodawariTipSeen) fnStage = 1;
+          else if (!state.whimGuideSeen) fnStage = 2;
+          else if (!state.consultGuideSeen) fnStage = 3;
+          else fnStage = 4;
+        }
+        state.firstNight = { stage: fnStage };
+      }
+      if (state.firstNight.stage < 1) state.firstNight.stage = 1;
+      if (state.firstNight.stage > 5) state.firstNight.stage = 5;
       /* 操作ガイドの移行：無い・壊れたセーブには夜数からの自動判定を
          与える。手動変更していない（guideManual でない）間は、
          起動時点の夜数でも自動ルールをそっと合わせ直す
@@ -9649,11 +9738,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       return isVipNightUnlocked(c);
     }
     /* 🚪 オリバーの序盤確定来店（第1話・第2話の確定進行）：
-       最初の家猫VIPオリバーは第1夜に解放され、第1夜の後半
-       （賑わい3杯分＝次の来店が4杯目の客になる頃）にドアベル演出
-       つきで確定来店して連続相談・第1話が必ず読める。第2夜も
-       確定来店して第2話が必ず進む（第2夜の確定きまぐれと両立する
-       よう、オリバーはVIP枠・きまぐれは通常猫側で発生する）。
+       最初の家猫VIPオリバーは第1夜に解放され、第1夜の固定順序の
+       5匹目（チュートリアル→こだわり→きまぐれ→お悩み相談の次）
+       としてドアベル演出つきで確定来店して連続相談・第1話が
+       必ず読める。第2夜も確定来店して第2話が必ず進む。
        第3夜以降は通常の来店抽選に戻る。判定は連続相談の進行
        （ep）から毎回行うため、話を読む前に閉じて開き直しても
        同じ夜に改めて確定来店し、体験が失われることはない。
@@ -9664,7 +9752,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       return st.done ? 0 : st.ep; /* 0＝完結済み、それ以外は次に進む話数 */
     }
     /* いまの来店でオリバーを確定させるべきか（タイミング判定つき）。
-       第1夜はチュートリアル中を除き、3杯提供済み（mood>=3）から。
+       第1夜は固定順序の5匹目（stage 4）になってから。
        第2夜は夜の始まりから（おねだりメモのリマインド直後に
        本人が来る形になる） */
     function oliverEarlyDue(){
@@ -9674,8 +9762,45 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (typeof tutActive === 'function' && tutActive()) return false;
       var ep = oliverNextEp();
       if (!ep) return false;
-      if (night === 1) return ep === 1 && (state.mood || 0) >= 3;
+      if (night === 1){
+        if (ep !== 1) return false;
+        /* 🌙 第1夜の固定順序では、こだわり→きまぐれ→お悩み相談の
+           3匹を終えた5匹目としてオリバーが来る（stage 4）。
+           固定順序の対象でないセーブ（移行で完了扱い等）は従来の
+           賑わい3杯分からの確定来店に落とす */
+        if (firstNightScriptActive()) return firstNightStage() === 4;
+        return (state.mood || 0) >= 3;
+      }
       return ep <= 2;
+    }
+    /* 🌙 第1夜の固定来店順序（2026/12/12 しろねこさん指示）：
+       1. チュートリアルの最初の猫（ホットミルク割）
+       2. こだわり注文の猫（確定発生＋こだわり案内）
+       3. きまぐれ注文の猫（確定発生＋きまぐれ案内）
+       4. お悩み相談の猫（確定発生＋お悩み相談案内）
+       5. オリバー（ドアベル演出＋連続相談第1話確定）
+       ちょうど5匹で第1夜が終わるよう、固定順序の間は1匹ずつ
+       来店させる（前の猫が退店してから次の猫が来る。同時に
+       複数座らない）。進行は state.firstNight.stage に保存する
+       （1＝こだわり／2＝きまぐれ／3＝お悩み相談／4＝オリバー／
+       5＝完了）ため、途中で閉じて開き直しても同じ順番から続く。
+       第2夜以降のセーブは移行処理で完了扱いになり影響しない */
+    function firstNightStage(){
+      if (!state || !state.firstNight || typeof state.firstNight.stage !== 'number') return 5;
+      return state.firstNight.stage;
+    }
+    function firstNightScriptActive(){
+      if (!state || (state.night || 1) !== 1) return false;
+      var stage = firstNightStage();
+      return stage >= 1 && stage <= 4 && oliverNextEp() === 1;
+    }
+    /* 固定順序のその1匹への提供（オリバーは第1話の読み終わり）が
+       済んだら次へ進める。段階が一致する時だけ進むので、通常の
+       提供や再来店で二重に進むことはない */
+    function firstNightAdvance(stage){
+      if (!state || !state.firstNight || state.firstNight.stage !== stage) return;
+      state.firstNight.stage = stage + 1;
+      save();
     }
     /* 序盤の話（第1夜＝第1話／第2夜＝第2話）がまだ読めていないか。
        読める前に賑わいが満タンになっても精算へ進めず、話が途中で
@@ -9706,6 +9831,26 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       pendingVipCall = null;
       pendingOliverEarly = false;
       pendingWishVisitName = null;
+      /* 🌙 第1夜の固定来店順序：チュートリアルと、その後の
+         こだわり→きまぐれ→お悩み相談は通常猫だけを来店させ、
+         5匹目はオリバーを確定で来店させる。招待・お呼び出し等の
+         予約があっても固定順序を崩さず、予約はセーブに残ったまま
+         第2夜以降の空席で実現する（予約が消えることはない） */
+      if (firstNightScriptActive() || (typeof tutActive === 'function' && tutActive())){
+        if (firstNightScriptActive() && firstNightStage() === 4 &&
+            !(typeof tutActive === 'function' && tutActive())){
+          var scriptOliver = catById('scot_s');
+          if (scriptOliver){
+            pendingOliverEarly = true;
+            return scriptOliver;
+          }
+        }
+        var scriptNormals = CAT_MASTER.filter(function(c){ return !c.vip; });
+        var scriptUnmet = scriptNormals.filter(function(c){ return !state.zukan[c.id]; });
+        if (scriptUnmet.length && Math.random() < 0.6)
+          return scriptUnmet[Math.floor(Math.random()*scriptUnmet.length)];
+        return scriptNormals[Math.floor(Math.random()*scriptNormals.length)];
+      }
       /* 初回確定来店の予約があれば最優先でその猫を来店させる（席が
          空いたタイミングで消費される。店内に同猫がいる間は消費しない）。
          予約はセーブに残るため、招待が夜の終わり際でも次の夜の最初の
@@ -10151,8 +10296,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     /* きまぐれ注文を1つ作る：味は「解放済み＆在庫のある材料で今すぐ
        作れる組み合わせ」の系統からだけ選び、猫個人の味の偏りと今夜の
        テーマの偏りがあれば少し寄せる。作れる系統が無ければ null。
-       通常の注文抽選（makeOrderFor）と、第2夜の確定きまぐれ
-       （spawnCat）の両方から同じ条件で使う */
+       通常の注文抽選（makeOrderFor）と、第1夜の固定順序・
+       第3夜までの保険の確定きまぐれ（spawnCat）の両方から
+       同じ条件で使う */
     function pickWhimOrder(cat){
       var tastes = feasibleTastes();
       if (!tastes.length) return null;
@@ -10499,6 +10645,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         kodawariGuideMaybeDefer(occ);
       if (occ.orderType === 'whim' && typeof whimGuideMaybeDefer === 'function')
         whimGuideMaybeDefer(occ);
+      /* 💭 初めてのお悩み相談の案内も同じく、チュートリアル中・
+         他の案内表示中は次回のお悩み相談へ持ち越す
+         （consultGuideMaybeDefer） */
+      if (occ.orderType === 'consult' && typeof consultGuideMaybeDefer === 'function')
+        consultGuideMaybeDefer(occ);
       tutRefresh(); /* 🎓 注文の吹き出しが出たらチュートリアルのステップを進める */
     }
 
@@ -10713,6 +10864,17 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          戻る。来店の入口はこの関数だけなので、初回スポーン／
          空席チェック／退店後の補充のすべてがこのガードで止まる */
       if (tutActive() && (tutSpawned || tutOcc())) return;
+      /* 🌙 第1夜の固定来店順序の間は1匹ずつ来店させる：前の猫が
+         退店し終わる（occupants から消える）まで次の猫を来店
+         させず、同時に複数座らない。来店の入口はこの関数だけ
+         なので、初回スポーン／空席チェック／退店後の補充の
+         すべてがこのガードで止まる */
+      if (firstNightScriptActive() && occupants.some(function(o){ return !!o; })) return;
+      /* 🌙 第1夜の精算待ち（5匹目のオリバー第1話を読み終えた後）は
+         新しい猫を来店させない。ちょうど5匹で第1夜が終わり、
+         精算画面の後ろに6匹目が現れることはない（第2夜以降は
+         従来どおり、精算をまたいで座り続けるお客さんもいる） */
+      if (state.pendingSettle && (state.night || 1) === 1 && firstNightStage() >= 5) return;
       /* 🚪 賑わいが満タンでも、オリバーの序盤の話（第1夜＝第1話／
          第2夜＝第2話）がまだ読めていない間は精算を後ろ倒しに
          している（serveDrink／finishEpisode 側）。その間は新しい
@@ -10720,7 +10882,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          読める時間を確保し、精算で話が途中で切れないようにする）。
          チュートリアル中は最初の客の来店を止めない */
       if ((state.mood || 0) >= MOOD_GOAL && !state.pendingSettle &&
-          !tutActive() && oliverEarlyPending()){
+          !tutActive() && oliverEarlyPending() &&
+          !(firstNightScriptActive() && firstNightStage() < 4)){
+        /* 🌙 第1夜の固定順序の途中（オリバーの前）だけは例外：
+           移行した既存セーブで賑わいが先に満タンになっていても、
+           こだわり→きまぐれ→お悩み相談の順序を最後まで通して
+           からオリバーを迎える（来店が止まって詰まらないように） */
         if (oliverInShop() || !oliverEarlyDue()) return;
       }
       var type = pickCatType();
@@ -10820,39 +10987,49 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var memoRecipe = pickMemoRecipe(boardMemoTarget());
         if (memoRecipe) ord = { type:'normal', recipeId: memoRecipe.id };
       }
-      /* 🎲 第2夜の確定きまぐれ：第2夜だけ、2匹目の通常猫（VIPでない猫）の
-         注文を「きまぐれ」（味の希望）に確定させる。第1夜が通常注文
-         中心だったのに対し、自分で考えて調合する楽しさと、外しても
-         ペナルティがなく温かいセリフが返る安心感を早めに体験してもらう
-         ための1回だけの仕掛け。味は通常のきまぐれ抽選と同じ条件
-         （pickWhimOrder＝今すぐ作れる組み合わせの系統から選ぶ）。
-         ・提供が終わるまで done にはしない：途中で閉じて再開しても、
-           次の通常猫で改めて発生し、体験そのものは失われない
-         ・店内にその猫がいる間は次の猫へ重ねて発生させない
-         ・掲示板メモの子本人はメモ連動の注文を優先し、確定きまぐれは
-           次の通常猫へ送る（どちらも潰さない）
-         ・作れる味が無い時も次の通常猫へ送る（詰まらせない）
-         第2夜以外と、既に第3夜以上まで進んだ既存セーブ（移行処理で
-         done 扱い）には一切影響しない。ヒント表示は occ.earlyWhim を
-         見て activeConsultTastes がお悩み相談と同じ💭を付ける */
+      /* 🌙 第1夜の固定来店順序の注文確定：チュートリアルの
+         1杯目を提供したあとは、2匹目＝こだわり注文、3匹目＝
+         きまぐれ注文、4匹目＝お悩み相談を確定で発生させ、
+         それぞれ初めての案内チュートリアル（スリムバー＋
+         スポットライト＋段階誘導）を付ける。5匹目のオリバーは
+         pickCatType 側で確定来店する。注文の作り方は通常抽選と
+         同じ条件（こだわり＝feasibleReqs／きまぐれ＝
+         pickWhimOrder／お悩み相談＝pickConsultWorry＝いずれも
+         今すぐ作れる材料の範囲から選ぶ）で、判定・報酬は変えない。
+         ・提供が終わるまで段階は進めない（serveDrink が進める）：
+           途中で閉じて開き直しても、同じ順番の猫が改めて来店し、
+           体験そのものは失われない
+         ・1匹ずつ来店するため、案内が重なることはない
+         ・作れる材料・味が無い時は注文を確定させず、段階も
+           進めない（次の来店で改めて確定させる。詰まらせない）
+         きまぐれの💭ヒントは案内対象の印（whimGuideTarget）で
+         付ける。第2夜の確定きまぐれは廃止し、通常抽選に戻した
+         （第1夜で経験済みになるため） */
       var earlyWhim = false;
-      if (!storyEp && !type.vip && (state.night || 1) === 2){
-        if (!state.night2Whim || typeof state.night2Whim !== 'object')
-          state.night2Whim = { done:false, normalSeen:0, guideSkipped:false, guideDone:false };
-        var ew = state.night2Whim;
-        if (!ew.done){
-          ew.normalSeen = (typeof ew.normalSeen === 'number' ? ew.normalSeen : 0) + 1;
-          var earlyWhimInShop = occupants.some(function(o){ return !!o && o.earlyWhim; });
-          if (ew.normalSeen >= 2 && !earlyWhimInShop && !isBoardMemoVisit(type.id, visitName)){
-            var forcedWhim = pickWhimOrder(type);
-            if (forcedWhim){ ord = forcedWhim; earlyWhim = true; }
+      var firstNightForced = 0;
+      if (!storyEp && !type.vip && !tutActive() && firstNightScriptActive()){
+        var fnStageNow = firstNightStage();
+        if (fnStageNow === 1){
+          var fnReqs = feasibleReqs();
+          if (fnReqs){
+            ord = { type:'special', reqs:fnReqs, text:specialOrderText(fnReqs) };
+            firstNightForced = 1;
+          }
+        } else if (fnStageNow === 2){
+          var fnWhim = pickWhimOrder(type);
+          if (fnWhim){ ord = fnWhim; firstNightForced = 2; }
+        } else if (fnStageNow === 3){
+          var fnWorry = pickConsultWorry(type);
+          if (fnWorry){
+            ord = { type:'consult', consult:fnWorry, taste:fnWorry.taste, text:fnWorry.text };
+            firstNightForced = 3;
           }
         }
       }
       /* 🎲🔍 第3夜までの確定発生：きまぐれ・こだわりは第3夜までに
          必ず1回ずつ体験できるようにする。
-         ・きまぐれ：第2夜の確定きまぐれ（上記）を維持しつつ、案内を
-           終えていない（＝発生・提供まで至っていない）まま第3夜に
+         ・きまぐれ：案内を終えていない（＝発生・提供まで至って
+           いない）まま第3夜に
            入ったら、第3夜の通常猫（VIPでない猫）の注文1回を
            きまぐれに確定させる（味は pickWhimOrder＝通常抽選と同じ条件）
          ・こだわり：案内を終えていない（＝一度も発生していないか、
@@ -10941,6 +11118,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       catsLayer.appendChild(el);
       var occ = { catId: type.id, name: visitName, el: el, busy: true,
                   tutorial: tutForced, earlyWhim: earlyWhim,
+                  firstNightStage: firstNightForced,
+                  whimGuideTarget: firstNightForced === 2,
                   orderType: ord.type, orderId: ord.recipeId || null,
                   whimTaste: ord.taste || null, orderText: ord.text || null,
                   specialReqs: ord.reqs || null,
@@ -11098,7 +11277,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           var empty = [];
           occupants.forEach(function(o, i){ if (!o) empty.push(i); });
           if (empty.length) spawnCat(empty[Math.floor(Math.random()*empty.length)]);
-        }, 3500 + Math.random()*4000);
+        }, firstNightScriptActive() ? 900 : 3500 + Math.random()*4000);
+        /* 🌙 第1夜の固定順序は1匹ずつの来店になるため、退店後の
+           空き時間を短くして、店内が長く空っぽにならないようにする */
       }
       if (!cat || !cat.poses){
         el.classList.add('leaving');
@@ -13508,6 +13689,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           toast('📖 ' + cat.fixedName + 'の連続相談' + (ch === 2 ? '・第2章' : '') + '、完結！', endingName + '／ ⭐ボーナス+10・思い出バッジ「' + badgeName + '」を獲得');
         }, 800);
       }
+      /* 🌙 第1夜の固定順序の5匹目（オリバー第1話）を読み終えたら
+         固定順序は完了。賑わいもここでちょうど満タンになり、
+         精算へ進む（話が途中で切れることはない） */
+      if (occ.catId === 'scot_s' && ep === 1) firstNightAdvance(4);
       /* 今夜の賑わい＆夜の集計（提供と同じ扱い） */
       var prevMoodEp = state.mood;
       state.mood += 1;
@@ -13611,9 +13796,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* 🔍 こだわり案内が出ている状態でその猫へ提供したかも控える */
       var kodawariGuideWasActive = !!(occ && occ.orderType === 'special' &&
         typeof kodawariGuideOcc === 'function' && kodawariGuideOcc() === occ);
-      /* 🎲 第2夜の確定きまぐれへ提供できたら（合っても外しても）、
-         その1回は済んだものとして記録する。外してもペナルティなし・
-         温かいセリフという従来のきまぐれの挙動はそのまま */
+      /* 💭 お悩み相談案内が出ている状態でその猫へ提供したかも控える */
+      var consultGuideWasActive = !!(occ && occ.orderType === 'consult' &&
+        typeof consultGuideOcc === 'function' && consultGuideOcc() === occ);
+      /* 🎲 確定きまぐれ（第3夜までの保険発生）へ提供できたら
+         （合っても外しても）、きまぐれ経験済みの旧記録にも
+         済んだものとして残す。外してもペナルティなし・温かい
+         セリフという従来のきまぐれの挙動はそのまま */
       if (occ && occ.earlyWhim && state.night2Whim && !state.night2Whim.done){
         state.night2Whim.done = true;
         save();
@@ -13697,6 +13886,28 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         if (bigSuccess) toast('大成功！こだわりに応えられたね🔍✨', '『なぞの実験カクテル』のまま提供しても、正解として扱われるよ');
         else if (matched) toast('こだわりに応えられたね🔍', '『なぞの実験カクテル』のまま提供しても、正解として扱われるよ');
         else toast('指定材料を全部使えば正解だよ🔍', '『なぞの実験カクテル』のまま提供しても、正解として扱われるよ');
+      }
+      /* 💭 お悩み相談案内終了：提供した瞬間に案内を終え、短い
+         トーストで「外しても大丈夫。猫は温かく受け取ってくれる
+         よ」なことを伝える。解決した時はその反応を邪魔しない
+         よう、祝う文面を主にして添えるだけにする。案内が
+         持ち越し中（deferred）の注文へ提供した場合はフラグを
+         立てず、次回のお悩み相談で改めて案内する。案内対象で
+         ないお悩み相談を先に経験した場合は、案内自体を出さない
+         よう済んだものとして記録する（抽選・判定・報酬などの
+         既存仕様は変えない） */
+      if (occ.orderType === 'consult'){
+        if (consultGuideWasActive){
+          state.consultGuideSeen = true;
+          save();
+          tutRefresh(); /* 案内バーをその場で消す（古い段階文面を残さない） */
+          if (matched) toast('気持ちに合った一杯だったね💭', '外しても大丈夫。猫は温かく受け取ってくれるよ');
+          else toast('外しても大丈夫だよ🍀', '猫は温かく受け取ってくれるよ。次は💭の材料で試してみよう');
+        } else if (!occ.consultGuideDeferred && !state.consultGuideSeen){
+          state.consultGuideSeen = true;
+          save();
+          tutRefresh(); /* 案内中の猫が店内にいても、ここで案内を終える */
+        }
       }
       /* きまぐれ／こだわりの支払い基準：出したレシピの価格（実験カクテルなら40） */
       var priceBase = drink.recipe ? drink.recipe.price : 40;
@@ -13858,7 +14069,19 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
            お悩み相談を解決できたときは、賑わいが通常提供分より少し
            多め（+2）に上がる */
         var prevMoodServe = state.mood;
-        state.mood += (occ.orderType === 'consult' && matched) ? 2 : 1;
+        var moodGain = (occ.orderType === 'consult' && matched) ? 2 : 1;
+        /* 🌙 第1夜の固定順序では、5匹目のオリバー第1話を読み
+           終えたところで賑わいがちょうど満タンになるよう、
+           オリバーの前の提供ではゲージを満タンの1つ手前までに
+           抑える（お悩み相談の解決で+2されても先に満タンに
+           ならない。コイン・星などの報酬や判定は変えず、
+           ゲージの進み方だけの調整） */
+        if (firstNightScriptActive() && firstNightStage() < 4)
+          moodGain = Math.min(moodGain, Math.max(0, (MOOD_GOAL - 1) - state.mood));
+        state.mood += moodGain;
+        /* 🌙 固定順序のその1匹への提供が済んだら、次の順番へ
+           進める（こだわり→きまぐれ→お悩み相談→オリバー） */
+        if (occ.firstNightStage) firstNightAdvance(occ.firstNightStage);
         state.nightStats.orders++;
         /* 伝説の秘伝レシピ開発：大成功時の試練カウントと『黄金の
            ハニー滴』の抽選（第100夜未満・未解放では何も起きない） */
@@ -16709,8 +16932,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        きまぐれ注文が初めて来た時に、第1夜チュートリアルと同じ
        「スリムバー＋光るガイド」形式で、文章が段階ごとに変わる
        案内を付ける（何夜目でも、初めてのきまぐれ注文で1回だけ。
-       第2夜の確定きまぐれ自体は従来どおりで、案内の発動条件
-       だけが「確定きまぐれ限定」から「初めてのきまぐれ」へ広がった）。
+       新規セーブでは第1夜の固定順序の3匹目に確定発生する）。
        ■ 済んだかどうかは state.whimGuideSeen に記録する。提供・
          スキップで終わり、二度と出ない。既にきまぐれを経験済みの
          既存セーブ（経験の記録がある／第5夜以降）には出さない
@@ -16777,14 +16999,21 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     function whimGuideMaybeDefer(occ){
       if (!state || state.whimGuideSeen || !occ) return;
       if (whimGuideBlocked()){ occ.whimGuideDeferred = true; return; }
-      if (!state.kodawariTipSeen && typeof occupants !== 'undefined' && occupants){
-        for (var i = 0; i < occupants.length; i++){
-          var o = occupants[i];
-          if (o && o !== occ && o.orderType === 'special' && o.specialReqs &&
-              o.specialReqs.length && o.orderEl && !o.kodawariGuideDeferred){
-            occ.whimGuideDeferred = true;
-            return;
-          }
+      if (typeof occupants === 'undefined' || !occupants) return;
+      for (var i = 0; i < occupants.length; i++){
+        var o = occupants[i];
+        if (!o || o === occ || !o.orderEl) continue;
+        /* こだわり案内・お悩み相談案内の対象が先に店内にいる間は、
+           きまぐれ案内を重ねず次回のきまぐれ注文へ持ち越す */
+        if (!state.kodawariTipSeen && o.orderType === 'special' && o.specialReqs &&
+            o.specialReqs.length && !o.kodawariGuideDeferred){
+          occ.whimGuideDeferred = true;
+          return;
+        }
+        if (!state.consultGuideSeen && o.orderType === 'consult' && o.consultTaste &&
+            !o.consultGuideDeferred){
+          occ.whimGuideDeferred = true;
+          return;
         }
       }
     }
@@ -16800,6 +17029,33 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           o.whimGuideDeferred = true;
       });
     }
+    /* 材料選び段階の案内文（案内バーと材料ピッカー先頭メモで共用）。
+       きまぐれ・こだわりでは、光っている材料が無いカテゴリは
+       どれを選んでも大丈夫なことを必ず添える（例：こだわりが
+       「ミント×レモンスカッシュ」の指定なら、ベースはどれを
+       選んでもよい、と分かるように指定のないカテゴリ名を出す。
+       2026/12/12 しろねこさん指示）。お悩み相談は💭が付いた
+       ものを選べばよいだけなので、この一文は入れない */
+    function whimGuidePickText(){
+      return '💭マークが付いた材料が、希望の味に合うよ。光っている材料を選んでみよう。光っているものがない場合は、どれを選んでも大丈夫です';
+    }
+    function kodawariGuidePickText(occ){
+      var shortLabel = { base:'ベース', mixer:'割材', snack:'おつまみ' };
+      var reqKinds = (occ && occ.specialReqs ? occ.specialReqs : [])
+        .map(function(r){ return r.kind; });
+      var freeKinds = ['base','mixer','snack'].filter(function(k){
+        return reqKinds.indexOf(k) === -1;
+      }).map(function(k){ return shortLabel[k]; });
+      var text = '光っている材料が指定の材料だよ。全部選んでみよう。';
+      if (freeKinds.length)
+        text += '光っているものがない「' + freeKinds.join('・') + '」は、どれを選んでも大丈夫です';
+      else
+        text += '光っているものがない場合は、どれを選んでも大丈夫です';
+      return text;
+    }
+    function consultGuidePickText(){
+      return '💭マークが付いた材料が、気持ちに合う味だよ。光っている材料を選んでみよう';
+    }
     /* きまぐれ案内を描く。案内対象がいれば true を返し、
        いなければ false（呼び出し側がバーを隠す）。文面は段階ごとに
        切り替わる（注文→材料選び→提供／作り直し） */
@@ -16811,6 +17067,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          💭は残り、案内バーと発光だけが消える（従来どおり） */
       occ.whimGuideTarget = true;
       banner.classList.remove('kodawari-guide');
+      banner.classList.remove('consult-guide');
       banner.classList.add('whim-guide');
       /* 材料ピッカー：希望の味に合う材料（💭ヒント付き）をほのかに
          光らせる。判定は既存の💭ヒントと同一（ingMatchesConsult）で、
@@ -16836,7 +17093,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         if (discardBtn) discardBtn.classList.add('tut-glow');
       } else if (occ.whimGuidePickerSeen){
         /* 段階2：材料を選ぶ段階。💭マークの意味を伝える */
-        text = '💭マークが付いた材料が、希望の味に合うよ。光っている材料を選んでみよう';
+        text = whimGuidePickText();
       } else {
         /* 段階1：注文が出た時。希望の味を伝える（味名は注文に応じて差し替え） */
         text = 'きまぐれ注文だよ。「' + (TASTE_LABELS[occ.whimTaste] || '') + '」味が希望みたい。味に合う材料を選んで作ってみよう';
@@ -16910,11 +17167,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         if (el && el.style.display !== 'none') return true;
       }
       if (whimGuideOcc()) return true;
+      if (typeof consultGuideOcc === 'function' && consultGuideOcc()) return true;
       return false;
     }
-    function kodawariGuideOcc(){
+    /* 案内対象の候補（持ち越し中を除く初めてのこだわり注文の猫）。
+       お悩み相談案内側の重なり判定が循環しないよう、候補そのもの
+       だけを見る判定を分けておく */
+    function kodawariGuideRawOcc(){
       if (!state || state.kodawariTipSeen) return null;
-      if (kodawariGuideBlocked()) return null;
       if (typeof occupants === 'undefined' || !occupants) return null;
       for (var i = 0; i < occupants.length; i++){
         var o = occupants[i];
@@ -16922,6 +17182,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
             o.orderEl && !o.kodawariGuideDeferred) return o;
       }
       return null;
+    }
+    function kodawariGuideOcc(){
+      if (kodawariGuideBlocked()) return null;
+      return kodawariGuideRawOcc();
     }
     /* 注文が出た時点で案内を出せない状況なら、その注文には付けず
        次回のこだわり注文へ持ち越す（addOrderBubble から呼ばれる） */
@@ -16948,6 +17212,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var occ = kodawariGuideOcc();
       if (!occ) return false;
       banner.classList.remove('whim-guide');
+      banner.classList.remove('consult-guide');
       banner.classList.add('kodawari-guide');
       /* 材料ピッカー：指定された材料をほのかに光らせる。ピッカーを
          開いたら「選ぶ段階」へ進み、閉じた後のバーもその文面になる */
@@ -16975,7 +17240,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         if (discardBtn) discardBtn.classList.add('tut-glow');
       } else if (occ.kodawariGuidePickerSeen){
         /* 段階2：材料を選ぶ段階。光っている材料が指定の材料であることを伝える */
-        text = '光っている材料が指定の材料だよ。全部選んでみよう';
+        text = kodawariGuidePickText(occ);
       } else {
         /* 段階1：注文が出た時。指定された材料を全部使うよう誘導 */
         text = 'こだわり注文だよ。指定された材料を全部使って作ってみよう';
@@ -17005,9 +17270,155 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       save();
       tutRefresh();
     }
+    /* ---------- 💭 お悩み相談チュートリアル（初めての1回だけ） ----------
+       初めてのお悩み相談に、🎲きまぐれ案内・🔍こだわり案内と
+       同じ「スリムバー＋スポットライト＋段階誘導」形式の案内を
+       付ける（第1夜の固定順序では4匹目に確定発生する）。
+       ■ 1回限り：済んだかどうかは state.consultGuideSeen に
+         記録する。提供・スキップで終わり、二度と出ない。既に
+         お悩み相談を経験済み・進行が進んだ既存セーブには出さない
+         （loadState／migrateState の移行判定）。案内対象の猫が
+         提供前に帰ってしまった・途中で閉じて開き直した場合は、
+         次回のお悩み相談で改めて案内する。
+       ■ チュートリアル中・他の案内／お知らせバー表示中に来た
+         お悩み相談には付けず、次回のお悩み相談へ持ち越す
+         （occ.consultGuideDeferred。consultGuideMaybeDefer／
+         consultGuideDeferIfBlocked）。
+       ■ 流れ（段階文面）：
+         1. 注文が出た時：気持ちに合う味の一杯を出すよう誘導
+            （材料カテゴリボタンを光らせる）
+         2. 材料ピッカーを開いた時：💭マークの材料が気持ちに
+            合う味であることを伝え、光る材料を選ぶよう誘導
+            （ピッカー先頭のメモ＋💭材料の発光。閉じた後の
+            バーもこの文面になる）。💭が付いたものを選べば
+            よいだけなので、「光っているものがない場合は…」の
+            一文は入れない（きまぐれ・こだわりだけ）
+         3. 合う一杯がトレイに載った時：猫を光らせて提供へ誘導
+         4. 合わない一杯の時：「片付ける」を光らせて作り直しへ誘導
+         5. 提供後：案内を終えて「外しても大丈夫」のトースト
+            （serveDrink 側。解決した場合はその反応を邪魔しない文面）
+       ■ モーダルは開かず、下部ナビも隠さない。バーはモーダル表示中
+         だけ覆いの下になるため出さず、ピッカー内では先頭メモと
+         材料の光が案内を担う。スポットライト（spotDraw）も
+         きまぐれ・こだわり案内と共通で、ピッカー内でも効く。
+         お悩み相談の抽選・判定・報酬など既存の仕様は一切
+         変えない（案内は表示だけ） */
+    /* 案内を出せない状況か（チュートリアル中／他の案内・お知らせ
+       バー表示中）。きまぐれ案内は whimGuideOcc、こだわり案内は
+       候補そのもの（kodawariGuideRawOcc）で判定する（こだわり側の
+       判定が consultGuideOcc を見るため循環させない） */
+    function consultGuideBlocked(){
+      if (tutActive()) return true;
+      var bars = ['homeGuide', 'googleNews', 'updateNews'];
+      for (var i = 0; i < bars.length; i++){
+        var el = $(bars[i]);
+        if (el && el.style.display !== 'none') return true;
+      }
+      if (whimGuideOcc()) return true;
+      if (kodawariGuideRawOcc()) return true;
+      return false;
+    }
+    /* 案内対象の候補（持ち越し中を除く初めてのお悩み相談の猫） */
+    function consultGuideRawOcc(){
+      if (!state || state.consultGuideSeen) return null;
+      if (typeof occupants === 'undefined' || !occupants) return null;
+      for (var i = 0; i < occupants.length; i++){
+        var o = occupants[i];
+        if (o && o.orderType === 'consult' && o.consultTaste && o.orderEl &&
+            !o.consultGuideDeferred) return o;
+      }
+      return null;
+    }
+    function consultGuideOcc(){
+      if (consultGuideBlocked()) return null;
+      return consultGuideRawOcc();
+    }
+    /* 注文が出た時点で案内を出せない状況なら、その注文には付けず
+       次回のお悩み相談へ持ち越す（addOrderBubble から呼ばれる） */
+    function consultGuideMaybeDefer(occ){
+      if (!state || state.consultGuideSeen || !occ) return;
+      if (consultGuideBlocked()) occ.consultGuideDeferred = true;
+    }
+    /* 案内中（または案内対象が店内にいる間）にチュートリアル・
+       他の案内が割り込んだら、その注文の案内は次回のお悩み相談へ
+       持ち越す（tutRefresh から呼ばれる） */
+    function consultGuideDeferIfBlocked(){
+      if (!state || state.consultGuideSeen) return;
+      if (!consultGuideBlocked()) return;
+      if (typeof occupants === 'undefined' || !occupants) return;
+      occupants.forEach(function(o){
+        if (o && o.orderType === 'consult' && o.orderEl && !o.consultGuideDeferred)
+          o.consultGuideDeferred = true;
+      });
+    }
+    /* お悩み相談案内を描く。案内対象がいれば true を返し、
+       いなければ false（呼び出し側がバーを隠す）。文面は段階ごとに
+       切り替わる（注文→材料選び→提供／作り直し） */
+    function consultGuideRefresh(banner){
+      var occ = consultGuideOcc();
+      if (!occ) return false;
+      banner.classList.remove('whim-guide');
+      banner.classList.remove('kodawari-guide');
+      banner.classList.add('consult-guide');
+      /* 材料ピッカー：気持ちに合う味の材料（💭ヒント付き）を
+         ほのかに光らせる。判定は既存の💭ヒントと同一
+         （ingMatchesConsult）で、💭表示自体は従来どおり維持する。
+         ピッカーを開いたら「選ぶ段階」へ進み、閉じた後のバーも
+         その文面になる */
+      var body = $('modalBody');
+      if (body && currentModal === 'pick' && pickKind){
+        occ.consultGuidePickerSeen = true;
+        body.querySelectorAll('[data-pick]').forEach(function(el){
+          if (ingMatchesConsult(pickKind, el.getAttribute('data-pick'), [occ.consultTaste]))
+            el.classList.add('consult-glow');
+        });
+      }
+      var text = '';
+      if (tray && drinkTasteKeys(tray.combo).indexOf(occ.consultTaste) !== -1){
+        /* 段階3：気持ちに合う一杯がトレイにある。猫を光らせて提供へ */
+        text = 'できた！光っている猫をタップして渡そう🥂';
+        if (occ.el) occ.el.classList.add('tut-glow');
+      } else if (tray){
+        /* 段階4：味が合わない一杯がトレイにある。片付けて作り直すよう誘導 */
+        text = '味が合っていないみたい。「片付ける」で空にして、💭の材料で作り直そう';
+        var discardBtn = $('trayDiscard');
+        if (discardBtn) discardBtn.classList.add('tut-glow');
+      } else if (occ.consultGuidePickerSeen){
+        /* 段階2：材料を選ぶ段階。💭マークの意味を伝える */
+        text = consultGuidePickText();
+      } else {
+        /* 段階1：注文が出た時。気持ちに合う味の一杯を出すよう誘導 */
+        text = 'お悩み相談だよ。気持ちに合う味の一杯を出してあげよう';
+      }
+      if (!tray){
+        /* 材料選びへ誘導：カテゴリボタンを光らせる（ピッカー内の
+           💭材料の発光と合わせて、次にタップする場所を示す） */
+        var catBtns = $('catBtns');
+        if (catBtns) Array.prototype.forEach.call(catBtns.children, function(b){
+          b.classList.add('tut-glow');
+        });
+      }
+      /* 文節単位の改行（segWbrHtml）：折り返しても単語の途中では
+         割れない。ボタン（スキップ）は1行固定のまま */
+      $('tutText').style.fontSize = '';
+      $('tutText').innerHTML = segWbrHtml(text);
+      var showBar = !currentModal;
+      banner.style.display = showBar ? 'flex' : 'none';
+      document.body.classList.toggle('tut-on', showBar);
+      return true;
+    }
+    /* スキップ：確認なしで案内だけ消す。注文自体は通常どおり
+       続けられ、提供しても案内終了トーストは出ない */
+    function consultGuideSkip(){
+      if (!consultGuideOcc()) return;
+      state.consultGuideSeen = true;
+      save();
+      tutRefresh();
+    }
     /* ---------- 🔦 ガイドのスポットライト ----------
-       第1夜チュートリアル・きまぐれ案内・こだわり案内の間、
-       次に押すべき場所（.tut-glow／.whim-glow／.kodawari-glow で
+       第1夜チュートリアル・きまぐれ案内・こだわり案内・
+       お悩み相談案内の間、次に押すべき場所
+       （.tut-glow／.whim-glow／.kodawari-glow／.consult-glow で
        光っている対象）と案内バー・猫の吹き出しだけを明るいまま
        残し、それ以外を少し暗く落とす（#spotDim の SVG マスクの
        穴として切り抜く）。光らせる対象の選び方・文面・進行は
@@ -17033,7 +17444,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     function spotGuideWanted(){
       if (!state) return false;
       if (tutActive()) return !!(state.tutorial && state.tutorial.step > 0);
-      return !!(whimGuideOcc() || kodawariGuideOcc());
+      return !!(whimGuideOcc() || kodawariGuideOcc() || consultGuideOcc());
     }
     function spotHide(){
       var el = $('spotDim');
@@ -17065,15 +17476,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       function addHole(el, pad, rx){ if (el) holes.push({ el:el, pad:pad, rx:rx }); }
       if (modalOpen){
         if (currentModal !== 'pick'){ spotHide(); return; }
-        var cells = document.querySelectorAll('#modalBody .tut-glow, #modalBody .whim-glow, #modalBody .kodawari-glow');
+        var cells = document.querySelectorAll('#modalBody .tut-glow, #modalBody .whim-glow, #modalBody .kodawari-glow, #modalBody .consult-glow');
         if (!cells.length){ spotHide(); return; }
         cells.forEach(function(el){ addHole(el, 4, 14); });
-        document.querySelectorAll('#modalBody .whim-guide-note, #modalBody .kodawari-guide-note')
+        document.querySelectorAll('#modalBody .whim-guide-note, #modalBody .kodawari-guide-note, #modalBody .consult-guide-note')
           .forEach(function(el){ addHole(el, 3, 12); });
         addHole($('modalHead'), 2, 10);
       } else {
         var visible = [];
-        document.querySelectorAll('.tut-glow, .whim-glow, .kodawari-glow').forEach(function(el){
+        document.querySelectorAll('.tut-glow, .whim-glow, .kodawari-glow, .consult-glow').forEach(function(el){
           var r = el.getBoundingClientRect();
           if (r.width > 2 && r.height > 2) visible.push(el);
         });
@@ -17148,15 +17559,19 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       document.querySelectorAll('.tut-glow').forEach(function(el){ el.classList.remove('tut-glow'); });
       document.querySelectorAll('.whim-glow').forEach(function(el){ el.classList.remove('whim-glow'); });
       document.querySelectorAll('.kodawari-glow').forEach(function(el){ el.classList.remove('kodawari-glow'); });
+      document.querySelectorAll('.consult-glow').forEach(function(el){ el.classList.remove('consult-glow'); });
       /* 🎲 きまぐれ案内：チュートリアル中・ホーム画面案内表示中に
          割り込まれたら、その注文の案内は次回へ持ち越す */
       whimGuideDeferIfBlocked();
       if (!tutActive()){
         kodawariGuideDeferIfBlocked();
+        consultGuideDeferIfBlocked();
         if (whimGuideRefresh(banner)){ spotSync(); return; }
         if (kodawariGuideRefresh(banner)){ spotSync(); return; }
+        if (consultGuideRefresh(banner)){ spotSync(); return; }
         banner.classList.remove('whim-guide');
         banner.classList.remove('kodawari-guide');
+        banner.classList.remove('consult-guide');
         banner.style.display = 'none';
         document.body.classList.remove('tut-on');
         spotSync();
@@ -17164,6 +17579,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       banner.classList.remove('whim-guide');
       banner.classList.remove('kodawari-guide');
+      banner.classList.remove('consult-guide');
       var t = tutState();
       var occ = tutOcc();
       var rec = recipeById(TUT_RECIPE_ID);
@@ -17287,11 +17703,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     }
     var tutSkipBtn = $('tutSkipBtn');
     /* スキップボタンは共用：第1夜チュートリアル中はそちらを、
-       🎲きまぐれ案内・🔍こだわり案内中は案内だけを消す */
+       🎲きまぐれ案内・🔍こだわり案内・💭お悩み相談案内中は
+       案内だけを消す */
     if (tutSkipBtn) tutSkipBtn.addEventListener('click', function(){
       if (tutActive()) tutSkip();
       else if (whimGuideOcc()) whimGuideSkip();
-      else kodawariGuideSkip();
+      else if (kodawariGuideOcc()) kodawariGuideSkip();
+      else consultGuideSkip();
     });
     /* ---------- タブ初回の一言説明（案3） ----------
        各モーダルを初めて開いた時だけ、その役割を伝える一言を
@@ -18104,7 +18522,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        （TASTE_OF が唯一の定義）を通すため、表示と判定がずれない。
        相談の猫がいなければ空配列になり、マークは一切付かない。
        複数いる場合はどれか1つに合えば対象になる（OR条件）。
-       🎲 第2夜の確定きまぐれ（occ.earlyWhim）と、初めての
+       🎲 確定きまぐれ（occ.earlyWhim＝第3夜までの保険発生）と、初めての
        きまぐれ注文の案内対象（occ.whimGuideTarget）も同じ仕組みに
        乗せる：その猫の希望の味（whimTaste）に合うレシピ／材料へ、
        相談と同じ小さな💭が付く。吹き出しの大きさや文面は変えず、
@@ -18161,12 +18579,18 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
            （💭材料の発光は tutRefresh が付ける） */
         if (!tray && typeof whimGuideOcc === 'function' && whimGuideOcc())
           phtml += '<div class="whim-guide-note">' +
-            segWbrHtml('💭マークが付いた材料が、希望の味に合うよ。光っている材料を選んでみよう') + '</div>';
+            segWbrHtml(whimGuidePickText()) + '</div>';
         /* 🔍 こだわり案内の「選ぶ段階」：同じく段階案内の文面は
-           ピッカー先頭のメモで伝える（指定材料の発光は tutRefresh が付ける） */
+           ピッカー先頭のメモで伝える（指定材料の発光は tutRefresh が付ける。
+           指定のないカテゴリはどれを選んでも大丈夫なことも文面で伝える） */
         if (!tray && typeof kodawariGuideOcc === 'function' && kodawariGuideOcc())
           phtml += '<div class="kodawari-guide-note">' +
-            segWbrHtml('光っている材料が指定の材料だよ。全部選んでみよう') + '</div>';
+            segWbrHtml(kodawariGuidePickText(kodawariGuideOcc())) + '</div>';
+        /* 💭 お悩み相談案内の「選ぶ段階」：同じく段階案内の文面は
+           ピッカー先頭のメモで伝える（💭材料の発光は tutRefresh が付ける） */
+        if (!tray && typeof consultGuideOcc === 'function' && consultGuideOcc())
+          phtml += '<div class="consult-guide-note">' +
+            segWbrHtml(consultGuidePickText()) + '</div>';
         phtml += '<div class="pick-grid">';
         availableIng(pk).forEach(function(item){
           var n = stockOf(pk, item.id);
