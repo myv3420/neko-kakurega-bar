@@ -2169,25 +2169,33 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       /* 🎓 チュートリアル第1夜・最初の客の注文吹き出し：説明文では
          なく、猫がセリフで頼む形にするため、通常注文（最大170px）とは
-         別に、この長いセリフ専用に少し広く取る。ただし店内の背景や
-         「思い出の本棚」アイコンを隠しすぎないよう、コンパクトな
-         幅（最大260px）に抑える。
+         別に、この長いセリフ専用に広く取る。最初に読んでもらう
+         セリフなので、背景（温かい木の内装）に同化しないよう、
+         少し大きめの箱＋明るいクリーム地＋太い枠＋金の外周リングと
+         濃い影でコントラストを上げ、ひと目で目に入るようにする
+         （スポットライトで周囲が少し暗くなる間も、この吹き出しは
+         暗くならず明るいまま残る）。
          幅は fit-content にしない：内容幅＋text-wrap:balance の
          組み合わせだと箱が細く縮み、短い行が何行も積み上がって
          中央揃えで読みづらくなった（実機報告）。幅を明示して
          1行あたりの文字数を増やし、本文は左揃え・行間広めにする。
          改行は文節単位（tutFirstLineHtml の .ob-nw＋<wbr>）のままで、
-         単語の途中では割れない。署名行（○○の注文）は従来どおり
-         中央揃えのまま */
+         単語の途中では割れない。横位置のクランプと、収まらない
+         文節だけフォントを縮める処理は fitOrderBubble のまま。
+         署名行（○○の注文）は従来どおり中央揃えのまま */
       .order-bubble.tut-order{
-        width:min(260px, 78%);
-        max-width:min(260px, 78%);
-        padding:7px 12px;
+        width:min(300px, 86%);
+        max-width:min(300px, 86%);
+        padding:10px 14px 9px;
+        background:#FFF6DE;
+        border:3px solid var(--ink);
+        border-radius:16px;
+        box-shadow:0 0 0 2.5px rgba(245,197,66,.9), 0 6px 16px rgba(30,16,4,.5);
         text-align:left;
         text-wrap:pretty;
       }
-      .order-bubble.tut-order .ob-main{ font-size:11px; line-height:1.5; text-wrap:pretty; }
-      .order-bubble.tut-order .ob-sub{ text-align:center; margin-top:3px; }
+      .order-bubble.tut-order .ob-main{ font-size:12.5px; line-height:1.55; text-wrap:pretty; }
+      .order-bubble.tut-order .ob-sub{ text-align:center; margin-top:4px; font-size:10px; }
       .order-bubble .ob-head{ display:block; }
       .order-bubble .ob-nw{ white-space:nowrap; }
       /* 文節単位の改行（汎用）：JS（segWbrHtml／segWrapTree）が文節ごとに
@@ -2852,6 +2860,32 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       .cat.tut-glow .cat-img{ filter:drop-shadow(0 0 7px rgba(245,197,66,.85)) drop-shadow(0 0 16px rgba(245,197,66,.45)); }
       @media (prefers-reduced-motion: reduce){
         .tut-glow{ animation:none; }
+      }
+      /* 🔦 ガイドのスポットライト：第1夜チュートリアル・きまぐれ案内・
+         こだわり案内の間、次に押すべき場所（光っている対象）と
+         案内バー・猫の吹き出しだけを明るいまま残し、それ以外を
+         少しだけ暗く落として、押すところがひと目で分かるようにする。
+         実体は #app 全体に重ねる SVG の覆いで、明るく残す場所を
+         マスクの穴として切り抜く（穴の形・位置は JS の
+         spotDraw が対象要素の実寸から毎フレーム追従させるので、
+         猫の移動・ピッカーのスクロール・モーダルの開閉でもずれない）。
+         暗さは店内の雰囲気が壊れない程度（約36%）に抑え、猫の顔が
+         見えなくなるような強い暗転にはしない。タップは透過するので
+         操作は一切妨げない。重なりはモーダル（50）より上・
+         ずかん詳細ポップ（60）より下で、材料ピッカーの中でも
+         同じ方式が効く（ピッカー以外が開いている間は JS が隠す） */
+      #spotDim{
+        position:absolute; inset:0; width:100%; height:100%;
+        z-index:55; pointer-events:none;
+        opacity:0; visibility:hidden;
+        transition:opacity .35s ease, visibility 0s linear .35s;
+      }
+      #spotDim.show{
+        opacity:1; visibility:visible;
+        transition:opacity .35s ease;
+      }
+      @media (prefers-reduced-motion: reduce){
+        #spotDim, #spotDim.show{ transition:none; }
       }
       /* 🎲 きまぐれ注文チュートリアル（初めてのきまぐれ注文・1回だけ）：
          案内バーは第1夜チュートリアルと同じスリムバーを共用し、
@@ -4109,6 +4143,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           </button>
         </nav>
       </section>
+
+      <!-- 🔦 ガイドのスポットライト覆い：第1夜チュートリアル・
+           きまぐれ案内・こだわり案内の間だけ JS（spotDraw）が表示し、
+           次に押すべき場所・案内バー・猫の吹き出しをマスクの穴として
+           明るいまま残して、それ以外を少し暗くする。タップは透過 -->
+      <svg id="spotDim" aria-hidden="true">
+        <defs>
+          <filter id="spotBlur" filterUnits="userSpaceOnUse" x="-40" y="-40" width="600" height="1000">
+            <feGaussianBlur stdDeviation="7"></feGaussianBlur>
+          </filter>
+          <mask id="spotMask" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="900">
+            <rect id="spotMaskBg" x="0" y="0" width="480" height="900" fill="#fff"></rect>
+            <g id="spotHoles" fill="#000" filter="url(#spotBlur)"></g>
+          </mask>
+        </defs>
+        <rect id="spotShade" x="0" y="0" width="480" height="900" fill="rgba(26,16,8,0.36)" mask="url(#spotMask)"></rect>
+      </svg>
 
       <!-- モーダル -->
       <div id="modalOverlay">
@@ -6426,7 +6477,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         zukan: {},                // catId -> {met, served, favServed, lastLine}
         owned: [],                // decor ids
         decorOn: {},              // decorId -> bool
-        sndBgm: false, sndRain: false,
+        sndBgm: true, sndRain: false, // BGMは新規セーブでは初期ON（設定を開かなくても気づけるように。自動再生制限のため、実際に鳴り始めるのは最初のタップ等の操作から＝unlockAudio。既存セーブの設定は loadState／migrateState で変えない）
         volBgm: 60, volRain: 60,  // 音量（0〜100）。60が従来の聞こえ方と同水準
         mood: 0,                  // 今夜の賑わい（提供数）
         night: 1,                 // 何夜目の営業か
@@ -6479,6 +6530,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           if (!parsed || typeof parsed !== 'object') throw new Error('bad save');
           var d = defaultState();
           for (var k in d) if (parsed[k] !== undefined) d[k] = parsed[k];
+          /* BGMの初期ONは新規セーブだけ：この項目を持たない既存セーブは
+             旧初期値のOFFで遊んできたものとして、OFFのまま引き継ぐ
+             （項目を持つセーブは上のマージで本人の設定がそのまま残る） */
+          if (parsed.sndBgm === undefined) d.sndBgm = false;
           /* 既存セーブ（helpSeen を持たないセーブ）は、遊び方をすでに
              見たものとして扱う */
           if (parsed.helpSeen === undefined) d.helpSeen = true;
@@ -6584,6 +6639,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          （補充量5／自動補充オフ）を与える。既存の進捗には触れない */
       if ([5,10,20].indexOf(state.restockQty) === -1) state.restockQty = 5;
       if (typeof state.autoRestock !== 'boolean') state.autoRestock = false;
+      /* BGM設定の移行：初期ONは新規セーブ（defaultState）だけの話で、
+         項目を持たない・壊れた既存セーブ（クラウド／バックアップ復元
+         含む）は旧初期値のOFFとして扱い、勝手に鳴らさない。
+         本人が設定したON／OFF（boolean）はそのまま保持する */
+      if (typeof state.sndBgm !== 'boolean') state.sndBgm = false;
       /* 🎓 チュートリアル／タブ初回説明の移行：無い・壊れたセーブには
          安全側の初期値を与える（チュートリアルは完了扱い＝表示しない） */
       if (!state.tutorial || typeof state.tutorial !== 'object') state.tutorial = { step:0, done:true, skipped:true };
@@ -16502,9 +16562,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          （ホットミルク割＝ミルク＋はちみつ＋ミント）に固定する
          （spawnCat 側で occ.tutorial を立てて差し替える）。
          吹き出しは説明文ではなく猫のセリフ（TUT_FIRST_LINE）で頼み、
-         次にタップすべき場所がほのかに光るガイド（.tut-glow）で
-         誘導する。案内バーはセリフと重複しないよう、次の一手だけを
-         1行で伝える。
+         次にタップすべき場所がほのかに光るガイド（.tut-glow）と、
+         それ以外を少し暗く落とすスポットライト（spotDraw。案内バーと
+         吹き出しは暗くしない）で誘導する。案内バーはセリフと
+         重複しないよう、次の一手だけを1行で伝える。
        ■ チュートリアル中は他の猫を来店させない：最初の1匹に
          1杯目を提供し終わる（＝チュートリアル完了）まで、spawnCat の
          入口で2匹目以降の来店を止める。完了／スキップ後は通常の
@@ -16585,6 +16646,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        ■ モーダルは開かず、下部ナビも隠さない。バーはモーダル表示中
          だけ覆いの下になるため出さず、ピッカー内では先頭メモと
          材料の光が案内を担う（第1夜チュートリアルと同じ扱い）。
+         光る対象以外を少し暗く落とすスポットライト（spotDraw）も
+         第1夜チュートリアルと共通で、ピッカー内でも効く。
        ■ きまぐれ注文の抽選・判定・報酬・大成功判定など既存の
          仕様は一切変えない（案内は表示だけ） */
     /* 案内を出せない状況か（チュートリアル中／他の案内・お知らせ
@@ -16747,6 +16810,8 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        ■ モーダルは開かず、下部ナビも隠さない。バーはモーダル表示中
          だけ覆いの下になるため出さず、ピッカー内では先頭メモと
          材料の光が案内を担う（きまぐれ案内と同じ扱い）。
+         光る対象以外を少し暗く落とすスポットライト（spotDraw）も
+         きまぐれ案内と共通で、ピッカー内でも効く。
          こだわり注文の抽選・判定・報酬など既存の仕様は一切
          変えない（案内は表示だけ） */
     function kodawariGuideBlocked(){
@@ -16852,6 +16917,136 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       save();
       tutRefresh();
     }
+    /* ---------- 🔦 ガイドのスポットライト ----------
+       第1夜チュートリアル・きまぐれ案内・こだわり案内の間、
+       次に押すべき場所（.tut-glow／.whim-glow／.kodawari-glow で
+       光っている対象）と案内バー・猫の吹き出しだけを明るいまま
+       残し、それ以外を少し暗く落とす（#spotDim の SVG マスクの
+       穴として切り抜く）。光らせる対象の選び方・文面・進行は
+       従来どおり tutRefresh 側が決め、ここは表示だけを担う。
+       ■ 穴の位置は対象要素の実寸から追従させる：案内中は
+         requestAnimationFrame で約30fps ごとに測り直すので、
+         猫の移動アニメーション・吹き出しの浮遊・ピッカーの
+         スクロール・モーダルの開閉アニメーションでもずれない。
+         形が変わっていないフレームは描き直さない。
+       ■ 材料ピッカーが開いている間は、モーダルの中だけを
+         スポットライトする（光る材料セル＋案内メモ＋見出し帯を
+         明るく残し、他の材料を少し落とす）。ピッカー以外の
+         モーダルが開いている間は覆いを隠す（案内と関係ない
+         画面まで暗くしない）。ピッカー内で光る材料が無い
+         カテゴリ（こだわり指定が他カテゴリだけ等）でも隠す。
+       ■ 案内バーと猫の吹き出し（注文・セリフ・雑談）は暗く
+         しない。トーストと大成功表示も明るいまま残す。
+       ■ Step 0（来店待ち）は案内バーも光る対象も無いので
+         暗くしない。案内が終われば覆いは消える */
+    var spotRaf = 0;
+    var spotSig = '';
+    var spotLastDraw = 0;
+    function spotGuideWanted(){
+      if (!state) return false;
+      if (tutActive()) return !!(state.tutorial && state.tutorial.step > 0);
+      return !!(whimGuideOcc() || kodawariGuideOcc());
+    }
+    function spotHide(){
+      var el = $('spotDim');
+      if (el) el.classList.remove('show');
+      spotSig = '';
+    }
+    /* tutRefresh のたびに呼ばれる：案内中なら追従ループを回し、
+       終わっていれば覆いを消す */
+    function spotSync(){
+      if (!spotGuideWanted()){ spotHide(); return; }
+      if (!spotRaf) spotRaf = requestAnimationFrame(spotFrame);
+    }
+    function spotFrame(ts){
+      spotRaf = 0;
+      if (!spotGuideWanted()){ spotHide(); return; }
+      if (!ts || ts - spotLastDraw >= 33){
+        spotLastDraw = ts || 0;
+        spotDraw();
+      }
+      spotRaf = requestAnimationFrame(spotFrame);
+    }
+    function spotDraw(){
+      var svg = $('spotDim'), app = $('app');
+      if (!svg || !app) return;
+      var appRect = app.getBoundingClientRect();
+      if (!appRect.width || !appRect.height) return;
+      var modalOpen = $('modalOverlay').classList.contains('open');
+      var holes = [];
+      function addHole(el, pad, rx){ if (el) holes.push({ el:el, pad:pad, rx:rx }); }
+      if (modalOpen){
+        if (currentModal !== 'pick'){ spotHide(); return; }
+        var cells = document.querySelectorAll('#modalBody .tut-glow, #modalBody .whim-glow, #modalBody .kodawari-glow');
+        if (!cells.length){ spotHide(); return; }
+        cells.forEach(function(el){ addHole(el, 4, 14); });
+        document.querySelectorAll('#modalBody .whim-guide-note, #modalBody .kodawari-guide-note')
+          .forEach(function(el){ addHole(el, 3, 12); });
+        addHole($('modalHead'), 2, 10);
+      } else {
+        var visible = [];
+        document.querySelectorAll('.tut-glow, .whim-glow, .kodawari-glow').forEach(function(el){
+          var r = el.getBoundingClientRect();
+          if (r.width > 2 && r.height > 2) visible.push(el);
+        });
+        if (!visible.length){ spotHide(); return; }
+        visible.forEach(function(el){
+          var isCat = el.classList.contains('cat');
+          addHole(el, isCat ? 0 : 5, isCat ? -1 : 14);
+        });
+        var banner = $('tutBanner');
+        if (banner && banner.style.display !== 'none') addHole(banner, 3, 24);
+        document.querySelectorAll('.order-bubble, .speech.show, .chat-bubble.show')
+          .forEach(function(el){ addHole(el, 4, 14); });
+        var toastEl = $('toast');
+        if (toastEl && toastEl.classList.contains('show')) addHole(toastEl, 3, 14);
+        var big = $('bigBanner');
+        if (big && big.classList.contains('show')) addHole(big, 6, 20);
+      }
+      /* ピッカー内では穴をモーダルの矩形で切り取る：スクロールで
+         モーダルの外へ出た材料セルの分まで明るくならないように */
+      var clampRect = modalOpen ? $('modal').getBoundingClientRect() : null;
+      var parts = [];
+      holes.forEach(function(h){
+        var r = h.el.getBoundingClientRect();
+        if (r.width <= 2 || r.height <= 2) return;
+        var x = r.left - appRect.left - h.pad;
+        var y = r.top - appRect.top - h.pad;
+        var x2 = x + r.width + h.pad * 2;
+        var y2 = y + r.height + h.pad * 2;
+        if (clampRect){
+          x = Math.max(x, clampRect.left - appRect.left);
+          y = Math.max(y, clampRect.top - appRect.top);
+          x2 = Math.min(x2, clampRect.right - appRect.left);
+          y2 = Math.min(y2, clampRect.bottom - appRect.top);
+        }
+        x = Math.max(0, x); y = Math.max(0, y);
+        x2 = Math.min(appRect.width, x2); y2 = Math.min(appRect.height, y2);
+        var w = x2 - x, hh = y2 - y;
+        if (w <= 2 || hh <= 2) return;
+        var rx = (h.rx < 0) ? Math.min(w, hh) * 0.42 : Math.min(h.rx, w / 2, hh / 2);
+        parts.push('<rect x="' + Math.round(x) + '" y="' + Math.round(y) +
+          '" width="' + Math.round(w) + '" height="' + Math.round(hh) +
+          '" rx="' + Math.round(rx) + '"></rect>');
+      });
+      if (!parts.length){ spotHide(); return; }
+      var W = Math.round(appRect.width), H = Math.round(appRect.height);
+      var sig = W + 'x' + H + '|' + parts.join('');
+      if (sig !== spotSig){
+        spotSig = sig;
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        var mask = $('spotMask');
+        mask.setAttribute('width', W); mask.setAttribute('height', H);
+        ['spotMaskBg', 'spotShade'].forEach(function(id){
+          var el = $(id);
+          el.setAttribute('width', W); el.setAttribute('height', H);
+        });
+        var blur = $('spotBlur');
+        blur.setAttribute('width', W + 80); blur.setAttribute('height', H + 80);
+        $('spotHoles').innerHTML = parts.join('');
+      }
+      svg.classList.add('show');
+    }
     /* チュートリアルの状態に合わせて、案内バーと光らせる対象を
        描き直す。世界の変化（来店／モーダル開閉／トレイ変化／
        材料ボタンの再描画）のたびに各所から呼ばれる。
@@ -16870,12 +17065,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       whimGuideDeferIfBlocked();
       if (!tutActive()){
         kodawariGuideDeferIfBlocked();
-        if (whimGuideRefresh(banner)) return;
-        if (kodawariGuideRefresh(banner)) return;
+        if (whimGuideRefresh(banner)){ spotSync(); return; }
+        if (kodawariGuideRefresh(banner)){ spotSync(); return; }
         banner.classList.remove('whim-guide');
         banner.classList.remove('kodawari-guide');
         banner.style.display = 'none';
         document.body.classList.remove('tut-on');
+        spotSync();
         return;
       }
       banner.classList.remove('whim-guide');
@@ -16899,9 +17095,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
       /* --- 案内バーの1行文と、光らせる対象 --- */
       if (t.step === 0){
-        /* Step 0（来店待ち）：案内バーは出さない */
+        /* Step 0（来店待ち）：案内バーは出さない（スポットライトも出さない） */
         banner.style.display = 'none';
         document.body.classList.remove('tut-on');
+        spotSync();
         return;
       }
       var text = '';
@@ -16951,6 +17148,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var showBar = !currentModal;
       banner.style.display = showBar ? 'flex' : 'none';
       document.body.classList.toggle('tut-on', showBar);
+      spotSync();
     }
     /* 🎓 チュートリアルの猫へ提供した瞬間：注文どおりなら完了、
        注文と違う一杯なら完了にせず、次のお客さまで改めて案内する
