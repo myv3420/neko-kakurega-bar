@@ -10794,6 +10794,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         poseWaiters[src] = [];
         var im = new Image();
         poseCache[src] = im;
+        /* デコード済み画像の保持は直近80枚まで。超えた分は古い
+           ものから参照を手放してメモリを返し、スマホで画面が
+           落ちるのを防ぐ（poseReady は残るので、再表示時は
+           ブラウザキャッシュから読み直される） */
+        var cacheKeys = Object.keys(poseCache);
+        while (cacheKeys.length > 80){
+          var oldest = cacheKeys.shift();
+          if (oldest !== src) delete poseCache[oldest];
+        }
         var done = function(){
           if (poseReady[src]) return;
           poseReady[src] = true;
@@ -10871,24 +10880,16 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
     }
     function preloadPoses(){
-      /* sitClosed（瞬き）は着席後すぐに要るので第1パスに含める。
-         後回しだと瞬きのたびに未デコードへ切り替わりやすくなる */
-      var keyOrder = ['wave', 'stand', 'sitOpen', 'sitClosed'];
-      var restOrder = ['wink', 'ear', 'bow'];
-      CAT_MASTER.forEach(function(cat){
-        [cat.poses, cat.posesF].forEach(function(p){
-          if (!p) return;
-          keyOrder.forEach(function(k){ queuePreload(p[k]); });
-        });
-        queuePreload(cat.frame1);
-      });
-      CAT_MASTER.forEach(function(cat){
-        [cat.poses, cat.posesF].forEach(function(p){
-          if (!p) return;
-          restOrder.forEach(function(k){ queuePreload(p[k]); });
-        });
-      });
-      setTimeout(pumpPreload, 1800);
+      /* 【2026/12/12 修正】以前は起動時に全猫（37匹）×全ポーズ×
+         左右反転版＝約550枚をキューへ積み、デコード済み画像を
+         poseCache に保持し続けていた。スマホのWebViewでは
+         デコード済み画像のメモリが数百MB規模に膨らみ、画面が
+         落ちて「エラーが発生しました」から開けなくなる原因に
+         なるため、起動時の全件先読みは廃止した。
+         先読みは来店した猫の分だけを warmVisitPoses がその都度
+         キュー先頭へ割り込ませる（1匹あたり十数枚）。未デコード
+         の間は applyPose のダブルバッファで表示中のポーズを
+         出し続けるため、点滅対策はそちらで担保する */
     }
     /* ポーズ切り替えの唯一の入口：矩形（rect）を先に適用し、続けて
        src を差し替える（同一の同期処理＝同一フレームで原子的に適用）。
@@ -20743,8 +20744,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          設定画面を開くまで待たないことで、SDKの遅延読み込みの
          タイミングで復帰結果を取りこぼさない。ログイン試行が
          無い通常起動では、失敗表示は出ない */
-      googleHandleRedirectReturn();
-      googleEnsureWatch();
+      /* Google連携まわりで例外が出ても、お店自体は必ず開ける
+         ように隔離する（連携は設定画面から後でやり直せる） */
+      try { googleHandleRedirectReturn(); } catch(e){}
+      try { googleEnsureWatch(); } catch(e){}
       fitAppHeight(); /* 見えている高さに合わせ、下部ナビを画面内に収める */
       fitStage();
       applyBgmTheme(); /* 今夜のテーマに合わせたBGMパラメータを反映 */
@@ -20856,7 +20859,21 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         if (Math.random() < (state.theme === 'jazz' ? 0.7 : 0.5)) startChat(); /* ジャズの夜は会話イベントがやや多め */
       }, 5000);
     }
-    init();
+    /* 起動処理で万一例外が出ても、真っ黒な画面のまま固まらず、
+       セーブを残したまま開き直せる案内を出す */
+    try {
+      init();
+    } catch(e){
+      var bootErr = document.createElement('div');
+      bootErr.setAttribute('role', 'alert');
+      bootErr.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#1D130C;padding:24px;';
+      bootErr.innerHTML = '<div style="max-width:340px;background:#FFF8E7;color:#4A3525;border-radius:20px;padding:28px 24px;text-align:center;font-family:inherit;">' +
+        '<p style="margin:0 0 12px;font-size:17px;font-weight:800;line-height:1.6;">お店を開く途中で、<br>エラーが起きました</p>' +
+        '<p style="margin:0 0 20px;font-size:14px;line-height:1.7;">セーブデータはそのまま残っています。<br>下のボタンでもう一度開いてみてください。</p>' +
+        '<button type="button" id="bootRetryBtn" style="min-height:48px;padding:12px 28px;border:none;border-radius:999px;background:#D97E36;color:#FFF8E7;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;">もう一度開く</button></div>';
+      document.body.appendChild(bootErr);
+      document.getElementById('bootRetryBtn').addEventListener('click', function(){ location.reload(); });
+    }
     </script>
   <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
