@@ -2843,41 +2843,62 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       @media (prefers-reduced-motion: reduce){
         .tut-glow{ animation:none; }
       }
+      /* 🎲 きまぐれ注文チュートリアル（第2夜の確定きまぐれ・1回だけ）：
+         案内バーは第1夜チュートリアルと同じ1行スリムバーを共用し、
+         枠色だけきまぐれ注文の青系に合わせる。文面が少し長いため
+         文字はやや小さめから始め、狭い画面では fitGuideBarText が
+         さらに少し縮めて1行に収める（単語の途中では割らない）。
+         材料ピッカーでは希望の味に合う材料（💭付き）がほのかに
+         青く光る。選択済みの材料は選択色を残したまま光らせる */
+      #tutBanner.whim-guide{ border-color:rgba(126,184,227,.85); }
+      #tutBanner.whim-guide .tut-text,
+      #tutBanner.kodawari-guide .tut-text{ font-size:clamp(9px, 2.7vw, 12.5px); }
+      /* 🔍 こだわり注文チュートリアル（初めてのこだわり注文・1回だけ）：
+         きまぐれ案内と同じ1行スリムバーを共用し、枠色だけこだわり
+         注文の橙系に合わせる。材料ピッカーでは指定された材料が
+         ほのかに橙色に光る（選択済みは選択色を残す） */
+      #tutBanner.kodawari-guide{ border-color:rgba(232,161,92,.9); }
+      .pick-item.kodawari-glow{
+        border-color:#E8A15C; background:#FFF3E2;
+        animation:kodawariPulse 1.8s ease-in-out infinite;
+      }
+      .pick-item.sel.kodawari-glow{ background:#FFE9BC; }
+      @keyframes kodawariPulse{
+        0%,100%{ box-shadow:0 0 0 1.5px rgba(201,122,53,.45), 0 0 6px 1px rgba(232,161,92,.35); }
+        50%{ box-shadow:0 0 0 2.5px rgba(201,122,53,.75), 0 0 12px 3px rgba(232,161,92,.55); }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .pick-item.kodawari-glow{
+          animation:none;
+          box-shadow:0 0 0 2px rgba(201,122,53,.6), 0 0 8px 2px rgba(232,161,92,.4);
+        }
+      }
+      .pick-item.whim-glow{
+        border-color:#7EB8E3; background:#EDF5FB;
+        animation:whimPulse 1.8s ease-in-out infinite;
+      }
+      .pick-item.sel.whim-glow{ background:#FFE9BC; }
+      @keyframes whimPulse{
+        0%,100%{ box-shadow:0 0 0 1.5px rgba(91,141,184,.45), 0 0 6px 1px rgba(126,184,227,.35); }
+        50%{ box-shadow:0 0 0 2.5px rgba(91,141,184,.75), 0 0 12px 3px rgba(126,184,227,.55); }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .pick-item.whim-glow{
+          animation:none;
+          box-shadow:0 0 0 2px rgba(91,141,184,.6), 0 0 8px 2px rgba(126,184,227,.4);
+        }
+      }
       /* 🎓 タブ初回の一言説明（モーダル本文の先頭に出す） */
       .tab-hint{
         background:#FFF8E7; border:2px dashed var(--accent-deep); border-radius:12px;
         padding:7px 11px; font-size:12.5px; font-weight:700; color:#6B5138;
         line-height:1.55; margin:0 0 10px;
       }
-      /* 🔍 こだわり注文の初回説明バー：こだわり注文が初めて出た時だけ
-         一度表示する小さな案内（シーン下部）。「わかった」を押すまで
-         残り、表示済みは state.kodawariTipSeen に記録して再表示しない。
-         チュートリアルの案内バーと同系の見た目で、枠色だけこだわり
-         注文の橙系に合わせる。表示中はトーストが重ならないよう、
-         トーストの位置を少し上げる（チュートリアル時と同じ配慮） */
-      #kodawariTip{
-        position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
-        z-index:22; width:min(94%,460px);
-        display:flex; align-items:flex-start; gap:8px;
-        background:rgba(46,32,21,.95); color:var(--cream);
-        border:2px solid var(--accent); border-radius:14px;
-        padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.35);
-      }
-      #kodawariTip .kt-main{ flex:1 1 auto; min-width:0; }
-      #kodawariTip .kt-title{ font-size:11.5px; font-weight:800; color:#FFD9A0; margin-bottom:1px; }
-      #kodawariTip .kt-text{ font-size:12.5px; font-weight:700; line-height:1.55; }
-      #kodawariTip .kt-ok{
-        flex:0 0 auto; cursor:pointer; font-family:inherit;
-        font-size:12px; font-weight:800; color:#3A2413;
-        background:var(--accent); border:none; border-radius:99px;
-        padding:5px 13px; min-height:30px;
-      }
-      body.kodawari-tip-on #toast{ bottom:150px; }
       /* 🔑 Google連携セーブのお知らせバー：第1夜の精算後と、
          既に第2夜以降へ進んだ既存プレイヤーの起動時に一度だけ出す
          小さな案内（シーン下部）。
          「わかった」を押すまで残り、閉じたら state.googleNewsSeen に
-         記録して二度と出ない。見た目はこだわりバーの同系で、枠色は
+         記録して二度と出ない。見た目は案内バーの同系で、枠色は
          Google連携の金色に合わせる。表示中はトーストが重ならないよう、
          トーストの位置を少し上げる（本文が長めなので余裕を持たせる）。
          本文の改行位置は文節の切れ目で <br> により明示指定し、
@@ -3790,7 +3811,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       #stockAlert .sa-btn, #storyReturnBtn, #trayDiscard, #makeBtn,
       #labRoomBack, #menuSpecialBtn, #modalClose, #shelfVipHelp,
       .restock-help-btn, .tut-note .tut-ok-btn, #tutBanner .tut-skip,
-      #kodawariTip .kt-ok, #googleNews .gn-ok, #updateNews .un-ok, #homeGuide .hg-ok,
+      #googleNews .gn-ok, #updateNews .un-ok, #homeGuide .hg-ok,
       .recol-close, .rt-close, #talkClose, #rereadClose, #pairClose,
       .nb-close, .lg-book-close, .lg-done-close, #paintPopClose,
       #stillClose, #zukanPopClose, #badgeHintClose,
@@ -3954,23 +3975,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         </div>
         <div id="toast" role="status"></div>
         <div id="bigBanner" aria-hidden="true">大成功！</div>
-        <!-- 🎓 チュートリアル案内バー：第1夜・新規プレイヤーの時だけ
+        <!-- 🎓 チュートリアル案内バー：第1夜・新規プレイヤーの時と、
+             🎲 第2夜の確定きまぐれ注文の案内（1回だけ）、
+             🔍 初めてのこだわり注文の案内（1回だけ）の時に
              tutRefresh() が表示する1行のスリムバー（次の一手＋スキップ） -->
         <div id="tutBanner" style="display:none" role="status">
           <div class="tut-main">
             <div class="tut-text" id="tutText"></div>
           </div>
           <button class="tut-skip" id="tutSkipBtn" type="button">スキップ</button>
-        </div>
-        <!-- 🔍 こだわり注文の初回説明バー：こだわり注文が初めて出た
-             時だけ maybeShowKodawariTip() が一度表示する。「わかった」
-             で閉じ、表示済みはセーブに残るので二度は出ない -->
-        <div id="kodawariTip" style="display:none" role="status">
-          <div class="kt-main">
-            <div class="kt-title">🔍 こだわり注文です</div>
-            <div class="kt-text">指定された材料を全部使って作ると、大成功のチャンスがあります。『なぞの実験カクテル』のまま提供しても、正解として扱われます</div>
-          </div>
-          <button class="kt-ok" id="kodawariTipOk" type="button">わかった</button>
         </div>
         <!-- 🔑 Google連携セーブのお知らせバー：第1夜の精算画面を
              閉じた後（新規プレイヤー）と、既に第2夜以降へ進んだ
@@ -6396,10 +6409,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         helpSeen: false,          // 遊び方モーダルを見たか（自動表示はせず右上の🔔から開く。閉じたときに true を保存する）
         tutorial: { step:0, done:false, skipped:false }, // 🎓 第1夜チュートリアル（新規プレイヤーのみ。既存セーブは loadState で完了扱いにして表示しない）
         tabHintsSeen: {},         // タブを初めて開いた時の一言説明を見たか { モーダル種別: true }（一度だけ表示）
-        kodawariTipSeen: false,   // 🔍 こだわり注文の初回説明バーを見たか（こだわり注文の初出時に一度だけ表示）
+        kodawariTipSeen: false,   // 🔍 こだわり注文の初回案内（1行スリムバー＋光るガイド）が済んだか。旧・初回説明バーの既読フラグと共用し、説明を既に見た既存セーブには案内を出さない
         googleNewsSeen: false,    // 🔑 Google連携セーブのお知らせバーを見たか（第1夜の精算後／既に第2夜以降の既存プレイヤーは起動時に一度だけ表示し、閉じたら二度と出ない）
         homeGuideShown: false,    // 🐾 ホーム画面追加の案内カードを表示したか（第2夜の精算を閉じた直後に一度だけ表示。既に第3夜以上まで進んだ既存セーブは移行処理で表示済み扱いにして出さない）
-        night2Whim: { done:false, normalSeen:0 }, // 🎲 第2夜の確定きまぐれ：第2夜の2匹目の通常猫の注文を1回だけ「きまぐれ」に確定させる記録（normalSeen＝第2夜に来店した通常猫の数、done＝そのきまぐれ猫へ提供済み）。既に第3夜以上まで進んだ既存セーブは移行処理で done 扱いにして影響させない
+        night2Whim: { done:false, normalSeen:0, guideSkipped:false, guideDone:false }, // 🎲 第2夜の確定きまぐれ：第2夜の2匹目の通常猫の注文を1回だけ「きまぐれ」に確定させる記録（normalSeen＝第2夜に来店した通常猫の数、done＝そのきまぐれ猫へ提供済み）。guideSkipped／guideDone はその注文に付く1回だけの案内（1行スリムバー＋光るガイド）の記録で、スキップ・提供完了・先に通常のきまぐれを経験した場合に案内を終える。既に第3夜以上まで進んだ既存セーブは移行処理で done 扱いにして影響させない
         events: null,             // 🌙 物語イベントの記録 { promiseNight, bringDue, bringDone, rumorsHeard, pairs }（猫同士の小さな約束・噂の猫。pairs は約束ペアごとの記録で、トップレベルの3フィールドはさば→きじの旧形式互換。移行処理で初期化）
         nightEvent: null,         // 🌙 「昨夜の続き」用：その夜の印象的な出来事 { night, prio, text }（次の夜の始まりに一度だけ表示して消す）
         newsVer: 3,               // 📖 更新のお知らせをどこまで見たか（新規セーブは現行版まで既読扱い。既存セーブは loadState で 0 から始める。お知らせを足したら UPDATE_NEWS の最大 ver と同じ数に上げる）
@@ -6444,7 +6457,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
              既に第3夜以上まで進んでいるものは済んだものとして扱い、
              影響させない。第2夜以前のセーブは未実施から始め、
              第2夜の2匹目の通常猫で1回だけ発生する */
-          if (parsed.night2Whim === undefined) d.night2Whim = { done: ((parsed.night || 1) >= 3), normalSeen: 0 };
+          if (parsed.night2Whim === undefined) d.night2Whim = { done: ((parsed.night || 1) >= 3), normalSeen: 0, guideSkipped: false, guideDone: ((parsed.night || 1) >= 3) };
           /* 📖 更新のお知らせ：この項目を持たない既存セーブは未読（0）
              から始める。新規セーブは defaultState の現行版数が入り、
              過去のお知らせは表示されない */
@@ -6546,11 +6559,19 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          バックアップ復元含む）は、既に第3夜以上まで進んでいれば
          済んだものとして扱い、それ以前なら未実施から始める */
       if (!state.night2Whim || typeof state.night2Whim !== 'object')
-        state.night2Whim = { done: ((state.night || 1) >= 3), normalSeen: 0 };
+        state.night2Whim = { done: ((state.night || 1) >= 3), normalSeen: 0, guideSkipped: false, guideDone: ((state.night || 1) >= 3) };
       if (typeof state.night2Whim.done !== 'boolean')
         state.night2Whim.done = ((state.night || 1) >= 3);
       if (typeof state.night2Whim.normalSeen !== 'number' || state.night2Whim.normalSeen < 0)
         state.night2Whim.normalSeen = 0;
+      /* 🎲 確定きまぐれ案内の移行：案内の記録を持たない既存セーブは、
+         確定きまぐれへ提供済み（done）なら案内も済んだものとして
+         出さず、まだ提供していない第2夜以前のセーブだけ未案内から
+         始める（第3夜以上は done 扱いのため案内は出ない） */
+      if (typeof state.night2Whim.guideSkipped !== 'boolean')
+        state.night2Whim.guideSkipped = false;
+      if (typeof state.night2Whim.guideDone !== 'boolean')
+        state.night2Whim.guideDone = !!state.night2Whim.done;
       /* 操作ガイドの移行：無い・壊れたセーブには夜数からの自動判定を
          与える。手動変更していない（guideManual でない）間は、
          起動時点の夜数でも自動ルールをそっと合わせ直す
@@ -10163,9 +10184,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* 生成時点では Webフォントがまだ読み込み中かもしれないので、
          少し置いてから全吹き出しを測り直す（refitOrderBubbles 参照） */
       scheduleRefitOrderBubbles();
-      /* 🔍 こだわり注文の初出時だけ、一度だけの小さな説明バーを出す
-         （吹き出し自体の文・表示は変えない） */
-      if (occ.orderType === 'special') maybeShowKodawariTip();
+      /* 🔍 初めてのこだわり注文には1回だけの案内（スリムバー＋
+         光るガイド）を付ける。チュートリアル中・ホーム画面案内
+         表示中・きまぐれ案内表示中は出さず、その注文には付けずに
+         次回のこだわり注文へ持ち越す（kodawariGuideMaybeDefer）。
+         吹き出し自体の文・表示は変えない */
+      if (occ.orderType === 'special' && typeof kodawariGuideMaybeDefer === 'function')
+        kodawariGuideMaybeDefer(occ);
       tutRefresh(); /* 🎓 注文の吹き出しが出たらチュートリアルのステップを進める */
     }
 
@@ -10486,7 +10511,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var earlyWhim = false;
       if (!storyEp && !type.vip && (state.night || 1) === 2){
         if (!state.night2Whim || typeof state.night2Whim !== 'object')
-          state.night2Whim = { done:false, normalSeen:0 };
+          state.night2Whim = { done:false, normalSeen:0, guideSkipped:false, guideDone:false };
         var ew = state.night2Whim;
         if (!ew.done){
           ew.normalSeen = (typeof ew.normalSeen === 'number' ? ew.normalSeen : 0) + 1;
@@ -13043,6 +13068,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* GA4: 提供操作が先に来た場合もゲーム開始（play_start）として計測 */
       if (typeof trackPlayStart === 'function') trackPlayStart({ night: state.night });
       var occ = occupants[seatIdx];
+      /* 🎲 確定きまぐれの案内が出ている状態でその猫へ提供したかを、
+         done を立てる前に控えておく（提供後の案内終了トースト用） */
+      var whimGuideWasActive = !!(occ && occ.earlyWhim &&
+        typeof whimGuideOcc === 'function' && whimGuideOcc() === occ);
+      /* 🔍 こだわり案内が出ている状態でその猫へ提供したかも控える */
+      var kodawariGuideWasActive = !!(occ && occ.orderType === 'special' &&
+        typeof kodawariGuideOcc === 'function' && kodawariGuideOcc() === occ);
       /* 🎲 第2夜の確定きまぐれへ提供できたら（合っても外しても）、
          その1回は済んだものとして記録する。外してもペナルティなし・
          温かいセリフという従来のきまぐれの挙動はそのまま */
@@ -13089,6 +13121,38 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          お悩み相談は解決ボーナス（コイン+20・星+1）が専用のため対象外。
          星降る夜は大成功の確率がほんの少しだけ上がる（35%→42%） */
       var bigSuccess = matched && occ.orderType !== 'normal' && occ.orderType !== 'consult' && Math.random() < (state.theme === 'star' ? 0.42 : 0.35);
+      /* 🎲 確定きまぐれの案内終了：提供した瞬間に案内を終え、短い
+         トーストで「外しても大丈夫」なことを伝える。大成功の時は
+         その反応を邪魔しないよう、祝う文面を主にして添えるだけに
+         する。案内が出ていない通常のきまぐれを先に経験した場合は、
+         確定きまぐれの案内自体を出さないよう済んだものとして記録
+         する（抽選・報酬・大成功判定などの既存仕様は変えない） */
+      if (occ.orderType === 'whim' && state.night2Whim){
+        if (whimGuideWasActive){
+          state.night2Whim.guideDone = true;
+          save();
+          if (bigSuccess) toast('大成功！気分にぴったりの一杯だったね🎲✨', 'きまぐれ注文は、外しても大丈夫だよ');
+          else if (matched) toast('気分に合った一杯だったね🎲', '外しても大丈夫。猫は温かく受け取ってくれるよ');
+          else toast('外しても大丈夫だよ🍀', '猫は温かく受け取ってくれるよ。次は💭の材料で試してみよう');
+        } else if (!occ.earlyWhim && !state.night2Whim.guideDone){
+          state.night2Whim.guideDone = true;
+          save();
+          tutRefresh(); /* 案内中の猫が店内にいても、ここで案内を終える */
+        }
+      }
+      /* 🔍 こだわり案内終了：提供した瞬間に案内を終え、短いトースト
+         で「『なぞの実験カクテル』のまま提供しても、正解として
+         扱われる」ことを伝える。大成功の時はその反応を邪魔しない
+         よう、祝う文面を主にして添えるだけにする。案内が持ち越し
+         中（deferred）の注文へ提供した場合はフラグを立てず、次回の
+         こだわり注文で改めて案内する */
+      if (kodawariGuideWasActive){
+        state.kodawariTipSeen = true;
+        save();
+        if (bigSuccess) toast('大成功！こだわりに応えられたね🔍✨', '『なぞの実験カクテル』のまま提供しても、正解として扱われるよ');
+        else if (matched) toast('こだわりに応えられたね🔍', '『なぞの実験カクテル』のまま提供しても、正解として扱われるよ');
+        else toast('指定材料を全部使えば正解だよ🔍', '『なぞの実験カクテル』のまま提供しても、正解として扱われるよ');
+      }
       /* きまぐれ／こだわりの支払い基準：出したレシピの価格（実験カクテルなら40） */
       var priceBase = drink.recipe ? drink.recipe.price : 40;
 
@@ -15833,18 +15897,233 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       occ.orderEl.innerHTML = '<span class="ob-main">' + orderNameHtml(order.name) + '</span><span class="ob-sub">' + occ.name + 'の注文</span>';
       fitOrderBubble(occ.orderEl, occ);
     }
+    /* ---------- 🎲 きまぐれ注文チュートリアル（第2夜・1回だけ） ----------
+       第2夜の確定きまぐれ注文（2匹目の通常猫）に、第1夜チュートリアル
+       と同じ「1行スリムバー＋光るガイド」形式の案内を付ける。
+       ■ 出るのは確定きまぐれの猫（occ.earlyWhim）が着席して注文
+         吹き出しが出ている間だけ。提供・スキップ・先に通常の
+         きまぐれを経験した場合に終わり、二度と出ない
+         （state.night2Whim の guideSkipped／guideDone に記録）。
+         既に第3夜以上まで進んだ既存セーブは night2Whim.done 扱いの
+         ため出ない。途中で閉じて開き直しても、確定きまぐれ自体が
+         次の通常猫で改めて発生するので案内もそのまま続く。
+       ■ 流れ：注文が出たら希望の味と💭材料への誘導を1行で出し、
+         材料ピッカーでは希望の味に合う材料（既存の💭ヒント付き）が
+         ほのかに光る。希望の味に合う一杯がトレイに載ったら猫を
+         光らせて提供へ、味が合わない一杯なら「片付ける」へ誘導する。
+         提供したら案内を終えて短いトーストを出す（serveDrink 側）。
+       ■ モーダルは開かず、下部ナビも隠さない。バーはモーダル表示中
+         だけ覆いの下になるため出さず、ピッカー内の光が案内を担う
+         （第1夜チュートリアルと同じ扱い）。
+       ■ きまぐれ注文の抽選・報酬・大成功判定など既存の仕様は
+         一切変えない（案内は表示だけ） */
+    function whimGuideOcc(){
+      if (!state || (state.night || 1) !== 2) return null;
+      var ew = state.night2Whim;
+      if (!ew || typeof ew !== 'object' || ew.done || ew.guideSkipped || ew.guideDone) return null;
+      if (typeof occupants === 'undefined' || !occupants) return null;
+      for (var i = 0; i < occupants.length; i++){
+        var o = occupants[i];
+        if (o && o.earlyWhim && o.orderType === 'whim' && o.whimTaste && o.orderEl) return o;
+      }
+      return null;
+    }
+    /* 案内バーの文字が1行に収まるよう、必要な時だけ少し縮める。
+       バーは内容幅（max-content）で、画面幅の96%が上限のため、
+       上限に当たった時だけ文字側が縮んで scrollWidth が
+       clientWidth を上回る。その間だけフォントを落としていく
+       （下限9px。文節の途中では割らず、1行固定のまま収める） */
+    function fitGuideBarText(){
+      var t = $('tutText');
+      if (!t) return;
+      t.style.fontSize = '';
+      var size = parseFloat(window.getComputedStyle(t).fontSize) || 12;
+      var guard = 0;
+      while (size > 9 && t.scrollWidth > t.clientWidth + 1 && guard++ < 30){
+        size -= 0.5;
+        t.style.fontSize = size + 'px';
+      }
+    }
+    /* 確定きまぐれの案内を描く。案内対象がいれば true を返し、
+       いなければ false（呼び出し側がバーを隠す） */
+    function whimGuideRefresh(banner){
+      var occ = whimGuideOcc();
+      if (!occ) return false;
+      banner.classList.remove('kodawari-guide');
+      banner.classList.add('whim-guide');
+      /* 材料ピッカー：希望の味に合う材料（💭ヒント付き）をほのかに
+         光らせる。判定は既存の💭ヒントと同一（ingMatchesConsult）で、
+         💭表示自体は従来どおり維持する */
+      var body = $('modalBody');
+      if (body && currentModal === 'pick' && pickKind){
+        body.querySelectorAll('[data-pick]').forEach(function(el){
+          if (ingMatchesConsult(pickKind, el.getAttribute('data-pick'), [occ.whimTaste]))
+            el.classList.add('whim-glow');
+        });
+      }
+      var text = '';
+      if (tray && drinkTasteKeys(tray.combo).indexOf(occ.whimTaste) !== -1){
+        /* 希望の味に合う一杯がトレイにある：猫を光らせて提供へ */
+        text = 'できた！光っている猫をタップして渡そう🥂';
+        if (occ.el) occ.el.classList.add('tut-glow');
+      } else if (tray){
+        /* 味が合わない一杯がトレイにある：片付けて作り直すよう誘導 */
+        text = '味が合わないみたい。「片付ける」→💭の材料で作り直そう';
+        var discardBtn = $('trayDiscard');
+        if (discardBtn) discardBtn.classList.add('tut-glow');
+      } else {
+        text = 'きまぐれ注文だよ。「' + (TASTE_LABELS[occ.whimTaste] || '') + '」味が希望。💭の材料を選ぼう';
+      }
+      /* 1行固定（CSS の nowrap）なので文節分割は不要。単語の途中で
+         割れることはなく、狭い画面では文字が少し縮んで収まる */
+      $('tutText').textContent = text;
+      var showBar = !currentModal;
+      banner.style.display = showBar ? 'flex' : 'none';
+      document.body.classList.toggle('tut-on', showBar);
+      if (showBar) fitGuideBarText();
+      return true;
+    }
+    /* スキップ：確認なしで案内だけ消す。注文自体は通常どおり
+       続けられ、提供しても案内終了トーストは出ない */
+    function whimGuideSkip(){
+      if (!whimGuideOcc()) return;
+      state.night2Whim.guideSkipped = true;
+      save();
+      tutRefresh();
+    }
+    /* ---------- 🔍 こだわり注文チュートリアル（初めての1回だけ） ----------
+       初めてのこだわり注文に、🎲きまぐれ案内と同じ「1行スリムバー＋
+       光るガイド」形式の案内を付ける（旧・初回説明バーはこの形式に
+       置き換え済み）。伝える肝は「指定された材料を全部使って
+       いれば、レシピとして未発見の『なぞの実験カクテル』のまま
+       提供しても正解扱いになる」こと。
+       ■ 1回限り：済んだかどうかは旧・初回説明バーの既読フラグ
+         state.kodawariTipSeen を共用する。説明を既に見た既存セーブ
+         には出さず、提供・スキップでフラグを立てて二度と出ない。
+       ■ チュートリアル中・ホーム画面案内表示中・きまぐれ案内
+         表示中は出さず、その注文には付けずに次回のこだわり注文へ
+         持ち越す（occ.kodawariGuideDeferred を立て、フラグは
+         立てない）。案内中にそれらが割り込んだ場合も同じく
+         持ち越す（tutRefresh の kodawariGuideDeferIfBlocked）。
+       ■ 流れ：注文が出たら指定材料を全部使う誘導を1行で出し、
+         材料ピッカーでは指定された材料がほのかに光る。指定材料を
+         全部使った一杯がトレイに載ったら猫を光らせて提供へ、
+         揃っていない一杯なら「片付ける」へ誘導する。提供したら
+         案内を終えて短いトーストを出す（serveDrink 側）。
+       ■ モーダルは開かず、下部ナビも隠さない。バーはモーダル表示中
+         だけ出さず、ピッカー内の光が案内を担う（きまぐれ案内と
+         同じ扱い）。こだわり注文の抽選・判定・報酬など既存の
+         仕様は一切変えない（案内は表示だけ） */
+    function kodawariGuideBlocked(){
+      if (tutActive()) return true;
+      var hg = $('homeGuide');
+      if (hg && hg.style.display !== 'none') return true;
+      if (whimGuideOcc()) return true;
+      return false;
+    }
+    function kodawariGuideOcc(){
+      if (!state || state.kodawariTipSeen) return null;
+      if (kodawariGuideBlocked()) return null;
+      if (typeof occupants === 'undefined' || !occupants) return null;
+      for (var i = 0; i < occupants.length; i++){
+        var o = occupants[i];
+        if (o && o.orderType === 'special' && o.specialReqs && o.specialReqs.length &&
+            o.orderEl && !o.kodawariGuideDeferred) return o;
+      }
+      return null;
+    }
+    /* 注文が出た時点で案内を出せない状況なら、その注文には付けず
+       次回のこだわり注文へ持ち越す（addOrderBubble から呼ばれる） */
+    function kodawariGuideMaybeDefer(occ){
+      if (!state || state.kodawariTipSeen || !occ) return;
+      if (kodawariGuideBlocked()) occ.kodawariGuideDeferred = true;
+    }
+    /* 案内中（または案内対象が店内にいる間）にチュートリアル・
+       ホーム画面案内・きまぐれ案内が割り込んだら、その注文の案内は
+       次回のこだわり注文へ持ち越す（tutRefresh から呼ばれる） */
+    function kodawariGuideDeferIfBlocked(){
+      if (!state || state.kodawariTipSeen) return;
+      if (!kodawariGuideBlocked()) return;
+      if (typeof occupants === 'undefined' || !occupants) return;
+      occupants.forEach(function(o){
+        if (o && o.orderType === 'special' && o.orderEl && !o.kodawariGuideDeferred)
+          o.kodawariGuideDeferred = true;
+      });
+    }
+    /* こだわり案内を描く。案内対象がいれば true を返し、
+       いなければ false（呼び出し側がバーを隠す） */
+    function kodawariGuideRefresh(banner){
+      var occ = kodawariGuideOcc();
+      if (!occ) return false;
+      banner.classList.remove('whim-guide');
+      banner.classList.add('kodawari-guide');
+      /* 材料ピッカー：指定された材料をほのかに光らせる */
+      var body = $('modalBody');
+      if (body && currentModal === 'pick' && pickKind){
+        var reqIds = occ.specialReqs.filter(function(r){ return r.kind === pickKind; })
+          .map(function(r){ return r.id; });
+        if (reqIds.length){
+          body.querySelectorAll('[data-pick]').forEach(function(el){
+            if (reqIds.indexOf(el.getAttribute('data-pick')) !== -1)
+              el.classList.add('kodawari-glow');
+          });
+        }
+      }
+      var text = '';
+      if (tray && occ.specialReqs.every(function(r){ return tray.combo[r.kind] === r.id; })){
+        /* 指定材料を全部使った一杯がトレイにある：猫を光らせて提供へ */
+        text = 'できた！光っている猫をタップして渡そう🥂';
+        if (occ.el) occ.el.classList.add('tut-glow');
+      } else if (tray){
+        /* 指定材料が揃っていない一杯がトレイにある：片付けて作り直す */
+        text = '指定の材料が揃っていないみたい。「片付ける」で作り直そう';
+        var discardBtn = $('trayDiscard');
+        if (discardBtn) discardBtn.classList.add('tut-glow');
+      } else {
+        text = 'こだわり注文だよ。指定された材料を全部使って作ってみよう';
+      }
+      /* 1行固定（CSS の nowrap）なので文節分割は不要。単語の途中で
+         割れることはなく、狭い画面では文字が少し縮んで収まる */
+      $('tutText').textContent = text;
+      var showBar = !currentModal;
+      banner.style.display = showBar ? 'flex' : 'none';
+      document.body.classList.toggle('tut-on', showBar);
+      if (showBar) fitGuideBarText();
+      return true;
+    }
+    /* スキップ：確認なしで案内だけ消す。注文自体は通常どおり
+       続けられ、提供しても案内終了トーストは出ない */
+    function kodawariGuideSkip(){
+      if (!kodawariGuideOcc()) return;
+      state.kodawariTipSeen = true;
+      save();
+      tutRefresh();
+    }
     /* チュートリアルの状態に合わせて、案内バーと光らせる対象を
        描き直す。世界の変化（来店／モーダル開閉／トレイ変化／
-       材料ボタンの再描画）のたびに各所から呼ばれる */
+       材料ボタンの再描画）のたびに各所から呼ばれる。
+       第1夜チュートリアルが有効でない時は、🎲確定きまぐれの案内
+       （whimGuideRefresh）と🔍こだわり案内（kodawariGuideRefresh）
+       が同じバーを担う（きまぐれ案内を優先し、こだわり案内は
+       その間は次回のこだわり注文へ持ち越す） */
     function tutRefresh(){
       var banner = $('tutBanner');
       if (!banner || !state) return;
       document.querySelectorAll('.tut-glow').forEach(function(el){ el.classList.remove('tut-glow'); });
+      document.querySelectorAll('.whim-glow').forEach(function(el){ el.classList.remove('whim-glow'); });
+      document.querySelectorAll('.kodawari-glow').forEach(function(el){ el.classList.remove('kodawari-glow'); });
       if (!tutActive()){
+        kodawariGuideDeferIfBlocked();
+        if (whimGuideRefresh(banner)) return;
+        if (kodawariGuideRefresh(banner)) return;
+        banner.classList.remove('whim-guide');
+        banner.classList.remove('kodawari-guide');
         banner.style.display = 'none';
         document.body.classList.remove('tut-on');
         return;
       }
+      banner.classList.remove('whim-guide');
+      banner.classList.remove('kodawari-guide');
       var t = tutState();
       var occ = tutOcc();
       var rec = recipeById(TUT_RECIPE_ID);
@@ -15907,7 +16186,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         }
       }
       /* 1行固定（CSS の nowrap）なので文節分割は不要。単語の途中で
-         割れることはなく、狭い画面では文字が少し縮んで収まる */
+         割れることはなく、狭い画面では文字が少し縮んで収まる。
+         🎲きまぐれ案内で縮めた文字サイズが残らないよう戻しておく */
+      $('tutText').style.fontSize = '';
       $('tutText').textContent = text;
       /* モーダル表示中はバー自体が覆いの下になるので出さない
          （ピッカー内では光る材料セルが案内を担う） */
@@ -15959,7 +16240,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       toast('🎓 チュートリアルをスキップしました', '遊び方は右上の🔔からいつでも見られます');
     }
     var tutSkipBtn = $('tutSkipBtn');
-    if (tutSkipBtn) tutSkipBtn.addEventListener('click', tutSkip);
+    /* スキップボタンは共用：第1夜チュートリアル中はそちらを、
+       🎲確定きまぐれの案内中は案内だけを消す */
+    if (tutSkipBtn) tutSkipBtn.addEventListener('click', function(){
+      if (tutActive()) tutSkip();
+      else whimGuideSkip();
+    });
     /* ---------- タブ初回の一言説明（案3） ----------
        各モーダルを初めて開いた時だけ、その役割を伝える一言を
        モーダル本文の先頭に出す。見たかどうかは state.tabHintsSeen
@@ -15988,38 +16274,6 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       hint.innerHTML = segWbrHtml(msg);
       body.insertBefore(hint, body.firstChild);
     }
-
-    /* ---------- 🔍 こだわり注文の初回説明（案2） ----------
-       こだわり注文が初めて出た時に一度だけ、シーン下部に小さな
-       説明バーを出す。伝える肝は「指定された材料を全部使って
-       いれば、レシピとして未発見の『なぞの実験カクテル』のまま
-       提供しても正解扱いになる」こと。吹き出し自体の文・表示には
-       一切触らない。見たかどうかは state.kodawariTipSeen に残す。
-       チュートリアル中は案内バーと重なって読みづらいため出さず
-       （フラグも立てない）、次のこだわり注文で改めて出す。
-       バーは「わかった」を押すまで残るので、読み飛ばされない */
-    function maybeShowKodawariTip(){
-      if (!state || state.kodawariTipSeen) return;
-      if (typeof tutActive === 'function' && tutActive()) return;
-      /* 🐾 ホーム画面追加の案内カードが出ている間は重ねない
-         （フラグも立てず、次のこだわり注文で改めて出す） */
-      var hg = $('homeGuide');
-      if (hg && hg.style.display !== 'none') return;
-      state.kodawariTipSeen = true;
-      save();
-      var el = $('kodawariTip');
-      if (!el) return;
-      segWrapTree(el);
-      el.style.display = 'flex';
-      document.body.classList.add('kodawari-tip-on');
-    }
-    function hideKodawariTip(){
-      var el = $('kodawariTip');
-      if (el) el.style.display = 'none';
-      document.body.classList.remove('kodawari-tip-on');
-    }
-    var kodawariTipOkBtn = $('kodawariTipOk');
-    if (kodawariTipOkBtn) kodawariTipOkBtn.addEventListener('click', hideKodawariTip);
 
     /* ---------- 🔑 Google連携セーブのお知らせ（一度だけ） ----------
        Googleアカウント連携セーブの実装を知らせる小さな案内バー。
@@ -16142,10 +16396,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        「わかった」で閉じたあとは二度と出ない。既に第3夜以上まで
        進んだ既存セーブは、表示経路（第2夜→第3夜の遷移）を
        過ぎているうえ移行処理で表示済み扱いになるため出ない。
-       他の案内バー（こだわり説明／Googleお知らせ／更新お知らせ）
-       が出ている間は重ならないよう、閉じるまで少し待ってから
-       出す（待っている間に夜が進んでしまったら、遅れて出さずに
-       表示済み扱いにして終える） */
+       他の案内バー（Googleお知らせ／更新お知らせ）が出ている間は
+       重ならないよう、閉じるまで少し待ってから出す（待っている
+       間に夜が進んでしまったら、遅れて出さずに表示済み扱いにして
+       終える）。🔍こだわり案内とは重ねず、表示中に出ていた
+       こだわり案内は次回のこだわり注文へ持ち越す（tutRefresh） */
     var homeGuideTimer = null;
     function showHomeGuide(){
       if (!state || state.homeGuideShown) return;
@@ -16155,7 +16410,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         save();
         return;
       }
-      var blockers = ['kodawariTip', 'googleNews', 'updateNews'];
+      var blockers = ['googleNews', 'updateNews'];
       for (var i = 0; i < blockers.length; i++){
         var b = $(blockers[i]);
         if (b && b.style.display !== 'none'){
@@ -16176,11 +16431,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       segWrapTree(el, 16);
       el.style.display = 'flex';
       document.body.classList.add('home-guide-on');
+      /* 🔍 こだわり案内が出ていたら重ねず、次回のこだわり注文へ
+         持ち越す（tutRefresh が持ち越し記録とバー非表示を行う） */
+      if (typeof tutRefresh === 'function') tutRefresh();
     }
     function hideHomeGuide(){
       var el = $('homeGuide');
       if (el) el.style.display = 'none';
       document.body.classList.remove('home-guide-on');
+      if (typeof tutRefresh === 'function') tutRefresh();
     }
     var homeGuideOkBtn = $('homeGuideOk');
     if (homeGuideOkBtn) homeGuideOkBtn.addEventListener('click', hideHomeGuide);
