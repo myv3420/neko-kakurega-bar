@@ -6716,6 +6716,24 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       state.tonightVisitors = state.tonightVisitors.filter(function(v){
         return v && typeof v === 'object' && catById(v.catId) && typeof v.name === 'string' && v.name;
       });
+      /* 🐾 おねだりメモのリアクション移行：以前は連続相談トークの
+         ログの中に割り込んで表示していたため、進行中セッションの
+         ログに残っている旧リアクション行を取り除き、代わりに
+         「トークを閉じた後に通常吹き出しで出す」予約
+         （session.pendingWish）へ回す。⭐+1は付与済みなので、
+         ここでは付け直さない */
+      [state.stories, state.stories2].forEach(function(storyMap){
+        if (!storyMap || typeof storyMap !== 'object') return;
+        Object.keys(storyMap).forEach(function(cid){
+          var sess = storyMap[cid] && storyMap[cid].session;
+          if (!sess || !Array.isArray(sess.log)) return;
+          var beforeLen = sess.log.length;
+          sess.log = sess.log.filter(function(en){
+            return !(en && en.t === '覚えててくれたのかにゃ！嬉しいにゃ〜（おねだりメモを叶えた！ ⭐+1）');
+          });
+          if (sess.log.length !== beforeLen) sess.pendingWish = true;
+        });
+      });
       if (state.wishMemo !== null){
         var wmMig = state.wishMemo;
         if (!wmMig || typeof wmMig !== 'object' || !catById(wmMig.catId) ||
@@ -12765,11 +12783,47 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        進行状態は章ごとの記録（第1章＝state.stories[catId]／第2章＝
        state.stories2[catId]）の session に保存される：
        { ep, idx, log:[{w:'c'|'m', t}], waiting:'tap'|'drink'|'choice'|'end',
-         qShown, drinkGood, ending, ch }
+         qShown, drinkGood, ending, ch, pendingWish }
+       pendingWish＝トーク中の一杯でおねだりメモを叶えたリアクションの
+       予約（トークを閉じた後に通常吹き出しで出す）
        トークを閉じても session は残り、猫を再タップすれば続きから再開できる。
        1回の来店で進むのは1話まで。話が終わると報酬を渡して猫は退店する */
     var talkSeat = -1;
     function talkOcc(){ return talkSeat >= 0 ? occupants[talkSeat] : null; }
+    /* 🐾 おねだりメモを叶えた時のリアクション文面：キャラの口調に
+       合わせる。VIP猫（オリバー等の落ち着いた口調）に「にゃ」付けの
+       幼い言い方は使わず、通常常連猫は今までの「にゃ」口調にする */
+    function wishMemoLine(cat){
+      return (cat && cat.vip)
+        ? '覚えていてくれたんだね。嬉しいよ'
+        : '覚えててくれたのかにゃ！嬉しいにゃ〜';
+    }
+    /* 🐾 連続相談トーク中の一杯でおねだりメモを叶えた場合の予約：
+       物語のトーク画面の中には割り込ませず、トークを閉じた後に
+       通常のセリフ吹き出しとして別に出す。予約はセッションにも
+       pendingWish として保存されるため、途中でアプリを閉じても
+       次にトークを開いて閉じた時（または話を終えた時）に出る */
+    var pendingWishReaction = null; /* { seatIdx, catId } */
+    function showWishReaction(seatIdx, catId){
+      var occ = occupants[seatIdx];
+      if (!occ || occ.catId !== catId) return;
+      say(seatIdx, wishMemoLine(catById(catId)), 3000);
+      floatFx(seatIdx, ['♥','🐾','✦'], ['#E4572E','#F2A7B8','#F5C542']);
+      toast('🐾 おねだりメモを叶えた！', '⭐+1 ボーナスを受け取りました');
+    }
+    function flushPendingWishReaction(){
+      if (!pendingWishReaction) return false;
+      var p = pendingWishReaction;
+      pendingWishReaction = null;
+      var occ = occupants[p.seatIdx];
+      if (occ && occ.catId === p.catId){
+        var st = storyStateCh(p.catId, talkCh(p.catId));
+        if (st.session) st.session.pendingWish = false;
+        save();
+      }
+      showWishReaction(p.seatIdx, p.catId);
+      return true;
+    }
     function openTalk(seatIdx){
       var occ = occupants[seatIdx];
       if (!occ || occ.orderType !== 'story') return;
@@ -12790,6 +12844,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         save();
       }
       talkSeat = seatIdx;
+      /* 🐾 前回トーク中に叶えたおねだりメモのリアクション予約が
+         残っていれば引き継ぐ（閉じた後／話を終えた後に出す） */
+      if (st.session.pendingWish)
+        pendingWishReaction = { seatIdx: seatIdx, catId: cat.id };
       $('talkAva').src = cat.frame1;
       $('talkOverlay').classList.add('open');
       /* 名前行は「名前／（種・毛）／👑VIP」のまとまり単位でだけ折れる
@@ -12822,6 +12880,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       $('talkOverlay').classList.remove('open');
       talkSeat = -1;
       save();
+      /* 🐾 トーク中の一杯で叶えたおねだりメモのリアクションは、
+         トーク画面の中ではなく、閉じた後の通常吹き出しで出す。
+         話を終えた場合（finishEpisode 経由）は予約が先に
+         取り出されているため、ここでは出ず、感謝のセリフの
+         あとに続けて出る */
+      flushPendingWishReaction();
     }
     $('talkClose').addEventListener('click', closeTalk);
     $('talkOverlay').addEventListener('click', function(e){ if (e.target === this) closeTalk(); });
@@ -13206,10 +13270,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       st.trends.push(matched); /* 提供した傾向（合う／合わない）を記録 */
       ss.log.push({ w: 'm', t: '（' + (drink.recipe ? drink.recipe.name : 'なぞの実験カクテル') + 'を出した）' });
       ss.log.push({ w: 'c', t: matched ? step[2] : step[3] });
-      /* 🐾 おねだりメモの一杯だったら、専用リアクション＋⭐+1
-         （連続相談の中の一杯でも叶えられる。特に第2夜のオリバー） */
+      /* 🐾 おねだりメモの一杯だったら⭐+1（連続相談の中の一杯でも
+         叶えられる。特に第2夜のオリバー）。ただしリアクションは
+         物語のトーク画面の中に割り込ませず、話が終わってトークを
+         閉じた後に通常のセリフ吹き出しとして別に出すため、ここでは
+         予約だけしておく（文面はキャラの口調に合わせる） */
       if (drink.recipe && fulfillWishMemo(occ.catId, occ.name, drink.recipe.id)){
-        ss.log.push({ w: 'c', t: '覚えててくれたのかにゃ！嬉しいにゃ〜（おねだりメモを叶えた！ ⭐+1）' });
+        ss.pendingWish = true;
+        pendingWishReaction = { seatIdx: talkSeat, catId: occ.catId };
       }
       ss.idx++;
       ss.waiting = 'tap';
@@ -13247,6 +13315,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (!ss) return;
       var ep = ss.ep;
       var isFinal = ep >= 5;
+      /* 🐾 トーク中の一杯で叶えたおねだりメモのリアクション予約：
+         ここで取り出しておき、closeTalk 側では出さず、感謝の
+         セリフのあとに通常吹き出しで続けて出す */
+      var wishPending = !!ss.pendingWish ||
+        !!(pendingWishReaction && pendingWishReaction.seatIdx === seatIdx &&
+           pendingWishReaction.catId === occ.catId);
+      if (wishPending) pendingWishReaction = null;
       var endingKey = ss.ending || storyEndingKey(st);
       /* 報酬：通常の相談解決と同等以上（基本コイン＋合う一杯ボーナス、
          VIPボーナスの×1.3・星+1も重なる） */
@@ -13277,7 +13352,16 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       closeTalk();
       addCoins(gain); addStars(starGain);
       occ.el.classList.add('happy');
-      say(seatIdx, isFinal ? 'ありがとう、マスター。また来るね' : 'ありがとう、マスター。続きはまた今度', 2400);
+      say(seatIdx, isFinal ? 'ありがとう、マスター。また来るね' : 'ありがとう、マスター。続きはまた今度', wishPending ? 1700 : 2400);
+      if (wishPending){
+        /* 🐾 物語の注文吹き出しは話が終わったので片付け、感謝の
+           セリフを読み終えた頃におねだりメモのリアクションを
+           通常吹き出しで出す */
+        if (occ.orderEl){ occ.orderEl.parentNode.removeChild(occ.orderEl); occ.orderEl = null; updateOrderGlow(); }
+        setTimeout(function(){
+          if (occupants[seatIdx] === occ) showWishReaction(seatIdx, occ.catId);
+        }, 1750);
+      }
       floatFx(seatIdx, ['♥','♪','📖','✦'], ['#E4572E','#E8A15C','#B8860B','#F5C542']);
       rewardPop(seatIdx, '📖 ' + (ch === 2 ? '第2章 ' : '') + '第' + ep + '話クリア！ コイン +' + gain + '　★ +' + starGain);
       if (isFinal){
@@ -13299,7 +13383,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
               oliverInShop() ? 'オリバーをタップして、話を聞いてね' : 'もうすぐオリバーが来店します');
         } else {
           state.pendingSettle = true;
-          setTimeout(showSettlement, 1700);
+          /* 🐾 おねだりメモの吹き出しが出る場合は、読み終えるまで
+             精算画面の表示を後ろ倒しにする */
+          setTimeout(showSettlement, wishPending ? 5000 : 1700);
         }
       }
       renderStatus();
@@ -13308,7 +13394,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       setTimeout(function(){
         occ.el.classList.remove('happy');
         startLeave(seatIdx);
-      }, 1500);
+      }, wishPending ? 4800 : 1500); /* 🐾 吹き出しを読み終えるまで退店を待つ */
     }
 
     /* ---------- 猫タップ：反応 or 提供 ---------- */
@@ -13619,9 +13705,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           addCoins(8);
         }
         if (wishDone){
-          say(seatIdx, '覚えててくれたのかにゃ！嬉しいにゃ〜', 2600);
-          floatFx(seatIdx, ['♥','🐾','✦'], ['#E4572E','#F2A7B8','#F5C542']);
-          toast('🐾 おねだりメモを叶えた！', '⭐+1 ボーナスを受け取りました');
+          /* 🐾 通常提供でも、提供後の一言を上書きせず、そのあとに
+             通常吹き出しで別に出す（文面はキャラの口調に合わせる。
+             VIP猫に「にゃ」付けの幼い言い方は使わない） */
+          setTimeout(function(){
+            if (occupants[seatIdx] === occ) showWishReaction(seatIdx, occ.catId);
+          }, 1900);
         }
         /* 満足（ぴったり提供）のときだけ、約15%で帰り際のサプライズお返し */
         if (kind === 'perfect') rollSurpriseGift(seatIdx);
@@ -13653,7 +13742,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
                 oliverInShop() ? 'オリバーをタップして、話を聞いてね' : 'もうすぐオリバーが来店します');
           } else {
             state.pendingSettle = true;
-            setTimeout(showSettlement, 1700);
+            /* 🐾 おねだりメモの吹き出しが出る場合は、読み終えるまで
+               精算画面の表示を後ろ倒しにする */
+            setTimeout(showSettlement, wishDone ? 5100 : 1700);
           }
         }
         renderStatus();
@@ -13661,28 +13752,35 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         /* 提供後の退店開始は少しだけ早める（1500ms→900ms）：
            注文吹き出しは startLeave で消えるため、お礼の一言
            吹き出しと重なる時間が短くなり、一言が読みやすくなる。
-           喜び演出（happy）が唐突に切れない程度の短縮にとどめる */
+           喜び演出（happy）が唐突に切れない程度の短縮にとどめる。
+           🐾 おねだりメモの吹き出しが出る時だけ、読み終えるまで待つ */
         setTimeout(function(){
           occ.el.classList.remove('happy');
           startLeave(seatIdx);
-        }, 900);
+        }, wishDone ? 4900 : 900);
       }, 2300);
     }
 
     /* ---------- 環境音（Web Audio API生成） ---------- */
     var AC = null;
+    /* アプリが非表示（ホーム画面に戻る・別アプリへ切り替える等）の間は
+       true。インストール版（PWA）でも非表示のままBGM・雨音が鳴り
+       続けないよう、この間は音を止め、AudioContext の再開もしない */
+    var audioBackgrounded = false;
     function ensureAC(){
       if (!AC){
         var Ctor = window.AudioContext || window.webkitAudioContext;
         if (!Ctor) return null;
         AC = new Ctor();
         /* サスペンドが解けた瞬間に、設定どおりの音を開始する
-           （開始済みなら startBgm／startRain 側のガードで二重起動しない） */
+           （開始済みなら startBgm／startRain 側のガードで二重起動しない）。
+           非表示中は開始しない */
         AC.onstatechange = function(){
-          if (AC && AC.state === 'running') applySoundPrefs();
+          if (AC && AC.state === 'running' && !audioBackgrounded && !document.hidden)
+            applySoundPrefs();
         };
       }
-      if (AC.state === 'suspended') AC.resume();
+      if (AC.state === 'suspended' && !audioBackgrounded && !document.hidden) AC.resume();
       return AC;
     }
     function noiseBuffer(seconds, brown){
@@ -13764,6 +13862,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        層を分けた分だけ各層を抑え、BGMを邪魔しない範囲に収める。 */
     var rainNodes = null;
     function startRain(){
+      if (audioBackgrounded || document.hidden) return; /* 非表示中は鳴らさない */
       if (!ensureAC() || rainNodes) return;
       var now = AC.currentTime;
       var master = AC.createGain();
@@ -13817,9 +13916,19 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       flowLfo(0.063, 420, bpStream2.frequency); /* 約16秒周期で 1100〜1940Hz を往復 */
       rainNodes = nodes;
     }
-    function stopRain(){
+    function stopRain(immediate){
       if (!rainNodes) return;
       var nodes = rainNodes; rainNodes = null;
+      if (immediate){
+        /* 非表示時用：フェードを待たず、その場で止めて切り離す */
+        try {
+          nodes.gain.gain.cancelScheduledValues(AC.currentTime);
+          nodes.gain.gain.setValueAtTime(0.0001, AC.currentTime);
+        } catch(e){}
+        nodes.parts.forEach(function(p){ try { p.stop(); } catch(e){} });
+        try { nodes.gain.disconnect(); } catch(e){}
+        return;
+      }
       try {
         nodes.gain.gain.cancelScheduledValues(AC.currentTime);
         nodes.gain.gain.setValueAtTime(Math.max(nodes.gain.gain.value, 0.0001), AC.currentTime);
@@ -14184,6 +14293,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
     }
     function startBgm(){
+      if (audioBackgrounded || document.hidden) return; /* 非表示中は鳴らさない */
       if (!ensureAC() || bgmTimer) return;
       bgmDest();
       if (bgmGainNode) bgmGainNode.gain.setTargetAtTime(bgmVolToGain(state.volBgm), AC.currentTime, 0.03);
@@ -14194,9 +14304,16 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     }
     function stopBgm(){
       if (bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; }
+      /* 先読みで予約済みの音（最大約1秒分）も鳴らないよう、出力
+         ゲインごと切り離す。再開時は bgmDest() が作り直す */
+      if (bgmGainNode){
+        try { bgmGainNode.disconnect(); } catch(e){}
+        bgmGainNode = null;
+      }
     }
     /* ワンショット効果音：シェイク音とグラスの音 */
     function playShakeSound(){
+      if (audioBackgrounded || document.hidden) return;
       if (!state.sndBgm && !state.sndRain) return;
       if (!ensureAC()) return;
       for (var i=0;i<5;i++){
@@ -14212,6 +14329,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       }
     }
     function playGlassSound(){
+      if (audioBackgrounded || document.hidden) return;
       if (!state.sndBgm && !state.sndRain) return;
       if (!ensureAC()) return;
       [2093, 2637].forEach(function(f, i){
@@ -14233,6 +14351,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        AudioContext がまだ解錠されていない（suspended）場合は、
        後から不意に鳴らないよう音だけ見送る（表示は出す） */
     function playDoorBellSound(){
+      if (audioBackgrounded || document.hidden) return;
       if (!state.sndBgm && !state.sndRain) return;
       if (!ensureAC()) return;
       if (AC.state !== 'running') return;
@@ -14271,9 +14390,39 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        （それ以外の夜は鳴らない。設定にも雨音の項目は置かない） */
     function renderSoundBtns(){}
     function applySoundPrefs(){
+      if (audioBackgrounded || document.hidden){
+        /* 非表示中は設定にかかわらず止める（戻った時に再適用する） */
+        stopBgm(); stopRain(true);
+        renderSoundBtns();
+        return;
+      }
       if (state.sndBgm) startBgm(); else stopBgm();
       if (state.theme === 'rain') startRain(); else stopRain();
       renderSoundBtns();
+    }
+    /* アプリが非表示になったらBGMと雨音を止める（インストール版で
+       ホーム画面に戻っても鳴り続けないように）。予約済みの音も
+       含めて確実に止めるため、スケジューラ停止・出力切り離しに
+       加えて AudioContext 自体もサスペンドする */
+    function pauseAudioForBackground(){
+      if (audioBackgrounded) return;
+      audioBackgrounded = true;
+      stopBgm();
+      stopRain(true);
+      if (AC && AC.state === 'running'){
+        try { AC.suspend(); } catch(e){}
+      }
+    }
+    /* アプリに戻ってきたら、元の設定どおりに再開する。設定でBGMを
+       OFFにしている場合は再開しない（applySoundPrefs が判定する。
+       雨音は従来どおり「雨の夜」の時だけ） */
+    function resumeAudioFromBackground(){
+      if (!audioBackgrounded || document.hidden) return;
+      audioBackgrounded = false;
+      if (AC && AC.state === 'suspended'){
+        try { AC.resume(); } catch(e){}
+      }
+      applySoundPrefs();
     }
     $('btnSettings').addEventListener('click', function(){
       openModal('settings');
@@ -14308,9 +14457,26 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     ['pointerdown','touchend','click','keydown'].forEach(function(ev){
       document.addEventListener(ev, unlockAudio, true);
     });
-    /* アプリに戻ってきたときも解錠を再試行する */
+    /* アプリが非表示になったら音を止め、戻ってきたら設定どおり
+       再開する（解錠がまだなら、その再試行もあわせて行う）。
+       pagehide／freeze は、visibilitychange が届かないまま
+       バックグラウンドへ回る端末・インストール版向けの保険で、
+       pageshow／resume（bfcache復帰等）で戻った時も再開する */
     document.addEventListener('visibilitychange', function(){
-      if (!document.hidden && !audioUnlockDone) unlockAudio();
+      if (document.hidden){
+        pauseAudioForBackground();
+      } else {
+        resumeAudioFromBackground();
+        if (!audioUnlockDone) unlockAudio();
+      }
+    });
+    window.addEventListener('pagehide', pauseAudioForBackground);
+    window.addEventListener('pageshow', function(){
+      if (!document.hidden) resumeAudioFromBackground();
+    });
+    document.addEventListener('freeze', pauseAudioForBackground);
+    document.addEventListener('resume', function(){
+      if (!document.hidden) resumeAudioFromBackground();
     });
     /* 起動直後にも一度試す（自動再生が許可されている環境では
        操作なしでそのまま鳴り始める） */
