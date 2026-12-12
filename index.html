@@ -17319,7 +17319,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          whimGuideMaybeDefer／whimGuideDeferIfBlocked）。
        ■ 流れ（段階文面）：
          1. 注文が出た時：希望の味を伝え、味に合う材料で作るよう誘導
-            （材料カテゴリボタンを光らせる）
+            （材料カテゴリボタンを光らせる）。どれが「甘い」等の
+            味か分かりにくいため、材料の味はずかんの「素材」タブ
+            でも確認できることも添える（2026/12/12 指示）
          2. 材料ピッカーを開いた時：💭マークの材料が希望の味に
             合うことを伝え、光る材料を選ぶよう誘導（ピッカー先頭の
             メモ＋💭材料の発光。閉じた後のバーもこの文面になる）
@@ -17404,12 +17406,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       });
     }
     /* 材料選び段階の案内文（案内バーと材料ピッカー先頭メモで共用）。
-       きまぐれ・こだわりでは、光っている材料が無いカテゴリは
-       どれを選んでも大丈夫なことを必ず添える（例：こだわりが
-       「ミント×レモンスカッシュ」の指定なら、ベースはどれを
-       選んでもよい、と分かるように指定のないカテゴリ名を出す。
-       2026/12/12 しろねこさん指示）。お悩み相談は💭が付いた
-       ものを選べばよいだけなので、この一文は入れない */
+       きまぐれ・こだわり・お悩み相談のいずれも、光っている材料が
+       無いカテゴリはどれを選んでも大丈夫なことを必ず添える
+       （例：こだわりが「ミント×レモンスカッシュ」の指定なら、
+       ベースはどれを選んでもよい、と分かるように指定のない
+       カテゴリ名を出す。2026/12/12 しろねこさん指示。お悩み相談
+       にも同日、やっぱり入れるよう指示があった） */
     function whimGuidePickText(){
       return '💭マークが付いた材料が、希望の味に合います。光っている材料を選んでみてください。光っているものがない場合は、どれを選んでも大丈夫です';
     }
@@ -17428,7 +17430,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       return text;
     }
     function consultGuidePickText(){
-      return '💭マークが付いた材料が、気持ちに合う味です。光っている材料を選んでみてください';
+      return '💭マークが付いた材料が、気持ちに合う味です。光っている材料を選んでみてください。光っているものがない場合は、どれを選んでも大丈夫です';
     }
     /* きまぐれ案内を描く。案内対象がいれば true を返し、
        いなければ false（呼び出し側がバーを隠す）。文面は段階ごとに
@@ -17470,7 +17472,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         text = whimGuidePickText();
       } else {
         /* 段階1：注文が出た時。希望の味を伝える（味名は注文に応じて差し替え） */
-        text = 'きまぐれ注文です。「' + (TASTE_LABELS[occ.whimTaste] || '') + '」味が希望のようです。味に合う材料を選んで作ってみてください';
+        text = 'きまぐれ注文です。「' + (TASTE_LABELS[occ.whimTaste] || '') + '」味が希望のようです。味に合う材料を選んで作ってみてください。材料の味は、ずかんの「素材」タブでも確認できます';
       }
       if (!tray){
         /* 材料選びへ誘導：カテゴリボタンを光らせる（ピッカー内の
@@ -17664,9 +17666,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          2. 材料ピッカーを開いた時：💭マークの材料が気持ちに
             合う味であることを伝え、光る材料を選ぶよう誘導
             （ピッカー先頭のメモ＋💭材料の発光。閉じた後の
-            バーもこの文面になる）。💭が付いたものを選べば
-            よいだけなので、「光っているものがない場合は…」の
-            一文は入れない（きまぐれ・こだわりだけ）
+            バーもこの文面になる）。きまぐれ・こだわりと同じく
+            「光っているものがない場合は、どれを選んでも
+            大丈夫です」の一文も添える（2026/12/12 指示）
          3. 合う一杯がトレイに載った時：猫を光らせて提供へ誘導
          4. 合わない一杯の時：「片付ける」を光らせて作り直しへ誘導
          5. 提供後：案内を終えて「外しても大丈夫」のトースト
@@ -19857,10 +19859,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         var htmlS = '<p class="modal-note">第' + sv.night + '夜 お疲れさま！｜今夜の実績</p>';
         htmlS += '<div class="settle-row"><span>獲得コイン</span><span class="sv">' + sv.coins + ' コイン</span></div>';
         htmlS += '<div class="settle-row"><span>獲得した星</span><span class="sv">⭐ ' + sv.stars + '</span></div>';
-        htmlS += '<div class="settle-row"><span>対応した注文</span><span class="sv">' + sv.orders + ' 杯</span></div>';
         if (sv.bigSuccess > 0) htmlS += '<div class="settle-row"><span>大成功！</span><span class="sv">' + sv.bigSuccess + ' 回</span></div>';
-        if (sv.newRecipes > 0) htmlS += '<div class="settle-row"><span>新発見レシピ</span><span class="sv">' + sv.newRecipes + ' 種類</span></div>';
-        if (sv.consult > 0) htmlS += '<div class="settle-row"><span>💭 お悩み相談</span><span class="sv">' + sv.consult + ' 件（解決 ' + sv.consultSolved + ' 件）</span></div>';
         /* 🧺 今夜の自動補充（E）の内訳：0回の夜は出さない */
         if (sv.autoRestockCount > 0) htmlS += '<div class="settle-row"><span>🧺 今夜の自動補充</span><span class="sv">' + sv.autoRestockCount + '回（-' + sv.autoRestockCoins + 'コイン）</span></div>';
         /* ノルマは「目標」で未達でもペナルティは無いことを1行で伝える */
