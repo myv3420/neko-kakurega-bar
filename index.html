@@ -1611,6 +1611,16 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         font-size:14.5px; font-weight:700; line-height:1.85; color:var(--cream);
         text-wrap:balance; line-break:strict;
       }
+      /* 🐾 おねだりメモのリマインド行：昨夜の出来事の下に1行添える。
+         出来事が無い夜はこの行だけが出る。改行は segWrapTree の
+         文節単位処理に任せるので nowrap は付けない */
+      .nc-wish{
+        margin-top:10px; padding-top:10px;
+        border-top:1.5px dashed rgba(255,217,160,.4);
+        font-size:13.5px; font-weight:800; line-height:1.75; color:#FFD9A0;
+        text-wrap:balance; line-break:strict;
+      }
+      .nc-wish.solo{ margin-top:0; padding-top:0; border-top:none; }
       .nc-hint{
         margin-top:12px; font-size:11px; font-weight:700;
         letter-spacing:.08em; color:rgba(255,243,224,.55);
@@ -3632,6 +3642,10 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          名前は出さず、雰囲気だけをそっと伝える。改行はモーダル共通の
          文節単位処理（segWrapTree）に任せるので nowrap は付けない */
       .settle-next-rumor{ font-size:12px; font-weight:700; color:#7A5C38; line-height:1.55; margin-top:2px; }
+      /* 🐾 次回のおねだりメモ：精算の「次の楽しみ」エリアに添える1行。
+         猫名・カクテル名を途中で割らないよう、改行はモーダル共通の
+         文節単位処理（segWrapTree）に任せて nowrap は付けない */
+      .settle-next-wish{ font-size:13px; font-weight:800; color:#8A5A1E; line-height:1.6; margin-top:4px; }
       /* 🧺 精算の在庫お知らせ（D）：残り2個以下の材料がある夜だけ、
          一行＋「補充する」ボタンを添える（精算画面以外には出さない）。
          材料名と残り数は途中で割れないよう1かたまりにする */
@@ -3926,7 +3940,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           <div id="fxLayer"></div>
           <div id="orderLayer"></div>
           <div id="chatLayer"></div>
-          <!-- 🚪 オリバー（第3夜解放の家猫VIP）の初来店時だけ、
+          <!-- 🚪 オリバー（第1夜解放の家猫VIP）の初来店時だけ、
                showOliverDoorBell() がドア付近に「カランコロン…」を
                一度だけ出す（再来店時は出ない） -->
           <div id="doorBellNote" aria-hidden="true" style="display:none">カランコロン…</div>
@@ -4340,6 +4354,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         <div class="nc-card" role="dialog" aria-modal="true" aria-label="昨夜の続き">
           <div class="nc-title">🌙 昨夜の続き</div>
           <div class="nc-text" id="nightCardText"></div>
+          <div class="nc-wish" id="nightCardWish" style="display:none"></div>
           <div class="nc-hint">タップで閉じる</div>
         </div>
       </div>
@@ -6004,11 +6019,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          「第○夜で解放」表示）。ただし、すでにずかんに登録済み
          （出会ったことのある）VIPは夜数が未達でも解放済みとして
          扱う（既存プレイヤー保護。isVipNightUnlocked 参照）。
-         解放スケジュール：オリバー=第3夜、ルカ=第5夜、セシル=第7夜、
+         解放スケジュール：オリバー=第1夜（後半に確定来店）、ルカ=第5夜、
+         セシル=第7夜、
          カイ=第12夜、モネ=第20夜、メリー=第30夜、ローレル=第45夜、
          ヴィヴィ=第60夜、オーロラ=第75夜、ミント=第90夜、ビター=第105夜、
          カシア=第120夜、ベルク=第135夜（ローレル以降は15夜ごと） */
-      { id:'scot_s', name:'たび', fixedName:'オリバー', breed:'スコティッシュ', fur:'short', body:'#F3E3C8', stripe:'#D9B98C', pattern:'tora', vip:true, unlockNight:3, tasteBias:['sweet','warm'],
+      { id:'scot_s', name:'たび', fixedName:'オリバー', breed:'スコティッシュ', fur:'short', body:'#F3E3C8', stripe:'#D9B98C', pattern:'tora', vip:true, unlockNight:1, tasteBias:['sweet','warm'],
         intro:'旅猫紳士。紺のキャップと赤いマフラーで各地を旅してきたスコティッシュさん。甘いものと、ほっと温まる一杯に目がない。' },
       { id:'russ_s', name:'あお', fixedName:'ルカ', breed:'ロシアンブルー', fur:'short', body:'#8FA3B8', pattern:'plain', vip:true, unlockNight:5, tasteBias:['bitter','adult'],
         intro:'吟遊音楽家。ギターを背負ってふらりと現れるロシアンブルーさん。ほろ苦い大人の味と、マタタビの香りを静かに楽しむ。' },
@@ -6440,6 +6456,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         night2Whim: { done:false, normalSeen:0, guideSkipped:false, guideDone:false }, // 🎲 第2夜の確定きまぐれ：第2夜の2匹目の通常猫の注文を1回だけ「きまぐれ」に確定させる記録（normalSeen＝第2夜に来店した通常猫の数、done＝そのきまぐれ猫へ提供済み）。guideSkipped／guideDone は旧・確定きまぐれ限定案内の記録で、きまぐれ経験済みかどうかの判定材料として残す（現在の案内自体は whimGuideSeen で管理し、初めてのきまぐれ注文で発動する）。既に第3夜以上まで進んだ既存セーブは移行処理で done 扱いにして影響させない
         events: null,             // 🌙 物語イベントの記録 { promiseNight, bringDue, bringDone, rumorsHeard, pairs }（猫同士の小さな約束・噂の猫。pairs は約束ペアごとの記録で、トップレベルの3フィールドはさば→きじの旧形式互換。移行処理で初期化）
         nightEvent: null,         // 🌙 「昨夜の続き」用：その夜の印象的な出来事 { night, prio, text }（次の夜の始まりに一度だけ表示して消す）
+        wishMemo: null,           // 🐾 次回のおねだりメモ { catId, name, recipeId, night, remindedNight, boostNight }（第1〜10夜は毎精算で生成、第11夜以降は30%で生成。叶えたら消える。night＝生成した夜、remindedNight＝開始カードで知らせた夜、boostNight＝来店優先を使った夜）
+        tonightVisitors: [],      // 🐾 今夜来店した猫の記録 [{ catId, name }]（精算のおねだりメモ抽選用。夜の開始で空に戻す）
+        wishMemoSettleNight: 0,   // 🐾 おねだりメモの生成判定を済ませた精算の夜（第11夜以降の確率判定を、精算画面の再表示・再起動で引き直さないため）
         newsVer: 3,               // 📖 更新のお知らせをどこまで見たか（新規セーブは現行版まで既読扱い。既存セーブは loadState で 0 から始める。お知らせを足したら UPDATE_NEWS の最大 ver と同じ数に上げる）
         bergNews: 'done',         // 🐯【移行専用・廃止済み】旧ベルク専用ポップを見たかの記録。専用ポップは廃止し、お知らせは UPDATE_NEWS（ver:2）一本に統一した。'done' のセーブにはベルク分の UPDATE_NEWS を再表示しない（pendingUpdateNews が ver:2 を読み飛ばす）。新規セーブは newsVer が現行版数から始まるため 'done' でよい。新規のお知らせ表示には使わないこと
         showGuide: true,          // 操作ガイド（トレイの案内文など常時表示の説明）の表示ON／OFF。設定画面で切り替え可
@@ -6687,6 +6706,27 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       /* 🌙 「昨夜の続き」の移行：壊れた記録は捨てて null に戻す */
       if (state.nightEvent !== null && (typeof state.nightEvent !== 'object' || typeof state.nightEvent.text !== 'string'))
         state.nightEvent = null;
+      /* 🐾 次回のおねだりメモ／今夜の来店記録の移行：無いセーブ
+         （既存セーブ含む）には未発生の初期状態を与える。壊れた
+         メモ（存在しない猫・レシピ）は捨てて null に戻し、精算で
+         改めて生成される形にする。既存の進行には一切触れない */
+      if (typeof state.wishMemoSettleNight !== 'number' || state.wishMemoSettleNight < 0)
+        state.wishMemoSettleNight = 0;
+      if (!Array.isArray(state.tonightVisitors)) state.tonightVisitors = [];
+      state.tonightVisitors = state.tonightVisitors.filter(function(v){
+        return v && typeof v === 'object' && catById(v.catId) && typeof v.name === 'string' && v.name;
+      });
+      if (state.wishMemo !== null){
+        var wmMig = state.wishMemo;
+        if (!wmMig || typeof wmMig !== 'object' || !catById(wmMig.catId) ||
+            typeof wmMig.name !== 'string' || !wmMig.name || !recipeById(wmMig.recipeId)){
+          state.wishMemo = null;
+        } else {
+          if (typeof wmMig.night !== 'number') wmMig.night = 0;
+          if (typeof wmMig.remindedNight !== 'number') wmMig.remindedNight = 0;
+          if (typeof wmMig.boostNight !== 'number') wmMig.boostNight = 0;
+        }
+      }
       /* 📖 更新のお知らせの移行：数値でなければ未読（0）にする。
          新規セーブは defaultState で現行版数が入っているので対象外 */
       if (typeof state.newsVer !== 'number' || state.newsVer < 0) state.newsVer = 0;
@@ -9472,6 +9512,15 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        そのVIPの連続相談が未完なら通常の物語抽選を経ずに次の話を
        確定で発生させる（完結済みなら通常の来店として扱う） */
     var pendingVipCall = null;
+    /* 🚪 オリバー序盤確定来店：第1夜後半・第2夜に pickCatType が
+       オリバーを確定で返したときだけセットされ、spawnCat が読み取って
+       連続相談の次の話（第1夜＝第1話／第2夜＝第2話）を抽選なしで
+       発生させる */
+    var pendingOliverEarly = false;
+    /* 🐾 おねだりメモの来店優先が当たった通常猫の名前。表示名を
+       メモの子本人に固定するために spawnCat が読み取る（掲示板メモの
+       pendingMemoVisitName と同じ役目で、こちらはおねだりメモ専用） */
+    var pendingWishVisitName = null;
     /* 家猫VIPの段階解放：unlockNight に達するまでは未解放。
        ただし、すでにずかんに登録済み（出会ったことのある）VIPは、
        夜数が閾値未満でも解放済みとして扱う（既存プレイヤー保護：
@@ -9489,10 +9538,64 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (c.inviteOnly) return !!(state.invited && state.invited.indexOf(c.id) !== -1);
       return isVipNightUnlocked(c);
     }
+    /* 🚪 オリバーの序盤確定来店（第1話・第2話の確定進行）：
+       最初の家猫VIPオリバーは第1夜に解放され、第1夜の後半
+       （賑わい3杯分＝次の来店が4杯目の客になる頃）にドアベル演出
+       つきで確定来店して連続相談・第1話が必ず読める。第2夜も
+       確定来店して第2話が必ず進む（第2夜の確定きまぐれと両立する
+       よう、オリバーはVIP枠・きまぐれは通常猫側で発生する）。
+       第3夜以降は通常の来店抽選に戻る。判定は連続相談の進行
+       （ep）から毎回行うため、話を読む前に閉じて開き直しても
+       同じ夜に改めて確定来店し、体験が失われることはない。
+       既にオリバーと出会って第3話以降まで進んだ既存セーブや、
+       第3夜以降のセーブには一切影響しない */
+    function oliverNextEp(){
+      var st = storyState('scot_s');
+      return st.done ? 0 : st.ep; /* 0＝完結済み、それ以外は次に進む話数 */
+    }
+    /* いまの来店でオリバーを確定させるべきか（タイミング判定つき）。
+       第1夜はチュートリアル中を除き、3杯提供済み（mood>=3）から。
+       第2夜は夜の始まりから（おねだりメモのリマインド直後に
+       本人が来る形になる） */
+    function oliverEarlyDue(){
+      if (!state) return false;
+      var night = state.night || 1;
+      if (night > 2) return false;
+      if (typeof tutActive === 'function' && tutActive()) return false;
+      var ep = oliverNextEp();
+      if (!ep) return false;
+      if (night === 1) return ep === 1 && (state.mood || 0) >= 3;
+      return ep <= 2;
+    }
+    /* 序盤の話（第1夜＝第1話／第2夜＝第2話）がまだ読めていないか。
+       読める前に賑わいが満タンになっても精算へ進めず、話が途中で
+       切れないようにするための判定（タイミング条件は含まない） */
+    function oliverEarlyPending(){
+      if (!state) return false;
+      var night = state.night || 1;
+      if (night > 2) return false;
+      var ep = oliverNextEp();
+      if (!ep) return false;
+      return night === 1 ? ep === 1 : ep <= 2;
+    }
+    function oliverInShop(){
+      return occupants.some(function(o){ return !!o && o.catId === 'scot_s'; });
+    }
+    /* 🐾 今夜来店した猫を記録する（精算のおねだりメモ抽選用）。
+       同じ子（品種＋名前）の再来店は1件にまとめる */
+    function recordTonightVisitor(catId, name){
+      if (!Array.isArray(state.tonightVisitors)) state.tonightVisitors = [];
+      var exists = state.tonightVisitors.some(function(v){
+        return v && v.catId === catId && v.name === name;
+      });
+      if (!exists) state.tonightVisitors.push({ catId: catId, name: name });
+    }
     function pickCatType(){
       pendingMemoVisitName = null;
       pendingInviteFirst = null;
       pendingVipCall = null;
+      pendingOliverEarly = false;
+      pendingWishVisitName = null;
       /* 初回確定来店の予約があれば最優先でその猫を来店させる（席が
          空いたタイミングで消費される。店内に同猫がいる間は消費しない）。
          予約はセーブに残るため、招待が夜の終わり際でも次の夜の最初の
@@ -9531,6 +9634,16 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           }
         }
       }
+      /* 🚪 オリバーの序盤確定来店：タイミングが来たら、通常抽選を
+         経ずにオリバーを来店させる（招待・お呼び出しの予約が先に
+         実現する場合は、その次の空席で来る。店内にいる間は重ねない） */
+      if (oliverEarlyDue() && !oliverInShop()){
+        var oliverType = catById('scot_s');
+        if (oliverType){
+          pendingOliverEarly = true;
+          return oliverType;
+        }
+      }
       /* 🌙 猫同士の小さな約束：約束から2〜3夜が過ぎたら、約束した
          子が友達を連れてくる。履行期限が来ている約束（常に最大
          1件）の当事者同士が店内にそろうまで、いない方を優先して
@@ -9546,12 +9659,43 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           if (bringType) return bringType;
         }
       }
+      /* 🐾 おねだりメモの子は、メモが残っている夜に少しだけ来店
+         しやすくする（1夜に1回だけ、来店抽選ごとに約3割の優先。
+         「今夜は来るかも」の予告が叶う機会をゆるく増やすための
+         微増で、叶わなくてもペナルティはなく、メモは精算まで残る）。
+         通常猫は名前もメモの子本人に固定する。店内にいる間・名前が
+         使用中の間は優先を見送り、通常抽選に戻る */
+      var wishMemoNow = state.wishMemo;
+      if (wishMemoNow && wishMemoNow.night < (state.night || 1) &&
+          !(wishMemoNow.catId === 'scot_s' && (state.night || 1) <= 2) &&
+          wishMemoNow.boostNight !== (state.night || 1) &&
+          !(typeof tutActive === 'function' && tutActive())){
+        var wishCat = catById(wishMemoNow.catId);
+        if (wishCat && isCatAvailable(wishCat)){
+          var wishHere = occupants.some(function(o){
+            return !!o && o.catId === wishCat.id && (wishCat.vip || o.name === wishMemoNow.name);
+          });
+          var wishNameTaken = !wishCat.vip && occupants.some(function(o){
+            return !!o && o.name === wishMemoNow.name;
+          });
+          if (!wishHere && !wishNameTaken && Math.random() < 0.3){
+            wishMemoNow.boostNight = state.night || 1;
+            if (!wishCat.vip) pendingWishVisitName = wishMemoNow.name;
+            save();
+            return wishCat;
+          }
+        }
+      }
       /* VIP猫は固有名を持つ唯一の存在：現在店内にいるVIP種（occupants に
          残っている間＝入店中・着席中・退店中のすべて）は候補から外し、
          同一個体が同時に複数来店しないようにする。通常種の柄重複は
          従来どおり可。初回確定来店の予約は上の処理で「店内に同猫がいる
          間は消費しない」ため、帰ったあとの空きで回る形になっている */
       var vips = CAT_MASTER.filter(function(c){
+        /* 🚪 オリバーは第1・2夜の間、通常のVIP抽選には入れない
+           （第1夜後半と第2夜の確定来店だけで登場し、第1話・第2話の
+           進行タイミングをそろえる。第3夜以降は通常抽選に戻る） */
+        if (c.id === 'scot_s' && (state.night || 1) <= 2) return false;
         return c.vip && isCatAvailable(c)
           && !occupants.some(function(o){ return !!o && o.catId === c.id; });
       });
@@ -10459,6 +10603,16 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          戻る。来店の入口はこの関数だけなので、初回スポーン／
          空席チェック／退店後の補充のすべてがこのガードで止まる */
       if (tutActive() && (tutSpawned || tutOcc())) return;
+      /* 🚪 賑わいが満タンでも、オリバーの序盤の話（第1夜＝第1話／
+         第2夜＝第2話）がまだ読めていない間は精算を後ろ倒しに
+         している（serveDrink／finishEpisode 側）。その間は新しい
+         お客さんを増やさず、オリバー本人の来店だけを通す（話を
+         読める時間を確保し、精算で話が途中で切れないようにする）。
+         チュートリアル中は最初の客の来店を止めない */
+      if ((state.mood || 0) >= MOOD_GOAL && !state.pendingSettle &&
+          !tutActive() && oliverEarlyPending()){
+        if (oliverInShop() || !oliverEarlyDue()) return;
+      }
       var type = pickCatType();
       if (!type) return;
       /* VIP猫の連続相談：そのVIPの物語が未完結なら、低確率（約32%）で
@@ -10483,12 +10637,16 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          通常の来店（ふつうの注文）として扱う */
       var callVisit = (pendingVipCall === type.id);
       pendingVipCall = null;
+      /* 🚪 オリバー序盤確定来店：第1夜＝第1話／第2夜＝第2話を、
+         通常の物語抽選（約32%）を経ずに必ず発生させる */
+      var oliverEarlyVisit = (pendingOliverEarly && type.id === 'scot_s');
+      pendingOliverEarly = false;
       if (type.vip && type.fixedName && typeof STORIES !== 'undefined' && STORIES[type.id]){
         var st1 = storyState(type.id);
         var st2 = story2State(type.id);
         if (st1.session){ storyCh = 1; storyEp = st1.session.ep; }
         else if (st2.session){ storyCh = 2; storyEp = st2.session.ep; }
-        else if (callVisit || inviteFirstVisit){
+        else if (callVisit || inviteFirstVisit || oliverEarlyVisit){
           /* 確定来店：未完の章の次話が確実に進む（第1章を優先）。
              第1章が完結済みで第2章が未完なら、第2章の次話になる。
              両章とも完結済みの場合は再走の抽選も含めて一切行わず、
@@ -10529,8 +10687,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       var forcedMemoName = pendingMemoVisitName;
       pendingMemoVisitName = null;
       var memoNameInUse = !!forcedMemoName && occupants.some(function(o){ return !!o && o.name === forcedMemoName; });
+      /* 🐾 おねだりメモの優先来店も、メモの子本人として名前を固定する */
+      var forcedWishName = pendingWishVisitName;
+      pendingWishVisitName = null;
+      var wishNameInUse = !!forcedWishName && occupants.some(function(o){ return !!o && o.name === forcedWishName; });
       var visitName = (type.vip && type.fixedName) ? type.fixedName
         : (forcedMemoName && !memoNameInUse) ? forcedMemoName
+        : (forcedWishName && !wishNameInUse) ? forcedWishName
         : pickVisitName(); /* この来店での名前（種類とは別に個体を区別） */
       var ord = storyEp
         ? { type:'story', ep:storyEp, ch:storyCh, text:'連続相談' + (storyCh === 2 ? ' 第2章' : '') + ' 第' + storyEp + '話' }
@@ -10641,13 +10804,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         tutForced = true;
         tutSpawned = true;
       }
-      /* 🚪 オリバー（scot_s＝第3夜解放の家猫VIP）の初来店判定：
+      /* 🚪 オリバー（scot_s＝第1夜解放の家猫VIP）の初来店判定：
          ずかんへの登録はこの後の来店処理で行われるため、この時点で
          未登録なら初めての来店。初来店の時だけ、入店のタイミングで
          ドアベルの音と「カランコロン…」の表示を出す（再来店時は
-         通常入店）。第3夜に来店しなかった場合も、初めて来た夜に
-         そのまま演出が出る。連続ストーリー第1話の確定発生など、
-         他の動作は従来どおり */
+         通常入店）。新規セーブでは第1夜後半の確定来店でこの演出が
+         出る。既存セーブで初めて来た夜でも、そのまま演出が出る。
+         連続ストーリー第1話の確定発生など、他の動作は従来どおり */
       var oliverFirstVisit = (type.id === 'scot_s' && !(state.zukan && state.zukan[type.id]));
       var seat = SEATS[seatIdx];
       var flip = Math.random() < 0.5; /* この来店での着席の向き */
@@ -10679,6 +10842,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
                   phase: type.poses ? 'enter' : 'seated', seatIdx: seatIdx, variantActive: false,
                   flip: flip, walking: false };
       occupants[seatIdx] = occ;
+      recordTonightVisitor(type.id, visitName); /* 🐾 精算のおねだりメモ抽選用に今夜の来店を記録 */
       updateCatLayer(occ); /* 入口での挨拶中は通常レイヤー */
       occ.imgEl = el.querySelector('.cat-img');
       warmVisitPoses(type, flip); /* この猫のポーズ一式を先読みの先頭へ */
@@ -12292,13 +12456,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
        が来る前）に小さなカードを1枚出す。自動では消えず、カード
        全体のどこをタップしても閉じられる。閉じたら、待っていた
        開店トーストと来店が再開して、そのまま夜が始まる。
-       文面は旧トースト表示のつぶやきとまったく同じものを使う */
-    function showNightCard(text){
+       文面は旧トースト表示のつぶやきとまったく同じものを使う。
+       🐾 おねだりメモがある夜は、出来事の下にリマインドを1行添える。
+       出来事が無い夜でも、メモがあればカード自体を出して知らせる */
+    function showNightCard(text, wishText){
       var body = $('nightCardText');
+      var wish = $('nightCardWish');
       var overlay = $('nightCardOverlay');
       if (!body || !overlay) return;
-      body.textContent = text;
-      segWrapTree(body); /* 文節単位の改行（単語の途中で割らない） */
+      body.textContent = text || '';
+      body.style.display = text ? '' : 'none';
+      if (text) segWrapTree(body); /* 文節単位の改行（単語の途中で割らない） */
+      if (wish){
+        wish.textContent = wishText || '';
+        wish.style.display = wishText ? '' : 'none';
+        wish.classList.toggle('solo', !text);
+        if (wishText) segWrapTree(wish);
+      }
       nightCardOpenFlag = true;
       overlay.classList.add('open');
     }
@@ -12306,8 +12480,21 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       if (!nightCardOpenFlag) return;
       nightCardOpenFlag = false;
       $('nightCardOverlay').classList.remove('open');
+      /* 🐾 おねだりメモのリマインドは、カードを閉じた時点で
+         「知らせ済み」にする（閉じる前にアプリを閉じたら、次回
+         起動時に改めて知らせる） */
+      if (state && state.wishMemo && state.wishMemo.night < (state.night || 1) &&
+          state.wishMemo.remindedNight !== (state.night || 1)){
+        state.wishMemo.remindedNight = state.night || 1;
+        save();
+      }
       /* 閉じた直後から、待っていたトーストが流れ始める */
       if (!toastBusy && toastQueue.length) showNextToast();
+      /* 🐾 ホーム画面追加の案内は、このカードと重ねない：第3夜の
+         開始でカードが出ていた場合は、閉じたあとに続けて出す */
+      if (state && state.night === 3 && !state.homeGuideShown){
+        setTimeout(showHomeGuide, 350);
+      }
     }
     $('nightCardOverlay').addEventListener('click', closeNightCard);
 
@@ -13019,6 +13206,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       st.trends.push(matched); /* 提供した傾向（合う／合わない）を記録 */
       ss.log.push({ w: 'm', t: '（' + (drink.recipe ? drink.recipe.name : 'なぞの実験カクテル') + 'を出した）' });
       ss.log.push({ w: 'c', t: matched ? step[2] : step[3] });
+      /* 🐾 おねだりメモの一杯だったら、専用リアクション＋⭐+1
+         （連続相談の中の一杯でも叶えられる。特に第2夜のオリバー） */
+      if (drink.recipe && fulfillWishMemo(occ.catId, occ.name, drink.recipe.id)){
+        ss.log.push({ w: 'c', t: '覚えててくれたのかにゃ！嬉しいにゃ〜（おねだりメモを叶えた！ ⭐+1）' });
+      }
       ss.idx++;
       ss.waiting = 'tap';
       renderTalk();
@@ -13094,11 +13286,21 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         }, 800);
       }
       /* 今夜の賑わい＆夜の集計（提供と同じ扱い） */
+      var prevMoodEp = state.mood;
       state.mood += 1;
       if (state.nightStats) state.nightStats.orders++;
       if (state.mood >= MOOD_GOAL && !state.pendingSettle){
-        state.pendingSettle = true;
-        setTimeout(showSettlement, 1700);
+        /* 🚪 オリバーの序盤の話がまだ読めていない間は精算を
+           後ろ倒しにする（この話自体がオリバーの第1話・第2話なら、
+           上で進行が進んでいるためここは通常どおり精算へ進む） */
+        if (oliverEarlyPending()){
+          if (prevMoodEp < MOOD_GOAL)
+            toast('🚪 オリバーの相談を聞いてから精算しよう',
+              oliverInShop() ? 'オリバーをタップして、話を聞いてね' : 'もうすぐオリバーが来店します');
+        } else {
+          state.pendingSettle = true;
+          setTimeout(showSettlement, 1700);
+        }
       }
       renderStatus();
       updateBarTags(); /* モネ完結直後から額縁の小物ラベルを出すため */
@@ -13322,6 +13524,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
            行い、解決したメモのデータを memoMd に受け取る。解決処理
            そのもの（お礼の張り紙・報酬・次話の予約）は従来通り */
         var memoMd = boardCheckMemoSolve(occ, drink);
+        /* 🐾 おねだりメモの一杯をメモの子に出せたら、専用
+           リアクション＋⭐+1（注文と合っていなくても叶えた扱い。
+           ペナルティはなく、通常の報酬に上乗せされる） */
+        var wishDone = !!(drink.recipe &&
+          fulfillWishMemo(occ.catId, occ.name, drink.recipe.id));
         if (kind === 'perfect'){
           var gain, starGain = 1;
           if (occ.orderType === 'normal'){
@@ -13411,12 +13618,18 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
           rewardPop(seatIdx, 'コイン +8');
           addCoins(8);
         }
+        if (wishDone){
+          say(seatIdx, '覚えててくれたのかにゃ！嬉しいにゃ〜', 2600);
+          floatFx(seatIdx, ['♥','🐾','✦'], ['#E4572E','#F2A7B8','#F5C542']);
+          toast('🐾 おねだりメモを叶えた！', '⭐+1 ボーナスを受け取りました');
+        }
         /* 満足（ぴったり提供）のときだけ、約15%で帰り際のサプライズお返し */
         if (kind === 'perfect') rollSurpriseGift(seatIdx);
         /* 今夜の賑わい＆夜の集計：満タンになったら「お疲れさま精算」へ。
            ゲージは精算で「次の夜へ」を押すまで満タンのまま保持する。
            お悩み相談を解決できたときは、賑わいが通常提供分より少し
            多め（+2）に上がる */
+        var prevMoodServe = state.mood;
         state.mood += (occ.orderType === 'consult' && matched) ? 2 : 1;
         state.nightStats.orders++;
         /* 伝説の秘伝レシピ開発：大成功時の試練カウントと『黄金の
@@ -13430,8 +13643,18 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         boardPickupOffers(false);
         if (state.nightStats.orders % MOOD_GOAL === 0) boardRefresh();
         if (state.mood >= MOOD_GOAL && !state.pendingSettle){
-          state.pendingSettle = true;
-          setTimeout(showSettlement, 1700);
+          /* 🚪 オリバーの序盤の話（第1夜＝第1話／第2夜＝第2話）が
+             まだ読めていない間は精算を後ろ倒しにし、話が途中で
+             切れないようにする。話を読み終えたら finishEpisode
+             側で精算へ進む */
+          if (oliverEarlyPending()){
+            if (prevMoodServe < MOOD_GOAL)
+              toast('🚪 オリバーの相談を聞いてから精算しよう',
+                oliverInShop() ? 'オリバーをタップして、話を聞いてね' : 'もうすぐオリバーが来店します');
+          } else {
+            state.pendingSettle = true;
+            setTimeout(showSettlement, 1700);
+          }
         }
         renderStatus();
         save();
@@ -14119,6 +14342,138 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     /* 精算画面の「補充する」（D）から補充タブを開いている間だけ true。
        補充タブを閉じたら精算画面に戻し、夜の進行は「次の夜へ」だけに保つ */
     var settleRestockReturn = false;
+    /* 🐾 次回のおねだりメモ：精算時に、その夜来店した猫から1匹
+       選ばれ、次に来る時に飲みたいカクテルを1つ残していく仕組み。
+       精算画面の「次の楽しみ」エリアと、次の夜の開始カード
+       （🌙 昨夜の続き）で知らせ、その猫にその一杯を提供できたら
+       専用リアクション＋⭐+1。メモはセーブに保存され、叶えたら
+       消える。第1〜10夜は毎精算で生成され、叶わなくても次の
+       精算で新しいメモに上書きされる（来店しなかった夜があっても、
+       その夜の間は残る）。第11夜以降は30%でだけ生成され、生成
+       されなかった夜は既存の未達成メモがそのまま残る。
+       第1・2夜はオリバー優先（確定来店する本人がメモの主になり、
+       翌夜に叶える流れを作る）。以降はその夜の来店猫からランダム
+       （VIPは少し出やすくする）。カクテルは発見済みで今作れる
+       レシピから、その猫の好物・味の好み・在庫のあるものを
+       優先して選ぶ（作りやすさを重視し、思い出・伝説の限定
+       レシピは対象外） */
+    function pickWishRecipe(cat){
+      var pool = listableRecipes().filter(function(r){
+        return state.discovered.indexOf(r.id) !== -1 &&
+          !isMemory(r.id) && !isLegendary(r.id);
+      });
+      if (!pool.length){
+        /* 発見済みが無い夜は、今作れる通常レシピの安い方から選ぶ */
+        pool = listableRecipes().filter(function(r){
+          return !isMemory(r.id) && !isLegendary(r.id) && !isSpecial(r.id);
+        }).sort(function(a, b){ return a.price - b.price; }).slice(0, 8);
+      }
+      if (!pool.length) return null;
+      var weights = pool.map(function(r){
+        var w = 1;
+        if (cat && cat.fav === r.id) w += 4;
+        if (cat && cat.tasteBias){
+          var ks = drinkTasteKeys(r);
+          if (cat.tasteBias.some(function(x){ return ks.indexOf(x) !== -1; })) w += 2;
+        }
+        if (comboInStock(r)) w += 2;
+        if (r.price <= 80) w += 1;
+        return w;
+      });
+      var total = weights.reduce(function(s, w){ return s + w; }, 0);
+      var roll = Math.random() * total;
+      for (var i = 0; i < pool.length; i++){
+        roll -= weights[i];
+        if (roll < 0) return pool[i];
+      }
+      return pool[pool.length - 1];
+    }
+    function generateWishMemo(){
+      /* 同じ夜の精算で判定済みなら、その結果をそのまま返す（精算
+         画面の再表示・再起動でメモや確率判定が引き直されることは
+         ない）。生成されなかった夜は null を返して表示も出さない */
+      if (state.wishMemoSettleNight === state.night)
+        return (state.wishMemo && state.wishMemo.night === state.night)
+          ? state.wishMemo : null;
+      state.wishMemoSettleNight = state.night;
+      /* 序盤の引きとして使うため、第1〜10夜の精算では毎回確定で
+         生成する。第11夜以降は掲示板と役割が被るので、30%の確率
+         でだけ生成する。生成されなかった夜は、既存の未達成メモを
+         消さずにそのまま残す（叶える・来店優先の対象にはなるが、
+         精算画面と翌夜カードでは改めて知らせない） */
+      if ((state.night || 1) >= 11 && Math.random() >= 0.3)
+        return null;
+      var visitors = (Array.isArray(state.tonightVisitors) ? state.tonightVisitors : [])
+        .filter(function(v){ return v && catById(v.catId) && v.name; });
+      var pick = null;
+      if ((state.night || 1) <= 2){
+        /* 第1・2夜はオリバー優先 */
+        for (var i = 0; i < visitors.length; i++)
+          if (visitors[i].catId === 'scot_s'){ pick = visitors[i]; break; }
+      }
+      if (!pick && visitors.length){
+        var vWeights = visitors.map(function(v){
+          var c = catById(v.catId);
+          return (c && c.vip) ? 3 : 1;
+        });
+        var vTotal = vWeights.reduce(function(s, w){ return s + w; }, 0);
+        var vRoll = Math.random() * vTotal;
+        pick = visitors[visitors.length - 1];
+        for (var j = 0; j < visitors.length; j++){
+          vRoll -= vWeights[j];
+          if (vRoll < 0){ pick = visitors[j]; break; }
+        }
+      }
+      if (!pick){
+        /* 来店記録が無い夜（移行直後など）は、出会い済みのVIPから選ぶ */
+        var metVips = CAT_MASTER.filter(function(c){
+          return c.vip && c.fixedName && state.zukan[c.id];
+        });
+        if (metVips.length){
+          var mc = metVips[Math.floor(Math.random() * metVips.length)];
+          pick = { catId: mc.id, name: mc.fixedName };
+        }
+      }
+      if (!pick) return null; /* 候補が無い夜は既存メモを壊さない */
+      var cat = catById(pick.catId);
+      var recipe = pickWishRecipe(cat);
+      if (!recipe) return null;
+      state.wishMemo = {
+        catId: pick.catId,
+        name: (cat && cat.vip && cat.fixedName) ? cat.fixedName : pick.name,
+        recipeId: recipe.id,
+        night: state.night,
+        remindedNight: 0,
+        boostNight: 0
+      };
+      return state.wishMemo;
+    }
+    /* 精算画面に出すおねだりメモの1行 */
+    function wishMemoSettleText(wm){
+      var r = wm && recipeById(wm.recipeId);
+      if (!r) return '';
+      return '🐾 次回のおねだりメモ：' + wm.name + 'は次に来る時『' + r.name + '』が飲みたいみたい…';
+    }
+    /* 次の夜の開始カードに添えるリマインドの1行 */
+    function wishMemoNightText(wm){
+      var r = wm && recipeById(wm.recipeId);
+      if (!r) return '';
+      return '🐾 今夜は' + wm.name + 'が『' + r.name + '』を飲みに来るかも…';
+    }
+    /* おねだりメモを叶えたか判定し、叶えたらメモを消して⭐+1。
+       猫の一致はVIP＝品種、通常猫＝品種＋名前。提供経路
+       （通常提供・連続相談トーク内の一杯）の両方から呼ぶ */
+    function fulfillWishMemo(catId, name, recipeId){
+      var wm = state.wishMemo;
+      if (!wm || !recipeId || wm.recipeId !== recipeId || wm.catId !== catId)
+        return false;
+      var cat = catById(catId);
+      if (!cat || (!cat.vip && wm.name !== name)) return false;
+      state.wishMemo = null;
+      addStars(1);
+      save();
+      return true;
+    }
     /* 🌙 精算の「次の楽しみ」：いちばん近い未解放要素を1つだけ返す。
        対象は夜数で解放される家猫VIPと、レシピ開発室（第100夜）。
        どちらも無ければ null を返し、精算画面には何も出さない。
@@ -14131,9 +14486,9 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         if (night >= c.unlockNight) return; /* 解放済みは対象外 */
         if (!best || c.unlockNight < best.night)
           best = { night: c.unlockNight, img: c.frame1, text: 'あと' + (c.unlockNight - night) + '夜で、新しい常連さんが来そうです',
-            /* 最初の家猫VIP（第3夜解放のオリバー＝scot_s）が対象の
-               時だけ、名前を出さずに噂の一言を添える。他の解放対象
-               （他のVIP・レシピ開発室）には付けない */
+            /* オリバーは第1夜解放のため通常はこの予告の対象に
+               ならないが、対象になった場合だけ名前を出さずに噂の
+               一言を添える。他の解放対象には付けない */
             rumor: c.id === 'scot_s' ? '旅の紳士が、この店の噂を聞いて向かっているらしい…' : null };
       });
       if (!legendaryState().unlocked && night < 100 && (!best || 100 < best.night)){
@@ -14153,6 +14508,14 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
                      autoRestockCoins: ns.autoRestockCoins || 0,
                      quota: quota, achieved: achieved };
       if (achieved) addStars(3); /* ノルマ達成ボーナス（未達でもペナルティなし） */
+      /* 🐾 次回のおねだりメモ：精算のたびに、その夜の来店猫から
+         1匹選んで生成する（前夜のメモはここで上書きされる。
+         同じ夜の再表示では引き直さない）。表示はスナップショット
+         で固定し、補充タブから戻っても同じメモが出る */
+      var wishMemoNow = generateWishMemo();
+      settleView.wishMemo = wishMemoNow
+        ? { catId: wishMemoNow.catId, name: wishMemoNow.name, recipeId: wishMemoNow.recipeId, night: wishMemoNow.night }
+        : null;
       save();
       /* GA4: 精算画面が表示される＝その夜を完走したタイミングで
          night_complete を夜数つきで送る。同じ夜では1回だけ */
@@ -14181,6 +14544,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
       state.mood = 0;
       state.pendingSettle = false;
       state.nightStats = freshNightStats();
+      /* 🐾 今夜の来店記録を空に戻す。精算をまたいで座り続けている
+         お客さんは、今夜の来店者として引き継ぐ（おねだりメモの
+         抽選対象から漏れないように） */
+      state.tonightVisitors = occupants.filter(function(o){ return !!o; })
+        .map(function(o){ return { catId: o.catId, name: o.name }; });
       boardPickupOffers(true); /* 1日の終わり：逆おすそわけの引き取り判定（高確率） */
       boardRefresh(); /* 新しい夜のはじめに、掲示板の依頼・メモもゆるく更新する */
       /* 🌙 「昨夜の続き」：前の夜に記録された印象的な出来事があれば、
@@ -14202,15 +14570,22 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
          では消えず、タップ1回で閉じたらそのまま夜が始まる。
          開店トーストはカードが閉じるまでトースト側で待つので、
          カードの後ろで流れて読めなくなることはない（トーストでの
-         表示は廃止） */
-      if (yEvent){
-        showNightCard(yEvent);
+         表示は廃止）。
+         🐾 おねだりメモがある夜は、出来事とあわせてリマインドを
+         1行添える。出来事が無い夜でも、メモがあればカードを出す */
+      /* リマインドは前夜の精算で生成されたメモだけ（第11夜以降に
+         生成されず残った古いメモは、改めて知らせず静かに残す） */
+      var wishNightText = (state.wishMemo && state.wishMemo.night === state.night - 1)
+        ? wishMemoNightText(state.wishMemo) : '';
+      var nightCardShown = !!(yEvent || wishNightText);
+      if (nightCardShown){
+        showNightCard(yEvent || '', wishNightText);
       }
       /* 🐾 ホーム画面追加の案内：第2夜の精算を閉じて第3夜へ進んだ
          直後に一度だけ出す（表示済みフラグは showHomeGuide 側で
-         記録する。「昨夜の続き」カードが出ている時はその後ろに
-         控え、カードを閉じたら見える形になる） */
-      if (state.night === 3 && !state.homeGuideShown){
+         記録する。「昨夜の続き」カードが出ている時は重ねて出さず、
+         カードをタップで閉じた後に続けて出す＝closeNightCard 側） */
+      if (state.night === 3 && !state.homeGuideShown && !nightCardShown){
         setTimeout(showHomeGuide, 700);
       }
       /* 🔑 Google連携セーブの案内：第1夜の精算画面を閉じて第2夜へ
@@ -16634,6 +17009,13 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         save();
         return;
       }
+      /* 🌙 「昨夜の続き」カード表示中は重ねて出さず、閉じるまで待つ
+         （閉じた直後に closeNightCard 側からも呼ばれる） */
+      if (nightCardOpenFlag){
+        if (!homeGuideTimer)
+          homeGuideTimer = setTimeout(function(){ homeGuideTimer = null; showHomeGuide(); }, 700);
+        return;
+      }
       var blockers = ['googleNews', 'updateNews'];
       for (var i = 0; i < blockers.length; i++){
         var b = $(blockers[i]);
@@ -18213,14 +18595,26 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         /* 🌙 次の楽しみ：直近の未解放要素がある時だけ、シルエット
            つきで1つだけチラ見せする（無い夜は何も出さない） */
         var nxTeaser = nextUnlockTeaser(sv.night);
+        /* 🐾 次回のおねだりメモ：この精算で生成されたメモだけを
+           「次の楽しみ」エリアに添える（第11夜以降に生成されな
+           かった夜は出さない）。改行は renderModalBody 末尾の
+           segWrapTree が文節単位で処理する */
+        var wishSv = sv.wishMemo ||
+          ((state.wishMemo && state.wishMemo.night === sv.night) ? state.wishMemo : null);
+        var wishSettleText = wishSv ? wishMemoSettleText(wishSv) : '';
         if (nxTeaser){
           htmlS += '<div class="settle-next"><img class="settle-next-img" src="' + nxTeaser.img + '" alt="">' +
             '<div class="settle-next-main"><div class="settle-next-title">🌙 次の楽しみ</div>' +
             '<div class="settle-next-text">' + nxTeaser.text + '</div>' +
             /* オリバーが対象の時だけ付く噂の一言（名前・画像は出さず
-               シルエットのまま。改行は renderModalBody 末尾の
-               segWrapTree が文節単位で処理する） */
+               シルエットのまま） */
             (nxTeaser.rumor ? '<div class="settle-next-rumor">' + nxTeaser.rumor + '</div>' : '') +
+            (wishSettleText ? '<div class="settle-next-wish">' + wishSettleText + '</div>' : '') +
+            '</div></div>';
+        } else if (wishSettleText){
+          htmlS += '<div class="settle-next"><div class="settle-next-main">' +
+            '<div class="settle-next-title">🌙 次の楽しみ</div>' +
+            '<div class="settle-next-wish">' + wishSettleText + '</div>' +
             '</div></div>';
         }
         /* 🧺 在庫が少ない材料のお知らせ（D）：残り2個以下の解放済み
@@ -18955,7 +19349,11 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         storyHtml = '<br>📖 連続相談「' + STORIES[c.id].title + '」：';
         if (stz && stz.done) storyHtml += '全5話 完結！（別の結末を目指して再走できます）';
         else if (stz && stz.session) storyHtml += '第' + stz.session.ep + '話 進行中';
-        else if (stz && stz.ep > 1) storyHtml += '第' + stz.ep + '話まで到達（続きは来店時に低確率で発生）';
+        else if (stz && stz.ep > 1) storyHtml += '第' + stz.ep + '話まで到達（' +
+          /* 🚪 オリバーの第2話は第2夜に確定来店で必ず発生する */
+          ((c.id === 'scot_s' && stz.ep === 2 && (state.night || 1) <= 2)
+            ? ((state.night || 1) === 2 ? '続きは今夜の来店で必ず発生します' : '続きは第2夜の来店で必ず発生します')
+            : '続きは来店時に低確率で発生') + '）';
         else storyHtml += 'まだ始まっていません（来店時に低確率で発生）';
         if (stz && stz.endings && stz.endings.length){
           storyHtml += '<br>到達した結末：' + stz.endings.map(function(k){ return STORIES[c.id].endings[k] ? STORIES[c.id].endings[k].name : k; }).join('／');
@@ -19114,6 +19512,23 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
         setTimeout(function(){
           toast('「' + MASTER_MONOLOGUE + '」', 'カウンター左端のシェイカーが淡く光りはじめた（シェイカーをタップでレシピ開発室へ）');
         }, 2600);
+      }
+      /* 🐾 おねだりメモのリマインド：前夜の精算で生成されたメモが
+         あり、まだ知らせていないまま夜の始まり（賑わい0）で
+         開き直した場合は、開始カードで改めて知らせる（カード表示
+         中は来店が止まるため、最初の来店より前に出す） */
+      if (!state.pendingSettle && (state.mood || 0) === 0 &&
+          state.wishMemo && state.wishMemo.night === (state.night || 1) - 1 &&
+          state.wishMemo.remindedNight !== (state.night || 1) &&
+          !(typeof tutActive === 'function' && tutActive())){
+        var bootWishText = wishMemoNightText(state.wishMemo);
+        if (bootWishText) showNightCard('', bootWishText);
+      }
+      /* 🐾 ホーム画面追加の案内：第3夜の途中で開き直した場合も、
+         まだ出していなければ一度だけ出す（昨夜の続きカード表示中は
+         showHomeGuide 側で待つ） */
+      if ((state.night || 1) === 3 && !state.homeGuideShown && !state.pendingSettle){
+        setTimeout(showHomeGuide, 2600);
       }
       /* 最初の1匹がドアから来店 */
       setTimeout(function(){ spawnCat(Math.floor(Math.random() * SEATS.length)); }, 600);
