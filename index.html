@@ -2015,7 +2015,7 @@ box-shadow:0 2px 2px rgba(0,0,0,.3);
 .note-card.done{ opacity:.82; }
 /* 大家さんの差し入れ：金色の縁と少し明るい地で、温かい贈り物らしく */
 .note-card.gift{ background:#FFF6DE; border-color:#D9A44A; transform:rotate(.5deg); }
-/* 🐾 おねだりメモ：掲示板のいちばん上に貼るメモ用紙。ローズ色の
+/* 🐾 おねだりメモ：常連メモタブのいちばん上に貼るメモ用紙。ローズ色の
 縁で他の張り紙と区別する。メモが無い時は薄い地で「無い」ことを
 示す。猫名・カクテル名は .ttl-nw で割らず、本文の改行は
 モーダル共通の segWrapTree（文節単位）に任せる */
@@ -13146,6 +13146,7 @@ renderTray(); save();
 }, 900);
 });
 $('trayDiscard').addEventListener('click', function(){
+if (typeof guideClearPicks === 'function') guideClearPicks(); /* 案内中は材料選びの案内へ戻す */
 tray = null; renderTray();
 });
 
@@ -17359,9 +17360,11 @@ whimGuideMaybeDefer／whimGuideDeferIfBlocked）。
 2. 材料ピッカーを開いた時：💭マークの材料が希望の味に
 合うことを伝え、光る材料を選ぶよう誘導（ピッカー先頭の
 メモ＋💭材料の発光。閉じた後のバーもこの文面になる）
-3. 合う一杯がトレイに載った時：猫を光らせて提供へ誘導
-4. 合わない一杯の時：「片付ける」を光らせて作り直しへ誘導
-5. 提供後：案内を終えて「外しても大丈夫」のトースト
+3. 材料を3つ全部選び終わった時：「作る！」を光らせて
+作るよう誘導（guidePickDone。2026/12/13 指示）
+4. 合う一杯がトレイに載った時：猫を光らせて提供へ誘導
+5. 合わない一杯の時：「片付ける」を光らせて作り直しへ誘導
+6. 提供後：案内を終えて「外しても大丈夫」のトースト
 （serveDrink 側。大成功時はその反応を邪魔しない文面）
 ■ モーダルは開かず、下部ナビも隠さない。バーはモーダル表示中
 だけ覆いの下になるため出さず、ピッカー内では先頭メモと
@@ -17466,6 +17469,47 @@ return text;
 function consultGuidePickText(){
 return '💭マークが付いた材料が、気持ちに合う味です。光っている材料を選んでみてください。光っているものがない場合は、どれを選んでも大丈夫です';
 }
+/* 材料を3つ全部選び終わった段階（きまぐれ・こだわり・
+お悩み相談案内共通。2026/12/13 しろねこさん指示）：
+sel には前の一杯の選択が常に入っているため、選び終わりは
+sel では判定できない。案内中にピッカーで選んだカテゴリを
+occ.guidePicked に記録し（guideNotePick。ピッカーの選択時）、
+ベース・割材・おつまみの3つがそろったら案内バーを
+「材料がそろいました！「作る！」をタップしてください」に
+切り替え、カテゴリボタンではなく「作る！」を光らせる
+（スポットライトの穴も .tut-glow 追従で自動で移る）。
+作った後は従来どおり猫（合わない時は「片付ける」）が光る。
+「片付ける」で空に戻した時は記録を消し、材料選びの案内へ
+戻す（同じ組み合わせで作り直すよう誘導しないため） */
+var GUIDE_MAKE_TEXT = '材料がそろいました！「作る！」をタップしてください';
+function guidePickDone(occ){
+var p = occ && occ.guidePicked;
+return !!(p && p.base && p.mixer && p.snack);
+}
+function guideNotePick(kind){
+var occ = whimGuideOcc() || kodawariGuideOcc() || consultGuideOcc();
+if (!occ) return;
+if (!occ.guidePicked) occ.guidePicked = {};
+occ.guidePicked[kind] = true;
+}
+function guideClearPicks(){
+[whimGuideOcc(), kodawariGuideOcc(), consultGuideOcc()].forEach(function(occ){
+if (occ) occ.guidePicked = null;
+});
+}
+/* トレイが空の間の光る対象：選び終わるまでは材料カテゴリ
+ボタン、3つそろったら「作る！」ボタン */
+function guideStageGlow(occ){
+if (guidePickDone(occ)){
+var mk = $('makeBtn');
+if (mk) mk.classList.add('tut-glow');
+return;
+}
+var catBtns = $('catBtns');
+if (catBtns) Array.prototype.forEach.call(catBtns.children, function(b){
+b.classList.add('tut-glow');
+});
+}
 /* きまぐれ案内を描く。案内対象がいれば true を返し、
 いなければ false（呼び出し側がバーを隠す）。文面は段階ごとに
 切り替わる（注文→材料選び→提供／作り直し） */
@@ -17501,6 +17545,9 @@ if (occ.el) occ.el.classList.add('tut-glow');
 text = '味が合っていないようです。「片付ける」で空にして、💭の材料で作り直してください';
 var discardBtn = $('trayDiscard');
 if (discardBtn) discardBtn.classList.add('tut-glow');
+} else if (guidePickDone(occ)){
+/* 段階：材料を3つ全部選び終わった。「作る！」を光らせる */
+text = GUIDE_MAKE_TEXT;
 } else if (occ.whimGuidePickerSeen){
 /* 段階2：材料を選ぶ段階。💭マークの意味を伝える */
 text = whimGuidePickText();
@@ -17508,14 +17555,7 @@ text = whimGuidePickText();
 /* 段階1：注文が出た時。希望の味を伝える（味名は注文に応じて差し替え） */
 text = 'きまぐれ注文です。「' + (TASTE_LABELS[occ.whimTaste] || '') + '」味が希望のようです。味に合う材料を選んで作ってみてください。材料の味は、ずかんの「素材」タブでも確認できます';
 }
-if (!tray){
-/* 材料選びへ誘導：カテゴリボタンを光らせる（ピッカー内の
-💭材料の発光と合わせて、次にタップする場所を示す） */
-var catBtns = $('catBtns');
-if (catBtns) Array.prototype.forEach.call(catBtns.children, function(b){
-b.classList.add('tut-glow');
-});
-}
+if (!tray) guideStageGlow(occ); /* 選び終わるまではカテゴリボタン（ピッカー内の💭材料の発光と合わせて次を示す）、3つそろったら「作る！」を光らせる */
 /* 文節単位の改行（segWbrHtml）：最大2行まで折り返しても
 単語の途中では割れない。ボタン（スキップ）は1行固定のまま */
 $('tutText').style.fontSize = '';
@@ -17555,11 +17595,13 @@ state.kodawariTipSeen を共用する。説明を既に見た既存セーブ
 2. 材料ピッカーを開いた時：光っている材料が指定の材料で
 あることを伝え、全部選ぶよう誘導（ピッカー先頭の
 メモ＋指定材料の発光。閉じた後のバーもこの文面になる）
-3. 指定材料を全部使った一杯がトレイに載った時：猫を
+3. 材料を3つ全部選び終わった時：「作る！」を光らせて
+作るよう誘導（guidePickDone。2026/12/13 指示）
+4. 指定材料を全部使った一杯がトレイに載った時：猫を
 光らせて提供へ誘導
-4. 指定材料が揃っていない一杯の時：「片付ける」を
+5. 指定材料が揃っていない一杯の時：「片付ける」を
 光らせて作り直しへ誘導
-5. 提供後：案内を終えて「『なぞの実験カクテル』のまま
+6. 提供後：案内を終えて「『なぞの実験カクテル』のまま
 提供しても、正解として扱われます」のトースト
 （serveDrink 側。大成功時はその反応を邪魔しない文面）
 ■ モーダルは開かず、下部ナビも隠さない。バーはモーダル表示中
@@ -17648,6 +17690,9 @@ if (occ.el) occ.el.classList.add('tut-glow');
 text = '指定の材料がまだ揃っていないようです。「片付ける」で空にして作り直してください';
 var discardBtn = $('trayDiscard');
 if (discardBtn) discardBtn.classList.add('tut-glow');
+} else if (guidePickDone(occ)){
+/* 段階：材料を3つ全部選び終わった。「作る！」を光らせる */
+text = GUIDE_MAKE_TEXT;
 } else if (occ.kodawariGuidePickerSeen){
 /* 段階2：材料を選ぶ段階。光っている材料が指定の材料であることを伝える */
 text = kodawariGuidePickText(occ);
@@ -17655,14 +17700,7 @@ text = kodawariGuidePickText(occ);
 /* 段階1：注文が出た時。指定された材料を全部使うよう誘導 */
 text = 'こだわり注文です。指定された材料を全部使って作ってみてください';
 }
-if (!tray){
-/* 材料選びへ誘導：カテゴリボタンを光らせる（ピッカー内の
-指定材料の発光と合わせて、次にタップする場所を示す） */
-var catBtns = $('catBtns');
-if (catBtns) Array.prototype.forEach.call(catBtns.children, function(b){
-b.classList.add('tut-glow');
-});
-}
+if (!tray) guideStageGlow(occ); /* 選び終わるまではカテゴリボタン（ピッカー内の指定材料の発光と合わせて次を示す）、3つそろったら「作る！」を光らせる */
 /* 文節単位の改行（segWbrHtml）：最大2行まで折り返しても
 単語の途中では割れない。ボタン（スキップ）は1行固定のまま */
 $('tutText').style.fontSize = '';
@@ -17703,9 +17741,11 @@ consultGuideDeferIfBlocked）。
 バーもこの文面になる）。きまぐれ・こだわりと同じく
 「光っているものがない場合は、どれを選んでも
 大丈夫です」の一文も添える（2026/12/12 指示）
-3. 合う一杯がトレイに載った時：猫を光らせて提供へ誘導
-4. 合わない一杯の時：「片付ける」を光らせて作り直しへ誘導
-5. 提供後：案内を終えて「外しても大丈夫」のトースト
+3. 材料を3つ全部選び終わった時：「作る！」を光らせて
+作るよう誘導（guidePickDone。2026/12/13 指示）
+4. 合う一杯がトレイに載った時：猫を光らせて提供へ誘導
+5. 合わない一杯の時：「片付ける」を光らせて作り直しへ誘導
+6. 提供後：案内を終えて「外しても大丈夫」のトースト
 （serveDrink 側。解決した場合はその反応を邪魔しない文面）
 ■ モーダルは開かず、下部ナビも隠さない。バーはモーダル表示中
 だけ覆いの下になるため出さず、ピッカー内では先頭メモと
@@ -17793,6 +17833,9 @@ if (occ.el) occ.el.classList.add('tut-glow');
 text = '味が合っていないようです。「片付ける」で空にして、💭の材料で作り直してください';
 var discardBtn = $('trayDiscard');
 if (discardBtn) discardBtn.classList.add('tut-glow');
+} else if (guidePickDone(occ)){
+/* 段階：材料を3つ全部選び終わった。「作る！」を光らせる */
+text = GUIDE_MAKE_TEXT;
 } else if (occ.consultGuidePickerSeen){
 /* 段階2：材料を選ぶ段階。💭マークの意味を伝える */
 text = consultGuidePickText();
@@ -17800,14 +17843,7 @@ text = consultGuidePickText();
 /* 段階1：注文が出た時。気持ちに合う味の一杯を出すよう誘導 */
 text = 'お悩み相談です。気持ちに合う味の一杯を出してみてください';
 }
-if (!tray){
-/* 材料選びへ誘導：カテゴリボタンを光らせる（ピッカー内の
-💭材料の発光と合わせて、次にタップする場所を示す） */
-var catBtns = $('catBtns');
-if (catBtns) Array.prototype.forEach.call(catBtns.children, function(b){
-b.classList.add('tut-glow');
-});
-}
+if (!tray) guideStageGlow(occ); /* 選び終わるまではカテゴリボタン（ピッカー内の💭材料の発光と合わせて次を示す）、3つそろったら「作る！」を光らせる */
 /* 文節単位の改行（segWbrHtml）：折り返しても単語の途中では
 割れない。ボタン（スキップ）は1行固定のまま */
 $('tutText').style.fontSize = '';
@@ -19039,6 +19075,7 @@ showStockAlert([ingName(pk, pickId)]);
 return;
 }
 sel[pk] = pickId;
+if (typeof guideNotePick === 'function') guideNotePick(pk); /* 案内中なら選んだカテゴリを記録（3つそろったら「作る！」が光る） */
 buildCatButtons();
 closeModal();
 });
@@ -19970,12 +20007,15 @@ htmlB += '<div class="board-tabs" role="tablist">' +
 '<button class="board-tab' + (boardTab === 'thanks' ? ' on' : '') + '" data-btab="thanks" type="button">💌 お礼の張り紙' + (thanksDot ? '<span class="tab-dot">' + bb.unreadThanks + '</span>' : '') + '</button>' +
 '</div>';
 htmlB += '<div class="board-wrap">';
-/* 🐾 おねだりメモ：どのタブでも掲示板を開いてすぐ確認できるよう、
-コルクボードのいちばん上にメモ用紙として貼る。メモが無い時は
-その旨を表示する。猫名・カクテル名は .ttl-nw で途中で割らず、
-本文の改行は renderModalBody 末尾の segWrapTree（文節単位）に
-任せる。叶えたら state.wishMemo が消えるので、このカードも
-次回表示から「メモなし」に戻り、🐾マークも消える */
+/* 🐾 おねだりメモ：「常連メモ」タブだけに表示する
+（おすそわけ・お礼の張り紙タブには出さない。2026/12/13
+しろねこさん指示）。常連メモタブのコルクボードのいちばん上に
+メモ用紙として貼る。メモが無い時はその旨を表示する。猫名・
+カクテル名は .ttl-nw で途中で割らず、本文の改行は
+renderModalBody 末尾の segWrapTree（文節単位）に任せる。
+叶えたら state.wishMemo が消えるので、このカードも次回表示から
+「メモなし」に戻り、🐾マークも消える */
+if (boardTab === 'memo'){
 var wishNow = currentWishMemo();
 htmlB += '<div class="board-sec-title">🐾 おねだりメモ</div>';
 if (wishNow){
@@ -19990,6 +20030,7 @@ htmlB += '<div class="note-card wish-empty">' +
 '<p class="note-text">📭 今はおねだりメモはありません</p>' +
 '<div class="note-meta">精算のときに、常連さんが次に飲みたい一杯を残していくことがあります</div>' +
 '</div>';
+}
 }
 if (boardTab === 'share'){
 /* 大家さんの差し入れ：本当に詰んだときだけ届くお助けカード。
