@@ -12210,7 +12210,7 @@ var CHAT_SUFFIX_SEGS = ['さん','様','さま','ちゃん','くん','君','達'
 var SEG_PARTICLE_SEGS = ['は','が','を','に','へ','と','も','の','か','で','て','ね','よ','わ','ぞ','さ','な','ら','にゃ','にゃぁ','にゃん'];
 var SEG_AUX_PREFIX = ['です','ます','ました','ません','でしょう','だろう','しよう','したい','したく','して','する','される','させる','れる','られる','せる','ない','なかった','なく','たい','たかった',
 'いただ','くださ','くだ','もら','あげ','くれ','いる','いた','いて','ある','あり','あっ','いく','いき','いっ','くる','きた','きて','しまう','しま','みる','みた','みて','おく','おいた','ほしい','ござい','ござ','おり','いたし','なり','なった','なって','なる','なれ','した','まし','ませ','でき','しく','しき','しか','さって','さい',
-'そう','よう','みたい','らしい','らしく','っぽい','がち','すぎ','ながら','つつ','たり','だり','なら','れば','たら','ても','でも','ちゃ','じゃ',
+'そう','よう','みたい','らしい','らしく','っぽい','がち','すぎ','ながら','つつ','たり','だり','なら','れば','たら','ても','でも','ちゃ','じゃ','てる','てた','でる','でた','とく','どく','なきゃ','でした','ちまう','たか','なか','かった','ければ',
 'けど','けれど','のに','ので','から','まで','だけ','しか','ばかり','ほど','くらい','ぐらい','など','なんか','なんて','って','という','といった',
 'について','によって','として','にとって','に対して','に関して','において','における','による','により','ため','せい','はず','わけ','もの','こと','ところ','とき','うち','まま',
 'かな','かしら','だにゃ','だよ','だね','だわ','だぞ','だから','だけど','だって','だった','だそう','かもしれ'];
@@ -12234,11 +12234,27 @@ return false;
 function segIsEmojiSeg(s){
 return /^[\uD83C-\uD83E][\uDC00-\uDFFF]\uFE0F?$/.test(s) || /^[\u2600-\u27BF\u2B00-\u2BFF]\uFE0F?$/.test(s);
 }
-/* 活用語尾の直前では割らない（嬉しかっ／た・研ぎ澄ましたかっ／た
-のような切れ目を、長いまとまりを分ける候補から外す） */
-function segIsInflection(s){
-return /^(たかった|たかっ|かった|ければ|たい|ない|なかった|なく|しか|しく|しき|したかった|したく|したい)/.test(s) ||
-['た','だ','っ','て','で','し','き','り','え','う','い','く','さ','み','ん','ぬ','ま','す','れ','る'].indexOf(s) !== -1;
+/* 活用語尾・縮約形・助動詞の直前では割らない（嬉しかっ／た・
+飲／んじゃう・行っ／ちゃう・し／てる・行ってき／ます・
+研ぎ澄ま／したかった のような切れ目を、長いまとまりを分ける
+候補から外す）。端末の ICU で分割位置が変わっても
+（「でも飲／んじゃ／う／けど／ね」等）同じく割れないよう、
+形態素の形で判定する */
+function segIsInflection(s, prevText){
+if (s.indexOf('ちゃんと') === 0 || s.indexOf('じゃあ') === 0 || s.indexOf('ますます') === 0) return false;
+if (s.indexOf('したない') === 0) return true; /* は／したない と割らない */
+/* 助詞の直後の「する」系・使役／受身・「でる」は自立語として
+割ってよい（旅を／してきた・気持ちに／させる・外に／でる） */
+if (/[をにがもへと]$/.test(prevText || '') && /^(して|した)/.test(s)) return false;
+if (/に$/.test(prevText || '') && /^(させる|される|でる|でた)/.test(s)) return false;
+return /^(ん|ちゃ|じゃ|って|てる|てた|でる|でた|いてる|いてた|とく|どく|ちま|ます|まし|ませ|です|でした|でしょう|だろう|だった|した|して|される|させる|れる|られる|せる|なきゃ|たかった|たかっ|かった|ければ|たい|ない|なかった|なかっ|なく|しか|しく|しき)/.test(s) ||
+['た','だ','っ','て','で','し','き','り','え','う','い','く','さ','み','ん','ぬ','ま','す','れ','る','たか','なか','かな','かなぁ','きゃ','りゃ','てく','でく'].indexOf(s) !== -1;
+}
+/* 行頭に置けない付属語・縮約形で始まるまとまりか
+（行割り・<wbr> の改行候補から外すための判定） */
+function segDepHead(s){
+return /^(ん|ちゃ|じゃ|って|てる|てた|でる|でた)/.test(s) &&
+s.indexOf('ちゃんと') !== 0 && s.indexOf('じゃあ') !== 0;
 }
 function mergeChatSegments(segs, maxChunk){
 /* 絵文字は後ろの語とくっつける（「📖 後日談」の絵文字だけが
@@ -12324,7 +12340,7 @@ if (segEndsKanji(prevText) || segIsKata(prevLast) || /[0-9０-９A-Za-z]$/.test(
 付属語・名前の後半（嬉しかった・静かに・庭らしく・
 花あかり・メニューに・目標です・確認しよう） */
 var prio = segHasPrefix(s, ['いただ','くださ','くだ','もら','あげ','くれ','いる','ある','いく','くる','しまう','みる','おく','ほしい','ござい','ござ']) ? 3 : 1;
-if (segIsInflection(s)) prio = 0;
+if (segIsInflection(s, prevText)) prio = 0;
 mergeIntoPrev(s, prio); continue;
 }
 /* ひらがなの直後は、助動詞・付属語の時だけくっつける
@@ -12333,14 +12349,14 @@ if (SEG_AUX_EXACT.indexOf(s) !== -1 || segHasPrefix(s, SEG_AUX_PREFIX) || s.char
 (s.indexOf('いま') === 0 && /ござ$|て$|で$/.test(prevText))){
 var prio2 = segHasPrefix(s, ['いただ','くださ','くだ','さって','さい','もら','あげ','くれ','いる','いた','いて','ある','あり','あっ','いく','いき','くる','きた','きて','しまう','しま','みる','みた','みて','おく','おいた','ほしい','ござい','ござ','なった','なる','なって','なり']) ? 3 :
 (segHasPrefix(s, ['そう','よう','みたい','らしい','らしく']) ? 2 : 1);
-if (segIsInflection(s)) prio2 = 0;
+if (segIsInflection(s, prevText)) prio2 = 0;
 mergeIntoPrev(s, prio2); continue;
 }
 /* ひらがなだけの短い語同士も途中で割らない（ああいう） */
 var prevHiraTail = prevText.match(/[ぁ-んー]+$/);
 if (prevHiraTail && prevHiraTail[0].length + s.length <= 5 &&
 (s.length <= 2 || prevHiraTail[0].length <= 2)){
-mergeIntoPrev(s, 1); continue;
+mergeIntoPrev(s, segIsInflection(s, prevText) ? 0 : 1); continue;
 }
 pushChunk(s); continue;
 }
@@ -12388,6 +12404,11 @@ mergeIntoPrev(s, 2); continue;
 pushChunk(s); continue;
 }
 
+if (!prevEndsPunct && !prevEndsSep && (segDepHead(s) || segIsInflection(s, prevText))){
+/* 「てる子」のように付属語・縮約形で始まる混合セグメントも
+前のまとまりへ（寝／てる子 のような割れを防ぐ） */
+mergeIntoPrev(s, 0); continue;
+}
 /* 英字の語は漢字・カタカナ直後なら複合語としてくっつける
 （隠れ家BAR）。助詞の直後は新しいまとまり（ショップのVIP猫） */
 if (!prevEndsPunct && !prevEndsSep && (segEndsKanji(prevText) || segIsKata(prevLast)) &&
@@ -12491,6 +12512,8 @@ out[out.length - 1] += s; /* 数字は前の文節へ */
 out[out.length - 1] += s; /* 数字の直後の単位は前の文節へ */
 } else if (prev && CHAT_NO_LINE_END.indexOf(prev.charAt(prev.length - 1)) !== -1){
 out[out.length - 1] += s; /* 開き括弧の直後では割らない */
+} else if (prev && segDepHead(s) && !/[、。，．！？…]$/.test(prev)){
+out[out.length - 1] += s; /* 縮約形・付属語の直前では割らない */
 } else {
 out.push(s);
 }
@@ -12642,6 +12665,7 @@ run += widths[k-1];
 var head = segs[k].charAt(0);
 var tail = segs[k-1].charAt(segs[k-1].length-1);
 if (CHAT_NO_LINE_START.indexOf(head) !== -1) continue;
+if (segDepHead(segs[k])) continue;
 if (CHAT_NO_LINE_END.indexOf(tail) !== -1) continue;
 if (pass === 0 && '、。，．！？…'.indexOf(tail) === -1) continue;
 var m = Math.max(run, total - run);
@@ -12702,7 +12726,7 @@ if (total <= cap) return [text];
 function canBreak(k){ /* segs[k] の前で割れるか（禁則チェック） */
 var head = segs[k].charAt(0);
 var tail = segs[k - 1].charAt(segs[k - 1].length - 1);
-return CHAT_NO_LINE_START.indexOf(head) === -1 && CHAT_NO_LINE_END.indexOf(tail) === -1;
+return CHAT_NO_LINE_START.indexOf(head) === -1 && CHAT_NO_LINE_END.indexOf(tail) === -1 && !segDepHead(segs[k]);
 }
 function punctBreak(k){ /* segs[k] の前が読点・句点などの直後か */
 return '、。，．！？…'.indexOf(segs[k - 1].charAt(segs[k - 1].length - 1)) !== -1;
