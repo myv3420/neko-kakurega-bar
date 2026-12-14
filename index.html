@@ -198,7 +198,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     <meta name="apple-mobile-web-app-title" content="ねこ隠れ家BAR" />
     <meta name="theme-color" content="#4A3525" />
     <!-- 【重要】編集のたびに下の版数（app-build、YYYYMMDD-連番）を必ず上げること。インストール版の更新検知に使う。実装ルールはメインスクリプト冒頭参照 -->
-    <meta name="app-build" content="20261214-03" />
+    <meta name="app-build" content="20261214-04" />
     <title>ねこ隠れ家BAR</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -3262,6 +3262,20 @@ text-shadow:0 1.5px 0 rgba(74,53,37,.45); box-shadow:0 4px 0 var(--ink);
 transition:transform .08s ease, box-shadow .08s ease;
 }
 .next-night-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
+/* 📋 お店を紹介するボタン（精算画面・設定モーダル共通）：主ボタンの邪魔をしない控えめな白ボタン */
+.share-intro-btn{
+width:100%; cursor:pointer; font-family:inherit; font-weight:800; font-size:13px;
+border-radius:14px; padding:10px 12px; min-height:46px; margin-top:10px;
+border:2.5px solid var(--wood); background:#fff; color:var(--wood-dark);
+box-shadow:0 3px 0 rgba(74,53,37,.25);
+transition:transform .08s ease, box-shadow .08s ease;
+}
+.share-intro-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(74,53,37,.25); }
+.share-intro-btn:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+.share-intro-box{ margin-top:14px; }
+.share-intro-box .share-intro-btn{ margin-top:0; }
+.share-intro-desc{ text-align:center; margin-top:6px; }
+.share-intro-msg{ text-align:center; }
 #resetBtn{
 margin-top:8px; width:100%; cursor:pointer; min-height:40px;
 background:none; border:2px dashed #C4A87E; border-radius:12px;
@@ -10956,6 +10970,62 @@ toastTimer = setTimeout(showNextToast, 350);
 }, 2600);
 }
 
+/* ---------- 📋 お店を紹介する（紹介文の共有・コピー） ---------- */
+/* 精算画面と設定モーダルの2箇所から使う。報酬なし・急かさない控えめな導線。
+スマホでは共有シート（navigator.share）を先に開き、使えない・失敗した場合は
+クリップボードへコピーする。共有シートを自分で閉じた時（AbortError）は
+コピーもせず、そのまま戻る。結果はボタン下の小さな文で知らせる
+（トーストはモーダルの裏に隠れるため使わない）。 */
+function shareIntroText(night){
+var met = CAT_MASTER.filter(function(c){ return !!(state && state.zukan && state.zukan[c.id]); }).length;
+var n = night || (state && state.night) || 1;
+return '猫にドリンクをふるまう、小さな夜のBAR🍸🐱\n' +
+'『ねこ隠れ家BAR』第' + n + '夜まで営業中！（出会った猫 ' + met + '/' + CAT_MASTER.length + '匹）\n' +
+'広告・課金・待ち時間・急かす要素なしで、自分のペースで癒やされます🌙\n' +
+'https://myv3420.github.io/neko-kakurega-bar/';
+}
+function shareIntro(night, msgEl){
+var text = shareIntroText(night);
+var showMsg = function(msg, ok){
+if (!msgEl) return;
+msgEl.innerHTML = segWbrHtml(msg);
+msgEl.className = 'backup-msg share-intro-msg ' + (ok ? 'ok' : 'err');
+};
+var copied = function(){ showMsg('紹介文をコピーしました。SNSやメッセージに貼り付けてご紹介いただけます。', true); };
+var copyFallback = function(){
+var okCopy = false;
+try {
+var ta = document.createElement('textarea');
+ta.value = text;
+ta.setAttribute('readonly', '');
+ta.style.position = 'fixed'; ta.style.opacity = '0';
+document.body.appendChild(ta);
+ta.focus(); ta.select();
+okCopy = document.execCommand('copy');
+document.body.removeChild(ta);
+} catch(e){}
+if (okCopy) copied();
+else showMsg('コピーできませんでした。もう一度お試しください。', false);
+};
+var doCopy = function(){
+if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+navigator.clipboard.writeText(text).then(copied, copyFallback);
+} else copyFallback();
+};
+if (navigator.share && (typeof navigator.canShare !== 'function' || navigator.canShare({ text: text }))){
+try {
+navigator.share({ title: 'ねこ隠れ家BAR', text: text }).then(function(){
+showMsg('共有画面を開きました。ありがとうございます。', true);
+}, function(err){
+if (err && err.name === 'AbortError') return; /* 自分で閉じた時はコピーしない */
+doCopy();
+});
+return;
+} catch(e){ /* 共有シートが開けない環境はコピーへ */ }
+}
+doCopy();
+}
+
 /* ---------- 🌙 夜の開始カード（「昨夜の続き」） ---------- */
 function showNightCard(text, wishText){
 var body = $('nightCardText');
@@ -17168,8 +17238,12 @@ htmlS += '<div class="settle-lowstock"><div class="settle-lowstock-main">🧺 �
 '<button class="buy-btn" id="settleRestockBtn" type="button">補充する</button></div>';
 }
 htmlS += '<button class="next-night-btn" id="nextNightBtn" type="button">次の夜へ（第' + (sv.night + 1) + '夜）</button>';
+/* 📋 お店を紹介する：次の夜への下に控えめに置く（報酬なし） */
+htmlS += '<button class="share-intro-btn btn-1line" id="settleShareBtn" type="button">📋 お店を紹介する（紹介文をコピー）</button>' +
+'<p class="backup-msg share-intro-msg" id="settleShareMsg" role="status"></p>';
 body.innerHTML = htmlS;
 $('nextNightBtn').addEventListener('click', startNextNight);
+$('settleShareBtn').addEventListener('click', function(){ shareIntro(sv.night, $('settleShareMsg')); });
 var settleRestockBtn = $('settleRestockBtn');
 if (settleRestockBtn) settleRestockBtn.addEventListener('click', function(){
 /* 精算画面を閉じて補充タブを開く。夜はまだ進めず、 */
@@ -17522,8 +17596,14 @@ html5 += '<div class="backup-box">' +
 '<button id="resetBtn" type="button">セーブデータをリセット</button>' +
 '<p class="vol-desc">⚠️ 全記録を消去して最初から</p>';
 }
+/* 📋 お店を紹介する：サウンド／セーブどちらのタブでも下部から紹介できる */
+html5 += '<div class="share-intro-box">' +
+'<button class="share-intro-btn btn-1line" id="settingsShareBtn" type="button">📋 お店を紹介する（紹介文をコピー）</button>' +
+'<p class="vol-desc share-intro-desc">気に入っていただけたら、紹介文を共有したり、コピーして貼り付けたりできます。</p>' +
+'<p class="backup-msg share-intro-msg" id="settingsShareMsg" role="status"></p></div>';
 html5 += '<p class="settings-copyright">© 2026 Yuki / ねこ隠れ家BAR All Rights Reserved. 無断転載・無断複製禁止</p>';
 body.innerHTML = html5;
+$('settingsShareBtn').addEventListener('click', function(){ shareIntro(state.night, $('settingsShareMsg')); });
 /* 設定内タブ（サウンド／セーブ）の切り替え：タブ状態は
 settingsTab に持ち、再描画で内容を差し替える */
 body.querySelectorAll('[data-stab]').forEach(function(b){
