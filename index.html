@@ -6720,7 +6720,7 @@ memory: null,             // 思い出の調合 { feelings:[catId], developed:[r
 recollection: null,       // 🍷 追憶の記憶棚 { defId: {t2, t3, read, done} }（試練①はフラグから自動判定。移行処理で初期化）
 notebook: null,           // 📔 店主の手帖『開店前の手帖』 { read: 読んだ話数, seen: 光る通知を確認済みの解放話数 }（移行処理で初期化）
 letters: null,            // ✉️ 届いた手紙 { got: 受け取った手紙idの配列, read: 読んだ手紙idの配列 }（移行処理で初期化）
-anoHi: {}                 // 🌙 あの日の一杯 { catId: {stage:'heard'|'done', heardNight, doneNight, boostNight, hints:[外れた時に聞いたヒント文]} }（序盤VIP4匹。hints は掲示板の依頼に追記表示し、同じ文は重複させない）
+anoHi: {}                 // 🌙 あの日の一杯 { catId: {stage:'heard'|'done', heardNight, doneNight, hideNight, boostNight, hints:[外れた時に聞いたヒント文]} }（序盤VIP4匹。hints は掲示板の依頼に追記表示し、同じ文は重複させない。hideNight＝達成カードを掲示板から消す夜＝クリア翌夜）
 };
 }
 function loadState(){
@@ -7052,10 +7052,17 @@ if (!state.letters || typeof state.letters !== 'object') state.letters = { got:[
 if (!Array.isArray(state.letters.got)) state.letters.got = [];
 if (!Array.isArray(state.letters.read)) state.letters.read = [];
 /* 🌙 あの日の一杯：既存セーブは未発生から始める。達成済みの記録は
-anoHiRec で正規化し、1回クリアした猫の分を再発生させない */
+anoHiRec で正規化し、1回クリアした猫の分を再発生させない。
+達成カードはクリアした夜の間だけ掲示板に残し、翌夜の開始で消す
+（hideNight＝消す夜）。hideNight の無い既存セーブの達成済み分は、
+読み込み時点の「次の夜」から消えるようここで補う（今夜はまだ残る）。
+読み返しは思い出の本棚「VIP猫」タブに残るので、消すのは掲示板だけ */
 if (!state.anoHi || typeof state.anoHi !== 'object' || Array.isArray(state.anoHi)) state.anoHi = {};
 if (typeof ANO_HI_ORDER !== 'undefined') ANO_HI_ORDER.forEach(function(id){
-if (state.anoHi[id]) anoHiRec(id);
+if (!state.anoHi[id]) return;
+var anoMigRec = anoHiRec(id);
+if (anoHiDone(id) && !(typeof anoMigRec.hideNight === 'number' && anoMigRec.hideNight > 0))
+anoMigRec.hideNight = Math.max(state.night || 1, anoMigRec.doneNight || 0) + 1;
 });
 /* 🌙 物語イベント（小さな約束・噂の猫）の移行：無いセーブには
 未発生の初期状態を与える。すでに先の夜まで進んでいるセーブ
@@ -7409,7 +7416,8 @@ return p >= 7 ? 'great' : (p >= 4 ? 'cozy' : 'calm');
 掲示板の依頼にも追記して残す（同じヒントは重複追記しない。
 閉じたら退店・精算など通常の流れに戻る）。
 達成後の読み返しは思い出の本棚「VIP猫」タブの猫ごとの
-アコーディオン内に置く（掲示板は依頼・ヒント表示用。図鑑詳細には置かない）。
+アコーディオン内に置く（掲示板は依頼・ヒント表示用で、達成カードは
+クリアした夜の間だけ残り翌夜の開始で消える。図鑑詳細には置かない）。
 進行は state.anoHi[catId].stage（''→'heard'→'done'）に保存
 し、既存セーブでも条件を満たせば発生する。1回クリア（'done'）
 したらその猫の分は終わりで、会話・再現判定とも再発生させない
@@ -7497,7 +7505,7 @@ function anoHiRec(catId){
 オブジェクトでない記録は作り直す */
 if (!state.anoHi || typeof state.anoHi !== 'object' || Array.isArray(state.anoHi)) state.anoHi = {};
 var r = state.anoHi[catId];
-if (!r || typeof r !== 'object' || Array.isArray(r)){ r = { stage:'', heardNight:0, doneNight:0, boostNight:0, hints:[] }; state.anoHi[catId] = r; }
+if (!r || typeof r !== 'object' || Array.isArray(r)){ r = { stage:'', heardNight:0, doneNight:0, hideNight:0, boostNight:0, hints:[] }; state.anoHi[catId] = r; }
 /* 外れた時に聞いたヒントの記録（既存セーブには無いので補う。
 壊れた中身や同じ文の重複はここで取り除く） */
 if (!Array.isArray(r.hints)) r.hints = [];
@@ -7574,12 +7582,20 @@ function anoHiComboMatch(catId, combo){
 var d = ANO_HI_DEFS[catId];
 return !!d && !!combo && combo.base === d.base && combo.mixer === d.mixer && combo.snack === d.snack;
 }
-/* 掲示板「常連メモ」タブに貼る特別な依頼カード（会話後〜達成後も残る） */
+/* 掲示板「常連メモ」タブに貼る特別な依頼カード（会話後〜クリアした
+夜の間だけ残り、翌夜の開始で掲示板からは消える。ミニエピソードの
+読み返しは思い出の本棚「VIP猫」タブに残る） */
 function anoHiBoardHtml(){
 var cards = '';
 ANO_HI_ORDER.forEach(function(id){
 var stage = anoHiDone(id) ? 'done' : anoHiStage(id);
 if (stage !== 'heard' && stage !== 'done') return;
+if (stage === 'done'){
+var anoRecB = anoHiRec(id);
+var anoHideNight = (typeof anoRecB.hideNight === 'number' && anoRecB.hideNight > 0)
+? anoRecB.hideNight : (anoRecB.doneNight || 0) + 1;
+if ((state.night || 1) >= anoHideNight) return; /* クリア翌夜からは出さない */
+}
 var cat = catById(id), d = ANO_HI_DEFS[id];
 cards += '<div class="note-card anohi">' +
 '<div class="note-from">🌙 特別な依頼</div>' +
@@ -14648,13 +14664,14 @@ gain += 110;
 starGain += 2;
 }
 /* 🌙 あの日の一杯の再現成功：達成報酬⭐+5を上乗せし、達成を保存する。
-1回クリアしたらその猫の分は終わりで、再発生も報酬の再付与もしない */
+1回クリアしたらその猫の分は終わりで、再発生も報酬の再付与もしない。
+掲示板の達成カードは今夜の間だけ残し、翌夜（hideNight）から消す */
 var anoHiDoneNow = false;
 if (occ.orderType === 'anohi'){
 var anoRec = anoHiRec(occ.catId);
 if (!anoHiDone(occ.catId)){
 starGain += 5;
-anoRec.stage = 'done'; anoRec.doneNight = state.night || 1;
+anoRec.stage = 'done'; anoRec.doneNight = state.night || 1; anoRec.hideNight = anoRec.doneNight + 1;
 anoHiDoneNow = true;
 recordNightEvent(4, '昨夜、' + cat.fixedName + 'のあの日の一杯を再現できた。あの顔、忘れられないな');
 }
