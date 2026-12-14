@@ -2287,7 +2287,43 @@ background:#FBE3EE; border:1px solid #C97B9B;
 .order-bubble.anohi::after{ border-top-color:#B8860B; }
 .order-bubble.anohi .ob-badge{ background:#8A6D1F; }
 .note-card.anohi{ background:#FFF6DE; border-color:#D9A44A; transform:rotate(-.5deg); }
+.note-card.anohi .ano-hint-label{ margin-top:9px; }
 .ano-ep{ text-align:left; font-size:14px; font-weight:700; line-height:1.85; color:#5A4230; margin:0 4px 14px; }
+/* あの日の一杯・外れた時のヒント小窓：吹き出しだと退店と一緒に
+消えて読み切れないため、タップで閉じるまで消えない小窓で出す。
+閉じたら退店・精算など通常の流れに戻る（openAnoHiMiss 参照） */
+#anoHiMissOverlay{
+position:absolute; inset:0; z-index:84;
+background:rgba(30,19,10,.5);
+display:none; align-items:center; justify-content:center;
+padding:20px 16px;
+}
+#anoHiMissOverlay.open{ display:flex; }
+#anoHiMissPop{
+width:100%; max-width:340px; text-align:center;
+background:#FFF6DE; border:3px solid #B8860B; border-radius:18px;
+padding:16px; box-shadow:0 0 0 1.5px #F5C542, 0 10px 30px rgba(0,0,0,.45);
+animation:zukanPopIn .24s cubic-bezier(.34,1.3,.64,1) both;
+}
+.ano-miss-head{ display:flex; align-items:center; gap:10px; text-align:left; }
+#anoHiMissAva{
+width:52px; height:52px; flex:0 0 auto; border-radius:50%;
+background:#fff; border:2.5px solid #B8860B;
+object-fit:contain; object-position:50% 100%;
+}
+.ano-miss-label{ font-size:12px; font-weight:800; color:#8A6D1F; white-space:nowrap; }
+.ano-miss-name{ font-size:16px; font-weight:800; color:var(--ink); white-space:nowrap; }
+.ano-miss-text{ font-size:14.5px; font-weight:700; line-height:1.8; color:#5A4230; text-align:left; margin:12px 2px 0; }
+.ano-miss-note{ font-size:12px; font-weight:700; line-height:1.65; color:#8D6E63; text-align:left; margin:10px 2px 0; }
+#anoHiMissBtn{
+cursor:pointer; font-family:inherit; font-weight:800; font-size:14px; white-space:nowrap;
+border-radius:999px; padding:9px 28px; min-height:42px; margin-top:14px;
+border:2.5px solid var(--ink); background:#FFE9BC; color:var(--ink);
+-webkit-tap-highlight-color:transparent;
+}
+#anoHiMissBtn:active{ transform:scale(.96); }
+#anoHiMissBtn:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce){ #anoHiMissPop{ animation:none; } }
 @keyframes bubbleFloat{ 50%{ transform:translateX(-50%) translateY(-2px);} }
 /* セリフ吹き出し（提供後の一言・タップ時のヒント共通）。
 横位置は left:50%（猫の中心）を基準に、say() が計算する --dx だけ
@@ -4348,6 +4384,24 @@ width:max-content; max-width:none; white-space:nowrap;
         <div id="badgeHintPop" role="dialog" aria-modal="true" aria-label="バッジ入手のヒント">
           <button id="badgeHintClose" aria-label="閉じる">✕</button>
           <div id="badgeHintBody"></div>
+        </div>
+      </div>
+
+      <!-- あの日の一杯・外れた時のヒント小窓：猫のセリフを、タップで
+           閉じるまで消えない小窓で出す（吹き出しだと退店と一緒に
+           消えて読み切れないため）。中身は openAnoHiMiss が差し込む -->
+      <div id="anoHiMissOverlay">
+        <div id="anoHiMissPop" role="dialog" aria-modal="true" aria-label="あの日の一杯のヒント">
+          <div class="ano-miss-head">
+            <img id="anoHiMissAva" alt="">
+            <div>
+              <div class="ano-miss-label">🌙 あの日の一杯</div>
+              <div class="ano-miss-name" id="anoHiMissName"></div>
+            </div>
+          </div>
+          <p class="ano-miss-text" id="anoHiMissText"></p>
+          <p class="ano-miss-note" id="anoHiMissNote"></p>
+          <button id="anoHiMissBtn" type="button">わかった</button>
         </div>
       </div>
 
@@ -6666,7 +6720,7 @@ memory: null,             // 思い出の調合 { feelings:[catId], developed:[r
 recollection: null,       // 🍷 追憶の記憶棚 { defId: {t2, t3, read, done} }（試練①はフラグから自動判定。移行処理で初期化）
 notebook: null,           // 📔 店主の手帖『開店前の手帖』 { read: 読んだ話数, seen: 光る通知を確認済みの解放話数 }（移行処理で初期化）
 letters: null,            // ✉️ 届いた手紙 { got: 受け取った手紙idの配列, read: 読んだ手紙idの配列 }（移行処理で初期化）
-anoHi: {}                 // 🌙 あの日の一杯 { catId: {stage:'heard'|'done', heardNight, doneNight, boostNight} }（序盤VIP4匹）
+anoHi: {}                 // 🌙 あの日の一杯 { catId: {stage:'heard'|'done', heardNight, doneNight, boostNight, hints:[外れた時に聞いたヒント文]} }（序盤VIP4匹。hints は掲示板の依頼に追記表示し、同じ文は重複させない）
 };
 }
 function loadState(){
@@ -6997,7 +7051,12 @@ if (typeof state.notebook.seen !== 'number' || state.notebook.seen < 0) state.no
 if (!state.letters || typeof state.letters !== 'object') state.letters = { got:[], read:[] };
 if (!Array.isArray(state.letters.got)) state.letters.got = [];
 if (!Array.isArray(state.letters.read)) state.letters.read = [];
-if (!state.anoHi || typeof state.anoHi !== 'object') state.anoHi = {}; /* 🌙 あの日の一杯：既存セーブは未発生から始める */
+/* 🌙 あの日の一杯：既存セーブは未発生から始める。達成済みの記録は
+anoHiRec で正規化し、1回クリアした猫の分を再発生させない */
+if (!state.anoHi || typeof state.anoHi !== 'object' || Array.isArray(state.anoHi)) state.anoHi = {};
+if (typeof ANO_HI_ORDER !== 'undefined') ANO_HI_ORDER.forEach(function(id){
+if (state.anoHi[id]) anoHiRec(id);
+});
 /* 🌙 物語イベント（小さな約束・噂の猫）の移行：無いセーブには
 未発生の初期状態を与える。すでに先の夜まで進んでいるセーブ
 でも、これから発生してよい（既存の進行には一切触れない） */
@@ -7345,10 +7404,17 @@ return p >= 7 ? 'great' : (p >= 4 ? 'cozy' : 'calm');
 に特別な依頼が貼られ、次の来店で正解の組み合わせ（序盤
 素材の既存レシピ）を出すと、光の演出＋専用セリフ＋ミニ
 エピソード＋⭐+5。外れてもペナルティなしで、次の来店で
-再挑戦できる。達成後の読み返しは思い出の本棚「VIP猫」タブの猫ごとの
+再挑戦できる。外れた時のヒントのセリフは、退店と一緒に消える
+吹き出しではなくタップで閉じるまで消えない小窓で出し、あわせて
+掲示板の依頼にも追記して残す（同じヒントは重複追記しない。
+閉じたら退店・精算など通常の流れに戻る）。
+達成後の読み返しは思い出の本棚「VIP猫」タブの猫ごとの
 アコーディオン内に置く（掲示板は依頼・ヒント表示用。図鑑詳細には置かない）。
 進行は state.anoHi[catId].stage（''→'heard'→'done'）に保存
-し、既存セーブでも条件を満たせば発生する。開発室（第100夜）
+し、既存セーブでも条件を満たせば発生する。1回クリア（'done'）
+したらその猫の分は終わりで、会話・再現判定とも再発生させない
+（達成判定は anoHiDone：stage と達成した夜 doneNight の両方を見る）。
+開発室（第100夜）
 の追憶とは別物で、解放タイミングは変えない
 ========================================================= */
 var ANO_HI_ORDER = ['scot_s', 'russ_s', 'pers_l', 'main_l'];
@@ -7427,10 +7493,34 @@ episode:['まだ船長ではなかった頃、カイは初めての嵐を越え�
 close:'今夜は、よく眠れそうだ。ありがとう、マスター' }
 };
 function anoHiRec(catId){
-if (!state.anoHi || typeof state.anoHi !== 'object') state.anoHi = {};
+/* 配列のまま保存されると猫ごとの記録が消えてしまうため、
+オブジェクトでない記録は作り直す */
+if (!state.anoHi || typeof state.anoHi !== 'object' || Array.isArray(state.anoHi)) state.anoHi = {};
 var r = state.anoHi[catId];
-if (!r || typeof r !== 'object'){ r = { stage:'', heardNight:0, doneNight:0, boostNight:0 }; state.anoHi[catId] = r; }
+if (!r || typeof r !== 'object' || Array.isArray(r)){ r = { stage:'', heardNight:0, doneNight:0, boostNight:0, hints:[] }; state.anoHi[catId] = r; }
+/* 外れた時に聞いたヒントの記録（既存セーブには無いので補う。
+壊れた中身や同じ文の重複はここで取り除く） */
+if (!Array.isArray(r.hints)) r.hints = [];
+r.hints = r.hints.filter(function(h, i){ return typeof h === 'string' && h && r.hints.indexOf(h) === i; });
+/* 達成済みの正規化：stage が何らかの理由で戻っていても、
+達成した夜（doneNight）が残っていれば達成済みとして揃える。
+1回クリアした猫の分は終わりで、再発生させない */
+if (r.stage !== 'done' && typeof r.doneNight === 'number' && r.doneNight > 0) r.stage = 'done';
 return r;
+}
+/* その猫の「あの日の一杯」が達成済みか（stage と達成した夜の
+両方で判定し、既存セーブでクリア済みの分も再発生させない） */
+function anoHiDone(catId){
+var r = state && state.anoHi && state.anoHi[catId];
+return !!r && typeof r === 'object' && !Array.isArray(r) &&
+(r.stage === 'done' || (typeof r.doneNight === 'number' && r.doneNight > 0));
+}
+/* 外れるたびに、その時のヒント文を記録へ追記する（掲示板の依頼に
+残して後から読み返せるようにする。同じヒントは重複追記しない） */
+function anoHiAddHint(catId, text){
+if (!text) return;
+var r = anoHiRec(catId);
+if (r.hints.indexOf(text) === -1) r.hints.push(text);
 }
 function anoHiStage(catId){
 var r = state && state.anoHi && state.anoHi[catId];
@@ -7444,6 +7534,7 @@ return (r && typeof r.stage === 'string') ? r.stage : '';
 function anoHiTalkDue(catId){
 var cat = catById(catId);
 if (!cat || !ANO_HI_DEFS[catId]) return false;
+if (anoHiDone(catId)) return false; /* 1回クリアしたら、その猫の分は終わり */
 if ((state.night || 1) < Math.max(3, cat.unlockNight || 0)) return false;
 var st = (state.stories && state.stories[catId]) || null;
 var st2 = (state.stories2 && state.stories2[catId]) || null;
@@ -7454,8 +7545,8 @@ return !!(st.done || st.everDone || (st.ep || 1) >= 3);
 /* この来店で「あの日の一杯」の何が起きるか（'talk'／'serve'／null） */
 function anoHiVisitMode(catId){
 if (!ANO_HI_DEFS[catId]) return null;
+if (anoHiDone(catId)) return null; /* 1回クリアしたら、その猫の分は終わり（再発生させない） */
 var stage = anoHiStage(catId);
-if (stage === 'done') return null;
 if (stage === 'heard'){
 var st = (state.stories && state.stories[catId]) || null;
 var st2 = (state.stories2 && state.stories2[catId]) || null;
@@ -7487,13 +7578,20 @@ return !!d && !!combo && combo.base === d.base && combo.mixer === d.mixer && com
 function anoHiBoardHtml(){
 var cards = '';
 ANO_HI_ORDER.forEach(function(id){
-var stage = anoHiStage(id);
+var stage = anoHiDone(id) ? 'done' : anoHiStage(id);
 if (stage !== 'heard' && stage !== 'done') return;
 var cat = catById(id), d = ANO_HI_DEFS[id];
 cards += '<div class="note-card anohi">' +
 '<div class="note-from">🌙 特別な依頼</div>' +
 '<div class="note-title">『' + cat.fixedName + 'のあの日の一杯』</div>' +
 '<p class="note-text">「' + d.hint + '」</p>';
+/* 外れた時に聞いたヒントは、依頼の下に追記して残す
+（後からゆっくり読み返せる。同じヒントは重複しない） */
+var heardHints = anoHiRec(id).hints;
+if (heardHints.length){
+cards += '<div class="note-from ano-hint-label">🌙 外れたときに聞いたヒント</div>' +
+heardHints.map(function(h){ return '<p class="note-text">「' + escChatHtml(h) + '」</p>'; }).join('');
+}
 if (stage === 'done'){
 cards += '<div class="note-done">✓ 再現できました（⭐+5）</div>' +
 '<div class="note-meta">ミニエピソードは、思い出の本棚「VIP猫」タブから読み返せます。</div>';
@@ -7505,6 +7603,31 @@ cards += '</div>';
 if (!cards) return '';
 return '<div class="board-sec-title">🌙 あの日の一杯</div>' + cards;
 }
+/* 外れた時のヒント小窓：猫のセリフをそのまま、タップで閉じるまで
+消えない小窓で出す（吹き出しだと退店までの短い間に消えて
+読み切れないため）。閉じたら onClose で退店・精算など通常の
+流れに戻る。枠外タップでも閉じられる */
+var anoHiMissOnClose = null;
+function openAnoHiMiss(catId, onClose){
+var cat = catById(catId), d = ANO_HI_DEFS[catId];
+if (!cat || !d){ if (onClose) onClose(); return; }
+anoHiMissOnClose = onClose || null;
+$('anoHiMissAva').src = cat.frame1;
+$('anoHiMissName').textContent = cat.fixedName;
+$('anoHiMissText').innerHTML = segWbrHtml('「' + d.miss + '」');
+$('anoHiMissNote').innerHTML =
+segWbrHtml('このヒントは、掲示板「常連メモ」の依頼にも残ります。あとから読み返せます。');
+$('anoHiMissOverlay').classList.add('open');
+}
+function closeAnoHiMiss(){
+if (!$('anoHiMissOverlay').classList.contains('open')) return;
+$('anoHiMissOverlay').classList.remove('open');
+var cb = anoHiMissOnClose;
+anoHiMissOnClose = null;
+if (cb) cb();
+}
+$('anoHiMissBtn').addEventListener('click', closeAnoHiMiss);
+$('anoHiMissOverlay').addEventListener('click', function(e){ if (e.target === this) closeAnoHiMiss(); });
 function wireAnoHiReadButtons(root){
 root.querySelectorAll('[data-anohi-read]').forEach(function(b){
 b.addEventListener('click', function(){ openAnoHiEpisode(b.getAttribute('data-anohi-read')); });
@@ -7512,7 +7635,7 @@ b.addEventListener('click', function(){ openAnoHiEpisode(b.getAttribute('data-an
 }
 /* 本棚「VIP猫」タブのアコーディオン内：達成済みの分だけ表示する */
 function anoHiShelfHtml(catId){
-if (!ANO_HI_DEFS[catId] || anoHiStage(catId) !== 'done') return '';
+if (!ANO_HI_DEFS[catId] || !anoHiDone(catId)) return '';
 return '<div class="badge-cat-sub">🌙 あの日の一杯<span class="ttl-nw">「' + ANO_HI_DEFS[catId].title + '」</span>／再現済み</div>' +
 '<div class="reread-row"><button class="reread-btn" data-anohi-read="' + catId + '" type="button">📖 あの日の一杯を読み返す</button></div>';
 }
@@ -7582,7 +7705,7 @@ closeReread();
 var occ = occupants[seatIdx];
 var cat = catById(catId);
 var rec = anoHiRec(catId);
-if (rec.stage !== 'done'){ rec.stage = 'heard'; rec.heardNight = state.night || 1; }
+if (!anoHiDone(catId)){ rec.stage = 'heard'; rec.heardNight = state.night || 1; }
 recordNightEvent(4, '昨夜、' + cat.fixedName + 'から昔の一杯の話を聞いた。再現できたら、喜んでくれるかな');
 saveNow();
 updateBoardBadge();
@@ -7609,7 +7732,7 @@ startLeave(seatIdx);
 /* ミニエピソード表示（達成直後／本棚「VIP猫」タブからの読み返し共通） */
 function openAnoHiEpisode(catId){
 var cat = catById(catId), d = ANO_HI_DEFS[catId];
-if (!cat || !d || anoHiStage(catId) !== 'done') return;
+if (!cat || !d || !anoHiDone(catId)) return;
 anoHiTalk = null;
 anoHiHead(cat, d.title);
 var log = $('rereadLog');
@@ -8291,7 +8414,7 @@ function boardNeedsAttention(){
 var b = boardState();
 var unread = b.memos.some(function(m){ return !m.read && !m.solved; });
 if (unread) return true;
-if (typeof anoHiStage === 'function' && ANO_HI_ORDER.some(function(id){ return anoHiStage(id) === 'heard'; })) return true;
+if (typeof anoHiStage === 'function' && ANO_HI_ORDER.some(function(id){ return (anoHiStage(id) === 'heard' && !anoHiDone(id)); })) return true;
 if ((b.unreadThanks || 0) > 0) return true;
 if (landlordGiftAvailable()) return true;
 return b.requests.some(function(r){ return !r.done && boardReqEnough(r); });
@@ -12209,7 +12332,7 @@ var CHAT_PREFIX_SEGS = ['お','ご','御','小','大','真','初','再','未','�
 var CHAT_SUFFIX_SEGS = ['さん','様','さま','ちゃん','くん','君','達','たち','船長','先生','社長','部長','課長','店長','会長','校長','隊長','委員','職員','店員','主人','客人','ども'];
 var SEG_PARTICLE_SEGS = ['は','が','を','に','へ','と','も','の','か','で','て','ね','よ','わ','ぞ','さ','な','ら','にゃ','にゃぁ','にゃん'];
 var SEG_AUX_PREFIX = ['です','ます','ました','ません','でしょう','だろう','しよう','したい','したく','して','する','される','させる','れる','られる','せる','ない','なかった','なく','たい','たかった',
-'いただ','くださ','くだ','もら','あげ','くれ','いる','いた','いて','ある','あり','あっ','いく','いき','いっ','くる','きた','きて','しまう','しま','みる','みた','みて','おく','おいた','ほしい','ござい','ござ','おり','いたし','なり','なった','なって','なる','なれ','した','まし','ませ','でき','しく','しき','しか','さって','さい',
+'いただ','くださ','くだ','もら','あげ','くれ','いる','いた','いて','ある','あり','あっ','いく','いき','いっ','くる','きた','きて','しまう','しま','みる','みた','みて','おく','おいた','ほしい','ござい','ござ','おり','いたし','なり','なった','なって','なる','なれ','した','まし','ませ','せん','でき','しく','しき','しか','さって','さい',
 'そう','よう','みたい','らしい','らしく','っぽい','がち','すぎ','ながら','つつ','たり','だり','なら','れば','たら','ても','でも','ちゃ','じゃ','てる','てた','でる','でた','とく','どく','なきゃ','でした','ちまう','たか','なか','かった','ければ',
 'けど','けれど','のに','ので','から','まで','だけ','しか','ばかり','ほど','くらい','ぐらい','など','なんか','なんて','って','という','といった',
 'について','によって','として','にとって','に対して','に関して','において','における','による','により','ため','せい','はず','わけ','もの','こと','ところ','とき','うち','まま',
@@ -12236,7 +12359,7 @@ return /^[\uD83C-\uD83E][\uDC00-\uDFFF]\uFE0F?$/.test(s) || /^[\u2600-\u27BF\u2B
 }
 /* 活用語尾・縮約形・助動詞の直前では割らない（嬉しかっ／た・
 飲／んじゃう・行っ／ちゃう・し／てる・行ってき／ます・
-研ぎ澄ま／したかった のような切れ目を、長いまとまりを分ける
+悪くありま／せんわ・研ぎ澄ま／したかった のような切れ目を、長いまとまりを分ける
 候補から外す）。端末の ICU で分割位置が変わっても
 （「でも飲／んじゃ／う／けど／ね」等）同じく割れないよう、
 形態素の形で判定する */
@@ -12247,7 +12370,7 @@ if (s.indexOf('したない') === 0) return true; /* は／したない と割�
 割ってよい（旅を／してきた・気持ちに／させる・外に／でる） */
 if (/[をにがもへと]$/.test(prevText || '') && /^(して|した)/.test(s)) return false;
 if (/に$/.test(prevText || '') && /^(させる|される|でる|でた)/.test(s)) return false;
-return /^(ん|ちゃ|じゃ|って|てる|てた|でる|でた|いてる|いてた|とく|どく|ちま|ます|まし|ませ|です|でした|でしょう|だろう|だった|した|して|される|させる|れる|られる|せる|なきゃ|たかった|たかっ|かった|ければ|たい|ない|なかった|なかっ|なく|しか|しく|しき)/.test(s) ||
+return /^(ん|ちゃ|じゃ|って|てる|てた|でる|でた|いてる|いてた|とく|どく|ちま|ます|まし|ませ|せん|です|でした|でしょう|だろう|だった|した|して|される|させる|れる|られる|せる|なきゃ|たかった|たかっ|かった|ければ|たい|ない|なかった|なかっ|なく|しか|しく|しき)/.test(s) ||
 ['た','だ','っ','て','で','し','き','り','え','う','い','く','さ','み','ん','ぬ','ま','す','れ','る','たか','なか','かな','かなぁ','きゃ','りゃ','てく','でく'].indexOf(s) !== -1;
 }
 /* 行頭に置けない付属語・縮約形で始まるまとまりか
@@ -14492,6 +14615,12 @@ var memoMd = boardCheckMemoSolve(occ, drink);
 ペナルティはなく、通常の報酬に上乗せされる） */
 var wishDone = !!(drink.recipe &&
 fulfillWishMemo(occ.catId, occ.name, drink.recipe.id));
+/* 🌙 あの日の一杯で外れた時：ヒントのセリフは吹き出しではなく
+タップで閉じるまで消えない小窓で出し（退店・精算は閉じるまで
+待つ。下の退店・精算の後ろ倒し参照）、そのヒント文は掲示板
+「常連メモ」の依頼にも追記して残す（同じ文は重複しない） */
+var anoMiss = (occ.orderType === 'anohi' && kind !== 'perfect');
+if (anoMiss) anoHiAddHint(occ.catId, ANO_HI_DEFS[occ.catId].miss);
 if (kind === 'perfect'){
 var gain, starGain = 1;
 if (occ.orderType === 'normal'){
@@ -14518,12 +14647,13 @@ if (occ.orderType === 'recol'){
 gain += 110;
 starGain += 2;
 }
-/* 🌙 あの日の一杯の再現成功：達成報酬⭐+5を上乗せし、達成を保存する */
+/* 🌙 あの日の一杯の再現成功：達成報酬⭐+5を上乗せし、達成を保存する。
+1回クリアしたらその猫の分は終わりで、再発生も報酬の再付与もしない */
 var anoHiDoneNow = false;
 if (occ.orderType === 'anohi'){
-starGain += 5;
 var anoRec = anoHiRec(occ.catId);
-if (anoRec.stage !== 'done'){
+if (!anoHiDone(occ.catId)){
+starGain += 5;
 anoRec.stage = 'done'; anoRec.doneNight = state.night || 1;
 anoHiDoneNow = true;
 recordNightEvent(4, '昨夜、' + cat.fixedName + 'のあの日の一杯を再現できた。あの顔、忘れられないな');
@@ -14591,20 +14721,23 @@ if (drink.recipe && isMemory(drink.recipe.id)) gain2 *= 2;
 ほっこりセリフで通常支払い（ペナルティなし） */
 /* 掲示板メモが解決した場合は、注文ミスマッチの汎用セリフ
 （「これもいいけど〜」系）ではなく解決専用セリフを出す */
-say(seatIdx, occ.orderType === 'anohi' ? ANO_HI_DEFS[occ.catId].miss : (memoMd ? pickMemoSolveLine(memoMd) : ((occ.orderType === 'consult' && occ.consultData) ? pickConsultLine(occ.consultData.soothed) : (occ.orderType === 'normal' ? pickOkLine(order) : pickLooseLine()))), occ.orderType === 'anohi' ? 3400 : (memoMd ? 2600 : 2400), 0, occ.orderType === 'anohi');
+/* 🌙 あの日の一杯で外れた時のヒントは、吹き出しではなく小窓で出す */
+if (!anoMiss) say(seatIdx, memoMd ? pickMemoSolveLine(memoMd) : ((occ.orderType === 'consult' && occ.consultData) ? pickConsultLine(occ.consultData.soothed) : (occ.orderType === 'normal' ? pickOkLine(order) : pickLooseLine())), memoMd ? 2600 : 2400);
 floatFx(seatIdx, ['♪','♪'], ['#E8A15C','#8D6E63']);
 rewardPop(seatIdx, 'コイン +' + gain2);
 addCoins(gain2);
 } else {
-say(seatIdx, occ.orderType === 'anohi' ? ANO_HI_DEFS[occ.catId].miss : (memoMd ? pickMemoSolveLine(memoMd) : ((occ.orderType === 'consult' && occ.consultData) ? pickConsultLine(occ.consultData.soothed) : (occ.orderType === 'normal' ? pickExperimentLine(drink) : pickLooseLine()))), occ.orderType === 'anohi' ? 3400 : (memoMd ? 2600 : 2100), 0, occ.orderType === 'anohi');
+/* 🌙 あの日の一杯で外れた時のヒントは、吹き出しではなく小窓で出す */
+if (!anoMiss) say(seatIdx, memoMd ? pickMemoSolveLine(memoMd) : ((occ.orderType === 'consult' && occ.consultData) ? pickConsultLine(occ.consultData.soothed) : (occ.orderType === 'normal' ? pickExperimentLine(drink) : pickLooseLine())), memoMd ? 2600 : 2100);
 floatFx(seatIdx, ['？','✦','？'], ['#8D6E63','#F5C542','#8D6E63']);
 rewardPop(seatIdx, 'コイン +8');
 addCoins(8);
 }
-if (wishDone){
+if (wishDone && !anoMiss){
 /* 🐾 通常提供でも、提供後の一言を上書きせず、そのあとに
 通常吹き出しで別に出す（文面はキャラの口調に合わせる。
-VIP猫に「にゃ」付けの幼い言い方は使わない） */
+VIP猫に「にゃ」付けの幼い言い方は使わない）。
+🌙 あの日の一杯で外れた時は、ヒント小窓を閉じた後に出す */
 setTimeout(function(){
 if (occupants[seatIdx] === occ) showWishReaction(seatIdx, occ.catId);
 }, 1900);
@@ -14652,8 +14785,9 @@ oliverInShop() ? 'オリバーをタップして、話を聞いてください' 
 } else {
 state.pendingSettle = true;
 /* 🐾 おねだりメモの吹き出しが出る場合は、読み終えるまで
-精算画面の表示を後ろ倒しにする */
-setTimeout(showSettlement, wishDone ? 5100 : 1700);
+精算画面の表示を後ろ倒しにする。
+🌙 あの日の一杯で外れた場合は、ヒント小窓を閉じるまで待つ */
+if (!anoMiss) setTimeout(showSettlement, wishDone ? 5100 : 1700);
 }
 }
 renderStatus();
@@ -14663,10 +14797,27 @@ save();
 吹き出しと重なる時間が短くなり、一言が読みやすくなる。
 喜び演出（happy）が唐突に切れない程度の短縮にとどめる。
 🐾 おねだりメモの吹き出しが出る時だけ、読み終えるまで待つ */
+if (anoMiss){
+/* 🌙 あの日の一杯で外れた時：報酬の表示が落ち着いた頃に
+ヒント小窓を出し、タップで閉じるまで猫は退店しない。
+閉じたら通常の流れ（おねだりメモのリアクション→退店→精算）
+に戻る */
+setTimeout(function(){
+openAnoHiMiss(occ.catId, function(){
+if (wishDone && occupants[seatIdx] === occ) showWishReaction(seatIdx, occ.catId);
+setTimeout(function(){
+occ.el.classList.remove('happy');
+if (occupants[seatIdx] === occ) startLeave(seatIdx);
+}, wishDone ? 3000 : 700);
+if (state.pendingSettle) setTimeout(showSettlement, wishDone ? 3200 : 1500);
+});
+}, 800);
+} else {
 setTimeout(function(){
 occ.el.classList.remove('happy');
 startLeave(seatIdx);
 }, wishDone ? 4900 : 900);
+}
 }, 2300);
 }
 
@@ -20495,7 +20646,7 @@ if (currentModal === 'board'){
 納品可能な依頼・未読メモ・未読のお礼があるタブには印を出す */
 var bb = boardState();
 var shareDot = bb.requests.some(function(r){ return !r.done && boardReqEnough(r); }) || landlordGiftAvailable();
-var memoDot = bb.memos.some(function(m){ return !m.read && !m.solved; }) || ANO_HI_ORDER.some(function(id){ return anoHiStage(id) === 'heard'; });
+var memoDot = bb.memos.some(function(m){ return !m.read && !m.solved; }) || ANO_HI_ORDER.some(function(id){ return (anoHiStage(id) === 'heard' && !anoHiDone(id)); });
 var thanksDot = (bb.unreadThanks || 0) > 0;
 var htmlB = '<p class="modal-note">📌 素材おすそわけ＆常連メモ</p>';
 htmlB += '<div class="board-tabs" role="tablist">' +
