@@ -207,6 +207,12 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     <link rel="manifest" href="manifest.json" />
     <meta name="apple-mobile-web-app-title" content="ねこ隠れ家BAR" />
     <meta name="theme-color" content="#4A3525" />
+    <!-- 【重要】index.html を編集するたびに、必ず下の版数を上げること
+         （形式：YYYYMMDD-連番2桁。同じ日に複数回編集したら連番を増やす）。
+         インストール版の更新お知らせバーは、サーバー上の index.html と
+         この版数を照合して新しい版を検知する。上げ忘れると、その編集は
+         プレイヤーに更新として知らされない -->
+    <meta name="app-build" content="20261214-01" />
     <title>ねこ隠れ家BAR</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -4305,7 +4311,7 @@ width:max-content; max-width:none; white-space:nowrap;
           <div class="sn-text" id="shopNewsText"></div>
           <button class="sn-ok" id="shopNewsOk" type="button">わかった</button>
         </div>
-        <!-- 🔄 アプリ更新のお知らせバー：サービスワーカーが新しい版を
+        <!-- 🔄 アプリ更新のお知らせバー：新しい版を
              見つけた時だけ showSwUpdateBar() が表示する。本文タップで
              再読み込み（セーブは直前に書き出す）、✕で閉じられる。
              サービスワーカー登録が無いスペース版では表示されない -->
@@ -19031,7 +19037,12 @@ if (updateNewsOkBtn) updateNewsOkBtn.addEventListener('click', hideUpdateNews);
 まで更新が適用されない問題への対策。
 ・検知：起動時と画面復帰時（visibilitychange で visible になった
   時と pageshow）に registration.update() で更新を確認し、
-  waiting 状態と updatefound→installed を検知する
+  waiting 状態と updatefound→installed を検知する。あわせて
+  swVersionCheck() で版数照合も行う（ホーム画面から復帰して
+  続きを遊ぶ場合、SW の更新検知だけでは新しい版を拾えない
+  ことがあったため。キャッシュを使わず index.html を取り直し、
+  <meta name="app-build"> の版数が今より新しければ同じバーを出す。
+  版数は編集のたびに上げること。head のコメント参照）
 ・表示：新しい版を見つけたら画面下（シーン下部、他の案内バーと
   同じ場所）に「新しいバージョンがあります。再読み込みして
   ください」のバーを出す。本文タップで再読み込み、✕で閉じられる。
@@ -19101,6 +19112,25 @@ if (w.state === 'installed' && navigator.serviceWorker.controller) showSwUpdateB
 });
 });
 }
+/* 版数照合：キャッシュを使わない取得（cache:'no-store'＋時刻クエリで
+SW のキャッシュにも当たらない）で index.html を取り直し、版数を比べる。
+新しい版なら既存のお知らせバーを出す。取得失敗時は黙って何もしない。
+SW 登録が無いスペース版では呼ばれない（swUpdateCheck 側で判定済み） */
+function swVersionCheck(){
+try {
+var m = document.querySelector('meta[name="app-build"]');
+var cur = m && m.getAttribute('content');
+if (!cur || !window.fetch) return;
+fetch('index.html?_v=' + Date.now(), { cache: 'no-store' }).then(function(res){
+return res.ok ? res.text() : null;
+}).then(function(html){
+if (!html) return;
+var mm = html.match(/name="app-build" content="([^"]+)"/);
+if (mm && mm[1] > cur)
+showSwUpdateBar((swUpdateReg && swUpdateReg.waiting) || ('v:' + mm[1]));
+}).catch(function(){});
+} catch (e) { /* 照合に失敗してもゲームは通常どおり */ }
+}
 function swUpdateCheck(){
 if (!('serviceWorker' in navigator)) return;
 try {
@@ -19112,6 +19142,7 @@ var now = Date.now();
 if (swUpdateChecking || now - swUpdateLastCheck < 10000) return;
 swUpdateChecking = true;
 swUpdateLastCheck = now;
+swVersionCheck(); /* 版数照合（SW検知の取りこぼし対策） */
 var done = function(){ swUpdateChecking = false; };
 reg.update().then(done, done);
 }).catch(function(){});
@@ -19121,7 +19152,9 @@ function swUpdateReload(){
 if (swUpdateReloading) return;
 swUpdateReloading = true;
 try { saveNow(); } catch (e) {} /* 再読み込み前にセーブを書き出す */
-var w = swUpdateWorker || (swUpdateReg && swUpdateReg.waiting);
+/* 版数照合で見つけた場合は swUpdateWorker に文字列が入るので、
+待機中のワーカーがあればそちらへ切り替えを頼む */
+var w = (swUpdateWorker && swUpdateWorker.postMessage) ? swUpdateWorker : (swUpdateReg && swUpdateReg.waiting);
 if (w){
 /* 待機中の新しい版へ切り替えを頼む（sw.js 側に SKIP_WAITING の
 受け口があれば、切り替わり完了の controllerchange で読み直す）。
