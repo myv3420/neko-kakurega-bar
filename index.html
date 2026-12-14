@@ -3201,6 +3201,43 @@ background:var(--gold); border:none; border-radius:99px;
 padding:4px 11px; min-height:28px;
 }
 body.shop-news-on #toast{ bottom:96px; }
+/* 🔄 アプリ更新のお知らせバー：サービスワーカーが新しい版を
+見つけた時だけ出す案内（シーン下部）。見た目は他の案内バーと
+同系で、枠色は金色。本文タップで再読み込み、✕で閉じられる。
+本文の改行は文節の切れ目で <br> により明示指定し、
+「再読み込み」と✕は1行固定（下の1行固定リストにも登録）。
+表示中はトーストが重ならないよう位置を上げる */
+#swUpdateBar{
+position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
+z-index:23; width:min(94%,460px);
+display:flex; align-items:center; gap:8px;
+background:rgba(46,32,21,.95); color:var(--cream);
+border:2px solid var(--gold); border-radius:14px;
+padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+#swUpdateBar .swu-main{
+flex:1 1 auto; min-width:0; cursor:pointer; font-family:inherit;
+display:flex; align-items:center; gap:10px;
+background:none; border:none; padding:0; text-align:left; color:inherit;
+}
+#swUpdateBar .swu-text{
+flex:1 1 auto; min-width:0;
+font-size:12.5px; font-weight:700; line-height:1.55; line-break:strict;
+}
+#swUpdateBar .swu-act{
+flex:0 0 auto; white-space:nowrap;
+display:inline-flex; align-items:center;
+font-size:12px; font-weight:800; color:#3A2413;
+background:var(--gold); border:none; border-radius:99px;
+padding:5px 13px; min-height:30px;
+}
+#swUpdateBar .swu-close{
+flex:0 0 auto; white-space:nowrap; cursor:pointer; font-family:inherit;
+font-size:13px; font-weight:800; color:var(--cream);
+background:transparent; border:1.5px solid rgba(255,248,231,.55);
+border-radius:99px; width:30px; height:30px; padding:0;
+}
+body.sw-update-on #toast{ bottom:96px; }
 /* レシピ帳 */
 .recipe-row{
 display:flex; gap:9px; align-items:center;
@@ -4046,7 +4083,7 @@ JS 側で計算済み white-space を見て除外している。
 #labRoomBack, #menuSpecialBtn, #modalClose, #shelfVipHelp,
 .restock-help-btn, .tut-note .tut-ok-btn, #tutBanner .tut-skip,
 #googleNews .gn-ok, #updateNews .un-ok, #homeGuide .hg-ok,
-#shopNewsBar .sn-ok, .shop-nav-badge,
+#shopNewsBar .sn-ok, #swUpdateBar .swu-act, #swUpdateBar .swu-close, .shop-nav-badge,
 .recol-close, .rt-close, #talkClose, #rereadClose, #pairClose,
 .nb-close, .lg-book-close, .lg-done-close, #paintPopClose,
 #stillClose, #zukanPopClose, #badgeHintClose,
@@ -4267,6 +4304,17 @@ width:max-content; max-width:none; white-space:nowrap;
         <div id="shopNewsBar" style="display:none" role="status">
           <div class="sn-text" id="shopNewsText"></div>
           <button class="sn-ok" id="shopNewsOk" type="button">わかった</button>
+        </div>
+        <!-- 🔄 アプリ更新のお知らせバー：サービスワーカーが新しい版を
+             見つけた時だけ showSwUpdateBar() が表示する。本文タップで
+             再読み込み（セーブは直前に書き出す）、✕で閉じられる。
+             サービスワーカー登録が無いスペース版では表示されない -->
+        <div id="swUpdateBar" style="display:none" role="status">
+          <button class="swu-main" id="swUpdateReload" type="button">
+            <span class="swu-text">新しいバージョンがあります。<br />再読み込みしてください</span>
+            <span class="swu-act">再読み込み</span>
+          </button>
+          <button class="swu-close" id="swUpdateClose" type="button" aria-label="閉じる">✕</button>
         </div>
       </section>
 
@@ -15902,7 +15950,7 @@ if (typeof tutActive === 'function' && tutActive()) return true;
 if (typeof whimGuideOcc === 'function' && whimGuideOcc()) return true;
 if (typeof kodawariGuideOcc === 'function' && kodawariGuideOcc()) return true;
 if (typeof consultGuideOcc === 'function' && consultGuideOcc()) return true;
-var bars = ['tutBanner', 'homeGuide', 'googleNews', 'updateNews'];
+var bars = ['tutBanner', 'homeGuide', 'googleNews', 'updateNews', 'swUpdateBar'];
 for (var i = 0; i < bars.length; i++){
 var el = $(bars[i]);
 if (el && el.style.display !== 'none') return true;
@@ -18869,6 +18917,9 @@ init 側は第2夜以降の時だけ出す）
 バーは「わかった」を押すまで残るが、ゲーム進行は妨げない */
 function showGoogleNews(){
 if (!state || state.googleNewsSeen) return;
+/* 🔄 アプリ更新バー表示中は重ねず、閉じるまで待ってから出す */
+var swb = $('swUpdateBar');
+if (swb && swb.style.display === 'flex'){ setTimeout(showGoogleNews, 2000); return; }
 var el = $('googleNews');
 if (!el) return;
 segWrapTree(el); /* 文節単位の改行（静的HTMLの本文にも効かせる） */
@@ -18947,6 +18998,9 @@ var news = pendingUpdateNews();
 if (!news) return;
 var gn = $('googleNews');
 if (gn && gn.style.display !== 'none') return; /* Googleお知らせが先（閉じたら hideGoogleNews が改めて呼ぶ） */
+/* 🔄 アプリ更新バー表示中は重ねず、閉じるまで待ってから出す */
+var swb = $('swUpdateBar');
+if (swb && swb.style.display === 'flex'){ setTimeout(showUpdateNews, 2000); return; }
 var el = $('updateNews');
 if (!el) return;
 $('updateNewsTitle').textContent = news.icon + ' ' + news.title;
@@ -18971,6 +19025,141 @@ document.body.classList.remove('update-news-on');
 }
 var updateNewsOkBtn = $('updateNewsOk');
 if (updateNewsOkBtn) updateNewsOkBtn.addEventListener('click', hideUpdateNews);
+
+/* ---------- 🔄 アプリ更新のお知らせ（サービスワーカー更新検知） ----------
+インストール版（PWA）で新しい版が配布されても、1回閉じて開き直す
+まで更新が適用されない問題への対策。
+・検知：起動時と画面復帰時（visibilitychange で visible になった
+  時と pageshow）に registration.update() で更新を確認し、
+  waiting 状態と updatefound→installed を検知する
+・表示：新しい版を見つけたら画面下（シーン下部、他の案内バーと
+  同じ場所）に「新しいバージョンがあります。再読み込みして
+  ください」のバーを出す。本文タップで再読み込み、✕で閉じられる。
+  プレイ中に勝手に再読み込みはしない（controllerchange が来ても、
+  タップで切り替えを頼んだ時だけ読み直す）。再読み込みの直前に
+  saveNow() でセーブを書き出すので、進行は失われない
+・サービスワーカーの登録はWeb版（GitHub Pages）側でのみ行われ、
+  このコードは登録しない。登録が無い環境（スペース版）では
+  getRegistration() が空を返して何もしないので、表示・動作に
+  一切影響しない。登録のタイミングがこのコードより後になっても
+  拾えるよう、serviceWorker.ready と load 時にも確認する
+・他の案内バー（Google／更新／ホーム画面／ショップ新着／
+  チュートリアル）とは重ねず、表示中は閉じるまで待つ。逆に
+  このバー表示中は他の案内側も待つよう、各ブロッカー一覧と
+  showGoogleNews／showUpdateNews に swUpdateBar を加えてある
+・✕で閉じた版は、そのセッションでは再表示しない（次回起動時に
+  まだ待機中なら改めて知らせる）。閉じた後にさらに新しい版が
+  来たら、そちらは改めて知らせる */
+var swUpdateReg = null;
+var swUpdateAttached = false;
+var swUpdateWorker = null;    /* 見つけた新しい版のワーカー */
+var swUpdateDismissed = null; /* ✕で閉じたワーカー */
+var swUpdateBarTimer = null;
+var swUpdateChecking = false;
+var swUpdateLastCheck = 0;
+var swUpdateReloading = false; /* タップで再読み込み中か */
+function swUpdateBarBlocked(){
+var bars = ['googleNews', 'updateNews', 'homeGuide', 'shopNewsBar', 'tutBanner'];
+for (var i = 0; i < bars.length; i++){
+var el = $(bars[i]);
+if (el && el.style.display && el.style.display !== 'none') return true;
+}
+return false;
+}
+function showSwUpdateBar(worker){
+if (!worker || worker === swUpdateDismissed) return;
+swUpdateWorker = worker;
+var el = $('swUpdateBar');
+if (!el || el.style.display === 'flex') return;
+if (swUpdateBarBlocked()){
+if (!swUpdateBarTimer)
+swUpdateBarTimer = setTimeout(function(){ swUpdateBarTimer = null; showSwUpdateBar(worker); }, 2000);
+return;
+}
+segWrapTree(el); /* 文節単位の改行（ボタンは1行固定のまま） */
+el.style.display = 'flex';
+document.body.classList.add('sw-update-on');
+}
+function hideSwUpdateBar(){
+var el = $('swUpdateBar');
+if (el) el.style.display = 'none';
+document.body.classList.remove('sw-update-on');
+}
+function swUpdateAttach(reg){
+if (!reg) return;
+swUpdateReg = reg;
+/* 既に待機中の新しい版があれば知らせる。controller が無い時は
+初回インストールなので知らせない（今開いているのが最新版） */
+if (reg.waiting && navigator.serviceWorker.controller) showSwUpdateBar(reg.waiting);
+if (swUpdateAttached) return;
+swUpdateAttached = true;
+reg.addEventListener('updatefound', function(){
+var w = reg.installing;
+if (!w) return;
+w.addEventListener('statechange', function(){
+if (w.state === 'installed' && navigator.serviceWorker.controller) showSwUpdateBar(w);
+});
+});
+}
+function swUpdateCheck(){
+if (!('serviceWorker' in navigator)) return;
+try {
+navigator.serviceWorker.getRegistration().then(function(reg){
+if (!reg) return; /* 登録が無い環境（スペース版）は何もしない */
+swUpdateAttach(reg);
+/* 起動直後の重複呼び出しや短い間隔の画面復帰で確認を連打しない */
+var now = Date.now();
+if (swUpdateChecking || now - swUpdateLastCheck < 10000) return;
+swUpdateChecking = true;
+swUpdateLastCheck = now;
+var done = function(){ swUpdateChecking = false; };
+reg.update().then(done, done);
+}).catch(function(){});
+} catch (e) { /* 更新確認に失敗してもゲームは通常どおり */ }
+}
+function swUpdateReload(){
+if (swUpdateReloading) return;
+swUpdateReloading = true;
+try { saveNow(); } catch (e) {} /* 再読み込み前にセーブを書き出す */
+var w = swUpdateWorker || (swUpdateReg && swUpdateReg.waiting);
+if (w){
+/* 待機中の新しい版へ切り替えを頼む（sw.js 側に SKIP_WAITING の
+受け口があれば、切り替わり完了の controllerchange で読み直す）。
+受け口が無い・既に切り替わっている場合は、少し待ってから
+そのまま再読み込みする */
+try { w.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+setTimeout(function(){ location.reload(); }, 1500);
+} else {
+location.reload();
+}
+}
+(function(){
+var reloadBtn = $('swUpdateReload');
+if (reloadBtn) reloadBtn.addEventListener('click', swUpdateReload);
+var closeBtn = $('swUpdateClose');
+if (closeBtn) closeBtn.addEventListener('click', function(){
+swUpdateDismissed = swUpdateWorker;
+hideSwUpdateBar();
+});
+if (!('serviceWorker' in navigator)) return;
+/* タップで切り替えを頼んだ時だけ、切り替わり完了で読み直す。
+プレイ中に勝手に再読み込みしないためのガード */
+navigator.serviceWorker.addEventListener('controllerchange', function(){
+if (swUpdateReloading) location.reload();
+});
+swUpdateCheck(); /* 起動時 */
+window.addEventListener('load', swUpdateCheck);
+try {
+navigator.serviceWorker.ready.then(function(reg){
+swUpdateAttach(reg);
+swUpdateCheck();
+}).catch(function(){});
+} catch (e) {}
+document.addEventListener('visibilitychange', function(){
+if (document.visibilityState === 'visible') swUpdateCheck(); /* 画面復帰時 */
+});
+window.addEventListener('pageshow', swUpdateCheck);
+})();
 
 /* ---------- 🐾 ホーム画面追加の案内（一度だけ） ----------
 第2夜の精算画面を閉じた直後（startNextNight で第3夜へ
@@ -19003,7 +19192,7 @@ if (!homeGuideTimer)
 homeGuideTimer = setTimeout(function(){ homeGuideTimer = null; showHomeGuide(); }, 700);
 return;
 }
-var blockers = ['googleNews', 'updateNews'];
+var blockers = ['googleNews', 'updateNews', 'swUpdateBar'];
 for (var i = 0; i < blockers.length; i++){
 var b = $(blockers[i]);
 if (b && b.style.display !== 'none'){
