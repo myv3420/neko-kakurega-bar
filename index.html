@@ -198,7 +198,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     <meta name="apple-mobile-web-app-title" content="ねこ隠れ家BAR" />
     <meta name="theme-color" content="#4A3525" />
     <!-- 【重要】編集のたびに下の版数（app-build、YYYYMMDD-連番）を必ず上げること。インストール版の更新検知に使う。実装ルールはメインスクリプト冒頭参照 -->
-    <meta name="app-build" content="20261214-04" />
+    <meta name="app-build" content="20261214-05" />
     <title>ねこ隠れ家BAR</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1824,6 +1824,7 @@ font-size:11px; font-weight:800; line-height:1.25; text-align:center; color:var(
 text-wrap:balance;
 box-shadow:0 3px 0 rgba(74,53,37,.25);
 animation:bubbleFloat 2.2s ease-in-out infinite;
+transition:top .28s ease; /* 重なり回避で下げる／戻す時の動き */
 pointer-events:none;
 }
 .order-bubble::after{
@@ -3410,7 +3411,7 @@ input[type="range"].vol-range:focus-visible{ outline:3px solid var(--accent); ou
 }
 @media (prefers-reduced-motion: reduce){
 .glow{ animation:none; }
-.order-bubble{ animation:none; }
+.order-bubble{ animation:none; transition:none; }
 .cat-glass{ animation:none; }
 .cat{ transition:none; }
 .sparkle{ animation:none; }
@@ -9066,6 +9067,65 @@ return { type:'normal', recipeId:r.id };
 function placeOrderBubble(b, occ){
 b.style.top = (occ.seatIdx === 1 ? 20 : 1.5) + '%';
 }
+/* 注文吹き出し同士（注文・お悩み相談・連続相談など全種）の重なり回避：
+基本位置（両端席 top 1.5%／真ん中席 top 20%）は変えず、実際に
+重なった時だけ下側（主に真ん中席）を重なった分だけ下へずらす。
+重なりが解消したら基本位置へ戻る。下げる上限は吹き出しの下端が
+ステージ高の52%（猫の耳あたり）までで、顔を大きく隠さない。
+横幅・文節改行には触れない。矩形は transform（translateX(-50%)と
+浮遊アニメーション）の影響を受けない offset 値から求める。 */
+function resolveOrderBubbleOverlap(){
+var layerH = orderLayer.clientHeight;
+if (!layerH) return;
+var items = [];
+for (var i = 0; i < occupants.length; i++){
+var o = occupants[i];
+if (!o || !o.orderEl) continue;
+var b = o.orderEl, w = b.offsetWidth, h = b.offsetHeight;
+if (!w || !h) continue;
+var basePct = (i === 1 ? 20 : 1.5);
+var top = layerH * basePct / 100;
+items.push({ b:b, seat:i, basePct:basePct,
+left:b.offsetLeft - w / 2, right:b.offsetLeft + w / 2,
+top:top, bottom:top + h });
+}
+items.sort(function(a, c){ return (a.top - c.top) || (a.seat - c.seat); });
+var placed = [], changed = false;
+for (var j = 0; j < items.length; j++){
+var it = items[j], shift = 0;
+for (var guard = 0; guard < 4; guard++){
+var need = shift;
+for (var k = 0; k < placed.length; k++){
+var p = placed[k];
+var overlapW = Math.min(it.right, p.right) - Math.max(it.left, p.left);
+if (overlapW <= 2) continue;
+if (it.top + shift < p.bottom + 4 && it.bottom + shift > p.top - 4)
+need = Math.max(need, p.bottom + 4 - it.top);
+}
+if (need === shift) break;
+shift = need;
+}
+var maxShift = Math.max(0, layerH * 0.52 - it.bottom);
+if (shift > maxShift) shift = maxShift;
+var targetPct = it.basePct + shift / layerH * 100;
+if (Math.abs((parseFloat(it.b.style.top) || 0) - targetPct) > 0.01){
+it.b.style.top = targetPct + '%';
+changed = true;
+}
+placed.push({ left:it.left, right:it.right,
+top:it.top + shift, bottom:it.bottom + shift });
+}
+/* 下げた注文吹き出しとセリフ／雑談吹き出しが重ならないよう、
+移動が終わった頃にもう一度そちらを下へ逃がす */
+if (changed && typeof nudgeVisibleBubblesDown === 'function')
+setTimeout(nudgeVisibleBubblesDown, 300);
+}
+/* 吹き出しが消えた時（提供・退店など）も残りが基本位置へ戻るよう、
+レイヤーの子の増減で再判定する */
+if (typeof MutationObserver === 'function'){
+new MutationObserver(function(){ resolveOrderBubbleOverlap(); })
+.observe(orderLayer, { childList:true });
+}
 /* こだわり注文の本文HTML：材料名は nowrap の span に入れて単語の */
 /* ドリンク名の HTML 化：名前全体を1つの nowrap で包むと、 */
 /* 文章系の注文本文（きまぐれのヒント文・お悩み相談の本文）の HTML 化： */
@@ -9181,7 +9241,9 @@ o.orderEl.style.width = '';
 fitOrderBubble(o.orderEl, o);
 }
 }
-/* 幅の測り直しで注文吹き出しの矩形が変わり、表示中のセリフ／ */
+/* 幅の測り直しで注文吹き出しの矩形が変わるので、注文同士の
+重なりを解消してから表示中のセリフ／雑談を逃がす */
+resolveOrderBubbleOverlap();
 if (typeof nudgeVisibleBubblesDown === 'function') nudgeVisibleBubblesDown();
 }
 var refitBubbleTimer = 0;
@@ -9246,6 +9308,7 @@ orderLayer.appendChild(b);
 occ.orderEl = b;
 fitOrderBubble(b, occ);
 placeOrderBubble(b, occ); /* 縦位置は天井エリアの2段のうち席に対応する段に合わせる */
+resolveOrderBubbleOverlap(); /* 他席の吹き出しと重なれば下側だけ下げる */
 /* この注文吹き出し（連続相談のストーリー吹き出しを含む）が、 */
 nudgeVisibleBubblesDown();
 /* 生成時点では Webフォントがまだ読み込み中かもしれないので、 */
