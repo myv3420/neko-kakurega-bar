@@ -198,7 +198,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     <meta name="apple-mobile-web-app-title" content="ねこ隠れ家BAR" />
     <meta name="theme-color" content="#4A3525" />
     <!-- 【重要】編集のたびに下の版数（app-build、YYYYMMDD-連番）を必ず上げること。インストール版の更新検知に使う。実装ルールはメインスクリプト冒頭参照 -->
-    <meta name="app-build" content="20261217-08" />
+    <meta name="app-build" content="20261217-09" />
     <title>ねこ隠れ家BAR</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -322,12 +322,12 @@ flex:0 0 auto; font-size:9.5px; font-weight:800; line-height:1.65;
 border-radius:999px; padding:0 7px; white-space:nowrap;
 border:1.5px solid rgba(255,248,231,.4);
 }
-/* ヘッダー右のボタン列：上＝🔔ヘルプ、下＝⚙️設定（歯車のみ）の縦積み */
+/* ヘッダー右のボタン列：上＝💡ヘルプ、下＝⚙️設定（歯車のみ）の縦積み */
 .sound-btns{ display:flex; flex-direction:column; gap:4px; flex:0 0 auto; }
 .sound-btns .sound-btn{ min-height:30px; min-width:40px; }
 .sound-btns .sound-btn svg{ width:18px; height:18px; }
 .sound-btn .bell{ font-size:16px; line-height:1.1; }
-/* 🔔は通知と誤解されないよう「遊び方」ラベルを併記する（1行固定） */
+/* 💡に「遊び方」ラベルを併記する（1行固定） */
 #btnHelp{ min-height:32px; }
 #btnHelp .bell{ font-size:14px; line-height:1; }
 .sound-btn .sound-btn-label{ font-size:8.5px; font-weight:800; line-height:1.15; white-space:nowrap; }
@@ -3632,7 +3632,7 @@ width:max-content; max-width:none; white-space:nowrap;
         </div>
         <div class="sound-btns">
           <button class="sound-btn" id="btnHelp" title="遊び方（ヘルプ）" aria-label="遊び方を開く">
-            <span class="bell" aria-hidden="true">🔔</span>
+            <span class="bell" aria-hidden="true">💡</span>
             <span class="sound-btn-label" aria-hidden="true">遊び方</span>
           </button>
           <button class="sound-btn" id="btnSettings" title="設定（音のON／OFF・音量調整）" aria-label="設定を開く">
