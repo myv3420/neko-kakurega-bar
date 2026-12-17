@@ -198,7 +198,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     <meta name="apple-mobile-web-app-title" content="ねこ隠れ家BAR" />
     <meta name="theme-color" content="#4A3525" />
     <!-- 【重要】編集のたびに下の版数（app-build、YYYYMMDD-連番）を必ず上げること。インストール版の更新検知に使う。実装ルールはメインスクリプト冒頭参照 -->
-    <meta name="app-build" content="20261217-01" />
+    <meta name="app-build" content="20261217-02" />
     <title>ねこ隠れ家BAR</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -447,9 +447,14 @@ padding:6px 11px; white-space:nowrap;
 /* 本棚ラベルは最背面（z-index:1）：猫の発話・注文・会話すべての */
 .bar-tag-shelf{ left:55.5%; top:22.8%; z-index:1; }
 .bar-tag-lab{ left:3%; top:83%; }
-/* 第30夜からのチラ見せ状態：名前を伏せて「？？？」にし、
+/* 第10夜からのチラ見せ状態（第20夜で開発室が開くまで）：名前を伏せて「？？？」にし、
 淡く静かに佇ませる（解放後は通常表示に戻る） */
 .bar-tag-lab.teaser{
+background:rgba(20,12,8,.62); color:rgba(255,233,184,.55);
+border-color:rgba(255,220,150,.28); letter-spacing:.3em;
+}
+/* 開発室の中の未解放項目（第100夜まで）：ラベルを「？？？」に伏せて淡くする */
+.lab-room-tag.locked{
 background:rgba(20,12,8,.62); color:rgba(255,233,184,.55);
 border-color:rgba(255,220,150,.28); letter-spacing:.3em;
 }
@@ -1173,6 +1178,8 @@ transition:transform .15s ease;
 background:linear-gradient(180deg,#FFE9B0,#F5C96B); color:#4A2C10; border-color:#6E4B2A;
 transform:translateX(56%);
 }
+/* 第100夜までの未解放タブ（手帖／届いた手紙）：「？？？」表示で淡くする */
+.nb-side-tab.locked{ opacity:.55; letter-spacing:.3em; }
 .nb-side-tab:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
 @media (prefers-reduced-motion: reduce){ .nb-side-tab{ transition:none; } }
 /* 「届いた手紙」タブの未読バッジ（縦書きタブの肩に乗せる） */
@@ -2021,6 +2028,8 @@ padding:8px 14px; font-size:13px; font-weight:700; text-align:center; line-heigh
 opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease;
 }
 #toast.show{ opacity:1; transform:translate(-50%,0); }
+/* 開発室・手帖を開いている間は、ロック案内のトーストを前面に出す */
+body.lab-on #toast{ z-index:70; }
 #toast .t-sub{ display:block; font-size:11px; color:#FFD9A0; font-weight:700; }
 /* 在庫不足ポップ：レシピ／手動調合で材料が足りない時に出す専用の */
 #stockAlert{
@@ -2879,7 +2888,7 @@ flex:0 0 auto; text-align:center; font-size:11px; font-weight:800; color:var(--w
 padding:5px 0 calc(8px + env(safe-area-inset-bottom));
 animation:blinkDot 1.8s ease-in-out infinite;
 }
-/* ===== 🗺 オリバーの旅日記（第100夜以降） ===== */
+/* ===== 🗺 オリバーの旅日記（第20夜以降） ===== */
 .trip-sec{ font-size:12.5px; font-weight:800; color:#8A5A1E; margin:14px 2px 8px; letter-spacing:.06em; }
 .trip-para{ font-size:14px; font-weight:600; line-height:1.95; color:#43301E; margin:0 4px 1em; text-indent:1em; }
 .trip-souvenir{ font-size:13px; font-weight:800; line-height:1.7; color:#5A3410; background:#FFF8E7; border:2px dashed #C9A24D; border-radius:12px; padding:10px 12px; margin:4px 2px 10px; }
@@ -3551,7 +3560,7 @@ width:max-content; max-width:none; white-space:nowrap;
           <div id="frameGlow" aria-hidden="true"><img src="data:image/webp;base64,UklGRrgJAABXRUJQVlA4WAoAAAAQAAAAWQAAywAAQUxQSGECAAANGTVtGzDqusIfcUlE9D8QyMiTLXNBkgDAaePMeNfSribLZWbmEzP+oh/ouSf+F7e3pVOZmbmVtpIDBbnkiaxkLxEToMBtm2iVJo1xww54AgST5Ziq2whJEjqwpGmOWceyvhkmCZIgSKkuCU50wxEAgMRRlmM5jpX5bIQgCZ7EYWkNv+rVDQM+lPW8URzng6tSkiT8WlyiOELg93BG5Je2SsayHMex3rpJSnnbJ6EC2L+i1zJWxtu+l+7y9k5KSej/sf+GAYt5e2dlnnpEyF0C9K+sCPuYx/EvwWNj8tfsr1mBWG+23DXb7YxdADO8NAb4OKtTUUKRHYUOcSGgOCoubUKMqzQwroJALAM1n2dqOzdDHKiG8dlkONcMsxmVtt2W4HYjxqwhcC42zEITWmh82hGI5454x7IS+b8Kc5XgXZHI/9vkfJAtYEegTdcswbhZgnWztgBQXMgWY6qLowQKtFQJFGc7imefXiZVUOB8bJCboeYrbihtVtqpRDC2u6GsvQqI5y+KSCoO84sgNnxsa9Is7lxejL4IAowaxpTh7FSC7MZQNIcLFOSO0N8LYQu/kSGAMAtNyfjiotNGKEQh5KYX+LFdGjRDMzRtlSUIUYgy6jNOHSG/p7rntF9L22wmhRCl4pw6wAgJv6eqxwxNM746rJdCFJK4gpW9dMplGF8ZmqHV7UcIUYg2DnBCyu/J0jTN0Mg23tG/dhNgiAne0U+3iVLRrUK55wmOMcswvprwlbHUCgpRyF6DAEPUedZx3AO9ZlpinS32EzjG3xrv6LV9BiiZN7imqZoxC5h8BAAAVlA4IDAHAABQJQCdASpaAMwAPkUciUQioaEcurb8KAREptnKj1JZ+BAl+waCiJ709ku3L2vNYYFu+l/svYH/osRnvMFiTnkP8YQK8ZTBnVXvQTJ5N0uD2vX+4DnHZb/wE7UuoqRW+/HyK9NAKkzYkEsvXyHaoH+0vi4mnvIiCzi7N3dhARFcx/rTp5+7w6CQszr0/EO0Jx6s8UPh0DOB5kmwYuAGFPkF46h/ZvlHvXIEDw0EJpz+DP1IOpSsPOUj2Hil4umkwF+arBA+eDv0uvdJ/pqQLUy0fExQCg3d/ePxJCqLHd5CEaIrz5E2CXslQMhBK+78gmaNa7xwK5spOsBoRKklkQ3VZm/QOG/6eeCn0i2vhXk/18P/MzDUiQN9FLOY6ic7uSyN0yO/y/pUQrlPnw3zSYA+/RzAAP64eWVHOueSgJMVTkKm2//NgevvX3hg7/Qk/4JP+CT6hxMBOMwiprILLFAw2hn6t38+Jzs7hlsgQzx4mcgb4TG+IKnNm/2VcZRcHpiYaA3EHjugnAydCzvfV9M2O9zBpgp+ySkFNqZqZMo86kIfJnn5QwfwSUbkAtR3s+nvRj0pkTcNLEh+uGSMkcgen8N3TiKpdbTf9+cnNXRcpJyrFk3Z/Fhza7zHA+wuwYzkqi/gYqcCMZ13MK01Kewm+jx/Ao9UKB2S5C0BdsctazN8SHMNHBkn6aq16D7dvRiXBtCF0gs93paBqpfpBYFuJZCNEQfWTRqBw3e+vTqbOr3dGmCVpsBzaw3DgTm0WOuP/3Qskm6UVU5t3paHVgyPKj+gwj9qv2z7+EySa9opdv+vfT0TLRT/Nhqk25BvVxzpo62zO38rf4BfnM0p7posenPVE5xy3HhNC6boUEu5OZxfcesmsmLWEnLFzYfPH/fGD89h9dMd7ntKvocUjAXiafrPTgOvRDuMySEBU7JSZHmwMZqSm5qsHmyFX0Ss2Cke7+y0nQ45U+eg1HPDMWSKiK3+5pfHBctvoQPhPf8fZCD4QtRtqTMkZ+q+cSTW5mtaM3xmp2BtXeGWE9hm6beBMhFq3aYnTALSMpjyPBGAjro4ruZZ7p0+0cbmIEeQeHv710051b1cNNHEZ3Vc849F1rAl5R8IU2LVJ6X7pfLuiRRaRnO4lPoMFMGplLmkIMmQvbd9N4cqURR+Eyst6gAtpJKM6vnECL/u3TxELwbqnQkfi/M5gajxWLroIC/HoCetCg7H8J/R5520TpdUfDOAc3S0bNGYxcl0hwSCWc7xlnrncfjeAae962VaDY5so3JcHCOcsPyJLmpCxaDq5fi1SuEAucOOEqZf6reVJWhhrZ6tc0JyydQLQtyXlXQNrCl4Ncx5lAqgefs/Qh4o+zae5U64PZWRAEE0TPYd4JIePxl0LWFyRB0JxZqZnPSf3ROxEeGIRZzQFrU636NKMVHP2xmnm5AjWVJEoheKA0Epc4LLlLxCW/i/0qJuEfZIvTtw8I6ze/4cvBWcLLCD+kh/79wXNRvlukH/Qf12cvJSM8mwb8nf03SzM3VDe+Cu3mC9cMWkyVNCk9gd+pTWsR438dKDi6YrBD4vZiuRUY3WEEfbI8FPdCnCRCUB8KDjWHToRGeM6I+3GO7PYWDHVryKlnUlGKmvTedqmlkcu7nuGq+zJWGb9QiHRJA2Rbcw3W20gFIw9yDDGs9c28F9tRAfcK8y0hRnS0kdGjcwUSE1wE8Y99Rp6e4YxR047VMiHEL/laQGduUYkfkS/Jn7By8tFTKnitAveR6gpgUkem3SW3Nx3oZYU60Km9R0Bd6+GRVAp14Ihz5f+ItJPuSVLAQuS0VJ6nx4uwAm9FM15Z6jd9u2M81PIDD2osahGCRUslvbKuDxi9jvXWWb+Wimt5UycVjCfcoCeRJfJVfk4cgESd5mk+gwBcOGec7lT1KNCaarWKK8694DoBF+G7zG5cp7A5m50Rc2qrz+jDx5vThJURGv8Mk/9IyobnLO6eGil+bVyyRouFXloGKjJcDrK4azT4a4uBI2JfGCS0s2y8wx5gwHQ0uttN9R1lprx596a4+SY6y2woMYteoUJhZf9GHEap5k5NOiSzb2qJgxNWj86H5EDqDpV8FIxTigtrUW8gbQs+QCsRUuQSLU5E0ES9uOb3V8fxy6GvIBnBeMHhT7Gb4bn/usSWm+ya/hiDmG1/Q/YKxLLjjTnYgGCR99ameybNtmdTzLBN5/DlaY/t3s5YHOG3m4h8/JJs7/s2ITYqmRq28Cg0U3/ntdCfFruu5zSv0PvWcvMPwseayVqs6LIlkeInkPqxrPkvY9NO1zsRhwff4YCKwTy2oqIkIig9eZszB++5MGm8+h7/xW0YCn8N5NlM5dPxdMWRTk33860CCkTr22/WogsFcdDIVfMrBc+DLm/8Z3tRVf2OD4rQQwJwmGxy23SwzeMGWWNQCzSCX2ksAP+BMkuasSIT4wAAAA" alt="" /></div>
           <button id="frameProp" type="button" aria-label="壁の額縁を見る" title="壁の額縁"></button>
           <!-- 額縁には小物ラベル（吹き出し）を付けない：モネの絵画は -->
-          <!-- カウンター左端のシェイカー（伝説の秘伝レシピ開発）：第100夜で -->
+          <!-- カウンター左端のシェイカー（レシピ開発室の入口）：第20夜で -->
           <button id="shakerProp" type="button" aria-label="レシピ開発室を開く" title="レシピ開発室" style="display:none"></button>
           <!-- シェイカーの小物ラベル：シェイカー一式のすぐ下の -->
           <span class="bar-tag bar-tag-lab" id="labTag" aria-hidden="true" style="display:none">🔬 レシピ開発室<span class="lab-tag-badge" id="labTagBadge" style="display:none"></span></span>
@@ -3823,16 +3832,16 @@ width:max-content; max-width:none; white-space:nowrap;
       <div id="labRoomOverlay">
         <div class="lab-room-frame">
           <img loading="lazy" decoding="async" class="lab-room-img" data-lazysrc="assets/lab-room.jpg" alt="レシピ開発室" />
-          <div class="lab-room-glow lab-room-glow-book" aria-hidden="true"><img loading="lazy" decoding="async" data-lazysrc="assets/lab-book-cutout.png" alt="" /></div>
-          <div class="lab-room-glow lab-room-glow-memo" aria-hidden="true"><img loading="lazy" decoding="async" data-lazysrc="assets/lab-memo-cutout.png" alt="" /></div>
-          <div class="lab-room-glow lab-room-glow-shaker" aria-hidden="true"><img loading="lazy" decoding="async" data-lazysrc="assets/lab-shaker-set-cutout.png" alt="" /></div>
-          <div class="lab-room-glow lab-room-glow-shelf" aria-hidden="true"></div>
+          <div class="lab-room-glow lab-room-glow-book" id="labGlowBook" aria-hidden="true"><img loading="lazy" decoding="async" data-lazysrc="assets/lab-book-cutout.png" alt="" /></div>
+          <div class="lab-room-glow lab-room-glow-memo" id="labGlowMemo" aria-hidden="true"><img loading="lazy" decoding="async" data-lazysrc="assets/lab-memo-cutout.png" alt="" /></div>
+          <div class="lab-room-glow lab-room-glow-shaker" id="labGlowShaker" aria-hidden="true"><img loading="lazy" decoding="async" data-lazysrc="assets/lab-shaker-set-cutout.png" alt="" /></div>
+          <div class="lab-room-glow lab-room-glow-shelf" id="labGlowShelf" aria-hidden="true"></div>
           <!-- 📔 店主の手帖：カウンター右側、シェイカー一式と右端の -->
           <div class="nb-prop" id="nbProp" aria-hidden="true"><img loading="lazy" decoding="async" class="nb-img" src="assets/lab-notebook-cutout.png" alt="" /><span class="nb-badge" id="nbBadge" style="display:none"></span></div>
-          <span class="lab-room-tag lab-room-tag-book">📖 伝説カクテル図鑑</span>
-          <span class="lab-room-tag lab-room-tag-memo">📝 秘伝レシピ開発</span>
-          <span class="lab-room-tag lab-room-tag-shaker">🍸 思い出の調合</span>
-          <span class="lab-room-tag lab-room-tag-shelf">🍷 追憶の記憶棚</span>
+          <span class="lab-room-tag lab-room-tag-book" id="labTagBook">📖 伝説カクテル図鑑</span>
+          <span class="lab-room-tag lab-room-tag-memo" id="labTagMemo">📝 秘伝レシピ開発</span>
+          <span class="lab-room-tag lab-room-tag-shaker" id="labTagShaker">🍸 思い出の調合</span>
+          <span class="lab-room-tag lab-room-tag-shelf" id="labTagShelf">🍷 追憶の記憶棚</span>
           <span class="lab-room-tag lab-room-tag-notebook">📔 店主の手帖</span>
           <button type="button" class="lab-room-hot" id="labRoomBook" aria-label="伝説カクテル図鑑を開く" title="伝説カクテル図鑑"></button>
           <button type="button" class="lab-room-hot" id="labRoomMemo" aria-label="秘伝レシピ開発ノートを開く" title="秘伝レシピ開発ノート"></button>
@@ -4871,12 +4880,16 @@ save();
 function updateLegendaryProps(){
 var L = legendaryState();
 var shaker = $('shakerProp'), sGlow = $('shakerGlow');
-var teaserProp = !L.unlocked && state && (state.night || 1) >= 30;
+/* 開発室は第20夜から入れる（中では手帖の旅日記だけ先に開き、
+他の項目は第100夜まで「？？？」）。第10夜からはチラ見せ */
+var labNight = state ? (state.night || 1) : 1;
+var labOpen = labNight >= 20;
+var teaserProp = !labOpen && labNight >= 10;
 if (shaker){
-shaker.style.display = (L.unlocked || teaserProp) ? '' : 'none';
-shaker.setAttribute('aria-label', L.unlocked ? 'レシピ開発室を開く' : 'まだ開かない場所');
+shaker.style.display = (labOpen || teaserProp) ? '' : 'none';
+shaker.setAttribute('aria-label', labOpen ? 'レシピ開発室を開く' : 'まだ開かない場所');
 }
-if (sGlow) sGlow.style.display = L.unlocked ? '' : 'none';
+if (sGlow) sGlow.style.display = labOpen ? '' : 'none';
 /* メモ帳・本は通常のBAR画面には出さない（開発室の中でのみ
 タップできる。導線はシェイカー→開発室に一本化） */
 var canClean = lanternCleanable();
@@ -4892,9 +4905,10 @@ updateBarTags();
 function updateBarTags(){
 var lt = $('labTag');
 if (lt){
-var unlocked = legendaryState().unlocked;
-var teaser = !unlocked && state && (state.night || 1) >= 30;
-lt.style.display = (unlocked || teaser) ? '' : 'none';
+var labNight2 = state ? (state.night || 1) : 1;
+var labOpen2 = labNight2 >= 20;
+var teaser = !labOpen2 && labNight2 >= 10;
+lt.style.display = (labOpen2 || teaser) ? '' : 'none';
 lt.classList.toggle('teaser', teaser);
 if (lt.firstChild && lt.firstChild.nodeType === 3)
 lt.firstChild.textContent = teaser ? '？？？' : '🔬 レシピ開発室';
@@ -5811,7 +5825,7 @@ recollection: null,       // 🍷 追憶の記憶棚 { defId: {t2, t3, read, don
 notebook: null,           // 📔 店主の手帖『開店前の手帖』 { read: 読んだ話数, seen: 光る通知を確認済みの解放話数 }（移行処理で初期化）
 letters: null,            // ✉️ 届いた手紙 { got: 受け取った手紙idの配列, read: 読んだ手紙idの配列 }（移行処理で初期化）
 anoHi: {},                 // 🌙 あの日の一杯 { catId: {stage:'heard'|'done', heardNight, doneNight, hideNight, boostNight, hints:[外れた時に聞いたヒント文]} }（対象VIP6匹。hints は掲示板の依頼に追記表示し、同じ文は重複させない。hideNight＝達成カードを掲示板から消す夜＝クリア翌夜）
-oliverTrip: { heard:[], read:[], trip:null, newsPending:true } // 🗺 オリバーの旅日記 { heard:聞いた話キー['旅先id:周'], read:手帖で読み返した話キー, trip:旅行中 {dest,lap,departNight,returnNight,souvenir} か null, newsPending:新規セーブは第100夜の解放時にお知らせを出す }
+oliverTrip: { heard:[], read:[], trip:null, newsPending:true } // 🗺 オリバーの旅日記 { heard:聞いた話キー['旅先id:周'], read:手帖で読み返した話キー, trip:旅行中 {dest,lap,departNight,returnNight,souvenir} か null, newsPending:新規セーブは第20夜の解放時にお知らせを出す }
 };
 }
 function loadState(){
@@ -5863,7 +5877,7 @@ if (parsed.night2Whim === undefined) d.night2Whim = { done: ((parsed.night || 1)
 if (parsed.newsVer === undefined) d.newsVer = 0;
 /* 🐯【移行】旧ベルク専用ポップの記録を持たない既存セーブは */
 if (parsed.bergNews === undefined) d.bergNews = 'pending';
-/* 🗺 旅日記の記録を持たない既存セーブは、更新お知らせを次回起動時に出す（新規セーブだけ第100夜の解放時） */
+/* 🗺 旅日記の記録を持たない既存セーブは、更新お知らせを次回起動時に出す（第20夜未満なら解放の夜まで保留） */
 if (parsed.oliverTrip === undefined && d.oliverTrip) d.oliverTrip.newsPending = false;
 /* 操作ガイドは新機能：この項目を持たない既存セーブは、 */
 if (parsed.showGuide === undefined){
@@ -9660,13 +9674,13 @@ storyCh = rerunCh; storyEp = 1;
 }
 }
 }
-/* 🗺 オリバーの旅日記（第100夜以降）：帰還の夜は必ず旅の話。
+/* 🗺 オリバーの旅日記（第20夜以降）：帰還の夜は必ず旅の話。
 旅先相談は来店時に約3割の抽選で、連続相談（storyEp）や
 あの日の一杯が確定している来店では発生させない（そちら優先） */
 var tripMode = null;
 var tripChoices = null;
 var tripLap = 0;
-if (type.id === 'scot_s' && (state.night || 1) >= 100){
+if (type.id === 'scot_s' && (state.night || 1) >= 20){
 if (oliverTripReturnPending()){
 tripMode = 'return'; storyEp = 0; anoMode = null;
 } else if (!oliverTripActive() && !storyEp && !anoMode && Math.random() < 0.3){
@@ -13483,9 +13497,12 @@ text: 'あと' + (c.unlockNight - night) + '夜で、新しい常連さんが来
 /* オリバーは第1夜解放のため通常はこの予告の対象に */
 rumor: c.id === 'scot_s' ? '旅の紳士が、この店の噂を聞いて向かっているらしい…' : null });
 });
-if (!legendaryState().unlocked && night < 100){
+if (night < 20){
+cands.push({ score: 20 - night, prio: 3, img: 'assets/shaker-set-cutout.png',
+text: 'あと' + (20 - night) + '夜で、レシピ開発室が開きそうです' });
+} else if (!legendaryState().unlocked && night < 100){
 cands.push({ score: 100 - night, prio: 3, img: 'assets/shaker-set-cutout.png',
-text: 'あと' + (100 - night) + '夜で、レシピ開発室が開きそうです' });
+text: 'あと' + (100 - night) + '夜で、開発室の奥が開きそうです' });
 }
 /* 🛍️ ショップの目標：買える状態なら最優先（score 0）、
 まだなら残りの星・コインから近さを見積もる */
@@ -13617,11 +13634,11 @@ if (state.night === 100 && lgNight.unlocked && !lgNight.introShown){
 lgNight.introShown = true;
 save();
 setTimeout(function(){
-toast('「' + MASTER_MONOLOGUE + '」', 'カウンター左端のシェイカーが淡く光りはじめた（シェイカーをタップでレシピ開発室へ）');
+toast('「' + MASTER_MONOLOGUE + '」', 'レシピ開発室の「？？？」が、開けるようになりました');
 }, 3300);
 }
-/* 🗺 第100夜の解放タイミングで旅日記のお知らせ（新規セーブ向け） */
-if (state.night === 100) setTimeout(showUpdateNews, 4600);
+/* 🗺 第20夜の解放タイミングで旅日記のお知らせ（第20夜未満のセーブ向け） */
+if (state.night === 20) setTimeout(showUpdateNews, 4600);
 /* 家猫VIPの段階解放：この夜にちょうど解放されたVIPがいて、 */
 var newlyUnlocked = CAT_MASTER.filter(function(c){
 return c.unlockNight === state.night && !state.zukan[c.id];
@@ -15904,7 +15921,7 @@ text: '新しいお話を追加しました！<br />ペアとトリオの特別�
 { ver: 8, icon: '📖', title: 'お知らせ',
 text: '新しいお話を追加しました！<br />追憶の記憶棚に、<br />新しい過去編が増えました' },
 { ver: 9, icon: '📖', title: 'お知らせ',
-text: '新しいお話を追加しました！<br />第100夜以降、オリバーの<br />「旅日記」が始まります' }
+text: '新しいお話を追加しました！<br />第20夜以降、オリバーの<br />「旅日記」が始まります' }
 ];
 function pendingUpdateNews(){
 if (!state || typeof state.newsVer !== 'number') return null;
@@ -15912,8 +15929,8 @@ for (var i = 0; i < UPDATE_NEWS.length; i++){
 if (UPDATE_NEWS[i].ver <= state.newsVer) continue;
 /* 【移行】旧ベルク専用ポップを既に見たセーブには、ベルク分の */
 if (UPDATE_NEWS[i].ver === 2 && state.bergNews === 'done') continue;
-/* 🗺 旅日記（ver:9）：新規セーブは第100夜の解放タイミングで出す（既存セーブは newsPending が false なので次回起動時に出る）。defaultState の newsVer はこのため 8 のままにしてある */
-if (UPDATE_NEWS[i].ver === 9 && (state.night || 1) < 100 && oliverTripState().newsPending) continue;
+/* 🗺 旅日記（ver:9）：第20夜の解放タイミングで出す（第20夜未満のセーブは保留し、既に越えているセーブは次回起動時に出す。見たセーブには二重に出ない）。defaultState の newsVer はこのため 8 のままにしてある */
+if (UPDATE_NEWS[i].ver === 9 && (state.night || 1) < 20) continue;
 return UPDATE_NEWS[i];
 }
 return null;
@@ -16207,7 +16224,7 @@ $('paintOverlay').classList.add('open');
 }
 function closePainting(){ $('paintOverlay').classList.remove('open'); }
 $('frameProp').addEventListener('click', openPainting);
-/* カウンター左端のシェイカー：第100夜で試作室に進化してからだけ */
+/* カウンター左端のシェイカー：第10夜からチラ見せ、第20夜で開発室が開く */
 /* ================= 📔 店主の手帖『開店前の手帖』（全8話） ================= */
 /* NOTEBOOK_EPS は大規模テキストデータ：起動時のパースを避けるため */
 var NB_EP_NUMS = ['一','二','三','四','五','六','七','八'];
@@ -16237,8 +16254,8 @@ return Math.max(0, nbUnlockedCount() - (notebookState().seen || 0))
 function updateLabTagBadge(){
 var b = $('labTagBadge');
 if (!b) return;
-/* 未解放の間はバッジを出さない（第30夜からの「？？？」チラ */
-if (!legendaryState().unlocked){ b.style.display = 'none'; return; }
+/* 開発室が開く第20夜まではバッジを出さない（チラ見せ期間も含む） */
+if (!state || (state.night || 1) < 20){ b.style.display = 'none'; return; }
 var n = notebookUnreadCount();
 b.style.display = n > 0 ? '' : 'none';
 b.textContent = n;
@@ -16263,9 +16280,11 @@ var st = notebookState();
 var un = nbUnlockedCount();
 if ((st.seen || 0) < un){ st.seen = un; save(); }
 updateNotebookProp();
-if (nbTab === 'trip' && (state.night || 1) >= 100) renderTripList();
+/* 第100夜までは旅日記タブだけ開く（手帖／届いた手紙は「？？？」） */
+if ((state.night || 1) < 100) nbTab = 'trip';
+if (nbTab === 'trip') renderTripList();
 else if (nbTab === 'letters') renderLettersList();
-else { if (nbTab === 'trip') nbTab = 'notebook'; renderNotebookList(); }
+else renderNotebookList();
 $('notebookOverlay').classList.add('open');
 fitNbTitles();
 try { playGlassSound(); } catch(e){}
@@ -16382,17 +16401,34 @@ b.textContent = n;
 var nbTab = 'notebook';
 function syncNbTabs(){
 var t1 = $('nbTabNotebook'), t2 = $('nbTabLetters'), t3 = $('nbTabTrip');
-if (t1) t1.classList.toggle('on', nbTab === 'notebook');
-if (t2) t2.classList.toggle('on', nbTab === 'letters');
+var nbNight = state ? (state.night || 1) : 1;
+/* 手帖／届いた手紙タブは第100夜まで「？？？」表示で開けない */
+var nbLocked = nbNight < 100;
+if (t1){
+t1.classList.toggle('on', nbTab === 'notebook');
+t1.classList.toggle('locked', nbLocked);
+if (t1.firstChild && t1.firstChild.nodeType === 3)
+t1.firstChild.textContent = nbLocked ? '？？？' : '📔 手帖';
+}
+if (t2){
+t2.classList.toggle('on', nbTab === 'letters');
+t2.classList.toggle('locked', nbLocked);
+if (t2.firstChild && t2.firstChild.nodeType === 3)
+t2.firstChild.textContent = nbLocked ? '？？？' : '✉️ 届いた手紙';
+}
 if (t3){
-/* 🗺 旅日記タブは第100夜以降だけ出す（序盤をごちゃつかせない） */
-t3.style.display = (state && (state.night || 1) >= 100) ? '' : 'none';
+/* 🗺 旅日記タブは第20夜以降だけ出す（序盤をごちゃつかせない） */
+t3.style.display = nbNight >= 20 ? '' : 'none';
 t3.classList.toggle('on', nbTab === 'trip');
 }
 updateLetterTabBadge();
 updateTripTabBadge();
 }
 function setNbTab(t){
+if (t !== 'trip' && (state.night || 1) < 100){
+toast('🔒 まだ読めないみたいです', '第100夜を越えると、読めるようになりそうです');
+return;
+}
 nbTab = t;
 if (t === 'trip') renderTripList();
 else if (t === 'letters') renderLettersList(); else renderNotebookList();
@@ -16543,7 +16579,7 @@ toast('✉️ 手紙を受け取りました', 'レシピ開発室の手帖「�
 }
 }
 
-/* ================= 🗺 オリバーの旅日記（第100夜以降） ================= */
+/* ================= 🗺 オリバーの旅日記（第20夜以降） ================= */
 /* TRIP_DESTS は大規模テキストデータ：遅延JSON（lz-oliver-trips）から復元する。
 旅先12か所×2周（2周目は季節違い）＝24話。オリバー来店時に約3割で
 旅先相談（2択）が発生し、選ぶと3夜後の夜に帰還して話＋お土産。
@@ -16593,7 +16629,7 @@ var tr = oliverTripState().trip;
 return !!tr && (state.night || 1) >= tr.returnNight;
 }
 function tripUnreadCount(){
-if (!state || (state.night || 1) < 100) return 0;
+if (!state || (state.night || 1) < 20) return 0;
 var ts = oliverTripState();
 return ts.heard.filter(function(k){ return ts.read.indexOf(k) === -1; }).length;
 }
@@ -16871,28 +16907,55 @@ if (occupants[seatIdx] === occ) startLeave(seatIdx);
 $('tripClose').addEventListener('click', closeTripTalk);
 $('tripOverlay').addEventListener('click', function(e){ if (e.target === this) closeTripTalk(); });
 
+/* 開発室の項目のうち旅日記（手帖）以外は第100夜まで「？？？」で
+開けない。第20夜から入室でき、手帖の旅日記タブだけ先に開く */
+var LAB_LOCK_ITEMS = [
+{ tag:'labTagBook', glow:'labGlowBook', hot:'labRoomBook', label:'📖 伝説カクテル図鑑', aria:'伝説カクテル図鑑を開く', title:'伝説カクテル図鑑' },
+{ tag:'labTagMemo', glow:'labGlowMemo', hot:'labRoomMemo', label:'📝 秘伝レシピ開発', aria:'秘伝レシピ開発ノートを開く', title:'秘伝レシピ開発ノート' },
+{ tag:'labTagShaker', glow:'labGlowShaker', hot:'labRoomShaker', label:'🍸 思い出の調合', aria:'思い出の調合を開く', title:'思い出の調合' },
+{ tag:'labTagShelf', glow:'labGlowShelf', hot:'labRoomShelf', label:'🍷 追憶の記憶棚', aria:'追憶の記憶棚を開く', title:'追憶の記憶棚' }
+];
+function labFullUnlocked(){ return legendaryState().unlocked; }
+function syncLabRoomLocks(){
+var locked = !labFullUnlocked();
+LAB_LOCK_ITEMS.forEach(function(it){
+var tag = $(it.tag), glow = $(it.glow), hot = $(it.hot);
+if (tag){ tag.textContent = locked ? '？？？' : it.label; tag.classList.toggle('locked', locked); }
+if (glow) glow.style.display = locked ? 'none' : '';
+if (hot){
+hot.setAttribute('aria-label', locked ? 'まだ開かない場所' : it.aria);
+hot.title = locked ? '？？？' : it.title;
+}
+});
+}
+function labLockedToast(){
+toast('🔒 まだ開かないみたいです', '第100夜を越えると、開けるようになりそうです');
+}
 function openLabRoom(){
 var ov = $('labRoomOverlay');
+document.body.classList.add('lab-on');
+syncLabRoomLocks();
 if (ov){ segWrapTree(ov); ov.classList.add('open'); }
 updateNotebookProp();
 try { playGlassSound(); } catch(e){}
 }
 function closeLabRoom(){
 var ov = $('labRoomOverlay');
+document.body.classList.remove('lab-on');
 if (ov) ov.classList.remove('open');
 }
 $('shakerProp').addEventListener('click', function(){
-if (legendaryState().unlocked){ openLabRoom(); return; }
-/* 第30夜からのチラ見せ期間：扉はあるが、まだ鍵がかかっている */
+if (state && (state.night || 1) >= 20){ openLabRoom(); return; }
+/* 第10夜からのチラ見せ期間：扉はあるが、まだ鍵がかかっている */
 toast('🔒 まだ鍵がかかっているみたい…', 'カウンターの隅の扉。いつか開く場所、かも');
 });
 /* レシピ開発室：カウンター中央のメモ帳＝秘伝レシピ開発ノート、 */
-$('labRoomMemo').addEventListener('click', function(){ openModal('lab'); });
-$('labRoomBook').addEventListener('click', function(){ openLegendaryBook(); });
+$('labRoomMemo').addEventListener('click', function(){ if (!labFullUnlocked()){ labLockedToast(); return; } openModal('lab'); });
+$('labRoomBook').addEventListener('click', function(){ if (!labFullUnlocked()){ labLockedToast(); return; } openLegendaryBook(); });
 /* レシピ開発室：右側カウンターのシェイカー一式＝思い出の調合 */
-$('labRoomShaker').addEventListener('click', function(){ openMemoryMix(); });
+$('labRoomShaker').addEventListener('click', function(){ if (!labFullUnlocked()){ labLockedToast(); return; } openMemoryMix(); });
 /* レシピ開発室：棚の中央上段の瓶（淡く光る場所）＝🍷 追憶の記憶棚 */
-$('labRoomShelf').addEventListener('click', function(){ openRecolShelf(); });
+$('labRoomShelf').addEventListener('click', function(){ if (!labFullUnlocked()){ labLockedToast(); return; } openRecolShelf(); });
 /* レシピ開発室：カウンター右側の手帖（シェイカー一式と右端の */
 $('labRoomNotebook').addEventListener('click', openNotebook);
 $('nbClose').addEventListener('click', closeNotebook);
@@ -18750,7 +18813,7 @@ if (lgInit.unlocked && !lgInit.introShown && !state.pendingSettle){
 lgInit.introShown = true;
 save();
 setTimeout(function(){
-toast('「' + MASTER_MONOLOGUE + '」', 'カウンター左端のシェイカーが淡く光りはじめた（シェイカーをタップでレシピ開発室へ）');
+toast('「' + MASTER_MONOLOGUE + '」', 'レシピ開発室の「？？？」が、開けるようになりました');
 }, 2600);
 }
 /* 🐾 おねだりメモのリマインド：前夜の精算で生成されたメモが */
