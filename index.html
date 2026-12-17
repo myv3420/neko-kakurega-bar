@@ -198,7 +198,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     <meta name="apple-mobile-web-app-title" content="ねこ隠れ家BAR" />
     <meta name="theme-color" content="#4A3525" />
     <!-- 【重要】編集のたびに下の版数（app-build、YYYYMMDD-連番）を必ず上げること。インストール版の更新検知に使う。実装ルールはメインスクリプト冒頭参照 -->
-    <meta name="app-build" content="20261217-09" />
+    <meta name="app-build" content="20261217-10" />
     <title>ねこ隠れ家BAR</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2502,28 +2502,29 @@ padding:10px 13px; min-height:44px; -webkit-tap-highlight-color:transparent;
 .help-save-list{ margin:5px 0 2px; padding-left:18px; }
 .help-save-list li{ font-size:12px; font-weight:700; color:#6B5138; line-height:1.6; margin-bottom:4px; }
 .help-save-list li:last-child{ margin-bottom:0; }
-/* 🎓 チュートリアル案内バー：シーン下部に重ねる1行だけの */
+/* 🎓 チュートリアル案内バー：トレイの少し上（シーン下部）に重ねる。
+視界に入りやすいよう大きくし、文字は文節単位で折り返す */
 #tutBanner{
-position:absolute; left:50%; bottom:8px; transform:translateX(-50%);
-z-index:21; width:max-content; max-width:96%;
-display:flex; align-items:center; gap:6px;
-background:rgba(46,32,21,.82); color:var(--cream);
-border:1.5px solid rgba(245,197,66,.75); border-radius:999px;
-padding:5px 5px 5px 12px; box-shadow:0 3px 10px rgba(0,0,0,.3);
+position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
+z-index:21; width:min(96%,470px);
+display:flex; align-items:center; gap:10px;
+background:rgba(46,32,21,.92); color:var(--cream);
+border:2px solid rgba(245,197,66,.85); border-radius:20px;
+padding:11px 11px 11px 16px; box-shadow:0 4px 14px rgba(0,0,0,.35);
 }
-#tutBanner .tut-main{ flex:0 1 auto; min-width:0; }
+#tutBanner .tut-main{ flex:1 1 auto; min-width:0; }
 #tutBanner .tut-text{
-font-size:clamp(9px, 2.8vw, 13px); font-weight:800;
-line-height:1.35; white-space:nowrap;
+font-size:clamp(14.5px, 4vw, 15.5px); font-weight:800;
+line-height:1.55; line-break:strict;
 }
 #tutBanner .tut-skip{
 flex:0 0 auto; cursor:pointer; font-family:inherit;
-font-size:10px; font-weight:800; color:var(--cream);
+font-size:12.5px; font-weight:800; color:var(--cream);
 white-space:nowrap;
 background:transparent; border:1.5px solid rgba(255,248,231,.55);
-border-radius:99px; padding:2px 7px; min-height:24px;
+border-radius:99px; padding:6px 13px; min-height:38px;
 }
-body.tut-on #toast{ bottom:56px; }
+body.tut-on #toast{ bottom:168px; }
 /* 🚪 オリバー初来店のドアベル表示：入口（右端のドア付近）の */
 #doorBellNote{
 position:absolute; left:84%; top:33%; transform:translateX(-50%);
@@ -2578,25 +2579,25 @@ body.oliver-guide-on #spotDim{ z-index:75; }
 /* 🎲 きまぐれ注文チュートリアル（初めてのきまぐれ注文・1回だけ）： */
 #tutBanner.whim-guide{ border-color:rgba(126,184,227,.85); border-radius:18px; }
 #tutBanner.whim-guide .tut-text{
-font-size:clamp(11px, 3.1vw, 12.5px);
+font-size:clamp(14px, 3.9vw, 15px);
 white-space:normal; line-break:strict;
 }
 /* 🎲 きまぐれ案内の材料ピッカー内メモ：バーはモーダルの下に */
 .whim-guide-note{
 background:#EDF5FB; border:2px dashed #5B8DB8; border-radius:12px;
-padding:7px 11px; font-size:12.5px; font-weight:700; color:#33526E;
+padding:10px 13px; font-size:14px; font-weight:700; color:#33526E;
 line-height:1.55; margin:0 0 10px;
 }
 /* 🔍 こだわり注文チュートリアル（初めてのこだわり注文・1回だけ）： */
 #tutBanner.kodawari-guide{ border-color:rgba(232,161,92,.9); border-radius:18px; }
 #tutBanner.kodawari-guide .tut-text{
-font-size:clamp(11px, 3.1vw, 12.5px);
+font-size:clamp(14px, 3.9vw, 15px);
 white-space:normal; line-break:strict;
 }
 /* 🔍 こだわり案内の材料ピッカー内メモ：バーはモーダルの下に */
 .kodawari-guide-note{
 background:#FFF3E2; border:2px dashed #C97A35; border-radius:12px;
-padding:7px 11px; font-size:12.5px; font-weight:700; color:#6E4520;
+padding:10px 13px; font-size:14px; font-weight:700; color:#6E4520;
 line-height:1.55; margin:0 0 10px;
 }
 .pick-item.kodawari-glow{
@@ -2617,13 +2618,13 @@ box-shadow:0 0 0 2px rgba(201,122,53,.6), 0 0 8px 2px rgba(232,161,92,.4);
 /* 💭 お悩み相談チュートリアル（初めてのお悩み相談・1回だけ）： */
 #tutBanner.consult-guide{ border-color:rgba(201,123,155,.9); border-radius:18px; }
 #tutBanner.consult-guide .tut-text{
-font-size:clamp(11px, 3.1vw, 12.5px);
+font-size:clamp(14px, 3.9vw, 15px);
 white-space:normal; line-break:strict;
 }
 /* 💭 お悩み相談案内の材料ピッカー内メモ：バーはモーダルの下に */
 .consult-guide-note{
 background:#FDF0F3; border:2px dashed #C97B9B; border-radius:12px;
-padding:7px 11px; font-size:12.5px; font-weight:700; color:#6E3A4E;
+padding:10px 13px; font-size:14px; font-weight:700; color:#6E3A4E;
 line-height:1.55; margin:0 0 10px;
 }
 .pick-item.consult-glow{
@@ -2667,36 +2668,43 @@ line-height:1.55; margin:0 0 10px;
 誘導する。設定モーダル（z50）とスポットライト覆い（z55）の上に出す */
 #googleNews, #oliverGuide{
 position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
-z-index:60; width:min(94%,460px);
-display:flex; align-items:flex-start; gap:8px;
-background:rgba(46,32,21,.95); color:var(--cream);
-border:2px solid var(--gold); border-radius:14px;
-padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.35);
+z-index:60; width:min(95%,470px);
+display:flex; align-items:flex-start; gap:10px;
+background:rgba(46,32,21,.96); color:var(--cream);
+border:2.5px solid var(--gold); border-radius:18px;
+padding:13px 14px; box-shadow:0 5px 16px rgba(0,0,0,.4);
 }
 #googleNews .gn-main, #oliverGuide .gn-main{ flex:1 1 auto; min-width:0; }
-#googleNews .gn-title, #oliverGuide .gn-title{ font-size:11.5px; font-weight:800; color:#FFD9A0; margin-bottom:2px; }
-#googleNews .gn-text, #oliverGuide .gn-text{ font-size:12.5px; font-weight:700; line-height:1.55; line-break:strict; overflow-wrap:break-word; }
+#googleNews .gn-title, #oliverGuide .gn-title{ font-size:13.5px; font-weight:800; color:#FFD9A0; margin-bottom:4px; line-break:strict; }
+#googleNews .gn-text, #oliverGuide .gn-text{ font-size:15px; font-weight:700; line-height:1.6; line-break:strict; overflow-wrap:break-word; }
 /* オリバー案内は overflow-wrap を付けない（文節spanの途中でも
 割れてしまうため。改行は文節境界だけで起きる） */
 #oliverGuide .gn-text{ overflow-wrap:normal; }
 #googleNews .gn-ok, #oliverGuide .gn-ok{
 flex:0 0 auto; align-self:center; cursor:pointer; font-family:inherit;
-font-size:12px; font-weight:800; color:#3A2413; white-space:nowrap;
+font-size:14px; font-weight:800; color:#3A2413; white-space:nowrap;
 background:var(--gold); border:none; border-radius:99px;
-padding:5px 13px; min-height:30px;
+padding:8px 18px; min-height:42px;
 }
 #googleNews .gn-skip, #oliverGuide .gn-skip{
 flex:0 0 auto; align-self:center; cursor:pointer; font-family:inherit;
-font-size:11px; font-weight:800; color:var(--cream); white-space:nowrap;
+font-size:13px; font-weight:800; color:var(--cream); white-space:nowrap;
 background:transparent; border:1.5px solid rgba(255,248,231,.55);
-border-radius:99px; padding:4px 10px; min-height:28px;
+border-radius:99px; padding:7px 14px; min-height:40px;
 }
 body.google-news-on #toast{ bottom:210px; }
 /* 🚪 オリバー第1話の案内カード：トーク画面（z70）とスポットライト
-覆い（z75）の上に出す。タップ先が下部にある段階では上部へ寄せ、
-下部のタブ・ボタン・トーク操作を隠さない */
-#oliverGuide{ z-index:80; bottom:calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-#oliverGuide.og-top{ top:8px; bottom:auto; }
+覆い（z75）の上に出す。表示位置は guidePlaceCard が画面中央〜下寄り
+（トーク下部ボタンの少し上／トレイの少し上）に、光る対象と
+重ならないよう段階ごとに決める。モーダル内が対象の時だけ
+この下寄せ（セーフエリア込み）を使う */
+#oliverGuide{
+z-index:80;
+bottom:calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+transition:top .3s ease;
+}
+#googleNews{ transition:top .3s ease; }
+@media (prefers-reduced-motion: reduce){ #oliverGuide, #googleNews{ transition:none; } }
 body.oliver-guide-on #toast{ bottom:210px; }
 /* トーク下部の「合いそうな味」部分：案内で光らせる単位 */
 .talk-taste{ display:inline-block; padding:1px 5px; border-radius:8px; }
@@ -15711,7 +15719,7 @@ text = whimGuidePickText();
 text = 'きまぐれ注文です。「' + (TASTE_LABELS[occ.whimTaste] || '') + '」味が希望のようです。味に合う材料を選んで作ってみてください。材料の味は、ずかんの「素材」タブでも確認できます';
 }
 if (!tray) guideStageGlow(occ); /* 選び終わるまではカテゴリボタン（ピッカー内の💭材料の発光と合わせて次を示す）、3つそろったら「作る！… */
-/* 文節単位の改行（segWbrHtml）：最大2行まで折り返しても */
+/* 文節単位の改行（segWbrHtml）：折り返しても */
 $('tutText').style.fontSize = '';
 $('tutText').innerHTML = segWbrHtml(text);
 var showBar = !currentModal;
@@ -15812,7 +15820,7 @@ text = kodawariGuidePickText(occ);
 text = 'こだわり注文です。指定された材料を全部使って作ってみてください';
 }
 if (!tray) guideStageGlow(occ); /* 選び終わるまではカテゴリボタン（ピッカー内の指定材料の発光と合わせて次を示す）、3つそろったら「作る… */
-/* 文節単位の改行（segWbrHtml）：最大2行まで折り返しても */
+/* 文節単位の改行（segWbrHtml）：折り返しても */
 $('tutText').style.fontSize = '';
 $('tutText').innerHTML = segWbrHtml(text);
 var showBar = !currentModal;
@@ -16112,7 +16120,7 @@ if (body && currentModal === 'pick' && t.step === 1 && rec && pickKind){
 var pickGlow = body.querySelector('[data-pick="' + rec[pickKind] + '"]');
 if (pickGlow) pickGlow.classList.add('tut-glow');
 }
-/* --- 案内バーの1行文と、光らせる対象 --- */
+/* --- 案内バーの文面と、光らせる対象 --- */
 if (t.step === 0){
 /* Step 0（来店待ち）：案内バーは出さない（スポットライトも出さない） */
 banner.style.display = 'none';
@@ -16155,9 +16163,10 @@ var mk = $('makeBtn');
 if (mk) mk.classList.add('tut-glow');
 }
 }
-/* 1行固定（CSS の nowrap）なので文節分割は不要。単語の途中で */
+/* 文字を大きくしたので折り返し可。改行は文節単位（segWbrHtml）で、
+単語の途中では割らない。ボタン（スキップ）は1行固定のまま */
 $('tutText').style.fontSize = '';
-$('tutText').textContent = text;
+$('tutText').innerHTML = segWbrHtml(text);
 /* モーダル表示中はバー自体が覆いの下になるので出さない
 （ピッカー内では光る材料セルが案内を担う） */
 var showBar = !currentModal;
@@ -16278,7 +16287,7 @@ state.googleNewsSeen = true;
 save();
 }
 var el = $('googleNews');
-if (el) el.style.display = 'none';
+if (el){ el.style.display = 'none'; el.style.top = ''; el.style.bottom = ''; }
 document.body.classList.remove('google-news-on');
 spotSync();
 /* 未読の更新お知らせがあれば、重ならないよう少し遅れて続ける */
@@ -16346,12 +16355,53 @@ modal.scrollTop += (br.top - mr.top) - 64;
 }, 320);
 }
 }
+/* 中央〜下寄り（トレイの少し上）へ置く。設定モーダル内が対象の
+段階では guidePlaceCard がCSSの下寄せに戻す */
+guidePlaceCard(card, target);
 spotSync();
 }
 var googleNewsOkBtn = $('googleNewsOk');
 if (googleNewsOkBtn) googleNewsOkBtn.addEventListener('click', googleGuideFinish);
 var googleNewsSkipBtn = $('googleNewsSkip');
 if (googleNewsSkipBtn) googleNewsSkipBtn.addEventListener('click', googleGuideFinish);
+
+/* 案内カードの表示位置：画面中央〜下寄りを基本に、光る対象と
+重ならない所へ置く。トーク下部のボタンが対象ならその少し上、
+BAR画面ではトレイの少し上（シーン下端）、モーダル内が対象なら
+画面下寄り（対象はスクロールでカードの上へ寄せる）。
+定期同期のたびに呼ぶので、画面回転や対象の移動にも追従する */
+function guidePlaceCard(card, target){
+var app = $('app'), scene = $('scene');
+if (!card || !app || card.style.display === 'none') return;
+var ar = app.getBoundingClientRect();
+/* カードの配置基準（オリバー案内は#app、Google案内は#scene） */
+var parent = card.offsetParent || app;
+var pr = parent.getBoundingClientRect();
+var ch = card.offsetHeight;
+if (!ar.height || !pr.height || !ch) return;
+var talkEl = $('talkOverlay');
+var talkOpen = !!(talkEl && talkEl.classList.contains('open'));
+var modalOpen = (typeof currentModal !== 'undefined' && !!currentModal);
+if (modalOpen && !talkOpen){
+card.style.top = '';
+card.style.bottom = ''; /* CSSの下寄せ（セーフエリア込み）に戻す */
+return;
+}
+var sceneBottom = scene ? scene.getBoundingClientRect().bottom - pr.top : pr.height;
+var top = sceneBottom - ch - 8; /* 基本：トレイの少し上 */
+var tr = (target && target.isConnected) ? target.getBoundingClientRect() : null;
+if (tr && tr.height > 2){
+var tTop = tr.top - pr.top, tBot = tr.bottom - pr.top;
+if (talkOpen && tr.top - ar.top > ar.height * 0.5){
+top = tTop - ch - 10; /* トーク下部ボタンの少し上 */
+} else if (!talkOpen && tTop < sceneBottom && top < tBot - 24){
+top = tTop - ch - 10; /* 猫などシーン内の対象と大きく重なる時は対象の上へ */
+}
+}
+top = Math.max(8, Math.min(top, pr.height - ch - 8));
+card.style.bottom = 'auto';
+card.style.top = Math.round(top) + 'px';
+}
 
 /* ---------- 🚪 オリバー第1話の一杯提供案内（初回のみ） ----------
 第1夜・連続相談第1話で一杯を出す場面に、スポットライトで誘導する：
@@ -16420,7 +16470,7 @@ oliverGuideOn = false;
 if (oliverGuideTimer){ clearInterval(oliverGuideTimer); oliverGuideTimer = null; }
 document.querySelectorAll('.oliver-glow').forEach(function(el){ el.classList.remove('oliver-glow'); });
 var card = $('oliverGuide');
-if (card) card.style.display = 'none';
+if (card){ card.style.display = 'none'; card.style.top = ''; card.style.bottom = ''; }
 document.body.classList.remove('oliver-guide-on');
 if (state && !state.oliverGuideSeen){
 state.oliverGuideSeen = true;
@@ -16583,7 +16633,6 @@ document.querySelectorAll('.oliver-glow').forEach(function(el){
 if (el !== view.target) el.classList.remove('oliver-glow');
 });
 if (view.target) view.target.classList.add('oliver-glow');
-card.classList.toggle('og-top', view.pos === 'top');
 card.style.display = 'flex';
 $('oliverGuideOk').style.display = view.next ? '' : 'none';
 if (view.key !== oliverGuideKey){
@@ -16605,6 +16654,8 @@ modal.scrollTop += (tr.top - mr.top) - 76;
 }, 320);
 }
 }
+/* 文面・ボタン表示で高さが決まってから、中央〜下寄りへ置く */
+guidePlaceCard(card, view.target);
 spotSync();
 }
 var oliverGuideOkBtn = $('oliverGuideOk');
