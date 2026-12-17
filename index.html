@@ -198,7 +198,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     <meta name="apple-mobile-web-app-title" content="ねこ隠れ家BAR" />
     <meta name="theme-color" content="#4A3525" />
     <!-- 【重要】編集のたびに下の版数（app-build、YYYYMMDD-連番）を必ず上げること。インストール版の更新検知に使う。実装ルールはメインスクリプト冒頭参照 -->
-    <meta name="app-build" content="20261217-11" />
+    <meta name="app-build" content="20261217-12" />
     <title>ねこ隠れ家BAR</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2507,22 +2507,25 @@ padding:10px 13px; min-height:44px; -webkit-tap-highlight-color:transparent;
 #tutBanner{
 position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
 z-index:21; width:min(96%,470px);
-display:flex; align-items:center; gap:10px;
+display:flex; flex-direction:column; align-items:stretch; gap:7px;
 background:rgba(46,32,21,.92); color:var(--cream);
 border:2px solid rgba(245,197,66,.85); border-radius:20px;
-padding:11px 11px 11px 16px; box-shadow:0 4px 14px rgba(0,0,0,.35);
+padding:11px 14px 10px; box-shadow:0 4px 14px rgba(0,0,0,.35);
 }
-#tutBanner .tut-main{ flex:1 1 auto; min-width:0; }
+/* 文章はカード幅いっぱい（左に詰まった細い柱にしない）。
+ボタンは一番下の行に内容幅だけで横並びにする */
+#tutBanner .tut-main{ flex:0 1 auto; min-width:0; width:100%; }
+#tutBanner .tut-btns{ display:flex; justify-content:flex-end; align-items:center; gap:8px; flex:0 0 auto; }
 #tutBanner .tut-text{
 font-size:clamp(14.5px, 4vw, 15.5px); font-weight:800;
 line-height:1.55; line-break:strict;
 }
 #tutBanner .tut-skip{
-flex:0 0 auto; cursor:pointer; font-family:inherit;
+flex:0 0 auto; width:auto; cursor:pointer; font-family:inherit;
 font-size:12.5px; font-weight:800; color:var(--cream);
 white-space:nowrap;
 background:transparent; border:1.5px solid rgba(255,248,231,.55);
-border-radius:99px; padding:6px 13px; min-height:38px;
+border-radius:99px; padding:5px 14px; min-height:34px;
 }
 body.tut-on #toast{ bottom:168px; }
 /* 🚪 オリバー初来店のドアベル表示：入口（右端のドア付近）の */
@@ -2702,31 +2705,41 @@ line-height:1.55; margin:0 0 10px;
 ⚙️設定→「セーブ」タブ→Google連携欄（使えない環境では合言葉欄）へ
 誘導する。設定モーダル（z50）とスポットライト覆い（z55）の上に出す */
 #googleNews, #oliverGuide{
-position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
+position:absolute; left:50%; transform:translateX(-50%);
+bottom:calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
 z-index:60; width:min(95%,470px);
-display:flex; align-items:flex-start; gap:10px;
+display:flex; flex-direction:column; align-items:stretch; gap:9px;
 background:rgba(46,32,21,.96); color:var(--cream);
 border:2.5px solid var(--gold); border-radius:18px;
-padding:13px 14px; box-shadow:0 5px 16px rgba(0,0,0,.4);
+padding:12px 14px 11px; box-shadow:0 5px 16px rgba(0,0,0,.4);
 }
-#googleNews .gn-main, #oliverGuide .gn-main{ flex:1 1 auto; min-width:0; }
-#googleNews .gn-title, #oliverGuide .gn-title{ font-size:13.5px; font-weight:800; color:#FFD9A0; margin-bottom:4px; line-break:strict; }
-#googleNews .gn-text, #oliverGuide .gn-text{ font-size:15px; font-weight:700; line-height:1.6; line-break:strict; overflow-wrap:break-word; }
-/* オリバー案内は overflow-wrap を付けない（文節spanの途中でも
-割れてしまうため。改行は文節境界だけで起きる） */
-#oliverGuide .gn-text{ overflow-wrap:normal; }
+/* 文章（見出し＋本文）はカード幅いっぱいに広げ、ボタンは
+一番下の行に内容幅だけで横並びにする（文章を細くしない） */
+#googleNews .gn-main, #oliverGuide .gn-main{ flex:0 1 auto; min-width:0; width:100%; }
+#googleNews .gn-title, #oliverGuide .gn-title{ font-size:13.5px; font-weight:800; color:#FFD9A0; margin-bottom:4px; line-break:strict; width:100%; }
+/* overflow-wrap は付けない（文節spanの途中でも割れてしまうため。
+改行は文節境界だけで起きる） */
+#googleNews .gn-text, #oliverGuide .gn-text{ font-size:15px; font-weight:700; line-height:1.6; line-break:strict; overflow-wrap:normal; width:100%; }
+#googleNews .gn-btns, #oliverGuide .gn-btns{ display:flex; justify-content:flex-end; align-items:center; gap:8px; flex:0 0 auto; }
 #googleNews .gn-ok, #oliverGuide .gn-ok{
-flex:0 0 auto; align-self:center; cursor:pointer; font-family:inherit;
+flex:0 0 auto; width:auto; cursor:pointer; font-family:inherit;
 font-size:14px; font-weight:800; color:#3A2413; white-space:nowrap;
 background:var(--gold); border:none; border-radius:99px;
-padding:8px 18px; min-height:42px;
+padding:7px 18px; min-height:38px;
 }
 #googleNews .gn-skip, #oliverGuide .gn-skip{
-flex:0 0 auto; align-self:center; cursor:pointer; font-family:inherit;
+flex:0 0 auto; width:auto; cursor:pointer; font-family:inherit;
 font-size:13px; font-weight:800; color:var(--cream); white-space:nowrap;
 background:transparent; border:1.5px solid rgba(255,248,231,.55);
-border-radius:99px; padding:7px 14px; min-height:40px;
+border-radius:99px; padding:6px 14px; min-height:36px;
 }
+/* 対象が大きく空きが足りない時だけ guidePlaceCard が付ける
+コンパクト表示：対象の見出しとボタンが見えるよう高さを詰める */
+#googleNews.guide-compact, #oliverGuide.guide-compact{ gap:6px; padding:9px 12px 8px; }
+#googleNews.guide-compact .gn-title, #oliverGuide.guide-compact .gn-title{ font-size:12.5px; margin-bottom:2px; }
+#googleNews.guide-compact .gn-text, #oliverGuide.guide-compact .gn-text{ font-size:14px; line-height:1.5; }
+#googleNews.guide-compact .gn-ok, #oliverGuide.guide-compact .gn-ok{ font-size:13px; padding:5px 15px; min-height:34px; }
+#googleNews.guide-compact .gn-skip, #oliverGuide.guide-compact .gn-skip{ font-size:12px; padding:4px 12px; min-height:32px; }
 body.google-news-on #toast{ bottom:210px; }
 /* 🚪 オリバー第1話の案内カード：トーク画面（z70）とスポットライト
 覆い（z75）の上に出す。表示位置は guidePlaceCard が画面中央〜下寄り
@@ -2735,7 +2748,6 @@ body.google-news-on #toast{ bottom:210px; }
 この下寄せ（セーフエリア込み）を使う */
 #oliverGuide{
 z-index:80;
-bottom:calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
 transition:top .3s ease;
 }
 #googleNews{ transition:top .3s ease; }
@@ -3734,16 +3746,9 @@ width:max-content; max-width:none; white-space:nowrap;
           <div class="tut-main">
             <div class="tut-text" id="tutText"></div>
           </div>
-          <button class="tut-skip" id="tutSkipBtn" type="button">スキップ</button>
-        </div>
-        <!-- 🔑 セーブ案内チュートリアル：第2夜の開始時に1回だけ、スポットライトで⚙️設定→「セーブ」タブ→Google連携欄（スペース版など使えない環境では合言葉欄）へ誘導する。文面と「わかった」の表示はJSが段階ごとに差し替える -->
-        <div id="googleNews" style="display:none" role="status">
-          <div class="gn-main">
-            <div class="gn-title" id="googleNewsTitle">🔑 セーブを預ける場所のご案内</div>
-            <div class="gn-text" id="googleNewsText"></div>
+          <div class="tut-btns">
+            <button class="tut-skip" id="tutSkipBtn" type="button">スキップ</button>
           </div>
-          <button class="gn-skip" id="googleNewsSkip" type="button">スキップ</button>
-          <button class="gn-ok" id="googleNewsOk" type="button" style="display:none">わかった</button>
         </div>
         <!-- 📖 更新のお知らせバー：大きな更新（新キャラ追加・ -->
         <div id="updateNews" style="display:none" role="status">
@@ -3878,14 +3883,28 @@ width:max-content; max-width:none; white-space:nowrap;
         <g id="spotRings" aria-hidden="true"></g>
       </svg>
 
+      <!-- 🔑 セーブ案内チュートリアル：第2夜の開始時に1回だけ、スポットライトで⚙️設定→「セーブ」タブ→Google連携欄（スペース版など使えない環境では合言葉欄）へ誘導する。#app 直下に置き、光る対象と重ならない空き（モーダル内が対象なら画面下寄り等）へ guidePlaceCard が置く。文章が上・ボタンは一番下に横並び。文面と「わかった」の表示はJSが段階ごとに差し替える -->
+      <div id="googleNews" style="display:none" role="status">
+        <div class="gn-main">
+          <div class="gn-title" id="googleNewsTitle"><span class="seg-nw">🔑 セーブを</span><wbr><span class="seg-nw">預ける</span><wbr><span class="seg-nw">場所の</span><wbr><span class="seg-nw">ご案内</span></div>
+          <div class="gn-text" id="googleNewsText"></div>
+        </div>
+        <div class="gn-btns">
+          <button class="gn-skip" id="googleNewsSkip" type="button">スキップ</button>
+          <button class="gn-ok" id="googleNewsOk" type="button" style="display:none">わかった</button>
+        </div>
+      </div>
+
       <!-- 🚪 オリバー連続相談・第1話の一杯提供案内（初回のみ・スキップ付き）：トーク下部の「合いそうな味」→「作りに行く」→ずかんの素材（ミルクの属性）→メニューから「ホットミルク割」→オリバーをタップして提供、までスポットライトで誘導する。文面と「次へ」の表示・カード位置はJSが段階ごとに差し替える -->
       <div id="oliverGuide" style="display:none" role="status">
         <div class="gn-main">
-          <div class="gn-title">🚪 オリバーへの一杯のご案内</div>
+          <div class="gn-title"><span class="seg-nw">🚪 オリバーへの</span><wbr><span class="seg-nw">一杯の</span><wbr><span class="seg-nw">ご案内</span></div>
           <div class="gn-text" id="oliverGuideText"></div>
         </div>
-        <button class="gn-skip" id="oliverGuideSkip" type="button">スキップ</button>
-        <button class="gn-ok" id="oliverGuideOk" type="button" style="display:none">次へ</button>
+        <div class="gn-btns">
+          <button class="gn-skip" id="oliverGuideSkip" type="button">スキップ</button>
+          <button class="gn-ok" id="oliverGuideOk" type="button" style="display:none">次へ</button>
+        </div>
       </div>
 
       <!-- モーダル -->
@@ -16247,9 +16266,9 @@ whimGuideDeferIfBlocked();
 if (!tutActive()){
 kodawariGuideDeferIfBlocked();
 consultGuideDeferIfBlocked();
-if (whimGuideRefresh(banner)){ spotSync(); return; }
-if (kodawariGuideRefresh(banner)){ spotSync(); return; }
-if (consultGuideRefresh(banner)){ spotSync(); return; }
+if (whimGuideRefresh(banner)){ tutPlaceBanner(); spotSync(); return; }
+if (kodawariGuideRefresh(banner)){ tutPlaceBanner(); spotSync(); return; }
+if (consultGuideRefresh(banner)){ tutPlaceBanner(); spotSync(); return; }
 banner.classList.remove('whim-guide');
 banner.classList.remove('kodawari-guide');
 banner.classList.remove('consult-guide');
@@ -16329,6 +16348,7 @@ $('tutText').innerHTML = segWbrHtml(text);
 var showBar = !currentModal;
 banner.style.display = showBar ? 'flex' : 'none';
 document.body.classList.toggle('tut-on', showBar);
+tutPlaceBanner();
 spotSync();
 }
 /* 🎓 チュートリアルの猫へ提供した瞬間：注文どおりなら完了、 */
@@ -16444,7 +16464,7 @@ state.googleNewsSeen = true;
 save();
 }
 var el = $('googleNews');
-if (el){ el.style.display = 'none'; el.style.top = ''; el.style.bottom = ''; }
+if (el){ el.style.display = 'none'; el.style.top = ''; el.style.bottom = ''; el.classList.remove('guide-compact'); }
 document.body.classList.remove('google-news-on');
 spotSync();
 /* 未読の更新お知らせがあれば、重ならないよう少し遅れて続ける */
@@ -16498,22 +16518,18 @@ if (stepChanged){
 $('googleNewsText').innerHTML = segWbrHtml(text);
 $('googleNewsOk').style.display = step === 3 ? '' : 'none';
 if (step === 3){
-/* 誘導先の欄が案内カードに隠れる／画面外の時だけ、見える位置へ寄せる */
+/* 誘導先の欄（見出し〜ボタン）が案内カードに隠れないよう、
+欄全体がカードの上の空きに収まる位置へスクロールする */
+var scrollBox = target;
 setTimeout(function(){
 if (!googleGuideOn || googleGuideStep !== 3) return;
-var modal = $('modal'), box = $(googleGuideUsable() ? 'googleBox' : 'cloudBox');
-if (!modal || !box) return;
-var mr = modal.getBoundingClientRect();
-var br = box.getBoundingClientRect();
-var cr = card.getBoundingClientRect();
-if (br.top > cr.top - 40 || br.bottom > cr.top){
-modal.scrollTop += (br.top - mr.top) - 64;
-}
+guideScrollModalTarget(scrollBox, card);
+guidePlaceCard(card, scrollBox);
 }, 320);
 }
 }
-/* 中央〜下寄り（トレイの少し上）へ置く。設定モーダル内が対象の
-段階では guidePlaceCard がCSSの下寄せに戻す */
+/* 光る対象と重ならない空きへ置く（モーダル内が対象なら画面
+下寄り、BAR画面ではトレイの少し上が基本） */
 guidePlaceCard(card, target);
 spotSync();
 }
@@ -16522,42 +16538,149 @@ if (googleNewsOkBtn) googleNewsOkBtn.addEventListener('click', googleGuideFinish
 var googleNewsSkipBtn = $('googleNewsSkip');
 if (googleNewsSkipBtn) googleNewsSkipBtn.addEventListener('click', googleGuideFinish);
 
-/* 案内カードの表示位置：画面中央〜下寄りを基本に、光る対象と
-重ならない所へ置く。トーク下部のボタンが対象ならその少し上、
-BAR画面ではトレイの少し上（シーン下端）、モーダル内が対象なら
-画面下寄り（対象はスクロールでカードの上へ寄せる）。
-定期同期のたびに呼ぶので、画面回転や対象の移動にも追従する */
+/* 下端のセーフエリア（シェルのタブバー分を含む）の実測値。
+env() はJSから直接読めないので探り要素で測る。高さが変わったら測り直す */
+var guideSafeBottomCache = { h: -1, v: 0 };
+function guideSafeBottom(){
+if (guideSafeBottomCache.h === window.innerHeight) return guideSafeBottomCache.v;
+var v = 0;
+try {
+var probe = document.createElement('div');
+probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;' +
+'padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));';
+document.body.appendChild(probe);
+v = parseFloat(window.getComputedStyle(probe).paddingBottom) || 0;
+probe.parentNode.removeChild(probe);
+} catch(e){}
+guideSafeBottomCache = { h: window.innerHeight, v: v };
+return v;
+}
+/* モーダル内の対象（連携欄などの大きい欄を含む）が、sticky見出しの
+下〜案内カードの上の空きに全体収まるようスクロールする。
+収まらない大きい欄は見出しが見える位置に合わせる（カードの
+コンパクト化と合わせて、見出しとボタンが見えるようにする） */
+function guideScrollModalTarget(target, card){
+var modal = $('modal');
+if (!modal || !target || !target.isConnected) return;
+var mr = modal.getBoundingClientRect();
+var head = $('modalHead');
+var viewTop = mr.top + (head ? head.getBoundingClientRect().height : 0) + 6;
+var viewBottom = mr.bottom - 8;
+if (card && card.style.display !== 'none'){
+var cr = card.getBoundingClientRect();
+if (cr.top > viewTop && cr.top < viewBottom) viewBottom = cr.top - 10;
+}
+var tr = target.getBoundingClientRect();
+if (tr.height <= viewBottom - viewTop){
+if (tr.top < viewTop) modal.scrollTop += tr.top - viewTop;
+else if (tr.bottom > viewBottom) modal.scrollTop += tr.bottom - viewBottom;
+} else {
+modal.scrollTop += tr.top - viewTop;
+}
+}
+/* 案内カードの表示位置：光る対象と重ならない空きへ置く。
+基本位置は、モーダル内が対象なら画面下寄り、トーク下部の
+ボタンが対象ならその少し上、BAR画面ではトレイの少し上
+（シーン下端）。基本位置が対象に被る時は対象の下／上の空きへ
+逃がし、それでも収まらなければカードをコンパクトにして
+重なりを最小にする。定期同期のたびに呼ぶので、画面回転や
+対象の移動・スクロールにも追従する */
 function guidePlaceCard(card, target){
 var app = $('app'), scene = $('scene');
 if (!card || !app || card.style.display === 'none') return;
-var ar = app.getBoundingClientRect();
-/* カードの配置基準（オリバー案内は#app、Google案内は#scene） */
 var parent = card.offsetParent || app;
 var pr = parent.getBoundingClientRect();
-var ch = card.offsetHeight;
-if (!ar.height || !pr.height || !ch) return;
+if (!pr.height) return;
 var talkEl = $('talkOverlay');
 var talkOpen = !!(talkEl && talkEl.classList.contains('open'));
 var modalOpen = (typeof currentModal !== 'undefined' && !!currentModal);
-if (modalOpen && !talkOpen){
-card.style.top = '';
-card.style.bottom = ''; /* CSSの下寄せ（セーフエリア込み）に戻す */
-return;
-}
 var sceneBottom = scene ? scene.getBoundingClientRect().bottom - pr.top : pr.height;
-var top = sceneBottom - ch - 8; /* 基本：トレイの少し上 */
-var tr = (target && target.isConnected) ? target.getBoundingClientRect() : null;
-if (tr && tr.height > 2){
-var tTop = tr.top - pr.top, tBot = tr.bottom - pr.top;
-if (talkOpen && tr.top - ar.top > ar.height * 0.5){
-top = tTop - ch - 10; /* トーク下部ボタンの少し上 */
-} else if (!talkOpen && tTop < sceneBottom && top < tBot - 24){
-top = tTop - ch - 10; /* 猫などシーン内の対象と大きく重なる時は対象の上へ */
+/* 対象の見えている部分（モーダル内はモーダル矩形で切り取る） */
+var tr = null;
+if (target && target.isConnected){
+var r = target.getBoundingClientRect();
+if (r.width > 2 && r.height > 2){
+var tTop = r.top - pr.top, tBot = r.bottom - pr.top;
+if (modalOpen && target.closest && target.closest('#modal')){
+var mr = $('modal').getBoundingClientRect();
+tTop = Math.max(tTop, mr.top - pr.top);
+tBot = Math.min(tBot, mr.bottom - pr.top);
+}
+tTop = Math.max(tTop, 0);
+tBot = Math.min(tBot, pr.height);
+if (tBot - tTop > 2) tr = { top: tTop, bottom: tBot };
 }
 }
-top = Math.max(8, Math.min(top, pr.height - ch - 8));
+function tryPlace(compact){
+if (compact) card.classList.add('guide-compact');
+else card.classList.remove('guide-compact');
+var ch = card.offsetHeight;
+if (!ch) return null;
+var topMin = 8;
+var topMax = Math.max(topMin, pr.height - ch - 8 - guideSafeBottom());
+var trayTop = Math.max(topMin, Math.min(sceneBottom - ch - 8, topMax));
+var cands = [];
+function push(v){ if (typeof v === 'number' && isFinite(v)) cands.push(v); }
+if (tr){
+var above = tr.top - ch - 10, below = tr.bottom + 10;
+if (modalOpen && !talkOpen){ push(topMax); push(below); push(above); }
+else if (talkOpen){
+if (tr.top > pr.height * 0.45){ push(above); push(below); }
+else { push(trayTop); push(below); push(above); }
+} else { push(trayTop); push(above); push(below); }
+} else {
+push(modalOpen && !talkOpen ? topMax : trayTop);
+}
+push(topMax); push(topMin);
+var best = null, bestOverlap = Infinity;
+for (var i = 0; i < cands.length; i++){
+if (cands[i] < topMin - 1 || cands[i] > topMax + 1) continue;
+var top = Math.max(topMin, Math.min(cands[i], topMax));
+var overlap = tr
+? Math.max(0, Math.min(top + ch, tr.bottom) - Math.max(top, tr.top)) : 0;
+if (overlap <= 2) return { top: top, overlap: 0 };
+if (overlap < bestOverlap){ bestOverlap = overlap; best = { top: top, overlap: overlap }; }
+}
+return best;
+}
+var placed = tryPlace(false);
+if (!placed || placed.overlap > 2){
+var compactPlaced = tryPlace(true);
+if (compactPlaced && (!placed || compactPlaced.overlap < placed.overlap)){
+placed = compactPlaced;
+} else if (placed){
+tryPlace(false); /* コンパクトでも改善しないなら通常表示に戻す */
+}
+}
+if (!placed) return;
 card.style.bottom = 'auto';
-card.style.top = Math.round(top) + 'px';
+card.style.top = Math.round(placed.top) + 'px';
+}
+/* 材料選び・きまぐれ・こだわり・お悩み相談の案内バー
+（#tutBanner、シーン下端が基本位置）が、光る猫に被る時だけ
+猫の上へ逃がす。対象が下部パネルのボタンなら基本位置のまま */
+function tutPlaceBanner(){
+var banner = $('tutBanner'), scene = $('scene');
+if (!banner || !scene || banner.style.display === 'none') return;
+banner.style.top = '';
+banner.style.bottom = '';
+var br = banner.getBoundingClientRect(), sr = scene.getBoundingClientRect();
+var glowTop = null;
+document.querySelectorAll('#scene .tut-glow, #scene .whim-glow, #scene .kodawari-glow, #scene .consult-glow')
+.forEach(function(el){
+var r = el.getBoundingClientRect();
+if (r.width <= 2 || r.height <= 2) return;
+if (r.bottom > br.top + 4 && r.top < br.bottom - 4 && r.right > br.left && r.left < br.right){
+if (glowTop === null || r.top < glowTop) glowTop = r.top;
+}
+});
+if (glowTop !== null){
+var top = glowTop - sr.top - br.height - 8;
+if (top >= 8){
+banner.style.bottom = 'auto';
+banner.style.top = Math.round(top) + 'px';
+}
+}
 }
 
 /* ---------- 🚪 オリバー第1話の一杯提供案内（初回のみ） ----------
@@ -16627,7 +16750,7 @@ oliverGuideOn = false;
 if (oliverGuideTimer){ clearInterval(oliverGuideTimer); oliverGuideTimer = null; }
 document.querySelectorAll('.oliver-glow').forEach(function(el){ el.classList.remove('oliver-glow'); });
 var card = $('oliverGuide');
-if (card){ card.style.display = 'none'; card.style.top = ''; card.style.bottom = ''; }
+if (card){ card.style.display = 'none'; card.style.top = ''; card.style.bottom = ''; card.classList.remove('guide-compact'); }
 document.body.classList.remove('oliver-guide-on');
 if (state && !state.oliverGuideSeen){
 state.oliverGuideSeen = true;
@@ -16801,13 +16924,8 @@ if (view.scroll && view.target){
 var scrollTarget = view.target;
 setTimeout(function(){
 if (!oliverGuideOn || !currentModal) return;
-var modal = $('modal');
-if (!modal || !scrollTarget.isConnected) return;
-var mr = modal.getBoundingClientRect();
-var tr = scrollTarget.getBoundingClientRect();
-var cr = card.getBoundingClientRect();
-if (tr.top < mr.top + 64 || tr.bottom > cr.top - 8)
-modal.scrollTop += (tr.top - mr.top) - 76;
+guideScrollModalTarget(scrollTarget, card);
+guidePlaceCard(card, scrollTarget);
 }, 320);
 }
 }
