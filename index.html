@@ -198,7 +198,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     <meta name="apple-mobile-web-app-title" content="ねこ隠れ家BAR" />
     <meta name="theme-color" content="#4A3525" />
     <!-- 【重要】編集のたびに下の版数（app-build、YYYYMMDD-連番）を必ず上げること。インストール版の更新検知に使う。実装ルールはメインスクリプト冒頭参照 -->
-    <meta name="app-build" content="20261217-10" />
+    <meta name="app-build" content="20261217-11" />
     <title>ねこ隠れ家BAR</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2549,14 +2549,14 @@ opacity:0; transition:opacity .35s ease;
 /* 🎓 チュートリアルで対象を光らせる枠：次にタップすべき場所が */
 .tut-glow, .google-glow, .oliver-glow{
 animation:tutPulse 1.6s ease-in-out infinite;
-box-shadow:0 0 0 2px rgba(245,197,66,.85), 0 0 10px 3px rgba(245,197,66,.45) !important;
+box-shadow:0 0 0 3.5px rgba(255,214,92,.98), 0 0 0 5.5px rgba(90,58,10,.55), 0 0 18px 7px rgba(245,197,66,.65) !important;
 }
 @keyframes tutPulse{
-0%,100%{ box-shadow:0 0 0 2px rgba(245,197,66,.7), 0 0 7px 2px rgba(245,197,66,.35) !important; }
-50%{ box-shadow:0 0 0 3px rgba(245,197,66,.95), 0 0 16px 5px rgba(245,197,66,.6) !important; }
+0%,100%{ box-shadow:0 0 0 3px rgba(255,214,92,.9), 0 0 0 5px rgba(90,58,10,.5), 0 0 12px 4px rgba(245,197,66,.5) !important; }
+50%{ box-shadow:0 0 0 5px rgba(255,226,130,1), 0 0 0 7.5px rgba(90,58,10,.6), 0 0 26px 10px rgba(245,197,66,.8) !important; }
 }
 .cat.tut-glow, .cat.oliver-glow{ box-shadow:none !important; animation:none; }
-.cat.tut-glow .cat-img, .cat.oliver-glow .cat-img{ filter:drop-shadow(0 0 7px rgba(245,197,66,.85)) drop-shadow(0 0 16px rgba(245,197,66,.45)); }
+.cat.tut-glow .cat-img, .cat.oliver-glow .cat-img{ filter:drop-shadow(0 0 9px rgba(255,214,92,.95)) drop-shadow(0 0 22px rgba(245,197,66,.65)); }
 @media (prefers-reduced-motion: reduce){
 .tut-glow, .google-glow, .oliver-glow{ animation:none; }
 }
@@ -2575,6 +2575,41 @@ transition:opacity .35s ease;
 body.oliver-guide-on #spotDim{ z-index:75; }
 @media (prefers-reduced-motion: reduce){
 #spotDim, #spotDim.show{ transition:none; }
+}
+/* 🏹 案内カード／バーから光る対象への矢印と太い縁取り：
+小さいボタン（⚙️設定・ずかん・素材タブ等）でも場所が一目で
+分かるよう、spotDraw が対象の位置に合わせて毎フレーム描く。
+矢印は案内文と対象の外側で始まり・終わるので文字を隠さない */
+#spotArrows .spot-arrow-halo{
+fill:none; stroke:rgba(38,24,10,.55); stroke-width:8;
+stroke-linecap:round;
+}
+#spotArrows .spot-arrow-line{
+fill:none; stroke-width:3; stroke-linecap:round; opacity:.4;
+}
+#spotArrows .spot-arrow-dots{
+fill:none; stroke-width:5; stroke-linecap:round;
+stroke-dasharray:.1 11;
+animation:spotArrowFlow .7s linear infinite;
+}
+@keyframes spotArrowFlow{ to{ stroke-dashoffset:-11.1; } }
+#spotArrows .spot-arrow-dot{
+stroke:rgba(38,24,10,.8); stroke-width:2;
+}
+#spotRings .spot-ring-halo{
+fill:none; stroke:rgba(38,24,10,.5); stroke-width:8;
+}
+#spotRings .spot-ring{
+fill:none; stroke-width:3.5;
+animation:spotRingPulse 1.6s ease-in-out infinite;
+}
+@keyframes spotRingPulse{
+0%,100%{ opacity:.75; stroke-width:3; }
+50%{ opacity:1; stroke-width:5; }
+}
+@media (prefers-reduced-motion: reduce){
+#spotArrows .spot-arrow-dots{ animation:none; }
+#spotRings .spot-ring{ animation:none; opacity:1; stroke-width:4.5; }
 }
 /* 🎲 きまぐれ注文チュートリアル（初めてのきまぐれ注文・1回だけ）： */
 #tutBanner.whim-guide{ border-color:rgba(126,184,227,.85); border-radius:18px; }
@@ -2606,13 +2641,13 @@ animation:kodawariPulse 1.8s ease-in-out infinite;
 }
 .pick-item.sel.kodawari-glow{ background:#FFE9BC; }
 @keyframes kodawariPulse{
-0%,100%{ box-shadow:0 0 0 1.5px rgba(201,122,53,.45), 0 0 6px 1px rgba(232,161,92,.35); }
-50%{ box-shadow:0 0 0 2.5px rgba(201,122,53,.75), 0 0 12px 3px rgba(232,161,92,.55); }
+0%,100%{ box-shadow:0 0 0 3px rgba(201,122,53,.85), 0 0 12px 4px rgba(232,161,92,.55); }
+50%{ box-shadow:0 0 0 4.5px rgba(201,122,53,1), 0 0 20px 7px rgba(232,161,92,.75); }
 }
 @media (prefers-reduced-motion: reduce){
 .pick-item.kodawari-glow{
 animation:none;
-box-shadow:0 0 0 2px rgba(201,122,53,.6), 0 0 8px 2px rgba(232,161,92,.4);
+box-shadow:0 0 0 3.5px rgba(201,122,53,.9), 0 0 14px 5px rgba(232,161,92,.6);
 }
 }
 /* 💭 お悩み相談チュートリアル（初めてのお悩み相談・1回だけ）： */
@@ -2633,13 +2668,13 @@ animation:consultPulse 1.8s ease-in-out infinite;
 }
 .pick-item.sel.consult-glow{ background:#FFE9BC; }
 @keyframes consultPulse{
-0%,100%{ box-shadow:0 0 0 1.5px rgba(201,123,155,.45), 0 0 6px 1px rgba(201,123,155,.35); }
-50%{ box-shadow:0 0 0 2.5px rgba(201,123,155,.75), 0 0 12px 3px rgba(201,123,155,.55); }
+0%,100%{ box-shadow:0 0 0 3px rgba(201,123,155,.85), 0 0 12px 4px rgba(201,123,155,.55); }
+50%{ box-shadow:0 0 0 4.5px rgba(201,123,155,1), 0 0 20px 7px rgba(201,123,155,.75); }
 }
 @media (prefers-reduced-motion: reduce){
 .pick-item.consult-glow{
 animation:none;
-box-shadow:0 0 0 2px rgba(201,123,155,.6), 0 0 8px 2px rgba(201,123,155,.4);
+box-shadow:0 0 0 3.5px rgba(201,123,155,.9), 0 0 14px 5px rgba(201,123,155,.6);
 }
 }
 .pick-item.whim-glow{
@@ -2648,13 +2683,13 @@ animation:whimPulse 1.8s ease-in-out infinite;
 }
 .pick-item.sel.whim-glow{ background:#FFE9BC; }
 @keyframes whimPulse{
-0%,100%{ box-shadow:0 0 0 1.5px rgba(91,141,184,.45), 0 0 6px 1px rgba(126,184,227,.35); }
-50%{ box-shadow:0 0 0 2.5px rgba(91,141,184,.75), 0 0 12px 3px rgba(126,184,227,.55); }
+0%,100%{ box-shadow:0 0 0 3px rgba(91,141,184,.85), 0 0 12px 4px rgba(126,184,227,.55); }
+50%{ box-shadow:0 0 0 4.5px rgba(91,141,184,1), 0 0 20px 7px rgba(126,184,227,.75); }
 }
 @media (prefers-reduced-motion: reduce){
 .pick-item.whim-glow{
 animation:none;
-box-shadow:0 0 0 2px rgba(91,141,184,.6), 0 0 8px 2px rgba(126,184,227,.4);
+box-shadow:0 0 0 3.5px rgba(91,141,184,.9), 0 0 14px 5px rgba(126,184,227,.6);
 }
 }
 /* 🎓 タブ初回の一言説明（モーダル本文の先頭に出す） */
@@ -3825,8 +3860,22 @@ width:max-content; max-width:none; white-space:nowrap;
             <rect id="spotMaskBg" x="0" y="0" width="480" height="900" fill="#fff"></rect>
             <g id="spotHoles" fill="#000" filter="url(#spotBlur)"></g>
           </mask>
+          <marker id="spotArrowHeadGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto-start-reverse">
+            <path d="M1,1 L9,5 L1,9 Z" fill="#FFD65C" stroke="rgba(38,24,10,.85)" stroke-width="1.1" stroke-linejoin="round"></path>
+          </marker>
+          <marker id="spotArrowHeadBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto-start-reverse">
+            <path d="M1,1 L9,5 L1,9 Z" fill="#9CCDF2" stroke="rgba(30,48,66,.85)" stroke-width="1.1" stroke-linejoin="round"></path>
+          </marker>
+          <marker id="spotArrowHeadOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto-start-reverse">
+            <path d="M1,1 L9,5 L1,9 Z" fill="#F2B26B" stroke="rgba(66,40,14,.85)" stroke-width="1.1" stroke-linejoin="round"></path>
+          </marker>
+          <marker id="spotArrowHeadPink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto-start-reverse">
+            <path d="M1,1 L9,5 L1,9 Z" fill="#F0B4CC" stroke="rgba(66,30,46,.85)" stroke-width="1.1" stroke-linejoin="round"></path>
+          </marker>
         </defs>
         <rect id="spotShade" x="0" y="0" width="480" height="900" fill="rgba(26,16,8,0.36)" mask="url(#spotMask)"></rect>
+        <g id="spotArrows" aria-hidden="true"></g>
+        <g id="spotRings" aria-hidden="true"></g>
       </svg>
 
       <!-- 🚪 オリバー連続相談・第1話の一杯提供案内（初回のみ・スキップ付き）：トーク下部の「合いそうな味」→「作りに行く」→ずかんの素材（ミルクの属性）→メニューから「ホットミルク割」→オリバーをタップして提供、までスポットライトで誘導する。文面と「次へ」の表示・カード位置はJSが段階ごとに差し替える -->
@@ -15971,6 +16020,8 @@ var appRect = app.getBoundingClientRect();
 if (!appRect.width || !appRect.height) return;
 var modalOpen = $('modalOverlay').classList.contains('open');
 var holes = [];
+/* 🏹 矢印の始点（案内カード／バー／ピッカー内メモ）と対象（光る要素） */
+var arrowSource = null, arrowTargets = [];
 /* clamp=false の穴はモーダルの矩形で切り取らない（案内カード等） */
 function addHole(el, pad, rx, clamp){ if (el) holes.push({ el:el, pad:pad, rx:rx, clamp:clamp !== false }); }
 if (typeof oliverGuideOn !== 'undefined' && oliverGuideOn){
@@ -15979,6 +16030,8 @@ if (typeof oliverGuideOn !== 'undefined' && oliverGuideOn){
 （想定外のモーダル等）は暗転も出さない */
 var ogCard0 = $('oliverGuide');
 if (!ogCard0 || ogCard0.style.display === 'none'){ spotHide(); return; }
+arrowSource = ogCard0;
+arrowTargets = Array.prototype.slice.call(document.querySelectorAll('.oliver-glow'));
 document.querySelectorAll('.oliver-glow').forEach(function(el){
 var r = el.getBoundingClientRect();
 if (r.width > 2 && r.height > 2)
@@ -15995,12 +16048,17 @@ if (!holes.length){ spotHide(); return; }
 var guideCells = (typeof googleGuideOn !== 'undefined' && googleGuideOn && currentModal === 'settings')
 ? document.querySelectorAll('#modalBody .google-glow') : null;
 if (guideCells && guideCells.length){
+var gnCard = $('googleNews');
+arrowSource = (gnCard && gnCard.style.display !== 'none') ? gnCard : null;
+arrowTargets = Array.prototype.slice.call(guideCells);
 guideCells.forEach(function(el){ addHole(el, 4, 14); });
 addHole($('modalHead'), 2, 10);
 } else if (currentModal !== 'pick'){ spotHide(); return; }
 else {
 var cells = document.querySelectorAll('#modalBody .tut-glow, #modalBody .whim-glow, #modalBody .kodawari-glow, #modalBody .consult-glow');
 if (!cells.length){ spotHide(); return; }
+arrowSource = document.querySelector('#modalBody .whim-guide-note, #modalBody .kodawari-guide-note, #modalBody .consult-guide-note, #modalBody .modal-note');
+arrowTargets = Array.prototype.slice.call(cells);
 cells.forEach(function(el){ addHole(el, 4, 14); });
 document.querySelectorAll('#modalBody .whim-guide-note, #modalBody .kodawari-guide-note, #modalBody .consult-guide-note')
 .forEach(function(el){ addHole(el, 3, 12); });
@@ -16013,6 +16071,10 @@ var r = el.getBoundingClientRect();
 if (r.width > 2 && r.height > 2) visible.push(el);
 });
 if (!visible.length){ spotHide(); return; }
+var gnBar = $('googleNews'), tutBar = $('tutBanner');
+arrowSource = (gnBar && gnBar.style.display !== 'none') ? gnBar
+: (tutBar && tutBar.style.display !== 'none') ? tutBar : null;
+arrowTargets = visible;
 visible.forEach(function(el){
 var isCat = el.classList.contains('cat');
 addHole(el, isCat ? 0 : 5, isCat ? -1 : 14);
@@ -16053,7 +16115,100 @@ parts.push('<rect x="' + Math.round(x) + '" y="' + Math.round(y) +
 });
 if (!parts.length){ spotHide(); return; }
 var W = Math.round(appRect.width), H = Math.round(appRect.height);
-var sig = W + 'x' + H + '|' + parts.join('');
+/* 🏹 案内カード／バーから光る対象への矢印と、対象の太い縁取り。
+対象・カードの実位置から毎回計算するので、画面サイズ・スクロール・
+モーダル内の対象にも追従する。矢印は両端とも要素の外側で
+始まり・終わるため、案内文や対象の文字を隠さない */
+var arrowParts = [], ringParts = [];
+function relRect(el){
+var r = el.getBoundingClientRect();
+var x = r.left - appRect.left, y = r.top - appRect.top;
+var x2 = x + r.width, y2 = y + r.height;
+if (clampRect && el.closest && el.closest('#modal')){
+x = Math.max(x, clampRect.left - appRect.left);
+y = Math.max(y, clampRect.top - appRect.top);
+x2 = Math.min(x2, clampRect.right - appRect.left);
+y2 = Math.min(y2, clampRect.bottom - appRect.top);
+}
+x = Math.max(0, x); y = Math.max(0, y);
+x2 = Math.min(appRect.width, x2); y2 = Math.min(appRect.height, y2);
+return { x:x, y:y, x2:x2, y2:y2, w:x2 - x, h:y2 - y,
+cx:(x + x2) / 2, cy:(y + y2) / 2 };
+}
+function guideColor(el){
+if (el.classList.contains('whim-glow')) return { c:'#9CCDF2', m:'Blue' };
+if (el.classList.contains('kodawari-glow')) return { c:'#F2B26B', m:'Orange' };
+if (el.classList.contains('consult-glow')) return { c:'#F0B4CC', m:'Pink' };
+return { c:'#FFD65C', m:'Gold' };
+}
+var srcRect = arrowSource ? relRect(arrowSource) : null;
+if (srcRect && (srcRect.w < 6 || srcRect.h < 6)) srcRect = null;
+arrowTargets.forEach(function(el, idx){
+var t = relRect(el);
+if (t.w < 6 || t.h < 6) return;
+var col = guideColor(el);
+if (el.classList.contains('cat')){
+var erx = Math.round(t.w / 2 + 5), ery = Math.round(t.h / 2 + 5);
+ringParts.push('<ellipse class="spot-ring-halo" cx="' + Math.round(t.cx) +
+'" cy="' + Math.round(t.cy) + '" rx="' + erx + '" ry="' + ery + '"></ellipse>');
+ringParts.push('<ellipse class="spot-ring" stroke="' + col.c + '" cx="' +
+Math.round(t.cx) + '" cy="' + Math.round(t.cy) + '" rx="' + erx +
+'" ry="' + ery + '"></ellipse>');
+} else {
+var rx2 = Math.round(Math.min(16, (t.w + 10) / 2, (t.h + 10) / 2));
+var rectAttrs = ' x="' + Math.round(t.x - 5) + '" y="' + Math.round(t.y - 5) +
+'" width="' + Math.round(t.w + 10) + '" height="' + Math.round(t.h + 10) +
+'" rx="' + rx2 + '"';
+ringParts.push('<rect class="spot-ring-halo"' + rectAttrs + '></rect>');
+ringParts.push('<rect class="spot-ring" stroke="' + col.c + '"' + rectAttrs + '></rect>');
+}
+if (!srcRect) return;
+var s = srcRect;
+var gapX = Math.max(s.x - t.x2, t.x - s.x2);
+var gapY = Math.max(s.y - t.y2, t.y - s.y2);
+if (gapX < 12 && gapY < 12) return; /* 近すぎる／重なる時は縁取りだけで示す */
+function clampV(v, lo, hi){ return hi < lo ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v)); }
+var sx, sy, ex, ey;
+/* 全幅に近い対象（材料カテゴリボタン・連携欄・レシピ行等）は、
+途中の行の文字を横切らないよう左端沿いに矢印を通す */
+var sideRoute = t.w > s.w * 0.72;
+if (t.y2 <= s.y + 2){ /* 対象が案内より上（⚙️設定など） */
+sx = sideRoute ? s.x + 24 + idx * 10 : clampV(t.cx, s.x + 20, s.x2 - 20);
+sy = s.y - 3;
+ex = sideRoute ? t.x + 16 + idx * 8 : clampV(sx, t.x + 10, t.x2 - 10);
+ey = t.y2 + 7;
+} else if (t.y >= s.y2 - 2){ /* 対象が案内より下（材料ボタン等） */
+sx = sideRoute ? s.x + 24 + idx * 10 : clampV(t.cx, s.x + 20, s.x2 - 20);
+sy = s.y2 + 3;
+ex = sideRoute ? t.x + 16 + idx * 8 : clampV(sx, t.x + 10, t.x2 - 10);
+ey = t.y - 7;
+} else if (t.x2 <= s.x + 2){ /* 対象が案内の左 */
+sx = s.x - 3; sy = clampV(t.cy, s.y + 16, s.y2 - 16);
+ex = t.x2 + 7; ey = clampV(sy, t.y + 10, t.y2 - 10);
+} else if (t.x >= s.x2 - 2){ /* 対象が案内の右 */
+sx = s.x2 + 3; sy = clampV(t.cy, s.y + 16, s.y2 - 16);
+ex = t.x - 7; ey = clampV(sy, t.y + 10, t.y2 - 10);
+} else return;
+var mx = (sx + ex) / 2, my = (sy + ey) / 2;
+var dx = ex - sx, dy = ey - sy;
+var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+var bend = sideRoute ? Math.min(12, dist * 0.05) : Math.min(46, dist * 0.16);
+var px = -dy / dist, py = dx / dist;
+var sign = (px * (W / 2 - mx) + py * (H / 2 - my)) >= 0 ? 1 : -1;
+if (sideRoute) sign = -sign; /* 左端沿いの時は文字側へ膨らませない */
+var qx = mx + px * bend * sign, qy = my + py * bend * sign;
+var d = 'M' + Math.round(sx) + ' ' + Math.round(sy) +
+' Q' + Math.round(qx) + ' ' + Math.round(qy) +
+' ' + Math.round(ex) + ' ' + Math.round(ey);
+arrowParts.push('<path class="spot-arrow-halo" d="' + d + '"></path>');
+arrowParts.push('<path class="spot-arrow-line" stroke="' + col.c + '" d="' + d + '"></path>');
+arrowParts.push('<path class="spot-arrow-dots" stroke="' + col.c +
+'" marker-end="url(#spotArrowHead' + col.m + ')" d="' + d + '"></path>');
+arrowParts.push('<circle class="spot-arrow-dot" fill="' + col.c +
+'" cx="' + Math.round(sx) + '" cy="' + Math.round(sy) + '" r="5"></circle>');
+});
+var sig = W + 'x' + H + '|' + parts.join('') + '|' +
+arrowParts.join('') + '|' + ringParts.join('');
 if (sig !== spotSig){
 spotSig = sig;
 svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
@@ -16066,6 +16221,8 @@ el.setAttribute('width', W); el.setAttribute('height', H);
 var blur = $('spotBlur');
 blur.setAttribute('width', W + 80); blur.setAttribute('height', H + 80);
 $('spotHoles').innerHTML = parts.join('');
+$('spotArrows').innerHTML = arrowParts.join('');
+$('spotRings').innerHTML = ringParts.join('');
 }
 svg.classList.add('show');
 }
