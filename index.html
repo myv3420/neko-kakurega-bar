@@ -198,7 +198,7 @@ window.ASSET_CHUNK_OF = {"assets/counter-fg.png":1,"assets/frame-cutout.png":1,"
     <meta name="apple-mobile-web-app-title" content="ねこ隠れ家BAR" />
     <meta name="theme-color" content="#4A3525" />
     <!-- 【重要】編集のたびに下の版数（app-build、YYYYMMDD-連番）を必ず上げること。インストール版の更新検知に使う。実装ルールはメインスクリプト冒頭参照 -->
-    <meta name="app-build" content="20261222-01" />
+    <meta name="app-build" content="20261222-02" />
     <title>ねこ隠れ家BAR</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1389,6 +1389,20 @@ text-wrap:balance; line-break:strict;
 margin-top:8px; font-size:13px; font-weight:700; line-height:1.8;
 color:rgba(255,243,224,.82); text-wrap:balance; line-break:strict;
 }
+.intro-sound{
+display:inline-flex; align-items:center; justify-content:center; gap:10px;
+min-height:48px; margin:14px auto 0; padding:8px 20px;
+cursor:pointer; white-space:nowrap;
+font-size:16px; font-weight:800; color:var(--cream);
+border:2px solid rgba(255,233,184,.45); border-radius:999px;
+background:rgba(255,248,231,.08);
+}
+.intro-sound input{
+flex:0 0 auto; width:24px; height:24px; margin:0;
+accent-color:var(--accent-deep); cursor:pointer;
+}
+.intro-sound span{ white-space:nowrap; flex:0 0 auto; }
+.intro-sound:focus-within{ outline:3px solid var(--accent); outline-offset:2px; }
 .intro-open-btn{
 display:block; margin:18px auto 0; cursor:pointer; font-family:inherit;
 min-height:52px; padding:12px 38px; white-space:nowrap;
@@ -4152,6 +4166,7 @@ width:max-content; max-width:none; white-space:nowrap;
           <div class="intro-title">ねこ隠れ家BAR</div>
           <div class="intro-text" id="introText">猫にドリンクをふるまう、小さな夜のBARです。</div>
           <div class="intro-sub" id="introSub">注文に合わせて材料を3つ選び、一杯を作ってください。</div>
+          <label class="intro-sound" for="introSoundCheck"><input type="checkbox" id="introSoundCheck" checked /><span>音を出す</span></label>
           <button class="intro-open-btn" id="introOpenBtn" type="button">開店する</button>
         </div>
       </div>
@@ -11668,6 +11683,9 @@ var overlay = $('introOverlay');
 if (!overlay) return;
 segWrapTree($('introText')); /* 文節単位の改行（単語の途中で割らない） */
 segWrapTree($('introSub'));
+/* 「音を出す」は今の設定に合わせる（新規セーブは初期ON＝チェック済み） */
+var soundChk = $('introSoundCheck');
+if (soundChk) soundChk.checked = !!(state && state.sndBgm);
 introCardOpenFlag = true;
 overlay.classList.add('open');
 var btn = $('introOpenBtn');
@@ -11677,7 +11695,19 @@ function closeIntroCard(){
 if (!introCardOpenFlag) return;
 introCardOpenFlag = false;
 $('introOverlay').classList.remove('open');
-if (state && !state.introSeen){ state.introSeen = true; save(); }
+/* 「音を出す」の選択をサウンド設定へ反映する。外して開店したら
+BGM・雨音・効果音すべてオフ（設定画面のBGMもOFF表示になる）。
+チェックしたままなら、このタップでBGMが始まる */
+var soundChk = $('introSoundCheck');
+var soundOn = soundChk ? !!soundChk.checked : true;
+if (state){
+state.sndBgm = soundOn;
+state.sndRain = false;
+if (!state.introSeen) state.introSeen = true;
+save();
+}
+if (soundOn){ if (typeof unlockAudio === 'function') unlockAudio(); }
+else if (typeof applySoundPrefs === 'function') applySoundPrefs();
 /* 待っていたトースト（今夜のテーマ等）を流し、最初の1匹を迎える */
 if (!toastBusy && toastQueue.length) showNextToast();
 setTimeout(function(){
@@ -13432,7 +13462,8 @@ renderSoundBtns();
 return;
 }
 if (state.sndBgm) startBgm(); else stopBgm();
-if (state.theme === 'rain') startRain(); else stopRain();
+/* 雨音もサウンド設定に従う（OFFの時はBGM・雨音・効果音すべて無音） */
+if (state.sndBgm && state.theme === 'rain') startRain(); else stopRain();
 renderSoundBtns();
 }
 /* アプリが非表示になったらBGMと雨音を止める（インストール版で */
@@ -13463,6 +13494,9 @@ openModal('help');
 /* 環境音の自動再生対策：ブラウザ／WebView は「ユーザーの操作」を */
 var audioUnlockDone = false;
 function unlockAudio(){
+/* 導入カード表示中は音を始めない（「音を出す」を選ぶ前にBGMが
+鳴り出さないようにする。開店するのタップで closeIntroCard が呼ぶ） */
+if (typeof introCardOpenFlag !== 'undefined' && introCardOpenFlag) return;
 audioGestureSeen = true; /* ここが AudioContext 生成の唯一の入口 */
 var ctx = ensureAC();
 if (!ctx){ audioUnlockDone = true; return; }
